@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VividWorks A4.5 R10 — rollback ASSESSMENT only (no file changes, no rm)
+# VividWorks A4.5 R10 (final) — rollback ASSESSMENT only (no file changes, no rm)
 # PREPARE/REVIEW artifact — execute on VM100 only with separate owner authorization.
 #
 # A4.5 env-creation marker contract (R10 — supersedes R9 single-line timestamp-only):
@@ -16,8 +16,8 @@
 #        sudo chmod 600 "$A45_MARKER"
 #
 # Marker path: /tmp/vividworks-a45-env-creation.marker
-# On-disk layout: line 1 = UTC timestamp; line 2 = ENV_SHA256=<64 lowercase hex>;
-#                 optional single trailing newline from tee (no third non-empty line).
+# On-disk layout: exactly two line records (NR==2): UTC timestamp, then ENV_SHA256=…;
+#                 normal terminating newline after line 2 (tee); no third line record.
 set -euo pipefail
 
 export APP_ROOT='/var/www/vividworks-api'
@@ -215,40 +215,45 @@ rb_verify_marker_env_sha256() {
   return 0
 }
 
-# Parse marker from disk (no $(cat) — preserves evidence of extra newlines)
+# Semantic UTC check (format regex is applied separately; contract string unchanged)
+rb_validate_utc_timestamp_semantic() {
+  local ts="$1"
+  local roundtrip
+
+  if ! date -u -d "$ts" +%s >/dev/null 2>&1; then
+    echo "STOP: marker timestamp is not a valid UTC date/time" >&2
+    return 1
+  fi
+
+  roundtrip="$(date -u -d "$ts" +%Y-%m-%dT%H:%M:%SZ)"
+  if [[ "$roundtrip" != "$ts" ]]; then
+    echo "STOP: marker timestamp fails UTC round-trip validation" >&2
+    return 1
+  fi
+
+  echo "CHECK_MARKER_TIMESTAMP_UTC=OK"
+  return 0
+}
+
+# Exactly two line records; count before field extraction (no $(cat) on whole file)
 rb_validate_a45_marker() {
   local marker_file="$1"
   local env_file="$2"
-  local line n=0 l1="" l2=""
+  local l1="" l2="" line_nr
 
   if [[ ! -r "$marker_file" ]]; then
     echo "STOP: cannot read A4.5 marker content" >&2
     return 1
   fi
 
-  while IFS= read -r line || [[ -n "$line" ]]; do
-    line="${line%$'\r'}"
-    n=$((n + 1))
-    case "$n" in
-      1) l1="$line" ;;
-      2) l2="$line" ;;
-      3)
-        if [[ -n "$line" ]]; then
-          echo "STOP: marker has more than two content lines" >&2
-          return 1
-        fi
-        ;;
-      *)
-        echo "STOP: marker has more than one optional trailing newline" >&2
-        return 1
-        ;;
-    esac
-  done <"$marker_file"
-
-  if [[ "$n" -lt 2 ]]; then
-    echo "STOP: marker must have two content lines (UTC + ENV_SHA256)" >&2
+  line_nr="$(awk 'END { print NR + 0 }' "$marker_file")"
+  if [[ -z "$line_nr" || "$line_nr" -ne 2 ]]; then
+    echo "STOP: marker must contain exactly two lines (found ${line_nr:-0})" >&2
     return 1
   fi
+
+  l1="$(awk 'NR==1 { sub(/\r$/, ""); print; exit }' "$marker_file")"
+  l2="$(awk 'NR==2 { sub(/\r$/, ""); print; exit }' "$marker_file")"
 
   if [[ -z "$l1" || -z "$l2" ]]; then
     echo "STOP: marker must not contain blank content lines" >&2
@@ -257,6 +262,10 @@ rb_validate_a45_marker() {
 
   if [[ ! "$l1" =~ $A45_MARKER_UTC_RE ]]; then
     echo "STOP: marker line 1 is not a valid A4.5 UTC timestamp" >&2
+    return 1
+  fi
+
+  if ! rb_validate_utc_timestamp_semantic "$l1"; then
     return 1
   fi
 
