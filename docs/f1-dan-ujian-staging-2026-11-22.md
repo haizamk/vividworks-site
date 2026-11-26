@@ -18,7 +18,7 @@ Workflow n8n `sdbCW1olkS0QeMFf`, "VividAI - Design Agent (Async)":
 - `Call Design Agent` kekal terputus dan dilumpuhkan, supaya W1 dan OpenRouter tidak dipanggil
 - skrip perakam sementara sudah dipadam
 
-Ujian seterusnya, hanya jika disambung: `item.error` yang ada `message` dan `description` sekali. Pembina sepatutnya menyimpan `message` dan mengabaikan `description`.
+Pelaksanaan 119 menutup ujian `item.error` dengan `message` dan `description` serentak (`message` menang). Ujian seterusnya, hanya jika disambung: `statusCode` berupa rentetan, dan laluan kejayaan yang menyalin `usage`.
 
 Jangan bina nod cadangan pemeriksaan 21 November: pintu duplikat, `callback_id`, hantar semula callback yang sama, salinan `media_allowlist`, atau nod retry yang mengakui callback. Jangan terbitkan W2. Jangan picu webhook produksi `vividai/design-agent-async`.
 

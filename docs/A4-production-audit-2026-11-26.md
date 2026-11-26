@@ -19,4 +19,5 @@ Lihat PDF muka surat 2–3. A4.16: `OBJECT_COUNT=0` dalam skop audit `public`.
 | Langkah | Dokumen |
 |---------|---------|
 | A4.17 Migration Readiness | [`A4.17-migration-readiness-2026-11-26.md`](./A4.17-migration-readiness-2026-11-26.md) |
+| A4.18 Production migrate | [`A4.18-production-migrate-2026-11-26.md`](./A4.18-production-migrate-2026-11-26.md) |
 | F1 staging / W2 | [`f1-dan-ujian-staging-2026-11-22.md`](./f1-dan-ujian-staging-2026-11-22.md) |
