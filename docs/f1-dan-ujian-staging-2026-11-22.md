@@ -267,9 +267,11 @@ Badan tanpa `project_id` dan `request_id`. Berhenti di `Respond Rejected`. `inva
 
 11:36:21–11:37:10 malam. `job_mws01srt_9kw1q7`, `trial-w2-statuszero` / `trial-w2-statuszero-20261122`. `statusCode` 0 dan badan `http_status` 422. Callback `http_status` 422. Penjanaan `f2a01fa0-e6de-4cf4-b31e-d64861c4b5ac` `failed`. Attempt `76828ebd-4bb5-4a51-b4d3-3e2480af643e`, HTTP 422, `invalid_agent_response`, `retryable` false. Inbox `matched`. Satu attempt.
 
-## Belum diuji
+### Pelaksanaan 119 — `message` dan `description` serentak pada `item.error`
 
-- `item.error` dengan `message` dan `description` sekali. `message` sepatutnya menang.
+26 November 2026, 11:27 malam (Malaysia). Stub `{ error: { message: "upstream timed out", description: "socket hang up" } }`. `job_msgboth3_test_20261126`, `trial-w2-msgboth3` / `trial-w2-msgboth3-fixed-20261126`. Callback: `agent_unreachable`, mesej **`upstream timed out`** (bukan `socket hang up`), HTTP 502, `retryable` true. Laravel HTTP 200, `applied` true. Penjanaan `4b06e2df-52b1-4ded-9d29-4924d276d6e5` `failed`. Attempt `5da94b26-7340-4fdc-8be8-dd114264fc34` `failed`. Inbox `matched`. Satu attempt. `error_details` null.
+
+## Belum diuji
 - `statusCode` berupa rentetan, bukan nombor. Itu belum diasingkan daripada `statusCode` 0.
 - Laluan kejayaan yang menyalin `usage` daripada `revision_metadata.usage`.
 
