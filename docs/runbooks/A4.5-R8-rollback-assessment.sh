@@ -1,20 +1,32 @@
 #!/usr/bin/env bash
-# VividWorks A4.5 R9 — rollback ASSESSMENT only (no file changes, no rm)
+# VividWorks A4.5 R10 — rollback ASSESSMENT only (no file changes, no rm)
 # PREPARE/REVIEW artifact — execute on VM100 only with separate owner authorization.
 #
-# A4.5 env-creation marker contract (from A4.5 env-creation runbook; do not alter here):
-#   Path:    /tmp/vividworks-a45-env-creation.marker
-#   Create:  date -u +%Y-%m-%dT%H:%M:%SZ | sudo tee "$A45_MARKER" >/dev/null
-#   Mode:    chmod 600 on creation (not re-checked in this assessment)
-#   Content: exactly one non-empty line, UTC timestamp YYYY-MM-DDTHH:MM:SSZ (no trailing junk)
+# A4.5 env-creation marker contract (R10 — supersedes R9 single-line timestamp-only):
+#
+# R9/R1 issue: marker was written immediately after `install` (Phase 1), before
+# Phase 2–4 edits, so a lone UTC timestamp did not bind to the final .env bytes.
+#
+# R10 creation order (env-creation runbook — owner executes on VM, not this script):
+#   1. Phases 1–4 complete (.env installed, edited, permissions 640 admin:www-data).
+#   2. Then write marker (binds timestamp + SHA-256 of final .env at that moment):
+#        ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+#        hash="$(sudo sha256sum "$ENV_FILE" | awk '{print $1}')"
+#        printf '%s\nENV_SHA256=%s\n' "$ts" "$hash" | sudo tee "$A45_MARKER" >/dev/null
+#        sudo chmod 600 "$A45_MARKER"
+#
+# Marker path: /tmp/vividworks-a45-env-creation.marker
+# On-disk layout: line 1 = UTC timestamp; line 2 = ENV_SHA256=<64 lowercase hex>;
+#                 optional single trailing newline from tee (no third non-empty line).
 set -euo pipefail
 
 export APP_ROOT='/var/www/vividworks-api'
 export ENV_FILE="$APP_ROOT/.env"
 export A45_MARKER='/tmp/vividworks-a45-env-creation.marker'
 
-# Matches output of: date -u +%Y-%m-%dT%H:%M:%SZ
+# GNU date -u +%Y-%m-%dT%H:%M:%SZ — entire line 1, no surrounding whitespace
 readonly A45_MARKER_UTC_RE='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+readonly A45_MARKER_HASH_RE='^ENV_SHA256=[a-f0-9]{64}$'
 
 CANONICAL_SECRET_KEYS=(
   APP_KEY
@@ -177,45 +189,94 @@ check_app_root_accessible() {
   return 0
 }
 
-# Read-only marker content/provenance check (timestamp is not a secret)
+# Read-only: bind marker to .env via ENV_SHA256 line (never print .env or secret values)
+rb_verify_marker_env_sha256() {
+  local env_file="$1"
+  local hash_line="$2"
+  local expected="${hash_line#ENV_SHA256=}"
+  local computed
+
+  if [[ ! -r "$env_file" ]]; then
+    echo "STOP: cannot read .env for SHA-256 binding check" >&2
+    return 1
+  fi
+
+  if ! computed="$(sha256sum "$env_file" | awk '{print $1}')"; then
+    echo "STOP: sha256sum failed on .env" >&2
+    return 1
+  fi
+
+  if [[ "$computed" != "$expected" ]]; then
+    echo "STOP: marker ENV_SHA256 does not match current .env file" >&2
+    return 1
+  fi
+
+  echo "CHECK_MARKER_ENV_BINDING=OK"
+  return 0
+}
+
+# Parse marker from disk (no $(cat) — preserves evidence of extra newlines)
 rb_validate_a45_marker() {
   local marker_file="$1"
-  local raw line line_count=0 payload
+  local env_file="$2"
+  local line n=0 l1="" l2=""
 
-  if ! raw="$(cat "$marker_file" 2>&1)"; then
+  if [[ ! -r "$marker_file" ]]; then
     echo "STOP: cannot read A4.5 marker content" >&2
     return 1
   fi
 
-  payload="${raw//$'\r'/}"
-
   while IFS= read -r line || [[ -n "$line" ]]; do
-    [[ -z "$line" ]] && continue
-    line_count=$((line_count + 1))
-    if [[ "$line_count" -gt 1 ]]; then
-      echo "STOP: marker must contain exactly one non-empty line" >&2
-      return 1
-    fi
-    payload="$line"
-  done <<< "$payload"
+    line="${line%$'\r'}"
+    n=$((n + 1))
+    case "$n" in
+      1) l1="$line" ;;
+      2) l2="$line" ;;
+      3)
+        if [[ -n "$line" ]]; then
+          echo "STOP: marker has more than two content lines" >&2
+          return 1
+        fi
+        ;;
+      *)
+        echo "STOP: marker has more than one optional trailing newline" >&2
+        return 1
+        ;;
+    esac
+  done <"$marker_file"
 
-  if [[ "$line_count" -ne 1 ]]; then
-    echo "STOP: marker must contain exactly one non-empty line" >&2
+  if [[ "$n" -lt 2 ]]; then
+    echo "STOP: marker must have two content lines (UTC + ENV_SHA256)" >&2
     return 1
   fi
 
-  if [[ ! "$payload" =~ $A45_MARKER_UTC_RE ]]; then
-    echo "STOP: marker content does not match A4.5 UTC timestamp contract" >&2
+  if [[ -z "$l1" || -z "$l2" ]]; then
+    echo "STOP: marker must not contain blank content lines" >&2
+    return 1
+  fi
+
+  if [[ ! "$l1" =~ $A45_MARKER_UTC_RE ]]; then
+    echo "STOP: marker line 1 is not a valid A4.5 UTC timestamp" >&2
+    return 1
+  fi
+
+  if [[ ! "$l2" =~ $A45_MARKER_HASH_RE ]]; then
+    echo "STOP: marker line 2 is not ENV_SHA256=<64 lowercase hex>" >&2
+    return 1
+  fi
+
+  if ! rb_verify_marker_env_sha256 "$env_file" "$l2"; then
     return 1
   fi
 
   echo "CHECK_MARKER_CONTENT=OK"
-  echo "MARKER_PROVENANCE_UTC=${payload}"
+  echo "MARKER_CONTRACT=R10"
+  echo "MARKER_PROVENANCE_UTC=${l1}"
   return 0
 }
 
 rollback_a45_env() {
-  echo "=== A4.5 R9 rollback assessment (no auto-delete) ==="
+  echo "=== A4.5 R10 rollback assessment (no auto-delete) ==="
 
   if ! check_app_root_accessible; then
     echo "ROLLBACK=BLOCKED"
@@ -266,7 +327,7 @@ rollback_a45_env() {
   fi
   echo "CHECK_MARKER_PRESENT=OK"
 
-  if ! rb_validate_a45_marker "$A45_MARKER"; then
+  if ! rb_validate_a45_marker "$A45_MARKER" "$ENV_FILE"; then
     echo "ROLLBACK=BLOCKED"
     return 1
   fi
