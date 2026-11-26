@@ -8,7 +8,8 @@ Dokumen ini merangkum PDF **VividWorks | Rekod Audit Production | 26 November 20
 - **Database:** Supabase `vividworks-production` — schema `public` kosong (A4.16)
 - **Deployment SHA:** `12aa29f5ab8f29b8e4a894a319d6a1a59f8935fe`
 - **Gate:** HTTP **503** sengaja / dijangka sehingga DB/schema siap
-- **Belum:** `php artisan migrate`, seeder, salin Staging, buka API, Sanctum/identity
+- **A4.18 (26 Nov):** migrate VM100 **selesai** — 5 migration, schema Production kosong; gate HTTP 503 awam **kekal**
+- **Belum:** seeder, salin Staging, buka API (gate Nginx), Sanctum/identity
 
 ## Checkpoint selesai (A4.1–A4.16)
 
