@@ -22,11 +22,11 @@ fi
 log "STEP=artisan_about_db"
 sudo -u www-data php "${APP_ROOT}/artisan" about 2>/dev/null | grep -E 'Environment|Debug|URL|Database' || true
 
-log "STEP=local_health_via_public_name"
+log "STEP=local_health_via_tls_loopback"
 LOCAL_CODE="$(curl -sS -o /tmp/a419-local.json -w '%{http_code}' \
-  -H "Host: ${DOMAIN}" \
   -H 'Accept: application/json' \
-  "http://127.0.0.1/api/health" 2>/dev/null || echo 000)"
+  --resolve "${DOMAIN}:443:127.0.0.1" \
+  "https://${DOMAIN}/api/health" -k 2>/dev/null || echo 000)"
 log "HTTP_LOCAL_HOST_HEADER=${LOCAL_CODE}"
 if [[ -f /tmp/a419-local.json ]]; then
   log "BODY_LOCAL=$(head -c 200 /tmp/a419-local.json)"
