@@ -94,10 +94,11 @@ export VIVIDWORKS_PROD_ROUTING_HOST=vividworks.my   # atau www — satu host set
 
 Keadaan MKT-01: apex DNS → VPS; **526** via Cloudflare; origin **503** tanpa router apex.
 
-- [ ] Selepas router + Let's Encrypt pada origin untuk `vividworks.my`: Cloudflare SSL **Full (strict)** — semak per-host (sebelum ini **NOT VERIFIED**)
-- [x] `https://vividworks.my/api/health` → **200** — **agent 2026-11-29** selepas deploy D [46261323711](https://github.com/haizamk/vividworks-site/actions/runs/46261323711)
-- [x] `https://www.vividworks.my/` — **301** (Cloudflare) — destinasi akhir belum disemak penuh
-- [ ] Banding SHA/image: tag release = yang diharapkan (label OCI / env `VIVIDWORKS_GIT_SHA` pada deploy)
+- [x] Let's Encrypt pada origin untuk `vividworks.my` — **agent 2026-11-29** (`--resolve` → LE YR1, health **200**); lihat [MKT-04-STAGE-E-AGENT-RUN](./MKT-04-STAGE-E-AGENT-RUN-2026-11-29.md)
+- [ ] Cloudflare SSL **Full (strict)** — **NOT VERIFIED** dari dashboard (tiada 526; edge+origin TLS OK)
+- [x] `https://vividworks.my/api/health` → **200** — halaman + `POST /api/contact` **201** (Tahap E)
+- [x] `https://www.vividworks.my/` → **301** ke apex → **200** pada `https://vividworks.my/`
+- [x] SHA release tag = yang diharapkan — `marketing-prod/v2026.11.28.1` → `be49f7f` (GHA dispatch); label image di VPS **NOT VERIFIED**
 
 ---
 
@@ -127,9 +128,11 @@ Rujuk: `deploy/production/vividworks-prod-deploy.sh`, MKT-03 §11.
 | B Tag / workflow production | GHA dispatch `marketing-prod/v2026.11.28.1` | 2026-11-29 | ☑ (SSH container: ☐) |
 | C Candidate PASS | Agent smoke (volume/rollback: ☐) | 2026-11-29 | ☑ (partial) |
 | D Go-live gate (`approved-by-owner`) | Khairul (chat 2026-11-29) | 2026-11-29 | ☑ |
-| E Apex smoke + SSL | health 200; CF strict ☐ | 2026-11-29 | ☑ (partial) |
+| E Apex smoke + SSL | Agent Tahap E; CF strict UI ☐ | 2026-11-29 | ☑ (partial) |
 
 **Selepas E lengkap:** marketing production dianggap **live** pada `vividworks.my` (tertakluk F untuk kandungan operasi).
+
+**Status 2026-11-29:** E smoke/TLS **lulus** (lihat laporan Tahap E); pengesahan dashboard Cloudflare SSL mode masih opsional.
 
 ---
 
