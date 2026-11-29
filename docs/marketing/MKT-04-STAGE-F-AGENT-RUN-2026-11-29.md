@@ -10,7 +10,7 @@
 | Pembolehubah | Production | Catatan |
 |--------------|------------|---------|
 | `VITE_SITE_URL` | `https://vividworks.my` | GHA + default apex routing dalam deploy script |
-| `VITE_CONTACT_EMAIL` | Optional | GitHub secret `MARKETING_VITE_CONTACT_EMAIL`; atau `production-build.env` pada VPS |
+| `VITE_CONTACT_EMAIL` | `support@vividworks.my` | GitHub secret `MARKETING_VITE_CONTACT_EMAIL`; atau `production-build.env` pada VPS |
 | `VITE_SAAS_*` | Kosong | CTA kekal `/akan-datang` sehingga URL SaaS disahkan |
 
 **Pelaksanaan:** `Dockerfile` ARG/ENV, `vividworks-prod-deploy.sh` (`append_vite_docker_build_args`), contoh `deploy/production/production-build.env.example`.
