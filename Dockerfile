@@ -2,6 +2,11 @@ FROM node:22-bookworm-slim
 
 ARG VIVIDWORKS_GIT_SHA=unknown
 ARG VIVIDWORKS_RELEASE_TAG=
+ARG VITE_SITE_URL=https://vividworks.my
+ARG VITE_CONTACT_EMAIL=
+ARG VITE_SAAS_LOGIN_URL=
+ARG VITE_SAAS_REGISTER_URL=
+ARG VITE_SAAS_EDITOR_URL=
 LABEL org.opencontainers.image.revision="${VIVIDWORKS_GIT_SHA}"
 LABEL vividworks.release.tag="${VIVIDWORKS_RELEASE_TAG}"
 
@@ -11,6 +16,11 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
+ENV VITE_SITE_URL="${VITE_SITE_URL}" \
+    VITE_CONTACT_EMAIL="${VITE_CONTACT_EMAIL}" \
+    VITE_SAAS_LOGIN_URL="${VITE_SAAS_LOGIN_URL}" \
+    VITE_SAAS_REGISTER_URL="${VITE_SAAS_REGISTER_URL}" \
+    VITE_SAAS_EDITOR_URL="${VITE_SAAS_EDITOR_URL}"
 RUN npm run build && npm prune --omit=dev
 
 ENV NODE_ENV=production

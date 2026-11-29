@@ -7,6 +7,7 @@ export const frontNav = [
   { id: "harga", label: "Harga", href: "/#harga" },
   { id: "cara", label: "Cara Berfungsi", href: "/#cara" },
   { id: "faq", label: "FAQ", href: "/#faq" },
+  { id: "hubungi", label: "Hubungi", href: "/contact" },
 ] as const;
 
 export const industries: { title: string; text: string; icon: LucideIcon }[] = [

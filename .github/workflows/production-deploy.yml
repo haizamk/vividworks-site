@@ -108,6 +108,11 @@ jobs:
           RELEASE_TAG: ${{ steps.release.outputs.ref }}
           ROUTING_HOST: ${{ steps.routing.outputs.host }}
           GO_LIVE: ${{ steps.routing.outputs.go_live }}
+          VITE_SITE_URL: https://vividworks.my
+          VITE_CONTACT_EMAIL: ${{ secrets.MARKETING_VITE_CONTACT_EMAIL }}
+          VITE_SAAS_LOGIN_URL: ""
+          VITE_SAAS_REGISTER_URL: ""
+          VITE_SAAS_EDITOR_URL: ""
         run: |
           set -euo pipefail
           test -n "$SSH_KEY"
@@ -138,4 +143,14 @@ jobs:
             -o IdentitiesOnly=yes \
             -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
             "ubuntu@${HOST}" \
-            "VIVIDWORKS_GIT_SHA=${GIT_SHA} VIVIDWORKS_RELEASE_TAG=${RELEASE_TAG} VIVIDWORKS_PROD_ROUTING_HOST=${ROUTING_HOST} VIVIDWORKS_PROD_GO_LIVE=${GO_LIVE:-} ~/bin/vividworks-prod-deploy"
+            env \
+              VIVIDWORKS_GIT_SHA="${GIT_SHA}" \
+              VIVIDWORKS_RELEASE_TAG="${RELEASE_TAG}" \
+              VIVIDWORKS_PROD_ROUTING_HOST="${ROUTING_HOST}" \
+              VIVIDWORKS_PROD_GO_LIVE="${GO_LIVE:-}" \
+              VITE_SITE_URL="${VITE_SITE_URL}" \
+              VITE_CONTACT_EMAIL="${VITE_CONTACT_EMAIL}" \
+              VITE_SAAS_LOGIN_URL="${VITE_SAAS_LOGIN_URL}" \
+              VITE_SAAS_REGISTER_URL="${VITE_SAAS_REGISTER_URL}" \
+              VITE_SAAS_EDITOR_URL="${VITE_SAAS_EDITOR_URL}" \
+              ~/bin/vividworks-prod-deploy

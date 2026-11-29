@@ -20,6 +20,48 @@ log() {
   printf '[vividworks-prod-deploy] %s\n' "$*"
 }
 
+load_production_build_env() {
+  local env_file="${VIVIDWORKS_PROD_BUILD_ENV:-/home/ubuntu/vividworks-prod/production-build.env}"
+  if [[ -f "$env_file" ]]; then
+    set -a
+    # shellcheck disable=SC1090
+    source "$env_file"
+    set +a
+    log "Loaded production build env from ${env_file}"
+  fi
+}
+
+append_vite_docker_build_args() {
+  local -n out_ref=$1
+  local key val
+  out_ref=()
+  for key in VITE_SITE_URL VITE_CONTACT_EMAIL VITE_SAAS_LOGIN_URL VITE_SAAS_REGISTER_URL VITE_SAAS_EDITOR_URL; do
+    val="${!key:-}"
+    if [[ -n "$val" ]]; then
+      out_ref+=(--build-arg "${key}=${val}")
+    fi
+  done
+  if [[ -z "${VITE_SITE_URL:-}" ]]; then
+    case "${ROUTING_HOST}" in
+      vividworks.my | www.vividworks.my)
+        out_ref+=(--build-arg "VITE_SITE_URL=https://vividworks.my")
+        ;;
+    esac
+  fi
+}
+
+append_runtime_env_flags() {
+  local -n out_ref=$1
+  out_ref=()
+  local key val
+  for key in DATABASE_URL DATABASE_SSL ADMIN_TOKEN; do
+    val="${!key:-}"
+    if [[ -n "$val" ]]; then
+      out_ref+=(-e "${key}=${val}")
+    fi
+  done
+}
+
 normalize_routing_host() {
   local host="${ROUTING_HOST}"
   host="${host%.}"
@@ -161,12 +203,15 @@ run_container() {
     return "$run_container_volume_failure"
   fi
   sudo docker rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true
+  local runtime_env=()
+  append_runtime_env_flags runtime_env
   if ! sudo docker run -d \
     --name "$CONTAINER_NAME" \
     --restart unless-stopped \
     --network "$DOCKER_NETWORK" \
     -e NODE_ENV=production \
     -e PORT=8080 \
+    "${runtime_env[@]}" \
     -v "${DATA_VOLUME}:/app/data" \
     --label traefik.enable=true \
     --label traefik.http.middlewares.vividworks-prod-gzip.compress=true \
@@ -230,6 +275,7 @@ attempt_rollback() {
 
 main() {
   mkdir -p "$RELEASES"
+  load_production_build_env
   ensure_docker
   capture_previous_current
 
@@ -248,9 +294,12 @@ main() {
   tar -xzf - -C "$target"
 
   log "Building image ${image_tag} (git ${GIT_SHA})"
+  local vite_args=()
+  append_vite_docker_build_args vite_args
   sudo docker build \
     --build-arg "VIVIDWORKS_GIT_SHA=${GIT_SHA}" \
     --build-arg "VIVIDWORKS_RELEASE_TAG=${RELEASE_TAG}" \
+    "${vite_args[@]}" \
     -t "$image_tag" \
     -t "${IMAGE_REPO}:latest" \
     "$target"

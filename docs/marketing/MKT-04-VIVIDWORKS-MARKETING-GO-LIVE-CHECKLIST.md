@@ -104,9 +104,9 @@ Keadaan MKT-01: apex DNS → VPS; **526** via Cloudflare; origin **503** tanpa r
 
 ## F — Produk & env build (tidak menyekat teknikal minimum)
 
-- [ ] `VITE_SITE_URL`, `VITE_CONTACT_EMAIL`, SaaS URLs (`VITE_SAAS_*`) untuk production build
-- [ ] `DATABASE_URL` / `ADMIN_TOKEN` jika inquiries admin atau Postgres diperlukan
-- [ ] Navbar frontpage vs halaman dalam (MKT-03A — keputusan reka bentuk)
+- [x] `VITE_SITE_URL`, `VITE_CONTACT_EMAIL`, SaaS URLs (`VITE_SAAS_*`) untuk production build — **saluran** dalam Dockerfile + deploy + GHA; lihat [MKT-04-STAGE-F-AGENT-RUN](./MKT-04-STAGE-F-AGENT-RUN-2026-11-29.md)
+- [x] `DATABASE_URL` / `ADMIN_TOKEN` — **N/A minimum** (file volume); runtime `-e` jika ditetapkan pada host
+- [x] Navbar MKT-03A — dual navbar kekal + **Hubungi** pada frontNav
 
 ---
 

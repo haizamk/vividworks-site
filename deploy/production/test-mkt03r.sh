@@ -265,13 +265,14 @@ else
   pass_test "15 volume create failure fail-closed"
 fi
 
-echo "=== live smoke (candidate + preview) ==="
+echo "=== live smoke (candidate or apex + preview) ==="
 cand="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 https://marketing-prod-candidate.51-79-159-241.sslip.io/api/health || echo 000)"
+apex="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 https://vividworks.my/api/health || echo 000)"
 prev="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 https://preview.vividworks.my/api/health || echo 000)"
-if [[ "$cand" == "200" && "$prev" == "200" ]]; then
-  pass_test "16 live smoke candidate=$cand preview=$prev"
+if [[ "$prev" == "200" ]] && { [[ "$cand" == "200" ]] || [[ "$apex" == "200" ]]; }; then
+  pass_test "16 live smoke prod=$([[ "$apex" == "200" ]] && echo apex || echo candidate)=$([[ "$apex" == "200" ]] && echo "$apex" || echo "$cand") preview=$prev"
 else
-  fail_test "16 live smoke candidate=$cand preview=$prev"
+  fail_test "16 live smoke candidate=$cand apex=$apex preview=$prev"
 fi
 
 export MOCK_VOLUME_FAIL=1
