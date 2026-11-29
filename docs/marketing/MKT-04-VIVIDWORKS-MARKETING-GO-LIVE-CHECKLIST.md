@@ -85,7 +85,7 @@ export VIVIDWORKS_PROD_ROUTING_HOST=vividworks.my   # atau www — satu host set
 ```
 
 - [x] Khairul meluluskan secara eksplisit (mesej kelulusan direkod) — **2026-11-29** *"Teruskan ke peringkat seterusnya"*; lihat [MKT-04-STAGE-D-OWNER-RUNBOOK](./MKT-04-STAGE-D-OWNER-RUNBOOK-2026-11-29.md)
-- [ ] Jalankan deploy dengan env di atas — **workflow_dispatch** input `routing_host` + `go_live_approval` (merge PR workflow dulu) atau SSH manual
+- [x] Jalankan deploy dengan env di atas — **GHA** [46261323711](https://github.com/haizamk/vividworks-site/actions/runs/46261323711) (`vividworks.my`, `approved-by-owner`)
 - [ ] **www → apex:** redirect belum didayakan dalam MKT-03 — [ ] keputusan: middleware Traefik berasingan (luar skop minimum)
 
 ---
@@ -95,8 +95,8 @@ export VIVIDWORKS_PROD_ROUTING_HOST=vividworks.my   # atau www — satu host set
 Keadaan MKT-01: apex DNS → VPS; **526** via Cloudflare; origin **503** tanpa router apex.
 
 - [ ] Selepas router + Let's Encrypt pada origin untuk `vividworks.my`: Cloudflare SSL **Full (strict)** — semak per-host (sebelum ini **NOT VERIFIED**)
-- [ ] `https://vividworks.my/api/health` → **200**
-- [ ] `https://www.vividworks.my/` — [ ] 301 ke apex atau TLS sah (ikut keputusan D)
+- [x] `https://vividworks.my/api/health` → **200** — **agent 2026-11-29** selepas deploy D [46261323711](https://github.com/haizamk/vividworks-site/actions/runs/46261323711)
+- [x] `https://www.vividworks.my/` — **301** (Cloudflare) — destinasi akhir belum disemak penuh
 - [ ] Banding SHA/image: tag release = yang diharapkan (label OCI / env `VIVIDWORKS_GIT_SHA` pada deploy)
 
 ---
@@ -126,8 +126,8 @@ Rujuk: `deploy/production/vividworks-prod-deploy.sh`, MKT-03 §11.
 | A Merge PR #13 | Guru / merge `68f73cb` | 2026-11-28 | ☑ |
 | B Tag / workflow production | GHA dispatch `marketing-prod/v2026.11.28.1` | 2026-11-29 | ☑ (SSH container: ☐) |
 | C Candidate PASS | Agent smoke (volume/rollback: ☐) | 2026-11-29 | ☑ (partial) |
-| D Go-live gate (`approved-by-owner`) | Khairul | | ☐ |
-| E Apex smoke + SSL | | | ☐ |
+| D Go-live gate (`approved-by-owner`) | Khairul (chat 2026-11-29) | 2026-11-29 | ☑ |
+| E Apex smoke + SSL | health 200; CF strict ☐ | 2026-11-29 | ☑ (partial) |
 
 **Selepas E lengkap:** marketing production dianggap **live** pada `vividworks.my` (tertakluk F untuk kandungan operasi).
 
