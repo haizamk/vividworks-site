@@ -50,6 +50,30 @@ jobs:
           echo "ref=$REF" >> "$GITHUB_OUTPUT"
           echo "Validated release ref: $REF"
 
+      - name: Resolve and validate routing host
+        id: routing
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_ROUTING: ${{ inputs.routing_host }}
+          INPUT_GO_LIVE: ${{ inputs.go_live_approval }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            HOST="marketing-prod-candidate.51-79-159-241.sslip.io"
+            GO_LIVE=""
+          else
+            HOST="${INPUT_ROUTING:-marketing-prod-candidate.51-79-159-241.sslip.io}"
+            GO_LIVE="${INPUT_GO_LIVE:-}"
+          fi
+          # shellcheck source=deploy/production/validate-routing-host.sh
+          source deploy/production/validate-routing-host.sh
+          validate_marketing_prod_routing "$HOST" "$GO_LIVE"
+          echo "host=$HOST" >> "$GITHUB_OUTPUT"
+          if [[ "$GO_LIVE" == "approved-by-owner" ]]; then
+            echo "go_live=$GO_LIVE" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Routing host: $HOST"
+
       - name: Checkout release tag
         if: github.event_name == 'workflow_dispatch'
         uses: actions/checkout@v4
@@ -75,30 +99,6 @@ jobs:
           fi
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "Source SHA for deployment: $SHA"
-
-      - name: Resolve and validate routing host
-        id: routing
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          INPUT_ROUTING: ${{ inputs.routing_host }}
-          INPUT_GO_LIVE: ${{ inputs.go_live_approval }}
-        run: |
-          set -euo pipefail
-          if [[ "$EVENT_NAME" == "push" ]]; then
-            HOST="marketing-prod-candidate.51-79-159-241.sslip.io"
-            GO_LIVE=""
-          else
-            HOST="${INPUT_ROUTING:-marketing-prod-candidate.51-79-159-241.sslip.io}"
-            GO_LIVE="${INPUT_GO_LIVE:-}"
-          fi
-          # shellcheck source=deploy/production/validate-routing-host.sh
-          source deploy/production/validate-routing-host.sh
-          validate_marketing_prod_routing "$HOST" "$GO_LIVE"
-          echo "host=$HOST" >> "$GITHUB_OUTPUT"
-          if [[ "$GO_LIVE" == "approved-by-owner" ]]; then
-            echo "go_live=$GO_LIVE" >> "$GITHUB_OUTPUT"
-          fi
-          echo "Routing host: $HOST"
 
       - name: Deploy to production host
         env:
