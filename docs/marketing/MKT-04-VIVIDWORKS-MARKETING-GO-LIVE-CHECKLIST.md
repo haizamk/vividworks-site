@@ -84,8 +84,8 @@ export VIVIDWORKS_PROD_GO_LIVE=approved-by-owner
 export VIVIDWORKS_PROD_ROUTING_HOST=vividworks.my   # atau www — satu host setiap deploy semasa MKT-03
 ```
 
-- [ ] Khairul meluluskan secara eksplisit (mesej kelulusan direkod)
-- [ ] Jalankan deploy dengan env di atas (manual SSH atau perluasan workflow — **belum** default dalam GHA; keputusan ops)
+- [x] Khairul meluluskan secara eksplisit (mesej kelulusan direkod) — **2026-11-29** *"Teruskan ke peringkat seterusnya"*; lihat [MKT-04-STAGE-D-OWNER-RUNBOOK](./MKT-04-STAGE-D-OWNER-RUNBOOK-2026-11-29.md)
+- [ ] Jalankan deploy dengan env di atas — **workflow_dispatch** input `routing_host` + `go_live_approval` (merge PR workflow dulu) atau SSH manual
 - [ ] **www → apex:** redirect belum didayakan dalam MKT-03 — [ ] keputusan: middleware Traefik berasingan (luar skop minimum)
 
 ---

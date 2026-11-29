@@ -5,6 +5,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 # shellcheck source=deploy/production/validate-release-ref.sh
 source "$ROOT/deploy/production/validate-release-ref.sh"
+# shellcheck source=deploy/production/validate-routing-host.sh
+source "$ROOT/deploy/production/validate-routing-host.sh"
 
 pass=0
 fail=0
@@ -393,6 +395,28 @@ else
   pass_test "28 container health rejects non-OK HTTP response"
 fi
 unset MOCK_HTTP_NOT_OK
+
+echo "=== workflow routing host validation ==="
+if validate_marketing_prod_routing "marketing-prod-candidate.51-79-159-241.sslip.io" "" >/dev/null; then
+  pass_test "29 candidate routing allowed without approval"
+else
+  fail_test "29 candidate routing"
+fi
+if validate_marketing_prod_routing "vividworks.my" "" >/dev/null 2>&1; then
+  fail_test "30 vividworks.my without approval should reject"
+else
+  pass_test "30 vividworks.my without approval rejected"
+fi
+if validate_marketing_prod_routing "vividworks.my" "approved-by-owner" >/dev/null; then
+  pass_test "31 vividworks.my with owner approval accepted"
+else
+  fail_test "31 vividworks.my with approval"
+fi
+if validate_marketing_prod_routing "evil.example.com" "approved-by-owner" >/dev/null 2>&1; then
+  fail_test "32 unknown host should reject"
+else
+  pass_test "32 unknown routing host rejected"
+fi
 
 echo "=== summary pass=$pass fail=$fail ==="
 [[ "$fail" -eq 0 ]]

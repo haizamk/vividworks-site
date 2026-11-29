@@ -7,6 +7,16 @@ on:
         description: Marketing production release tag (marketing-prod/vYYYY.MM.DD.N only)
         required: true
         type: string
+      routing_host:
+        description: Traefik Host() for deploy (candidate default; vividworks.my only with go_live_approval)
+        required: false
+        default: marketing-prod-candidate.51-79-159-241.sslip.io
+        type: string
+      go_live_approval:
+        description: Must be approved-by-owner when routing_host is vividworks.my or www.vividworks.my
+        required: false
+        default: ""
+        type: string
   push:
     tags:
       - "marketing-prod/v*"
@@ -66,13 +76,38 @@ jobs:
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "Source SHA for deployment: $SHA"
 
-      - name: Deploy to production candidate host
+      - name: Resolve and validate routing host
+        id: routing
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_ROUTING: ${{ inputs.routing_host }}
+          INPUT_GO_LIVE: ${{ inputs.go_live_approval }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            HOST="marketing-prod-candidate.51-79-159-241.sslip.io"
+            GO_LIVE=""
+          else
+            HOST="${INPUT_ROUTING:-marketing-prod-candidate.51-79-159-241.sslip.io}"
+            GO_LIVE="${INPUT_GO_LIVE:-}"
+          fi
+          # shellcheck source=deploy/production/validate-routing-host.sh
+          source deploy/production/validate-routing-host.sh
+          validate_marketing_prod_routing "$HOST" "$GO_LIVE"
+          echo "host=$HOST" >> "$GITHUB_OUTPUT"
+          if [[ "$GO_LIVE" == "approved-by-owner" ]]; then
+            echo "go_live=$GO_LIVE" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Routing host: $HOST"
+
+      - name: Deploy to production host
         env:
           SSH_KEY: ${{ secrets.VIVIDPREVIEW_SSH_KEY }}
           HOST: 51.79.159.241
           GIT_SHA: ${{ steps.source.outputs.sha }}
           RELEASE_TAG: ${{ steps.release.outputs.ref }}
-          ROUTING_HOST: marketing-prod-candidate.51-79-159-241.sslip.io
+          ROUTING_HOST: ${{ steps.routing.outputs.host }}
+          GO_LIVE: ${{ steps.routing.outputs.go_live }}
         run: |
           set -euo pipefail
           test -n "$SSH_KEY"
@@ -103,4 +138,4 @@ jobs:
             -o IdentitiesOnly=yes \
             -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
             "ubuntu@${HOST}" \
-            "VIVIDWORKS_GIT_SHA=${GIT_SHA} VIVIDWORKS_RELEASE_TAG=${RELEASE_TAG} VIVIDWORKS_PROD_ROUTING_HOST=${ROUTING_HOST} ~/bin/vividworks-prod-deploy"
+            "VIVIDWORKS_GIT_SHA=${GIT_SHA} VIVIDWORKS_RELEASE_TAG=${RELEASE_TAG} VIVIDWORKS_PROD_ROUTING_HOST=${ROUTING_HOST} VIVIDWORKS_PROD_GO_LIVE=${GO_LIVE:-} ~/bin/vividworks-prod-deploy"
