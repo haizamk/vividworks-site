@@ -129,6 +129,7 @@ Rujuk: `deploy/production/vividworks-prod-deploy.sh`, MKT-03 §11.
 | C Candidate PASS | Agent smoke (volume/rollback: ☐) | 2026-11-29 | ☑ (partial) |
 | D Go-live gate (`approved-by-owner`) | Khairul (chat 2026-11-29) | 2026-11-29 | ☑ |
 | E Apex smoke + SSL | Agent Tahap E; CF strict UI ☐ | 2026-11-29 | ☑ (partial) |
+| F Env build + navbar | Tag `marketing-prod/v2026.11.29.1` | 2026-11-29 | ☑ |
 
 **Selepas E lengkap:** marketing production dianggap **live** pada `vividworks.my` (tertakluk F untuk kandungan operasi).
 

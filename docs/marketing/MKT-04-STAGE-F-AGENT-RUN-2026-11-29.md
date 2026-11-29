@@ -41,6 +41,9 @@ Bukan penyatuan penuh label/href antara `frontNav` dan `navigation`.
 
 ## 4. Release Tahap F
 
-Selepas merge/push `main`, tag baharu contoh `marketing-prod/v2026.11.29.1` + `workflow_dispatch` apex (sama seperti Tahap D).
+| Item | Nilai |
+|------|--------|
+| Tag | `marketing-prod/v2026.11.29.1` → SHA `5f8fa7b` |
+| Deploy GHA | [46266841058](https://github.com/haizamk/vividworks-site/actions/runs/46266841058) **success** |
 
 **Secret disyorkan (GitHub / VPS):** `MARKETING_VITE_CONTACT_EMAIL` apabila e-mel rasmi disahkan.
