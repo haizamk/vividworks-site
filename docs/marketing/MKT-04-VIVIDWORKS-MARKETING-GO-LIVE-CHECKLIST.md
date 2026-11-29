@@ -56,10 +56,10 @@ Preview `preview.vividworks.my` boleh kekal hidup; **jangan** ubah tanpa kelulus
 
 ## B — Release production (pasca-merge)
 
-- [ ] Pada commit `main` yang diluluskan, cipta tag: `marketing-prod/vYYYY.MM.DD.N` (contoh `marketing-prod/v2026.11.28.1`)
-- [ ] Push tag ke **Origin** (sumber kebenaran workflow) atau jalankan **workflow_dispatch** dengan input tag yang sama
-- [ ] Workflow: checkout tag → tarball → `~/bin/vividworks-prod-deploy` pada host (default host Traefik: **candidate** `marketing-prod-candidate.51-79-159-241.sslip.io`)
-- [ ] Semak log Actions / SSH: container `vividworks-prod-site` **running**, release dir di `/home/ubuntu/vividworks-prod/releases/`
+- [x] Pada commit `main` yang diluluskan, cipta tag: `marketing-prod/vYYYY.MM.DD.N` (contoh `marketing-prod/v2026.11.28.1`) — **agent/GitHub:** tag `marketing-prod/v2026.11.28.1` wujud pada mirror
+- [x] Push tag ke **Origin** (sumber kebenaran workflow) atau jalankan **workflow_dispatch** dengan input tag yang sama — **GHA** [46260473653](https://github.com/haizamk/vividworks-site/actions/runs/46260473653) success (workflow_dispatch)
+- [x] Workflow: checkout tag → tarball → `~/bin/vividworks-prod-deploy` pada host (default host Traefik: **candidate** `marketing-prod-candidate.51-79-159-241.sslip.io`) — health candidate **200** selepas run
+- [ ] Semak log Actions / SSH: container `vividworks-prod-site` **running**, release dir di `/home/ubuntu/vividworks-prod/releases/` — **NOT VERIFIED** (tiada SSH agent)
 
 ---
 
@@ -67,11 +67,11 @@ Preview `preview.vividworks.my` boleh kekal hidup; **jangan** ubah tanpa kelulus
 
 Jalankan pada URL candidate — **bukan** `vividworks.my`.
 
-- [ ] `GET https://<candidate>/api/health` → **200**, `ok: true`, `r.ok` + `j.ok` (skrip deploy)
-- [ ] `/`, `/pricing`, `/contact` → **200**; `POST /api/contact` → **201** (data ujian)
-- [ ] Volume `vividworks-prod-inquiries-data` — inquiry kekal selepas restart
+- [x] `GET https://<candidate>/api/health` → **200**, `ok: true`, `r.ok` + `j.ok` (skrip deploy) — **agent 2026-11-29**, lihat [MKT-04-STAGE-C-AGENT-RUN](./MKT-04-STAGE-C-AGENT-RUN-2026-11-29.md)
+- [x] `/`, `/pricing`, `/contact` → **200**; `POST /api/contact` → **201** (data ujian) — **agent 2026-11-29**
+- [ ] Volume `vividworks-prod-inquiries-data` — inquiry kekal selepas restart — **NOT VERIFIED** (SSH)
 - [ ] **Pilihan disyorkan:** deploy tag kedua, sahkan rollback automatik jika health gagal (MKT-03 §10 #10 masih PARTIAL)
-- [ ] `preview.vividworks.my` dan `api-staging.vividworks.my` masih **200** (tiada regression)
+- [x] `preview.vividworks.my` dan `api-staging.vividworks.my` masih **200** (tiada regression) — **agent 2026-11-29**
 
 ---
 
@@ -123,9 +123,9 @@ Rujuk: `deploy/production/vividworks-prod-deploy.sh`, MKT-03 §11.
 
 | Langkah | Nama | Tarikh (MYT) | OK |
 |---------|------|--------------|-----|
-| A Merge PR #13 | | | ☐ |
-| B Tag / workflow production | | | ☐ |
-| C Candidate PASS | | | ☐ |
+| A Merge PR #13 | Guru / merge `68f73cb` | 2026-11-28 | ☑ |
+| B Tag / workflow production | GHA dispatch `marketing-prod/v2026.11.28.1` | 2026-11-29 | ☑ (SSH container: ☐) |
+| C Candidate PASS | Agent smoke (volume/rollback: ☐) | 2026-11-29 | ☑ (partial) |
 | D Go-live gate (`approved-by-owner`) | Khairul | | ☐ |
 | E Apex smoke + SSL | | | ☐ |
 
