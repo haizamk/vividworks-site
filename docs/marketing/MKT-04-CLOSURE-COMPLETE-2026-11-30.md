@@ -39,9 +39,9 @@
 
 Item ini **tidak** menyekat penutupan; trek baharu (contoh MKT-05 atau tiket ops):
 
-1. **Restart persistence test** — volume inquiries selepas `docker restart vividworks-prod-site` (owner window).
-2. **Deploy tag kedua + ujian rollback** automatik (MKT-03 §10).
-3. **Candidate host** — deploy semula ke sslip.io jika QA parallel diperlukan.
+1. **Restart persistence test** — ✅ [MKT-05-OPS-RUN](./MKT-05-OPS-RUN-2026-11-30.md) (2026-11-30).
+2. **Deploy tag kedua + ujian rollback** — ✅ dual-tag + pulihan apex (GHA); rollback-on-fail kekal harness sahaja.
+3. **Candidate + apex (build sama)** — ✅ MKT-06 + `marketing-prod/v2026.11.30.1`.
 4. **CF hardening** — `always_use_https`, `min_tls_version` (pilihan).
 5. **`VITE_SAAS_*`** — apabila URL platform siap.
 6. **E-mel inquiry automatik** (Resend / foundation) — trek produk berasingan.

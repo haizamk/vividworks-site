@@ -11,6 +11,7 @@ DOCKER_NETWORK="${VIVIDWORKS_PROD_NETWORK:-coolify}"
 IMAGE_REPO="${VIVIDWORKS_PROD_IMAGE:-vividworks-prod}"
 DATA_VOLUME="${VIVIDWORKS_PROD_DATA_VOLUME:-vividworks-prod-inquiries-data}"
 ROUTING_HOST="${VIVIDWORKS_PROD_ROUTING_HOST:-marketing-prod-candidate.51-79-159-241.sslip.io}"
+MARKETING_PROD_CANDIDATE_HOST="marketing-prod-candidate.51-79-159-241.sslip.io"
 GIT_SHA="${VIVIDWORKS_GIT_SHA:-unknown}"
 RELEASE_TAG="${VIVIDWORKS_RELEASE_TAG:-}"
 previous_image=""
@@ -68,6 +69,22 @@ normalize_routing_host() {
   host="$(printf '%s' "$host" | tr '[:upper:]' '[:lower:]')"
   ROUTING_HOST="$host"
   export ROUTING_HOST
+}
+
+# Apex go-live: one container serves production + candidate URL on the same image (MKT-06).
+traefik_router_rule() {
+  normalize_routing_host
+  case "${ROUTING_HOST}" in
+    vividworks.my)
+      printf 'Host(`vividworks.my`) || Host(`%s`)' "$MARKETING_PROD_CANDIDATE_HOST"
+      ;;
+    www.vividworks.my)
+      printf 'Host(`www.vividworks.my`) || Host(`%s`)' "$MARKETING_PROD_CANDIDATE_HOST"
+      ;;
+    *)
+      printf 'Host(`%s`)' "$ROUTING_HOST"
+      ;;
+  esac
 }
 
 refuse_public_hosts() {
@@ -198,6 +215,9 @@ ensure_data_volume() {
 run_container() {
   local image="$1"
   refuse_public_hosts
+  local traefik_rule
+  traefik_rule="$(traefik_router_rule)"
+  log "Traefik Host rule: ${traefik_rule}"
   if ! ensure_data_volume; then
     log "Aborting before removing existing container (data volume unavailable)"
     return "$run_container_volume_failure"
@@ -218,12 +238,12 @@ run_container() {
     --label traefik.http.middlewares.vividworks-prod-redirect-to-https.redirectscheme.scheme=https \
     --label traefik.http.routers.vividworks-prod-http.entrypoints=http \
     --label traefik.http.routers.vividworks-prod-http.middlewares=vividworks-prod-redirect-to-https \
-    --label "traefik.http.routers.vividworks-prod-http.rule=Host(\`${ROUTING_HOST}\`)" \
+    --label "traefik.http.routers.vividworks-prod-http.rule=${traefik_rule}" \
     --label traefik.http.routers.vividworks-prod-http.service=vividworks-prod-svc \
     --label traefik.http.routers.vividworks-prod-http.priority=95 \
     --label traefik.http.routers.vividworks-prod-https.entrypoints=https \
     --label traefik.http.routers.vividworks-prod-https.middlewares=vividworks-prod-gzip \
-    --label "traefik.http.routers.vividworks-prod-https.rule=Host(\`${ROUTING_HOST}\`)" \
+    --label "traefik.http.routers.vividworks-prod-https.rule=${traefik_rule}" \
     --label traefik.http.routers.vividworks-prod-https.service=vividworks-prod-svc \
     --label traefik.http.routers.vividworks-prod-https.tls=true \
     --label traefik.http.routers.vividworks-prod-https.tls.certresolver=letsencrypt \
