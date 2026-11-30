@@ -3,6 +3,7 @@
 **Untuk:** Khairul → salin/forward ke ChatGPT untuk konteks bersambung  
 **Repo:** `khairul-haizam/vividworks-site` (Origin) · mirror GitHub `haizamk/vividworks-site`  
 **Tarikh audit:** 29 November 2026 (UTC)  
+**Status MKT-04:** **COMPLETE** — 30 November 2026 ([penutupan](./MKT-04-CLOSURE-COMPLETE-2026-11-30.md))  
 **Skop:** Laman marketing **`vividworks.my`** pada VPS `51.79.159.241` — **bukan** Laravel API `api.vividworks.my`
 
 ---
@@ -31,8 +32,9 @@ Aliran MKT-04 **A–F** dilaksanakan melalui agent + GHA (SSH) dalam sesi 28–2
 | **B** | Tag + workflow production | ☑ | `marketing-prod/v2026.11.28.1`, GHA berjaya |
 | **C** | Smoke **candidate** | ☑ (agent) | [MKT-04-STAGE-C-AGENT-RUN-2026-11-29.md](./MKT-04-STAGE-C-AGENT-RUN-2026-11-29.md) — volume/SSH ☐ |
 | **D** | Go-live apex (`approved-by-owner`) | ☑ | GHA [46261323711](https://github.com/haizamk/vividworks-site/actions/runs/46261323711) |
-| **E** | DNS/TLS/smoke awam | ☑ partial | [MKT-04-STAGE-E-AGENT-RUN-2026-11-29.md](./MKT-04-STAGE-E-AGENT-RUN-2026-11-29.md); CF **Full strict** UI ☐ |
+| **E** | DNS/TLS/smoke awam | ☑ | Tahap E + **MKT-04E** CF Full (strict) verified |
 | **F** | VITE build, navbar, env | ☑ | [MKT-04-STAGE-F-AGENT-RUN-2026-11-29.md](./MKT-04-STAGE-F-AGENT-RUN-2026-11-29.md) |
+| **Ops** | SSH read-only | ☑ | **MKT-04C** — container, labels, volume mount |
 
 Checklist induk: [MKT-04-VIVIDWORKS-MARKETING-GO-LIVE-CHECKLIST.md](./MKT-04-VIVIDWORKS-MARKETING-GO-LIVE-CHECKLIST.md)
 
@@ -89,16 +91,11 @@ Checklist induk: [MKT-04-VIVIDWORKS-MARKETING-GO-LIVE-CHECKLIST.md](./MKT-04-VIV
 
 ---
 
-## 6. Belum / ops
+## 6. Ops backlog (selepas MKT-04 COMPLETE)
 
-| Item | Catatan |
-|------|---------|
-| Cloudflare SSL mode **Full (strict)** | Sahkan manual di dashboard (gejala 526 hilang) |
-| SSH: `docker ps`, label image SHA | Ops |
-| Volume restart + rollback 2-tag | Checklist C partial |
-| PR Origin #14 | Rekod docs; kandungan banyak sudah pada `main` |
-| www redirect di Traefik | Masih Cloudflare 301; middleware apex belum |
-| Laravel API / SaaS URL sebenar | Skop lain (foundation / stitch) |
+Lihat [MKT-04-CLOSURE-COMPLETE-2026-11-30.md](./MKT-04-CLOSURE-COMPLETE-2026-11-30.md) — restart persistence test, rollback 2-tag, candidate host, SaaS URLs, inquiry e-mel automatik, Laravel API.
+
+**Trek seterusnya:** foundation / API / produk — bukan marketing go-live minimum.
 
 ---
 
@@ -125,15 +122,22 @@ curl -sfS -o /dev/null -w '%{http_code}\n' https://preview.vividworks.my/api/hea
 ## 9. Mesej siap salin untuk ChatGPT
 
 ```
-Konteks: vividworks.my marketing site sudah LIVE (Nov 2026). Production tag marketing-prod/v2026.11.29.1, deploy via GitHub Actions ke VPS 51.79.159.241, Traefik Host vividworks.my. Preview masih preview.vividworks.my. Laravel api.vividworks.my bukan skop laman ini.
+MKT-04 COMPLETE (30 Nov 2026). Marketing live: https://vividworks.my — tag marketing-prod/v2026.11.29.1, SHA 5f8fa7b, contact support@vividworks.my, container vividworks-prod-site @ 51.79.159.241. CF Full (strict) verified. Ops backlog: restart volume test, SaaS VITE_*, inquiry email notify — bukan blocking.
 
-Selesai: MKT-04 A–F, VITE_SITE_URL, contact support@vividworks.my, inquiry file volume, go-live gate approved-by-owner.
+Repo: khairul-haizam/vividworks-site (Origin); Actions: haizamk/vividworks-site. Bukan skop: api.vividworks.my (Laravel).
 
-Belum: sahkan Cloudflare Full strict, SaaS URLs, penyatuan navbar penuh, Postgres/admin inquiries, candidate parallel jika perlu.
-
-Repo: khairul-haizam/vividworks-site (Origin), Actions on haizamk/vividworks-site.
+Dokumen: docs/marketing/MKT-04-CLOSURE-COMPLETE-2026-11-30.md
 ```
 
 ---
 
-*Dijana oleh Cursor Cloud Agent — kemas kini tarikh/tag jika ada release baharu.*
+## 10. Penutupan
+
+| Medan | Nilai |
+|-------|--------|
+| Status | **COMPLETE** |
+| Tarikh | 2026-11-30 |
+| Kelulusan | Khairul — tutup MKT-04 (docs sahaja, tiada deploy) |
+| Checklist | [MKT-04-VIVIDWORKS-MARKETING-GO-LIVE-CHECKLIST.md](./MKT-04-VIVIDWORKS-MARKETING-GO-LIVE-CHECKLIST.md) |
+
+*Dijana oleh Cursor Cloud Agent — kemas kini tag/SHA pada release production seterusnya.*

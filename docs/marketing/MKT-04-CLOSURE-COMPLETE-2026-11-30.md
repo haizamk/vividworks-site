@@ -1,0 +1,55 @@
+# MKT-04 — Penutupan (COMPLETE)
+
+**Status:** **COMPLETE** — marketing production minimum go-live  
+**Tarikh tutup:** 30 November 2026  
+**Diluluskan tutup:** Khairul (arahan agent: tutup MKT-04, kemas kini docs sahaja — tiada deploy)
+
+---
+
+## Production canonical
+
+| Medan | Nilai |
+|-------|--------|
+| URL | `https://vividworks.my` |
+| Release tag | `marketing-prod/v2026.11.29.1` |
+| Git SHA (label VPS) | `5f8fa7b90f0db3684f040297d9e67e88be890891` |
+| Image (VPS) | `vividworks-prod:20261129T132447Z` |
+| Contact (VITE) | `support@vividworks.my` |
+| Container | `vividworks-prod-site` @ `51.79.159.241` |
+| Inquiries | File storage, volume `vividworks-prod-inquiries-data` → `/app/data` |
+
+---
+
+## Tahap A–F — ringkasan tutup
+
+| Tahap | Result |
+|-------|--------|
+| A | Merge PR #13 / MKT-03R ke `main` |
+| B | Tag + GHA production |
+| C | Candidate smoke (agent); mount verified SSH — restart test **deferred** |
+| D | Apex `vividworks.my` + `approved-by-owner` |
+| E | TLS/smoke + **Cloudflare Full (strict)** verified (MKT-04E read-only audit, 2026-11-29) |
+| F | VITE pipeline + `support@` secret |
+
+**Nota:** Laporan audit berasingan (fail artifak, tidak semua dalam repo): MKT-04E Cloudflare SSL, MKT-04C SSH ops — disertakan dalam [GURU-AUDIT-HANDOFF](./MKT-04-GURU-AUDIT-HANDOFF-2026-11-29.md).
+
+---
+
+## Ops backlog (bukan sebahagian MKT-04)
+
+Item ini **tidak** menyekat penutupan; trek baharu (contoh MKT-05 atau tiket ops):
+
+1. **Restart persistence test** — volume inquiries selepas `docker restart vividworks-prod-site` (owner window).
+2. **Deploy tag kedua + ujian rollback** automatik (MKT-03 §10).
+3. **Candidate host** — deploy semula ke sslip.io jika QA parallel diperlukan.
+4. **CF hardening** — `always_use_https`, `min_tls_version` (pilihan).
+5. **`VITE_SAAS_*`** — apabila URL platform siap.
+6. **E-mel inquiry automatik** (Resend / foundation) — trek produk berasingan.
+
+---
+
+## Rujukan dokumen
+
+- Checklist induk (ditandakan COMPLETE): [MKT-04-VIVIDWORKS-MARKETING-GO-LIVE-CHECKLIST.md](./MKT-04-VIVIDWORKS-MARKETING-GO-LIVE-CHECKLIST.md)
+- Handoff ChatGPT: [MKT-04-GURU-AUDIT-HANDOFF-2026-11-29.md](./MKT-04-GURU-AUDIT-HANDOFF-2026-11-29.md)
+- Run logs: STAGE-C / D / E / F agent runs (2026-11-29)

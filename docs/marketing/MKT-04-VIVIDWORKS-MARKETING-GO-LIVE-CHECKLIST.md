@@ -3,7 +3,8 @@
 **Untuk:** Guru / Khairul (kelulusan berperingkat)  
 **Skop:** Laman marketing `khairul-haizam/vividworks-site` pada VPS Coolify (`51.79.159.241`) — **bukan** Laravel API (`api.vividworks.my`)  
 **Rujukan:** MKT-01, MKT-03, PR Origin **#13**, `deploy/production/README.md`  
-**Status awam apex/www:** **TIDAK aktif** sehingga langkah 5 diluluskan dan dijalankan
+**Status:** **COMPLETE** (30 November 2026) — marketing **live** pada `https://vividworks.my`  
+**Release semasa:** `marketing-prod/v2026.11.29.1` · SHA `5f8fa7b` · penutupan: [MKT-04-CLOSURE-COMPLETE](./MKT-04-CLOSURE-COMPLETE-2026-11-30.md)
 
 ---
 
@@ -45,10 +46,10 @@ Preview `preview.vividworks.my` boleh kekal hidup; **jangan** ubah tanpa kelulus
 
 ## A — Pra-merge (kod)
 
-- [ ] Semak & merge [PR #13](https://cursor.com/codebase/khairul-haizam/vividworks-site/pull/13) → `main` (tanpa merge automatik agent)
-- [ ] Harness lokal: `bash deploy/production/test-mkt03r.sh` → **PASS** (28/28 selepas MKT-03R) — **agent: OK** 2026-11-28, lihat [MKT-04-PR13-MERGE-READINESS](./MKT-04-PR13-MERGE-READINESS.md)
-- [ ] `npm test` / `npm run build` pada commit release — **PASS** — **agent: OK** 2026-11-28
-- [ ] Pastikan workflow `.github/workflows/production-deploy.yml` ada pada `main` dan secret deploy (`VIVIDPREVIEW_SSH_KEY` atau setara) masih sah — **NOT VERIFIED** semasa merge; semak sebelum tag
+- [x] Semak & merge [PR #13](https://cursor.com/codebase/khairul-haizam/vividworks-site/pull/13) → `main` — **COMPLETE** (`68f73cb` / rangkaian MKT-03R)
+- [x] Harness lokal: `bash deploy/production/test-mkt03r.sh` → **PASS** (32/32) — lihat [MKT-04-PR13-MERGE-READINESS](./MKT-04-PR13-MERGE-READINESS.md)
+- [x] `npm test` / `npm run build` — **PASS**
+- [x] Workflow production + secret deploy — **VERIFIED** GHA + SSH ops (MKT-04C, 2026-11-29)
 
 **Dilarang tanpa kelulusan:** push tag production, set `VIVIDWORKS_PROD_GO_LIVE`, tukar DNS, mirror paksa ke GitHub `haizamk/*`.
 
@@ -59,7 +60,7 @@ Preview `preview.vividworks.my` boleh kekal hidup; **jangan** ubah tanpa kelulus
 - [x] Pada commit `main` yang diluluskan, cipta tag: `marketing-prod/vYYYY.MM.DD.N` (contoh `marketing-prod/v2026.11.28.1`) — **agent/GitHub:** tag `marketing-prod/v2026.11.28.1` wujud pada mirror
 - [x] Push tag ke **Origin** (sumber kebenaran workflow) atau jalankan **workflow_dispatch** dengan input tag yang sama — **GHA** [46260473653](https://github.com/haizamk/vividworks-site/actions/runs/46260473653) success (workflow_dispatch)
 - [x] Workflow: checkout tag → tarball → `~/bin/vividworks-prod-deploy` pada host (default host Traefik: **candidate** `marketing-prod-candidate.51-79-159-241.sslip.io`) — health candidate **200** selepas run
-- [ ] Semak log Actions / SSH: container `vividworks-prod-site` **running**, release dir di `/home/ubuntu/vividworks-prod/releases/` — **NOT VERIFIED** (tiada SSH agent)
+- [x] SSH: container `vividworks-prod-site` **running** — **MKT-04C** 2026-11-29; image `vividworks-prod:20261129T132447Z`
 
 ---
 
@@ -69,8 +70,8 @@ Jalankan pada URL candidate — **bukan** `vividworks.my`.
 
 - [x] `GET https://<candidate>/api/health` → **200**, `ok: true`, `r.ok` + `j.ok` (skrip deploy) — **agent 2026-11-29**, lihat [MKT-04-STAGE-C-AGENT-RUN](./MKT-04-STAGE-C-AGENT-RUN-2026-11-29.md)
 - [x] `/`, `/pricing`, `/contact` → **200**; `POST /api/contact` → **201** (data ujian) — **agent 2026-11-29**
-- [ ] Volume `vividworks-prod-inquiries-data` — inquiry kekal selepas restart — **NOT VERIFIED** (SSH)
-- [ ] **Pilihan disyorkan:** deploy tag kedua, sahkan rollback automatik jika health gagal (MKT-03 §10 #10 masih PARTIAL)
+- [x] Volume mount `vividworks-prod-inquiries-data` → `/app/data` — **VERIFIED** SSH (MKT-04C); **restart test** → [ops backlog](./MKT-04-CLOSURE-COMPLETE-2026-11-30.md)
+- [ ] Rollback dua tag — **deferred** ops backlog (tidak menyekat MKT-04 COMPLETE)
 - [x] `preview.vividworks.my` dan `api-staging.vividworks.my` masih **200** (tiada regression) — **agent 2026-11-29**
 
 ---
@@ -86,7 +87,7 @@ export VIVIDWORKS_PROD_ROUTING_HOST=vividworks.my   # atau www — satu host set
 
 - [x] Khairul meluluskan secara eksplisit (mesej kelulusan direkod) — **2026-11-29** *"Teruskan ke peringkat seterusnya"*; lihat [MKT-04-STAGE-D-OWNER-RUNBOOK](./MKT-04-STAGE-D-OWNER-RUNBOOK-2026-11-29.md)
 - [x] Jalankan deploy dengan env di atas — **GHA** [46261323711](https://github.com/haizamk/vividworks-site/actions/runs/46261323711) (`vividworks.my`, `approved-by-owner`)
-- [ ] **www → apex:** redirect belum didayakan dalam MKT-03 — [ ] keputusan: middleware Traefik berasingan (luar skop minimum)
+- [x] **www → apex:** **301** Cloudflare ke apex — diterima untuk minimum go-live
 
 ---
 
@@ -95,10 +96,10 @@ export VIVIDWORKS_PROD_ROUTING_HOST=vividworks.my   # atau www — satu host set
 Keadaan MKT-01: apex DNS → VPS; **526** via Cloudflare; origin **503** tanpa router apex.
 
 - [x] Let's Encrypt pada origin untuk `vividworks.my` — **agent 2026-11-29** (`--resolve` → LE YR1, health **200**); lihat [MKT-04-STAGE-E-AGENT-RUN](./MKT-04-STAGE-E-AGENT-RUN-2026-11-29.md)
-- [ ] Cloudflare SSL **Full (strict)** — **NOT VERIFIED** dari dashboard (tiada 526; edge+origin TLS OK)
+- [x] Cloudflare SSL **Full (strict)** — **VERIFIED** MKT-04E (API `ssl` = `strict`, 2026-11-29)
 - [x] `https://vividworks.my/api/health` → **200** — halaman + `POST /api/contact` **201** (Tahap E)
 - [x] `https://www.vividworks.my/` → **301** ke apex → **200** pada `https://vividworks.my/`
-- [x] SHA release tag = yang diharapkan — `marketing-prod/v2026.11.28.1` → `be49f7f` (GHA dispatch); label image di VPS **NOT VERIFIED**
+- [x] SHA release — tag `marketing-prod/v2026.11.29.1` → `5f8fa7b`; label VPS **VERIFIED** MKT-04C
 
 ---
 
@@ -122,19 +123,18 @@ Rujuk: `deploy/production/vividworks-prod-deploy.sh`, MKT-03 §11.
 
 ## Sign-off
 
-| Langkah | Nama | Tarikh (MYT) | OK |
-|---------|------|--------------|-----|
+| Langkah | Nama | Tarikh | OK |
+|---------|------|--------|-----|
 | A Merge PR #13 | Guru / merge `68f73cb` | 2026-11-28 | ☑ |
-| B Tag / workflow production | GHA dispatch `marketing-prod/v2026.11.28.1` | 2026-11-29 | ☑ (SSH container: ☐) |
-| C Candidate PASS | Agent smoke (volume/rollback: ☐) | 2026-11-29 | ☑ (partial) |
-| D Go-live gate (`approved-by-owner`) | Khairul (chat 2026-11-29) | 2026-11-29 | ☑ |
-| E Apex smoke + SSL | Agent Tahap E; CF strict UI ☐ | 2026-11-29 | ☑ (partial) |
-| F Env build + navbar | Tag `marketing-prod/v2026.11.29.1` | 2026-11-29 | ☑ |
+| B Tag / workflow production | GHA + tag `v2026.11.29.1` | 2026-11-29 | ☑ |
+| C Candidate + mount | Agent + MKT-04C SSH | 2026-11-29 | ☑ |
+| D Go-live gate (`approved-by-owner`) | Khairul | 2026-11-29 | ☑ |
+| E Apex smoke + CF strict | MKT-04E + Tahap E | 2026-11-29 | ☑ |
+| F Env build + navbar | `support@vividworks.my` | 2026-11-29 | ☑ |
+| **MKT-04 COMPLETE** | Khairul (tutup 2026-11-30) | 2026-11-30 | ☑ |
 
-**Selepas E lengkap:** marketing production dianggap **live** pada `vividworks.my` (tertakluk F untuk kandungan operasi).
-
-**Status 2026-11-29:** E smoke/TLS **lulus** (lihat laporan Tahap E); pengesahan dashboard Cloudflare SSL mode masih opsional.
+Ops backlog (bukan MKT-04): lihat [MKT-04-CLOSURE-COMPLETE](./MKT-04-CLOSURE-COMPLETE-2026-11-30.md).
 
 ---
 
-*Dokumen ini tidak menjalankan deploy. Agent tidak merge/tag/go-live tanpa arahan Guru explisit.*
+*Checklist ditutup — tiada deploy diperlukan untuk status COMPLETE. Handoff: [MKT-04-GURU-AUDIT-HANDOFF](./MKT-04-GURU-AUDIT-HANDOFF-2026-11-29.md).*
