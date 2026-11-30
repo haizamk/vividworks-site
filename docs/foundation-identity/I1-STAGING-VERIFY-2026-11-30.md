@@ -15,24 +15,34 @@ Skop: register, login token, signed verify, F1 route masih tidak auth-gated.
 
 ---
 
-## 2. Staging API (read-only)
+## 2. Staging API
 
 | Panggilan | Keputusan |
 |-----------|-----------|
 | `GET https://api-staging.vividworks.my/api/health` | **200** — `storage: postgres`, `ok: true` |
-| `POST /api/register` (payload tidak sah) | **422** — route **wujud** |
+| `POST /api/register` (payload tidak sah) | **422** |
+| `POST /api/register` (valid, `i1-agent-20261130T111632Z@test.vividworks.invalid`) | **201** — `user_id=01a22c2b-…` |
+| Supabase `users` row | `email_verified_at` **null** |
+| `POST /api/login` | **200** — token + `email_verified: false` |
+| `POST /api/email/verification-notification` | **200** — “Pautan pengesahan dihantar semula.” |
+| `GET /api/email/verify/...` (signed URL dari Resend) | **200** — `E-mel disahkan.` |
+| Login selepas verify | `email_verified: true` |
+| Resend (provider) | Verify **sent** (ID `01a22c2b-fafb-…`) |
 
-Migrasi I1 pada staging: direkod lebih awal dalam [A4.63-STAGING-I1-MIGRATE-2026-11-27.md](./A4.63-STAGING-I1-MIGRATE-2026-11-27.md).
+**Nota keselamatan:** Supabase staging — jadual I1 (`users`, tokens) **RLS disabled** (advisor); kekalkan keputusan I1 — jangan auto-enable tanpa polisi.
+
+Migrasi I1 pada staging: [A4.63-STAGING-I1-MIGRATE-2026-11-27.md](./A4.63-STAGING-I1-MIGRATE-2026-11-27.md). Resend transport: [A4.57-STAGING-RESEND-SMOKE-SEND-2026-11-27.md](./A4.57-STAGING-RESEND-SMOKE-SEND-2026-11-27.md).
 
 ---
 
-## 3. Gaps (tiada tindakan agent ini)
+## 3. Gaps seterusnya
 
 | Item | Catatan |
 |------|---------|
-| E-mel verify (Resend) end-to-end pada staging | Perlu Coolify secret + smoke berasingan (A4.57 pattern) |
-| `migrate:status` / RLS role | Ops staging host |
-| Production I1 | **Dilarang** tanpa backup + gate |
+| Password reset (HTTP) | Schema ada; controller belum |
+| RLS pada jadual I1 | Keputusan owner — jangan enable tanpa polisi |
+| Production I1 | Backup + gate |
+| **I2** | Perlukan **D-PROJECT-COL** & **D-TENANT-RES** |
 
 ---
 

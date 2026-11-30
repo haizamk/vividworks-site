@@ -1,6 +1,6 @@
 # Aliran pelanggan: Free / Starter plan → website (vividworks)
 
-**Versi:** 1.1 (25 November 2026, UTC+8)  
+**Versi:** 1.2 (30 November 2026) — kemas kini status `vividworks.my` prod  
 **Audience:** ChatGPT, Cursor, dan pemilik produk  
 **Penting:** Bahagian **SASARAN** menerangkan produk yang dirancang. Bahagian **SEMASA** menerangkan apa yang benar-benar hidup hari ini.
 
@@ -10,7 +10,7 @@
 
 | Komponen | Peranan | Status | Catatan |
 |----------|---------|--------|---------|
-| **Laman pemasaran** (`vividworks-site`) | UI BM, borang hubungi, pratonton templat | **Live preview** | https://preview.vividworks.my — Express API, **bukan** Laravel |
+| **Laman pemasaran** (`vividworks-site`) | UI BM, borang hubungi, pratonton templat | **Production + preview** | **Prod:** https://vividworks.my (tag `marketing-prod/v2026.11.30.1`). **Preview:** https://preview.vividworks.my — Node API + Vite |
 | **Laravel F1 API** (`laravel/` dalam repo) | `design-generations`, `design-callback`, inquiries | **Dibina + diuji** | Staging: `api-staging.vividworks.my` (dirujuk n8n). **Tidak** disambung ke laman pemasaran |
 | **Supabase** `vividworks-staging` | Postgres untuk F1 | **Aktif** | 47 `generations`, inbox/callback/outbox — **tiada** jadual `users` / auth pelanggan |
 | **n8n W1** “VividAI - Design Agent” | Webhook sync → OpenRouter → SiteSpec | **Diterbitkan** (`active`) | Terima `package: free` (dan grow/pro/elite). URL prod: `https://n8n.vividai.my/webhook/vividai/design-agent` |
@@ -84,22 +84,24 @@ flowchart TD
 ```mermaid
 flowchart LR
   subgraph today [Hari ini]
+    T0[vividworks.my — prod]
     T1[preview.vividworks.my]
     T2[/akan-datang]
-    T3[POST /api/contact — Express]
-    T4[(Fail inquiries pada container)]
+    T3[POST /api/contact]
+    T4[(Volume inquiries prod)]
   end
 
-  T1 -->|Bina Website Percuma| T2
-  T1 -->|Hubungi Kami| T3 --> T4
+  T0 -->|Bina Website Percuma| T2
+  T0 -->|Hubungi Kami| T3 --> T4
+  T1 --> T2
 
-  subgraph backend [Backend F1 — tidak dari UI marketing]
-    B1[api-staging.vividworks.my]
+  subgraph backend [Backend — tidak dari UI marketing prod]
+    B1[api-staging.vividworks.my — I1 register/login]
     B2[n8n W1 webhook]
     B3[Supabase staging]
   end
 
-  T1 -.->|tiada pautan| B1
+  T0 -.->|tiada pautan SaaS| B1
   B1 <-- callback --> B2
   B1 --> B3
 ```
@@ -137,6 +139,7 @@ Untuk ujian atau integrasi langsung tanpa W2:
 
 | Topik | Fail |
 |-------|------|
+| Peta siap projek | `docs/PROJECT-COMPLETION-ROADMAP-2026-11-30.md` |
 | API Laravel | `laravel/routes/api.php` |
 | Kitaran F1 + ujian staging | `docs/f1-dan-ujian-staging-2026-11-22.md` |
 | Rancangan ujian n8n A7 | `vividworks-f1-a7-isolated-n8n-runtime-test-plan-v12.md` |
@@ -152,7 +155,7 @@ Untuk ujian atau integrasi langsung tanpa W2:
 3. **Sambung marketing → Laravel** — env API staging/prod pada app SaaS (bukan Express marketing semasa).  
 4. **Terbitkan W2** — hanya selepas `Call Design Agent` dihidupkan, kelulusan pemilik, dan ujian baki (item “Belum diuji” dalam doc F1).  
 5. **Renderer + hosting** — terbitkan SiteSpec ke URL pelanggan; editor GrapesJS + kuota Starter.  
-6. **Production** — `vividworks.my` marketing, prod DB, monitoring (lihat audit §7).
+6. **Production platform** — `api.vividworks.my` + Identity prod (marketing prod ✅ 2026-11-30).
 
 ---
 
