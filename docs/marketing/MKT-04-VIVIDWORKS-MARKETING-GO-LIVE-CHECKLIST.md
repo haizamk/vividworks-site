@@ -70,8 +70,8 @@ Jalankan pada URL candidate — **bukan** `vividworks.my`.
 
 - [x] `GET https://<candidate>/api/health` → **200**, `ok: true`, `r.ok` + `j.ok` (skrip deploy) — **agent 2026-11-29**, lihat [MKT-04-STAGE-C-AGENT-RUN](./MKT-04-STAGE-C-AGENT-RUN-2026-11-29.md)
 - [x] `/`, `/pricing`, `/contact` → **200**; `POST /api/contact` → **201** (data ujian) — **agent 2026-11-29**
-- [x] Volume mount `vividworks-prod-inquiries-data` → `/app/data` — **VERIFIED** SSH (MKT-04C); **restart test** → [ops backlog](./MKT-04-CLOSURE-COMPLETE-2026-11-30.md)
-- [ ] Rollback dua tag — **deferred** ops backlog (tidak menyekat MKT-04 COMPLETE)
+- [x] Volume mount + **restart persistence** — **MKT-05** [OPS-RUN](./MKT-05-OPS-RUN-2026-11-30.md)
+- [x] Rollback / dual-tag — **MKT-05** (candidate `v2026.11.28.1`, apex `v2026.11.29.1`) — lihat [MKT-05-OPS-RUN](./MKT-05-OPS-RUN-2026-11-30.md)
 - [x] `preview.vividworks.my` dan `api-staging.vividworks.my` masih **200** (tiada regression) — **agent 2026-11-29**
 
 ---
