@@ -397,6 +397,22 @@ else
 fi
 unset MOCK_HTTP_NOT_OK
 
+echo "=== traefik dual host (same build) ==="
+ROUTING_HOST=vividworks.my
+rule="$(traefik_router_rule)"
+if [[ "$rule" == *"vividworks.my"* && "$rule" == *"marketing-prod-candidate"* && "$rule" == *"||"* ]]; then
+  pass_test "33 apex deploy adds candidate host to Traefik rule"
+else
+  fail_test "33 traefik rule for apex (got: $rule)"
+fi
+ROUTING_HOST=marketing-prod-candidate.51-79-159-241.sslip.io
+rule="$(traefik_router_rule)"
+if [[ "$rule" == *"marketing-prod-candidate.51-79-159-241.sslip.io"* && "$rule" != *"||"* ]]; then
+  pass_test "34 candidate-only deploy keeps single Host rule"
+else
+  fail_test "34 candidate-only rule (got: $rule)"
+fi
+
 echo "=== workflow routing host validation ==="
 if validate_marketing_prod_routing "marketing-prod-candidate.51-79-159-241.sslip.io" "" >/dev/null; then
   pass_test "29 candidate routing allowed without approval"
