@@ -7,20 +7,25 @@ return [
     | Cross-Origin Resource Sharing (CORS) Configuration
     |--------------------------------------------------------------------------
     |
-    | The Express API does not send CORS headers. The React site calls /api
-    | on the same origin, so this app leaves the header unset as well.
+    | Marketing at FRONTEND_URL calls identity endpoints on the Laravel API host.
+    | Other /api routes remain same-origin or server-to-server unless extended.
     |
     */
 
-    'paths' => [],
+    'paths' => [
+        'api/forgot-password',
+        'api/reset-password',
+    ],
 
-    'allowed_methods' => [],
+    'allowed_methods' => ['POST', 'OPTIONS'],
 
-    'allowed_origins' => [],
+    'allowed_origins' => array_values(array_filter([
+        env('FRONTEND_URL'),
+    ])),
 
     'allowed_origins_patterns' => [],
 
-    'allowed_headers' => [],
+    'allowed_headers' => ['Content-Type', 'Accept'],
 
     'exposed_headers' => [],
 

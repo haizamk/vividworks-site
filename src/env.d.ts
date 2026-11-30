@@ -4,6 +4,7 @@ interface ImportMetaEnv {
   readonly VITE_SAAS_REGISTER_URL?: string;
   readonly VITE_SAAS_EDITOR_URL?: string;
   readonly VITE_CONTACT_EMAIL?: string;
+  readonly VITE_LARAVEL_API_URL?: string;
 }
 
 interface ImportMeta {

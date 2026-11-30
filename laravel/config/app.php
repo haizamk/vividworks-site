@@ -56,6 +56,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Frontend Application URL
+    |--------------------------------------------------------------------------
+    |
+    | Customer-facing SPA or marketing origin for links in transactional mail
+    | (for example password reset). This is not the Laravel API host.
+    |
+    */
+
+    'frontend_url' => env('FRONTEND_URL', 'https://vividworks.my'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |
