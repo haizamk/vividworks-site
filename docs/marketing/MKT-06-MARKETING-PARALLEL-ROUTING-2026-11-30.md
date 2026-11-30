@@ -20,7 +20,7 @@ MKT-03: setiap `docker run` set **satu** `Host()` pada label Traefik. Deploy can
 
 Implementasi: `traefik_router_rule()` dalam `deploy/production/vividworks-prod-deploy.sh`.
 
-**Selepas merge:** tag production baharu (contoh `marketing-prod/v2026.11.30.1`) + GHA apex deploy supaya VPS dapat label baharu.
+**Production (2026-11-30):** tag `marketing-prod/v2026.11.30.1` · SHA `6435f40` · GHA [46406632646](https://github.com/haizamk/vividworks-site/actions/runs/46406632646) — rule VPS: `Host(vividworks.my) || Host(candidate sslip.io)`; apex + candidate **200**.
 
 ---
 
