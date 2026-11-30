@@ -2,6 +2,8 @@
 
 - Container: `vividworks-prod-site`
 - Default Traefik host: `marketing-prod-candidate.51-79-159-241.sslip.io` (no public `vividworks.my` until owner go-live)
+- **Apex deploy** (`vividworks.my` + go-live): Traefik rule **`Host(vividworks.my) || Host(candidate sslip.io)`** — same image on both URLs ([MKT-06](../docs/marketing/MKT-06-MARKETING-PARALLEL-ROUTING-2026-11-30.md))
+- **Candidate-only deploy** (workflow `routing_host` = candidate): still one `Host()` — for testing a **different tag** without apex; apex stays on previous deploy until you redeploy apex
 - Volume: `vividworks-prod-inquiries-data` → `/app/data`
 - Releases: `/home/ubuntu/vividworks-prod/releases/`
 - Script: `/home/ubuntu/bin/vividworks-prod-deploy`
