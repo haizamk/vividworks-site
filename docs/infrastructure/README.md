@@ -1,0 +1,13 @@
+# VividWorks — Central PostgreSQL migration documentation
+
+**Index (read in order):**
+
+| Phase | Document | Purpose |
+|-------|----------|---------|
+| Baseline | [CENTRAL-POSTGRESQL-BASELINE-AUDIT-2026-12-03.md](./CENTRAL-POSTGRESQL-BASELINE-AUDIT-2026-12-03.md) | Central VPS facts and do-not-touch constraints |
+| 1 | [CENTRAL-POSTGRESQL-MIGRATION-DISCOVERY-REPORT-2026-12-03.md](./CENTRAL-POSTGRESQL-MIGRATION-DISCOVERY-REPORT-2026-12-03.md) | Supabase dependency inventory |
+| 2 | [CENTRAL-POSTGRESQL-MIGRATION-PHASE-2-PLAN-2026-12-03.md](./CENTRAL-POSTGRESQL-MIGRATION-PHASE-2-PLAN-2026-12-03.md) | Schema reconciliation, connectivity comparison, backup design |
+| 3a | [CENTRAL-POSTGRESQL-PHASE-3-WIREGUARD-CONNECTIVITY-SPEC-2026-12-03.md](./CENTRAL-POSTGRESQL-PHASE-3-WIREGUARD-CONNECTIVITY-SPEC-2026-12-03.md) | WireGuard mesh implementation spec (not executed) |
+| 3b | [CENTRAL-POSTGRESQL-STAGING-DRY-RUN-RUNBOOK-2026-12-03.md](./CENTRAL-POSTGRESQL-STAGING-DRY-RUN-RUNBOOK-2026-12-03.md) | Staging dry-run procedure (not executed) |
+
+Execution of network, database, or cutover steps requires owner approval after Phase 3 review.
