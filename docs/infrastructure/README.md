@@ -12,4 +12,6 @@
 
 Phase 3 documents are **v1.1** (Phase 3.1 corrections: restore roles, test service isolation, hub-and-spoke WireGuard, TLS staging vs production).
 
-Execution of network, database, or cutover steps requires owner approval after Phase 3 / 3.1 review.
+Execution log (live): [CENTRAL-POSTGRESQL-PHASE-4-EXECUTION-LOG.md](./CENTRAL-POSTGRESQL-PHASE-4-EXECUTION-LOG.md)
+
+Execution of network, database, or cutover steps is in progress per master execution order; production cutover requires explicit owner gate.
