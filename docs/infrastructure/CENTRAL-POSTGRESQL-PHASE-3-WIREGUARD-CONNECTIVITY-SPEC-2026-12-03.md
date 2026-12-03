@@ -1,12 +1,19 @@
 # Central PostgreSQL — WireGuard Connectivity Implementation Specification
 
-**Version:** 1.0  
+**Version:** 1.1  
 **Date (UTC):** 3 December 2026  
-**Phase:** 3 — specification only  
-**Owner-approved architecture (this phase):** WireGuard mesh VPN; off-host backups; migration scope **ALL (F1 + I1 + I2)** for eventual production target  
+**Phase:** 3 / 3.1 — specification only  
+**Owner-approved architecture (this phase):** WireGuard **hub-and-spoke** VPN; off-host backups; migration scope **ALL (F1 + I1 + I2)** for eventual production target  
 **Status:** **No infrastructure changes executed** in this document’s preparation  
 
 **References:** [Baseline](./CENTRAL-POSTGRESQL-BASELINE-AUDIT-2026-12-03.md), [Discovery](./CENTRAL-POSTGRESQL-MIGRATION-DISCOVERY-REPORT-2026-12-03.md), [Phase 2](./CENTRAL-POSTGRESQL-MIGRATION-PHASE-2-PLAN-2026-12-03.md)
+
+### Document control
+
+| Version | Date (UTC) | Summary |
+|---------|------------|---------|
+| 1.0 | 2026-12-03 | Initial Phase 3 specification |
+| 1.1 | 2026-12-03 | Phase 3.1: restore/ownership model; hub-and-spoke clarity; `AllowedIPs`; TLS staging vs production; `vividworks_migration` in `pg_hba` |
 
 ---
 
@@ -36,28 +43,36 @@
 
 ## 3. Proposed WireGuard topology
 
-Hub-and-spoke on a **dedicated /24** (all peers listed; no single point of failure beyond Central PG for DB).
+**Hub-and-spoke** on a dedicated **`10.77.0.0/24`** overlay:
+
+- **Hub:** Central PostgreSQL (`10.77.0.1`) — only peer that terminates PostgreSQL.
+- **Spokes:** staging Laravel, production Laravel, and ops/bastion — each peer connects **only to the hub** (UDP WireGuard).
+- **No requirement** for spoke-to-spoke WireGuard routes (staging ↔ production ↔ ops).
+
+The hub is a single point of failure for DB connectivity; mitigation is documented rollback to Supabase (§13).
 
 ```mermaid
 flowchart TB
-  subgraph mesh["VividWorks DB mesh 10.77.0.0/24"]
+  subgraph overlay["VividWorks DB VPN 10.77.0.0/24 — hub-and-spoke"]
     HUB["Central PG hub\nvps-7e8bbcdf\n10.77.0.1"]
-    STG["Staging Laravel peer\nMonalisa/Coolify\n10.77.0.2"]
-    PRD["Production Laravel peer\nprod API host\n10.77.0.3"]
-    OPS["Ops/bastion peer\n10.77.0.254"]
+    STG["Staging Laravel spoke\nMonalisa/Coolify\n10.77.0.2"]
+    PRD["Production Laravel spoke\nprod API host\n10.77.0.3"]
+    OPS["Ops/bastion spoke\n10.77.0.254"]
   end
   HUB <-->|UDP WG| STG
   HUB <-->|UDP WG| PRD
   HUB <-->|UDP WG| OPS
-  STG -.->|TCP 5432 over WG| HUB
-  PRD -.->|TCP 5432 over WG| HUB
+  STG -.->|TCP 5432 via hub only| HUB
+  PRD -.->|TCP 5432 via hub only| HUB
+  OPS -.->|TCP 5432 via hub only| HUB
 ```
 
 **Design notes:**
 
 - **UDP port** for WireGuard: default `51820` on each peer (configurable per host; document in peer inventory).
-- **No full-tunnel default** for app servers: `AllowedIPs` on app peers should include **only** `10.77.0.0/24` (and optionally Central PG public IP `/32` for initial bootstrap), not `0.0.0.0/0`.
-- **Central PG** terminates DB connections on `wg0` address `10.77.0.1`; PostgreSQL listens on loopback + WG (see §8).
+- **Spoke `AllowedIPs`:** route **only** `10.77.0.1/32` (hub WG address) through the tunnel — **not** `10.77.0.0/24`, **not** `0.0.0.0/0` (avoids implicit spoke-to-spoke routing via hub NAT).
+- **Hub `AllowedIPs`:** one `/32` per spoke (`10.77.0.2`, `10.77.0.3`, `10.77.0.254`).
+- **Central PG** terminates DB connections on `wg0` at `10.77.0.1`; PostgreSQL listens on loopback + WG (see §8).
 
 ---
 
@@ -70,7 +85,7 @@ flowchart TB
 | `production-laravel` | Laravel prod | Proxmox production API guest | `PROD_PUBLIC_IP:51820` **NOT VERIFIED** | `10.77.0.3/32` | **Yes** → production DB |
 | `ops-bastion` | Migrations, `pg_dump`, restore | Operator workstation or jump host | Dynamic or static | `10.77.0.254/32` | **Yes** (break-glass tasks) |
 
-**Excluded from initial mesh (re-evaluate if requirements change):**
+**Excluded from initial overlay (re-evaluate if requirements change):**
 
 | Host | Reason |
 |------|--------|
@@ -84,7 +99,7 @@ flowchart TB
 
 | Network | CIDR | Use |
 |---------|------|-----|
-| `vividworks-db-mesh` | `10.77.0.0/24` | WireGuard overlay |
+| `vividworks-db-vpn` | `10.77.0.0/24` | WireGuard hub-and-spoke overlay |
 
 Reserved:
 
@@ -98,13 +113,18 @@ Reserved:
 
 ## 6. Tunnel routing and AllowedIPs
 
-| Peer | AllowedIPs (on Central PG config) | AllowedIPs (on app peer config) |
-|------|-----------------------------------|----------------------------------|
-| `staging-laravel` | `10.77.0.2/32` | `10.77.0.1/32` |
-| `production-laravel` | `10.77.0.3/32` | `10.77.0.1/32` |
-| `ops-bastion` | `10.77.0.254/32` | `10.77.0.0/24` |
+Each spoke has **one** WireGuard `[Peer]` block: public `Endpoint` = hub (`139.99.107.238:51820`), `AllowedIPs = 10.77.0.1/32`.  
+The hub has **one `[Peer]` block per spoke** with that spoke’s WG IP as `AllowedIPs` (examples below).
 
-**Persistent keepalive:** `25` seconds on peers behind NAT (staging/production VPS **likely** NAT — **ASSUMED**).
+| Peer | AllowedIPs on **hub** (`central-pg`) config | AllowedIPs on **spoke** config | Spoke-to-spoke WG? |
+|------|--------------------------------------------|--------------------------------|--------------------|
+| `staging-laravel` (`10.77.0.2`) | `10.77.0.2/32` | `10.77.0.1/32` | **No** |
+| `production-laravel` (`10.77.0.3`) | `10.77.0.3/32` | `10.77.0.1/32` | **No** |
+| `ops-bastion` (`10.77.0.254`) | `10.77.0.254/32` | `10.77.0.1/32` | **No** |
+
+**Bootstrap note:** optionally add hub public IP `/32` to spoke `AllowedIPs` only during initial key exchange — remove after `wg0` is stable (**owner hardening choice**).
+
+**Persistent keepalive:** `25` seconds on spokes behind NAT (staging/production VPS **likely** NAT — **ASSUMED**).
 
 ---
 
@@ -157,8 +177,11 @@ ssl = on
 # Local socket (peer auth)
 local   all             postgres                                peer
 hostssl vividworks_staging_db    vividworks_staging_app    10.77.0.2/32    scram-sha-256
+hostssl vividworks_staging_db    vividworks_migration      10.77.0.254/32  scram-sha-256
 hostssl vividworks_production_db vividworks_production_app 10.77.0.3/32    scram-sha-256
-hostssl all             postgres                                10.77.0.254/32  scram-sha-256
+hostssl vividworks_production_db vividworks_migration      10.77.0.254/32  scram-sha-256
+# vividworks_migration: staging DB only from ops; no cross-DB login unless owner extends pg_hba
+# Remote LOGIN as postgres superuser: disabled (prefer local socket + peer on hub)
 # Reject all other remote
 host    all             all             0.0.0.0/0               reject
 ```
@@ -175,38 +198,133 @@ host    all             all             0.0.0.0/0               reject
 
 ---
 
-## 9. TLS requirements
+## 9. TLS requirements (tunnel vs transport vs identity)
 
-| Layer | Requirement |
-|-------|-------------|
-| WireGuard | ChaCha20-Poly1305 (built-in) |
-| PostgreSQL | **TLS required** for `hostssl` entries (`sslmode=require` or `verify-full`) |
-| Server cert | Self-signed or internal CA on Central PG for first cutover; upgrade to CA-signed or `verify-full` with pinned CA in Laravel **recommended** |
-| Supabase pooler | N/A after cutover |
+Three layers must **not** be conflated:
 
-Generate server cert on Central PG during implementation phase (not in Phase 3).
+| Layer | What it protects | Staging dry-run | Production cutover target |
+|-------|------------------|-----------------|---------------------------|
+| **WireGuard** | UDP tunnel between peers (ChaCha20-Poly1305) | Required | Required |
+| **PostgreSQL TLS** | TCP payload encryption (`hostssl` + client TLS) | Required | Required |
+| **PostgreSQL identity** | Server cert trust + hostname/SAN match (`verify-full`) | **Not required** for first connectivity test | **Required** before production cutover |
+
+**WireGuard active does not satisfy PostgreSQL certificate identity verification.**
+
+### 9.1 Initial staging / connectivity test
+
+- Client: `sslmode=require` (or Laravel `DB_SSLMODE=require`).
+- **Effect:** encrypts the PostgreSQL session; **does not** validate server certificate or hostname.
+- **Limitation:** vulnerable to MITM on the WG interface if a rogue server were reachable at `10.77.0.1` with a different cert — acceptable only for a **controlled** dry-run window.
+
+### 9.2 Production readiness
+
+Before production cutover:
+
+| Item | Requirement |
+|------|-------------|
+| CA | Trusted internal CA or public CA (**OWNER DECISION REQUIRED** for PKI model) |
+| Server cert | Issued for PostgreSQL on Central PG; `ssl = on` |
+| Subject / SAN | Matches name clients use for verification |
+| Laravel | `sslmode=verify-full` plus libpq CA trust file parameter (see PostgreSQL JDBC/libpq TLS docs) <!-- pragma: allowlist secret --> |
+| Private IP clients | Prefer **`central-pg.vividworks.internal` → `10.77.0.1`** (§7) with SAN including that DNS name — raw IP in `verify-full` fails hostname check unless cert carries IP SAN (**OWNER DECISION REQUIRED**) |
+| Cutover gate | **Do not** proceed to production until identity verification is implemented and tested |
+
+Generate server cert and CA material during implementation phase (not in Phase 3 / 3.1).
+
+Supabase pooler TLS: N/A after cutover.
 
 ---
 
 ## 10. Database and role architecture (planned — not created)
 
-| Database | Application role | Purpose |
-|----------|------------------|---------|
-| `vividworks_staging_db` | `vividworks_staging_app` | Staging Laravel runtime |
-| `vividworks_production_db` | `vividworks_production_app` | Production Laravel runtime |
+### 10.1 Runtime vs migration roles
 
-**Additional roles (recommended at implementation):**
+| Database | Runtime role (Laravel / PHP-FPM) | Migration role (restore / DDL windows) |
+|----------|----------------------------------|----------------------------------------|
+| `vividworks_staging_db` | `vividworks_staging_app` | `vividworks_migration` (staging DB only) |
+| `vividworks_production_db` | `vividworks_production_app` | `vividworks_migration` (production DB only when owner opens window) |
 
-| Role | Privileges |
-|------|------------|
-| `vividworks_migration` | `CREATE` on database during restore/migrate windows; not used by PHP-FPM |
-| `postgres` OS service account | Local superuser; no remote superuser login |
+**Runtime role — `vividworks_staging_app` / `vividworks_production_app`:**
+
+- Laravel application CRUD and migrations **at runtime** only via normal app permissions (not superuser).
+- **Must not** be the default `pg_restore` operator or hold broad `CREATE` on database outside approved grants.
+- **Must not** be used by PHP-FPM with privileges intended for break-glass restore.
+
+**Migration role — `vividworks_migration`:**
+
+- Used for `pg_restore`, ownership correction, and explicit GRANT scripts during approved windows.
+- **LOGIN** allowed from ops spoke (`10.77.0.254`) only in illustrative `pg_hba` (§8.2); **not** from staging/production app subnets unless owner changes policy.
+- **No default access** to `vividworks_production_db` until production migration window — separate credentials and `pg_hba` lines per database.
+- **Not** configured in Coolify / PHP-FPM env.
+
+**Local superuser:**
+
+- `postgres` OS service account — local socket / break-glass on hub; **no** remote `postgres` LOGIN over WG.
+
+### 10.2 Ownership model (database, schema, objects)
+
+| Concept | Intended owner (proposal) | Notes |
+|---------|-------------------------|--------|
+| **Database** | `vividworks_migration` | `CREATE DATABASE ... OWNER vividworks_migration` — **OWNER DECISION REQUIRED** if DBA prefers `postgres` until handoff |
+| **Schema `public`** | `vividworks_migration` | After restore, may remain migration-owned with grants to app role |
+| **Tables / sequences / indexes** | `vividworks_staging_app` (runtime) | Achieved via `pg_restore --role` **and/or** post-restore `ALTER ... OWNER` / `REASSIGN OWNED` — see §10.3 |
+| **Restore connection user** | `vividworks_migration` over WG **or** local `postgres` on hub | Whichever implementation chooses; must not be runtime app role |
+| **`pg_restore --role=`** | Target role for restored objects (must **pre-exist**) | Does **not** create the role; with `--no-owner`, sets ownership of created objects to this role |
+
+**`pg_restore --no-owner`:** dump omits ACL/owner; restored objects get owner = `--role` argument (or connecting user if omitted). It does **not** automatically grant app privileges — Step 9 GRANT script still required.
+
+### 10.3 Illustrative restore procedure (staging — future execution)
+
+1. **Pre-create roles and database** (as local superuser on hub):  
+   - `CREATE ROLE vividworks_migration LOGIN ...`;  
+   - `CREATE ROLE vividworks_staging_app LOGIN ...`;  
+   - `CREATE DATABASE vividworks_staging_db OWNER vividworks_migration;`  
+   - `GRANT CONNECT ON DATABASE vividworks_staging_db TO vividworks_staging_app;`  
+   (Exact privilege set: **OWNER DECISION REQUIRED** for whether migration keeps `CREATEDB` / `CREATEROLE`.)
+
+2. **Connect for restore:**  
+   - `PGUSER=vividworks_migration`, `PGHOST=10.77.0.1`, `PGDATABASE=vividworks_staging_db`, `sslmode=require` from ops spoke **— or —**  
+   - Local: `sudo -u postgres psql` on hub (no remote superuser).
+
+3. **Run restore** (objects owned by migration role first):
+
+```bash
+pg_restore -d vividworks_staging_db --no-owner --role=vividworks_migration \
+  --exit-on-error /path/to/staging.dump
+```
+
+4. **Reassign runtime ownership** (as role with sufficient rights — typically `vividworks_migration` or local superuser):
+
+```sql
+REASSIGN OWNED BY vividworks_migration TO vividworks_staging_app;
+ALTER SCHEMA public OWNER TO vividworks_staging_app;  -- if policy requires app-owned schema
+```
+
+(**OWNER DECISION REQUIRED:** keep schema owned by `vividworks_migration` and grant `USAGE` only.)
+
+5. **Apply explicit GRANT script** for `vividworks_staging_app` (replaces Supabase `grant_laravel_staging_public_ddl_i1` — reviewed per runbook §9).
+
+6. **Verify ownership:**
+
+```sql
+SELECT c.relname, c.relkind, pg_get_userbyid(c.relowner) AS owner
+FROM pg_class c
+JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE n.nspname = 'public' AND c.relkind IN ('r','S','v','i')
+ORDER BY 1;
+```
+
+7. **Restrict migration role after window:**  
+   - Revoke `CREATE` on database / schema if granted temporarily;  
+   - Optionally `ALTER ROLE vividworks_migration NOLOGIN` between windows — **OWNER DECISION REQUIRED**.
+
+Production restore mirrors the same pattern with `vividworks_production_app` and `vividworks_production_db` during an approved production window only.
 
 **Separation rules:**
 
-- **Never** share password between staging and production roles.
-- **Never** grant `vividworks_staging_app` access to `vividworks_production_db`.
-- Migration/grant SQL replaces Supabase `grant_laravel_staging_public_ddl_i1` with explicit, reviewed `GRANT` script per environment.
+- **Never** share passwords between staging and production roles (app or migration).
+- **Never** grant `vividworks_staging_app` on `vividworks_production_db`.
+- **Never** use runtime app role as general-purpose restore operator.
 
 **Connection pooling:**
 
@@ -238,11 +356,11 @@ sudo ss -lntp | grep 5432
 sudo -u postgres psql -c "SHOW listen_addresses;"
 ```
 
-Laravel:
+Laravel ( **only** on the **dedicated Central-PG test service** — see runbook §11–12; **not** `api-staging.vividworks.my` unless that hostname has been deliberately repointed):
 
 ```bash
 php artisan db:show
-curl -sS https://api-staging.vividworks.my/api/health
+curl -sS "https://<STAGING_CENTRALPG_TEST_HOST>/api/health"  # NOT VERIFIED — owner assigns hostname
 ```
 
 ---
@@ -376,6 +494,6 @@ Migrating **I1 schema/data** to Central PG can precede gate; **enabling** prod I
 
 ## 20. Statement of execution boundary
 
-**Phase 3 specification preparation did not:** SSH to alter servers, install WireGuard, change PostgreSQL, open firewall, create databases/roles, dump/restore data, or modify application configuration.
+**Phase 3 / 3.1 documentation did not:** SSH to alter servers, install WireGuard, change PostgreSQL, open firewall, create databases/roles, dump/restore data, or modify application configuration.
 
-**Next phase (after approval):** Phase 4 — **Infrastructure implementation** (WireGuard + Central PG DB/roles + staging dry-run per runbook); still **no production cutover** until explicit production gate.
+**Next phase (after approval):** Phase 4 — **Infrastructure implementation** (WireGuard + Central PG DB/roles + staging dry-run per runbook); still **no production cutover** until explicit production gate and PostgreSQL **verify-full** TLS.

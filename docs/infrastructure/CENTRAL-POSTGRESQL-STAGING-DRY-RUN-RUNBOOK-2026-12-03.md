@@ -1,14 +1,21 @@
 # Central PostgreSQL — Staging Migration Dry-Run Runbook
 
-**Version:** 1.0  
+**Version:** 1.1  
 **Date (UTC):** 3 December 2026  
 **Environment:** Staging (`vividworks-staging` Supabase → Central PG `vividworks_staging_db`)  
 **Scope:** Full **F1 + I1 + I2** schema/data path (staging already has 12 Laravel migrations applied)  
-**Mode:** **Procedure only** — **not executed** in Phase 3  
+**Mode:** **Procedure only** — **not executed** in Phase 3 / 3.1  
 
-**Prerequisites (future):** [WireGuard spec](./CENTRAL-POSTGRESQL-PHASE-3-WIREGUARD-CONNECTIVITY-SPEC-2026-12-03.md) implemented; owner approval for dry-run window.
+**Prerequisites (future):** [WireGuard spec](./CENTRAL-POSTGRESQL-PHASE-3-WIREGUARD-CONNECTIVITY-SPEC-2026-12-03.md) (v1.1) implemented; owner approval for dry-run window.
 
-**Statement:** No `pg_dump`, restore, SSH changes, or env var updates were performed to produce this runbook.
+**Statement:** No `pg_dump`, restore, SSH changes, or env var updates were performed to produce or revise this runbook.
+
+### Document control
+
+| Version | Date (UTC) | Summary |
+|---------|------------|---------|
+| 1.0 | 2026-12-03 | Initial 17-step runbook |
+| 1.1 | 2026-12-03 | Phase 3.1: `vividworks_migration` restore path; test Coolify service isolation; extensions matrix; TLS staging vs prod; hub-and-spoke cross-refs |
 
 ---
 
@@ -18,7 +25,8 @@
 |------|---------------------|---------------------------|
 | Phase 3 doc review | Yes | Yes |
 | WireGuard staging peer online | Yes | Yes (prod peer separate) |
-| Central PG `vividworks_staging_db` + `vividworks_staging_app` | Yes | N/A |
+| Central PG `vividworks_staging_db` + roles `vividworks_staging_app` + `vividworks_migration` | Yes | N/A (prod roles separate) |
+| Dedicated Coolify **test** service (not `api-staging`) | Yes | N/A |
 | I2 in platform `main` | No (staging uses stitch) | **Yes** before prod SoT |
 | I1 Identity Gate | No for **staging** DB test | **Yes** before prod I1 **API** |
 
@@ -98,39 +106,100 @@ pg_dump -Fc -n public --no-owner --no-acl -f "$DUMP_PATH"
 
 ## 6. PostgreSQL 18 restore (target Central PG)
 
-**Precondition:** Empty `vividworks_staging_db` created; extensions per §7.
+**Precondition:** Empty `vividworks_staging_db` and roles created per [WireGuard spec §10](./CENTRAL-POSTGRESQL-PHASE-3-WIREGUARD-CONNECTIVITY-SPEC-2026-12-03.md); extensions per §7 (required subset only before restore).
+
+### 6.1 Role and ownership model (summary)
+
+| Item | Role / account |
+|------|----------------|
+| Database owner (proposed) | `vividworks_migration` |
+| Schema `public` owner (proposed) | `vividworks_migration` until handoff — **OWNER DECISION REQUIRED** |
+| Runtime object owner (target) | `vividworks_staging_app` |
+| **Restore connection user** | `vividworks_migration` over WG from ops spoke **or** local `postgres` on hub |
+| **`pg_restore --role=`** | `vividworks_migration` first pass — **not** `vividworks_staging_app` |
+| PHP-FPM / Laravel | **`vividworks_staging_app` only** — never migration role |
+
+`--role=` must name an **existing** role; it does not create the role. `--no-owner` does not grant app privileges.
+
+### 6.2 Illustrative restore (from ops bastion over WireGuard)
+
+Use a password file or env from secret store — **do not** put passwords in shell history:
 
 ```bash
-# Over WireGuard from ops bastion
-export PGHOST=10.77.0.1
-export PGPORT=5432
-export PGUSER=postgres  # local superuser on Central PG only
-export PGDATABASE=vividworks_staging_db
+# ~/.pgpass or PGPASSFILE: 10.77.0.1:5432:vividworks_staging_db:vividworks_migration:<secret>
+export PGHOST=10.77.0.1 PGPORT=5432 PGDATABASE=vividworks_staging_db
+export PGUSER=vividworks_migration PGSSLMODE=require
 
-pg_restore -d "$PGDATABASE" --no-owner --role=vividworks_staging_app \
+pg_restore -d "$PGDATABASE" --no-owner --role=vividworks_migration \
   --exit-on-error "$DUMP_PATH"
 ```
 
-If role errors: restore as superuser, then `REASSIGN OWNED` / `ALTER ... OWNER TO vividworks_staging_app` per object — document in implementation log.
+**Alternative:** SSH to Central PG hub and run `pg_restore` as local `sudo -u postgres` (no remote superuser LOGIN).
+
+### 6.3 Post-restore ownership and privileges
+
+```sql
+-- As vividworks_migration or local postgres superuser
+REASSIGN OWNED BY vividworks_migration TO vividworks_staging_app;
+-- Optional, per owner policy:
+-- ALTER SCHEMA public OWNER TO vividworks_staging_app;
+```
+
+Then run explicit GRANT script (§9). Verify:
+
+```sql
+SELECT c.relname, pg_get_userbyid(c.relowner) AS owner
+FROM pg_class c
+JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE n.nspname = 'public' AND c.relkind = 'r';
+```
+
+### 6.4 Restrict migration role after window
+
+Revoke temporary `CREATE` privileges; optionally `ALTER ROLE vividworks_migration NOLOGIN` between windows — **OWNER DECISION REQUIRED**.
 
 ---
 
 ## 7. Extension compatibility checks
 
-On Central PG after restore:
+Extensions are classified by evidence from Phase 2 and repo migrations (`vividworks-site` / platform: **no** `gen_random_uuid()` or `uuid_generate_*` in Laravel migration SQL — **VERIFIED**). Supabase staging has extra extensions installed that the app does not require.
 
-```sql
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";  -- optional if not used
-CREATE EXTENSION IF NOT EXISTS pg_stat_statements;  -- requires shared_preload_libraries
-```
+### 7.1 Required for initial restore
 
-| Extension | Action |
-|-----------|--------|
+| Extension | Evidence | Action before restore |
+|-----------|----------|------------------------|
+| `plpgsql` | Default on new database | No action (present by default) |
+
+**None of** `pgcrypto`, `uuid-ossp`, or `pg_stat_statements` are **mandatory** for initial `pg_restore` unless a restored object references them (unlikely for current `public` dump).
+
+### 7.2 Optional (post-restore or later)
+
+| Extension | Evidence | Action |
+|-----------|----------|--------|
+| `pgcrypto` | Installed on Supabase; **not** required by current migration SQL | `CREATE EXTENSION IF NOT EXISTS pgcrypto` only if restore errors reference crypto functions or owner approves parity |
+| `uuid-ossp` | Installed on Supabase; **not** referenced in migrations | **Skip** unless dependency found |
+
+### 7.3 Excluded (do not restore Supabase platform behaviour)
+
+| Object | Action |
+|--------|--------|
 | `supabase_vault` | **Do not install** |
+| `vault` schema | Confirm absent after restore |
 | `rls_auto_enable()` | **Do not recreate** |
 
-Confirm **absent**: `vault` schema objects from Supabase.
+### 7.4 `pg_stat_statements` (observability — not a restore prerequisite)
+
+- `CREATE EXTENSION` **alone is insufficient** if `shared_preload_libraries` does not include `pg_stat_statements`.
+- Requires `postgresql.conf` change and **PostgreSQL restart** on Central PG — separate approved change; **not** blocking initial restore.
+- Treat as **optional** post-cutover observability (see Phase 2 plan).
+
+### 7.5 Verification query (after restore)
+
+```sql
+SELECT extname FROM pg_extension ORDER BY 1;
+```
+
+Confirm no `supabase_vault`.
 
 ---
 
@@ -181,38 +250,77 @@ Record owner-approved choice before cutover.
 
 ---
 
-## 11. Laravel staging environment configuration
+## 11. Staging test service isolation (Coolify)
 
-**Future change only on Coolify staging service:**
+**Mandatory design** for dry-run:
 
-| Variable | Target value (placeholder) |
-|----------|---------------------------|
+| Service | Database backend | Public API | Change in Phase 4? |
+|---------|------------------|------------|-------------------|
+| **Existing staging** (`api-staging.vividworks.my`) | Supabase | Unchanged | **No** |
+| **New test service** (name **NOT VERIFIED** — e.g. `laravel-staging-centralpg-test`) | Central PG `vividworks_staging_db` | Dedicated hostname or internal-only URL **NOT VERIFIED** | **Yes** (future approved window) |
+
+**Never assume** `https://api-staging.vividworks.my` points at Central PG during dry-run. That hostname must remain on Supabase until owner declares cutover.
+
+### 11.1 Future test service environment (placeholders)
+
+Apply **only** on the **test** Coolify service:
+
+| Variable | Target value |
+|----------|--------------|
 | `DB_HOST` | `10.77.0.1` |
 | `DB_PORT` | `5432` |
 | `DB_DATABASE` | `vividworks_staging_db` |
 | `DB_USERNAME` | `vividworks_staging_app` |
-| `DB_PASSWORD` | `<from secret store>` |
-| `DB_SSLMODE` | `require` |
+| `DB_PASSWORD` | from secret store (not in git) |
+| `DB_SSLMODE` | `require` (staging test — see WireGuard spec §9.1) |
 
-Keep Supabase `DB_URL` in secure rollback note (separate secret version).
+Document Supabase `DB_*` / `DB_URL` for **existing** staging in a rollback runbook entry (secret manager version id — **NOT VERIFIED** Coolify identifier).
 
-**Dry-run option:** duplicate container/service `laravel-staging-centralpg-test` pointing at Central PG while production staging stays on Supabase — **recommended** to reduce risk.
+### 11.2 Hostname / routing (**NOT VERIFIED**)
+
+| Item | Status |
+|------|--------|
+| Test service Coolify UUID / name | **NOT VERIFIED** |
+| Test hostname (e.g. `api-staging-centralpg-test.vividworks.my` or internal ingress) | **NOT VERIFIED** — **OWNER DECISION REQUIRED** |
+| Whether n8n callbacks can target test hostname | **NOT VERIFIED** |
 
 ---
 
 ## 12. Application connectivity test
 
+Run against the **test service endpoint only** — **not** `api-staging.vividworks.my` unless owner has explicitly repointed DNS (which is **discouraged** during dry-run).
+
 ```bash
-curl -sS https://api-staging.vividworks.my/api/health
-# Expect 200; storage/driver fields unchanged semantics
+# Placeholder — use verified test hostname from §11.2
+curl -sS "https://<STAGING_CENTRALPG_TEST_HOST>/api/health"
 ```
 
-Inside container:
+### 12.1 Verify database identity inside test container
+
+Use Laravel config (reads env from Coolify secrets) — **no passwords on command line**:
 
 ```bash
 php artisan db:show
-php artisan tinker --execute="echo \\DB::selectOne('select current_database() as db')->db;"
+php artisan tinker --execute="
+  \$r = \\DB::selectOne('select current_database() as db, current_user as usr, inet_server_addr()::text as srv');
+  echo \$r->db.PHP_EOL.\$r->usr.PHP_EOL.\$r->srv;
+"
 ```
+
+**Expected (Central PG via WireGuard):**
+
+| Field | Expected |
+|-------|----------|
+| `current_database()` | `vividworks_staging_db` |
+| `current_user` | `vividworks_staging_app` |
+| `inet_server_addr()` | `10.77.0.1` (hub WG address PostgreSQL listens on) |
+
+**Failure indicators:** database name still Supabase-related; server addr not `10.77.0.1` → stop tests — likely hitting wrong service or env.
+
+### 12.2 TLS note (staging test vs production)
+
+- Dry-run: `sslmode=require` — encryption only (WireGuard spec §9.1).
+- Production cutover: requires `verify-full` + trusted CA — **not** satisfied by WireGuard alone.
 
 ---
 
@@ -220,13 +328,13 @@ php artisan tinker --execute="echo \\DB::selectOne('select current_database() as
 
 | Area | Test | F1 | I1 | I2 |
 |------|------|----|----|-----|
-| Health | `GET /api/health` | ✓ | ✓ | ✓ |
+| Health | `GET /api/health` on **test host** (§11.2) | ✓ | ✓ | ✓ |
 | F1 | Design generation + callback chain (policy allowing) | ✓ | — | — |
 | I1 | `POST /api/register` (test inbox) | — | ✓ | — |
 | I1 | Login + token | — | ✓ | — |
 | I2 | Tenant/project APIs if exposed on staging | — | — | ✓ **if routes deployed** |
 
-**n8n (Step 14):** optional W2 callback to staging — only if async path tested.
+**n8n (Step 14):** optional W2 callback to **test host** only — not `api-staging` unless explicitly configured.
 
 ---
 
@@ -235,7 +343,7 @@ php artisan tinker --execute="echo \\DB::selectOne('select current_database() as
 | Workflow | DB impact | Test |
 |----------|-----------|------|
 | W1 Design Agent | None direct | HTTP smoke if F1 invoked |
-| W2 Async | Callback → Laravel → DB | Run once against staging on Central PG |
+| W2 Async | Callback → Laravel → DB | Run once against **test API host** on Central PG only if callback URL repointed — **NOT VERIFIED** |
 | Supabase nodes | **None** (Phase 1) | N/A |
 
 n8n **internal DB** unchanged — out of scope.
@@ -260,10 +368,10 @@ Acceptance: **exact match** on counts for all business tables.
 
 | Step | Action |
 |------|--------|
-| 1 | Revert Coolify `DB_*` / `DB_URL` to Supabase pooler values |
-| 2 | Restart Laravel containers |
-| 3 | Verify `GET /api/health` and row counts on Supabase (unchanged if no writes during failed test) |
-| 4 | Retain Central PG database for forensics or drop after owner approval |
+| 1 | **Destroy or disable** Central-PG test Coolify service only — **do not** change existing `api-staging` Supabase config |
+| 2 | Confirm `https://api-staging.vividworks.my/api/health` still hits Supabase-backed staging |
+| 3 | Row counts on Supabase unchanged if test service was isolated (no dual-write) |
+| 4 | Retain Central PG `vividworks_staging_db` for forensics or drop after owner approval |
 | 5 | Document incident in A4.x-style ops note |
 
 Supabase project remains **source of truth** until owner declares cutover complete.
@@ -279,7 +387,8 @@ Supabase project remains **source of truth** until owner declares cutover comple
 | A3 | 12 migrations + full table set present |
 | A4 | Row counts match pre-migration baseline |
 | A5 | `vividworks_staging_app` can read/write required tables |
-| A6 | F1 staging tests pass on Central PG |
+| A6 | F1 tests pass on **test service** connected to Central PG |
+| A11 | `current_database()` / `inet_server_addr()` match §12.1 on test container |
 | A7 | I1 staging register/login pass **if** staging API already enabled |
 | A8 | I2 data visible if stitch branch routes use tenant/project models |
 | A9 | Off-host backup of Supabase + Central PG post-restore verified restorable |
@@ -342,6 +451,14 @@ Coolify internal DB; n8n internal DB; Firebase accounting; marketing file inquir
 | OVH bucket name/region | Owner provisioning |
 | Exact Supabase pooler URL for dumps | Staging secret store |
 | Staging Laravel env variable names | Coolify read-only |
+| Central-PG test Coolify service name / UUID | Coolify UI |
+| Test API hostname | Owner DNS / Coolify domains |
+
+---
+
+## Appendix E — Statement of execution boundary (Phase 3.1)
+
+Phase 3.1 revised this runbook only. No infrastructure, database, network, Coolify, or application configuration was changed.
 
 ---
 
@@ -352,6 +469,7 @@ Coolify internal DB; n8n internal DB; Firebase accounting; marketing file inquir
 | Dump missing grants | Step 9 explicit SQL |
 | RLS blocks app role | Owner posture in Step 10 |
 | Stitch/platform drift | Appendix A before prod |
-| Dry-run writes corrupt Supabase | Read-only dump; optional parallel container |
+| Dry-run hits Supabase staging | Use isolated test service; never repoint `api-staging` during dry-run |
+| Wrong restore owner | Use `vividworks_migration` + §6.3 handoff to `vividworks_staging_app` |
 
 **Next phase:** Phase 4 — execute WireGuard + staging dry-run Steps 1–17 under change window; **no production cutover**.

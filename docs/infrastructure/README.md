@@ -10,4 +10,6 @@
 | 3a | [CENTRAL-POSTGRESQL-PHASE-3-WIREGUARD-CONNECTIVITY-SPEC-2026-12-03.md](./CENTRAL-POSTGRESQL-PHASE-3-WIREGUARD-CONNECTIVITY-SPEC-2026-12-03.md) | WireGuard mesh implementation spec (not executed) |
 | 3b | [CENTRAL-POSTGRESQL-STAGING-DRY-RUN-RUNBOOK-2026-12-03.md](./CENTRAL-POSTGRESQL-STAGING-DRY-RUN-RUNBOOK-2026-12-03.md) | Staging dry-run procedure (not executed) |
 
-Execution of network, database, or cutover steps requires owner approval after Phase 3 review.
+Phase 3 documents are **v1.1** (Phase 3.1 corrections: restore roles, test service isolation, hub-and-spoke WireGuard, TLS staging vs production).
+
+Execution of network, database, or cutover steps requires owner approval after Phase 3 / 3.1 review.
