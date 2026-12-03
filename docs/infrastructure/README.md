@@ -7,8 +7,8 @@
 | Baseline | [CENTRAL-POSTGRESQL-BASELINE-AUDIT-2026-12-03.md](./CENTRAL-POSTGRESQL-BASELINE-AUDIT-2026-12-03.md) | Central VPS facts and do-not-touch constraints |
 | 1 | [CENTRAL-POSTGRESQL-MIGRATION-DISCOVERY-REPORT-2026-12-03.md](./CENTRAL-POSTGRESQL-MIGRATION-DISCOVERY-REPORT-2026-12-03.md) | Supabase dependency inventory |
 | 2 | [CENTRAL-POSTGRESQL-MIGRATION-PHASE-2-PLAN-2026-12-03.md](./CENTRAL-POSTGRESQL-MIGRATION-PHASE-2-PLAN-2026-12-03.md) | Schema reconciliation, connectivity comparison, backup design |
-| 3a | [CENTRAL-POSTGRESQL-PHASE-3-WIREGUARD-CONNECTIVITY-SPEC-2026-12-03.md](./CENTRAL-POSTGRESQL-PHASE-3-WIREGUARD-CONNECTIVITY-SPEC-2026-12-03.md) | WireGuard mesh implementation spec (not executed) |
-| 3b | [CENTRAL-POSTGRESQL-STAGING-DRY-RUN-RUNBOOK-2026-12-03.md](./CENTRAL-POSTGRESQL-STAGING-DRY-RUN-RUNBOOK-2026-12-03.md) | Staging dry-run procedure (not executed) |
+| 3a | [CENTRAL-POSTGRESQL-PHASE-3-WIREGUARD-CONNECTIVITY-SPEC-2026-12-03.md](./CENTRAL-POSTGRESQL-PHASE-3-WIREGUARD-CONNECTIVITY-SPEC-2026-12-03.md) | WireGuard hub-and-spoke spec v1.1 (not executed) |
+| 3b | [CENTRAL-POSTGRESQL-STAGING-DRY-RUN-RUNBOOK-2026-12-03.md](./CENTRAL-POSTGRESQL-STAGING-DRY-RUN-RUNBOOK-2026-12-03.md) | Staging dry-run runbook v1.1 (not executed) |
 
 Phase 3 documents are **v1.1** (Phase 3.1 corrections: restore roles, test service isolation, hub-and-spoke WireGuard, TLS staging vs production).
 
