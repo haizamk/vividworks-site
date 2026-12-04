@@ -756,6 +756,21 @@ Opening **vividworks-laravel-staging-api** configuration threw **500** because `
 
 **Not caused by Central PG env sync** — pre-existing corrupt row; surfaced when opening configuration after cutover.
 
+### Coolify **Redeploy** (owner request)
+
+Executed **5 Dec 2026, ~00:05 Asia/Kuala_Lumpur** via `queue_application_deployment()` (deployment `4froqxeh746q8vw3am0bqnwe`).
+
+| Check | Result |
+|-------|--------|
+| Deployment status | **finished** (~75s) |
+| New container | `cuasxybecmgbxocno5unto0x-20261204T160511` (healthy) |
+| On-disk `.env` | Central PG; **no `DB_URL`** |
+| `db:show` / tinker | **12** migrations, **50** generations; `inet_server_addr()` **10.77.0.1/32** |
+| `GET …/api/health` | **200** |
+| Coolify app status | **running:healthy** (after sentinel refresh) |
+
+Pre-deploy `config_hash` ≠ `deploymentConfigurationHash()` (“Changes pending”); post-deploy aligned.
+
 ---
 
 ## What changed on the servers
