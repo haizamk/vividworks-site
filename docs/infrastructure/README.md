@@ -14,4 +14,4 @@ Phase 3 documents are **v1.1** (Phase 3.1 corrections: restore roles, test servi
 
 Execution log (live): [CENTRAL-POSTGRESQL-PHASE-4-EXECUTION-LOG.md](./CENTRAL-POSTGRESQL-PHASE-4-EXECUTION-LOG.md)
 
-Phase 4B–4K are live for staging acceptance and production **prep** (production data restored to Central PG, vm100 WG spoke, loopback F1 test on vm100). `api.vividworks.my` still uses Supabase until an explicit cutover (see execution log).
+Phase 4B–4L: staging dry-run on Central PG; **production API** (`api.vividworks.my`) cut over to Central PostgreSQL on vm100 (4 Dec 2026). Staging canonical API still Supabase unless separately cut over — see execution log and rollback script `docs/infrastructure/scripts/vm100-rollback-centralpg-to-supabase.sh`.

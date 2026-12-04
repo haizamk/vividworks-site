@@ -3,7 +3,7 @@
 **Started (UTC):** 3 December 2026  
 **Baseline docs:** `main` @ `9c979852492ad63dcb0550843f8c2d57a03ebc41`  
 **Branch:** `cursor/central-postgresql-phase-4b-b7ab` (continues `cursor/central-postgresql-phase-4a-adcc`)  
-**Mode:** 4A–4K live (prep). Staging dry-run accepted. Production data on Central PG + loopback test app on vm100. **No cutover** — `api.vividworks.my` / nginx php-fpm still on Supabase.
+**Mode:** 4A–4L live. Staging dry-run accepted; **production API cut over** to Central PG **4 Dec 2026 ~23:10 Asia/Kuala_Lumpur**. `api-staging.vividworks.my` still Supabase. Supabase rollback `.env` backup on vm100.
 
 ---
 
@@ -22,7 +22,8 @@
 | **4I** Production database load | **Complete** | Supabase prod dump → `vividworks_production_db`; 5 migrations / 9 tables / app ownership |
 | **4J** Isolated production test app | **Complete** | Loopback `php artisan serve` on vm100 (`127.0.0.1:19081`); `config:clear` before serve; production `.env` unchanged |
 | **4K** Production acceptance (F1) | **Complete** | Health + `design-generations` on test listener only; **+1** generation on Central PG; no I1 routes (F1-only schema) |
-| Production cutover | **Not authorized** | Repoint `/var/www/vividworks-api/.env` + nginx canonical traffic — mandatory owner gate |
+| **4L** Production cutover | **Complete** | `/var/www/vividworks-api/.env` → Central PG; backup `.env.supabase-backup-20261204T151032Z`; rollback script in repo |
+| Production cutover | **Done (API DB)** | `api.vividworks.my` on Central PG via php-fpm. Supabase credentials kept in backup file for rollback |
 
 ---
 
@@ -620,6 +621,43 @@ Executed **4 Dec 2026, 23:02 Asia/Kuala_Lumpur** against `http://127.0.0.1:19081
 
 ---
 
+## Phase 4L — Production cutover (api.vividworks.my)
+
+Executed **4 Dec 2026, 23:10 Asia/Kuala_Lumpur** with owner approval (Cloud Agent). **Scope:** Laravel production `.env` on vm100 only; nginx `server_name` unchanged.
+
+### Pre-cutover parity (live Supabase vs Central PG)
+
+| Source | migrations | generations |
+|--------|------------|---------------|
+| Supabase (production `.env`, read-only) | **5** | **1** |
+| Central PG `vividworks_production_db` | **5** | **1** |
+
+### Actions on vm100
+
+| Step | Result |
+|------|--------|
+| Backup | `.env.supabase-backup-20261204T151032Z` beside app `.env` |
+| Stop loopback test | `artisan serve` on `127.0.0.1:19081` stopped |
+| `.env` DB target | `DB_HOST=10.77.0.1`, `DB_DATABASE=vividworks_production_db`, `DB_USERNAME=vividworks_production_app`, `DB_SSLMODE=require`; no `DB_URL` |
+| Cache | `php artisan config:clear` + `cache:clear` |
+| `php-fpm` reload | **Skipped** — deploy user has no `sudo -n`; health verified without reload |
+
+### Post-cutover verification
+
+| Check | Result |
+|-------|--------|
+| `php artisan db:show` | DB `vividworks_production_db`, host `10.77.0.1`, user `vividworks_production_app`, server PG **18.6** |
+| `php artisan tinker` `inet_server_addr()` | **`10.77.0.1/32`** |
+| `GET https://api.vividworks.my/api/health` | **200** `storage: postgres` |
+
+### Rollback
+
+Repo script: `docs/infrastructure/scripts/vm100-rollback-centralpg-to-supabase.sh` (restore latest or `BACKUP=...` backup, `config:clear`, optional `php8.4-fpm` reload with sudo).
+
+**Not done:** Supabase project decommission, staging cutover, I1/I2 on production, `php artisan config:cache` rebuild, OVH S3 backups.
+
+---
+
 ## What changed on the servers
 
 - Installed `wireguard` on the hub and on the staging VPS (4B).
@@ -631,17 +669,20 @@ Executed **4 Dec 2026, 23:02 Asia/Kuala_Lumpur** against `http://127.0.0.1:19081
 - Created `vividworks_production_db`, production backup on hub, hub + vm100 WG production spoke (4H); spoke `psql` verified (B3 closed).
 - Loaded production Supabase dump into `vividworks_production_db` and granted app role DML (4I).
 - Started loopback Central-PG test listener on vm100 (`127.0.0.1:19081`) with `config:clear` (4J–4K).
-- Did **not** change UFW, `ip_forward`, Coolify application records, or production Laravel `.env` used by nginx.
-- Did **not** retarget `api-staging.vividworks.my` or `api.vividworks.my`.
+- Did **not** change UFW, `ip_forward`, or Coolify staging application records.
+- **4L:** repointed production Laravel `.env` on vm100 to Central PG (`api.vividworks.my` traffic).
+- Did **not** retarget `api-staging.vividworks.my` (still Supabase).
 
 ---
 
 ## Next steps
 
-1. **Owner:** add `VIVIDWORKS_PRODUCTION_POSTGRES_PASSWORD` to Cloud Agent from hub `~/.vividworks-central-pg/production-app.password.env`.
-2. **Cutover gate (not started):** repoint `/var/www/vividworks-api/.env` to Central PG with rollback plan; optional public test vhost before switch.
-3. Optional: OVH S3 per B2; Google Drive copy for production dump like staging 4D.
-4. I1/I2 on production remains gated (Identity Gate + schema promotion / `artisan migrate` window).
+1. **Owner:** keep Supabase production project alive during parallel window; run rollback script if needed.
+2. **Owner:** `sudo systemctl reload php8.4-fpm` on vm100 after future `.env` edits (optional hygiene post-4L).
+3. **Staging cutover:** optional `api-staging.vividworks.my` → Central PG (pattern from 4F test host).
+4. Optional: OVH S3 per B2; hub daily backups for `vividworks_production_db`.
+5. I1/I2 on production remains gated (Identity Gate + `artisan migrate` on vm100 when approved).
+6. After stable window: Supabase decommission planning (Phase 2 §7).
 
 ---
 
@@ -659,3 +700,4 @@ Executed **4 Dec 2026, 23:02 Asia/Kuala_Lumpur** against `http://127.0.0.1:19081
 | 0.8 | 2026-12-04 22:26 Asia/Kuala_Lumpur | Phase 4H: production DB shell, backup + restore drill, hub WG peer; vm100 spoke pending sudo |
 | 0.9 | 2026-12-04 22:48 Asia/Kuala_Lumpur | B3 closed: vm100 production WG spoke online; hub `pg_hba` order + route; production `psql` smoke OK |
 | 1.0 | 2026-12-04 23:02 Asia/Kuala_Lumpur | 4I–4K: production dump on Central PG; vm100 loopback test app; F1 acceptance +1 generation |
+| 1.1 | 2026-12-04 23:10 Asia/Kuala_Lumpur | 4L: production cutover — `api.vividworks.my` Laravel `.env` → Central PG; Supabase `.env` backup retained |
