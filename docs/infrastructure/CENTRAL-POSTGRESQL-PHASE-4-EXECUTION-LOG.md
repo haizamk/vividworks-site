@@ -697,7 +697,39 @@ Executed **4 Dec 2026, 23:29 Asia/Kuala_Lumpur** (owner request after 4L).
 
 `docs/infrastructure/scripts/coolify-staging-rollback-centralpg-to-supabase.sh` on staging VPS.
 
-**Left running:** `vividworks-centralpg-test` (sslip.io test host) — optional removal after owner review.
+**Follow-up (same evening):** Coolify DB env synced; test container removed — see below.
+
+---
+
+## Phase 4N follow-up — Coolify UI env sync + test teardown
+
+Executed **4 Dec 2026, ~23:45 Asia/Kuala_Lumpur** (owner request).
+
+### Coolify UI / database (`applications.id = 4`)
+
+On-disk `.env` already matched Central PG after 4N; **`coolify-db.environment_variables`** still held encrypted **`DB_URL`** (prod + preview rows). A UI redeploy could have rewritten `.env` back to Supabase.
+
+| Step | Result |
+|------|--------|
+| Remove `DB_URL` | Deleted rows for app `4` (non-preview + preview) |
+| Upsert Central PG keys | `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `DB_SSLMODE` — both `is_preview` **f** and **t** |
+| Method | `docker exec coolify php artisan tinker` using `EnvironmentVariable` model (Laravel `encrypted` cast) |
+
+**No** Coolify redeploy was triggered; live container and on-disk `.env` unchanged.
+
+### Test stack removal (staging VPS)
+
+| Step | Result |
+|------|--------|
+| `docker rm -f vividworks-centralpg-test` | Container removed (was healthy) |
+| `~/vividworks-centralpg-test/` | Already absent on deploy user home |
+
+### Verification
+
+| Check | Result |
+|-------|--------|
+| Coolify DB keys | No `DB_URL`; fourteen `DB_*` rows (7 keys × preview/non-preview) |
+| `GET https://api-staging.vividworks.my/api/health` | **200** |
 
 ---
 
@@ -714,7 +746,7 @@ Executed **4 Dec 2026, 23:29 Asia/Kuala_Lumpur** (owner request after 4L).
 - Started loopback Central-PG test listener on vm100 (`127.0.0.1:19081`) with `config:clear` (4J–4K).
 - Did **not** change UFW, `ip_forward`, or Coolify staging application records.
 - **4L:** repointed production Laravel `.env` on vm100 to Central PG (`api.vividworks.my` traffic).
-- **4N:** repointed Coolify staging API (`api-staging.vividworks.my`) to Central PG.
+- **4N:** repointed Coolify staging API (`api-staging.vividworks.my`) to Central PG; synced Coolify `environment_variables` (removed `DB_URL`); removed `vividworks-centralpg-test`.
 
 ---
 
@@ -746,3 +778,4 @@ Executed **4 Dec 2026, 23:29 Asia/Kuala_Lumpur** (owner request after 4L).
 | 1.1 | 2026-12-04 23:10 Asia/Kuala_Lumpur | 4L: production cutover — `api.vividworks.my` Laravel `.env` → Central PG; Supabase `.env` backup retained |
 | 1.2 | 2026-12-04 23:11 Asia/Kuala_Lumpur | 4M: parallel-window monitoring plan + baseline snapshot; Supabase decommission not started |
 | 1.3 | 2026-12-04 23:29 Asia/Kuala_Lumpur | 4N: staging cutover — `api-staging.vividworks.my` → Central PG (Coolify) |
+| 1.4 | 2026-12-04 23:45 Asia/Kuala_Lumpur | 4N follow-up: Coolify DB env sync (no `DB_URL`); removed `vividworks-centralpg-test` |
