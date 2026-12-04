@@ -23,6 +23,8 @@
 | Frequency | Checks |
 |-----------|--------|
 | **Daily** (first 7 days) | API health, WG handshake, DB identity, Laravel log SQL errors, row counts vs expectation |
+
+**Scheduled (owner request, 4 Dec 2026):** Cloud Agent timer **`vividworks-centralpg-4m-daily-7d`** — runs **every 24 hours** for **7 days** (~09:00 Asia/Kuala_Lumpur via cron `0 1 * * *` UTC). Each run SSH-checks vm100 + hub and records results; day 7 ends with a week summary for decommission sign-off.
 | **Weekly** (days 8–30) | Same + hub disk/backups, hub `pg_stat_activity` spikes, review generation/inquiry growth |
 | **Before decommission** | Owner sign-off checklist (§5) |
 
@@ -99,3 +101,4 @@ After sign-off: Phase 2 decommission planning (remove keys, cancel Supabase proj
 | Version | Date | Change |
 |---------|------|--------|
 | 0.1 | 2026-12-04 23:11 Asia/Kuala_Lumpur | Initial parallel-window monitoring plan post-4L |
+| 0.2 | 2026-12-04 23:23 Asia/Kuala_Lumpur | 7-day daily Cloud Agent monitor timer configured |
