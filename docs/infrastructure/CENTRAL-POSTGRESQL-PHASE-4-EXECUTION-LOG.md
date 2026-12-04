@@ -528,7 +528,20 @@ Owner runs `INSTALL.txt` with **sudo** to bring `10.77.0.3` online. Until then, 
 
 ### B3 — Production VM100 sudo / WireGuard spoke
 
-**Open.** SSH works, but `sudo` requires a password on `vividworks-vm100`, so WireGuard was not installed in 4H. Hub peer `10.77.0.3` and `wg0.conf.pending` are ready; owner must run `~/vividworks-centralpg-phase4h-pending/INSTALL.txt` (or grant passwordless sudo for `wg-quick` setup).
+**Open.** SSH works, but `sudo` requires a password on `vividworks-vm100`, so the agent could not run `wg-quick@wg0`. Hub peer `10.77.0.3` is registered; on vm100:
+
+| File | Purpose |
+|------|---------|
+| `~/vividworks-centralpg-phase4h-pending/wg0.conf.pending` | Spoke config (`10.77.0.3/32`) |
+| `~/vividworks-centralpg-phase4h-pending/install-wireguard.sh` | One-shot install (needs **sudo**) |
+
+**Owner command (on vm100, interactive sudo password OK):**
+
+```bash
+sudo bash ~/vividworks-centralpg-phase4h-pending/install-wireguard.sh
+```
+
+After success: `ping 10.77.0.1`, then `psql` smoke as `vividworks_production_app` to `vividworks_production_db` (`sslmode=require`). Tell the agent when `sudo -n true` works or the script exits `0` so 4H spoke verification can be recorded.
 
 ---
 
