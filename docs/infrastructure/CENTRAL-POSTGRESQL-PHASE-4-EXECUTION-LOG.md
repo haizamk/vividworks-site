@@ -3,7 +3,7 @@
 **Started (UTC):** 3 December 2026  
 **Baseline docs:** `main` @ `9c979852492ad63dcb0550843f8c2d57a03ebc41`  
 **Branch:** `cursor/central-postgresql-phase-4b-b7ab` (continues `cursor/central-postgresql-phase-4a-adcc`)  
-**Mode:** 4A–4G live. Staging dry-run acceptance passed on the isolated test host. `api-staging.vividworks.my` still on Supabase. No production spoke or cutover.
+**Mode:** 4A–4H live (prep). Staging dry-run accepted. Production shell DB + backup + hub WG peer ready. **No cutover** — `api.vividworks.my` still on Supabase; vm100 WireGuard install pending sudo.
 
 ---
 
@@ -18,7 +18,7 @@
 | **4E** Staging migration | **Complete** | Dump loaded into `vividworks_staging_db`. App role reads 12 / 49 / 16 over WireGuard. `api-staging` unchanged |
 | **4F** Isolated staging app | **Complete** | Container `vividworks-centralpg-test` on the Coolify network. Public host is sslip.io. `api-staging` unchanged |
 | **4G** Staging acceptance | **Complete** | CRUD smoke on test host only. Row deltas +1 user, +1 generation (documented). `api-staging` untouched |
-| 4H Production preparation | **Not started** | — |
+| **4H** Production preparation | **Complete** (prep only) | Empty `vividworks_production_db`, prod backup + restore drill, hub peer `10.77.0.3`. Spoke **not** online (vm100 sudo) |
 | Production cutover | **Not authorized** | Mandatory owner gate |
 
 ---
@@ -450,6 +450,72 @@ Not run. W2 callback to the test host was not configured.
 
 ---
 
+## Phase 4H — Production preparation (no cutover)
+
+Implemented **4 Dec 2026, 22:24–22:26 Asia/Kuala_Lumpur**. Scope is **infrastructure and backup only**. `https://api.vividworks.my` stayed on Supabase (`GET /api/health` **200** before and after).
+
+### Production Laravel host (`vividworks-vm100`)
+
+| Check | Result |
+|-------|--------|
+| App path | `/var/www/vividworks-api` |
+| `APP_ENV` | `production` |
+| DB | Supabase pooler (`DB_HOST=aws-1-ap-northeast-1.pooler.supabase.com`, user `postgres.ihjmwiytiqajejnnvroi`) |
+| Migration files on disk | **5** (F1 only) |
+| `wg` / Docker | **Not installed** / not available to SSH user |
+| `sudo` | **Password required** — blocks unattended WireGuard install |
+
+### Central PG — production database shell
+
+| Object | Status |
+|--------|--------|
+| `vividworks_production_db` | **Created**, empty (`public` tables **0**) |
+| `vividworks_production_app` | **Created** — password in hub `~/.vividworks-central-pg/production-app.password.env` (not in git). Mirror into Cloud Agent as `VIVIDWORKS_PRODUCTION_POSTGRES_PASSWORD` when ready |
+| `pg_hba` | `hostssl vividworks_production_db vividworks_production_app 10.77.0.3/32 scram-sha-256` |
+
+No data loaded into `vividworks_production_db` in 4H (cutover gate).
+
+### WireGuard — production spoke (hub side done)
+
+| Item | Value |
+|------|--------|
+| Hub peers after 4H | **2** (staging `10.77.0.2` + production `10.77.0.3`) |
+| Production spoke public key | `Nqj9m0Y2Ca5/lnwwCnORmnyFKUU7byzCe2w5KT3WljQ=` |
+| vm100 pending config | `~/vividworks-centralpg-phase4h-pending/wg0.conf.pending` + `INSTALL.txt` |
+
+Owner runs `INSTALL.txt` with **sudo** to bring `10.77.0.3` online. Until then, `psql` from production to Central PG is **not** verified.
+
+### Supabase production logical backup
+
+| Field | Value |
+|-------|--------|
+| Source | `vividworks-production` ref `ihjmwiytiqajejnnvroi` |
+| Dump method | `pg_dump` on **vm100** reading `/var/www/vividworks-api/.env` (password not logged) |
+| Hub path | `/var/backups/vividworks-central-pg/pre-migration-production/vividworks-production_pre-centralpg_20261204T142529Z.dump` |
+| Dump size / SHA-256 | **23,876** bytes / `62e322bcb70fd3ed04a4c78e3d0b2551d377edce8e0ba867912c1c6cee66e0f7` |
+| GPG size / SHA-256 | **4,792** bytes / `db983a543be0ff1421fae4e88d3c303f2efef2024c16a7b2a9a367717d54991a` |
+| Manifest | `manifest_20261204T142529Z.txt` alongside dump on hub |
+
+**Supabase live counts (read-only, 4H):** migrations **5**, generations **0**, inquiries **0**.
+
+### Restore verification (Central PG 18.6, temp DB)
+
+| Check | Result |
+|-------|--------|
+| `public.migrations` | **5** |
+| `public.generations` | **0** |
+| Public tables | **9** |
+| Target `vividworks_production_db` | **Unchanged** (still empty) |
+
+### Explicit non-actions (4H)
+
+- Did **not** change `/var/www/vividworks-api/.env` or repoint `api.vividworks.my`.
+- Did **not** load the production dump into `vividworks_production_db`.
+- Did **not** enable I1/I2 on production (schema not in Supabase prod today).
+- Did **not** upload to OVH S3 (B2 partial — hub + interim path only).
+
+---
+
 ## Blockers
 
 ### B1 — Central PostgreSQL hub SSH
@@ -458,7 +524,11 @@ Not run. W2 callback to the test host was not configured.
 
 ### B2 — OVH Object Storage (S3-compatible upload)
 
-**Partial.** Pre-migration backup and restore drill are **done** via Google Drive + hub storage. To enable `/usr/local/sbin/vividworks-central-pg-backup.sh` S3 upload, provision on the hub: `OVH_S3_ENDPOINT`, `OVH_S3_BUCKET`, `OVH_S3_ACCESS_KEY`, `OVH_S3_SECRET_KEY` (and install `aws` CLI if desired).
+**Partial.** Staging off-host copy used Google Drive (4D). Production pre-migration dump is on the hub (4H). To enable `/usr/local/sbin/vividworks-central-pg-backup.sh` S3 upload, provision on the hub: `OVH_S3_ENDPOINT`, `OVH_S3_BUCKET`, `OVH_S3_ACCESS_KEY`, `OVH_S3_SECRET_KEY` (and install `aws` CLI if desired).
+
+### B3 — Production VM100 sudo / WireGuard spoke
+
+**Open.** SSH works, but `sudo` requires a password on `vividworks-vm100`, so WireGuard was not installed in 4H. Hub peer `10.77.0.3` and `wg0.conf.pending` are ready; owner must run `~/vividworks-centralpg-phase4h-pending/INSTALL.txt` (or grant passwordless sudo for `wg-quick` setup).
 
 ---
 
@@ -470,19 +540,19 @@ Not run. W2 callback to the test host was not configured.
 - Installed hub backup script for daily `vividworks_staging_db` dumps.
 - Loaded that dump into `vividworks_staging_db` and granted the app role DML (4E).
 - Started `vividworks-centralpg-test` on the staging VPS, pointed only at Central PG (4F).
-- Did **not** change UFW, `ip_forward`, Coolify application records, Supabase project settings, or the `api-staging` container env.
-- Did **not** add the production peer or retarget `api-staging.vividworks.my`.
+- Created `vividworks_production_db`, production backup on hub, hub WG peer for vm100 (4H).
+- Did **not** change UFW, `ip_forward`, Coolify application records, or production Laravel `.env`.
+- Did **not** retarget `api-staging.vividworks.my` or `api.vividworks.my`.
 
 ---
 
 ## Next steps
 
-1. Phase **4H** / production preparation: production spoke `10.77.0.3`, production dump, owner cutover gate.
-2. Optional: satisfy A1 with a full 24h WireGuard soak before production work.
-3. Optional: publish `api-staging-centralpg-test.vividworks.my`; sslip.io already works.
-4. Optional: OVH S3 per B2; backup `systemd` timer.
-5. RLS posture before cutover: owner bypass, `BYPASSRLS`, or disable RLS on F1 tables.
-6. Optional: W2 callback smoke against the test host if n8n URL is repointed.
+1. **Owner:** run vm100 WireGuard `INSTALL.txt` (B3); verify `ping 10.77.0.1` and `psql` as `vividworks_production_app`.
+2. **Owner:** add `VIVIDWORKS_PRODUCTION_POSTGRES_PASSWORD` to Cloud Agent from hub `production-app.password.env`.
+3. **Cutover gate (not started):** load production dump into `vividworks_production_db`, isolated prod test, then `.env` change on vm100 with rollback plan.
+4. Optional: OVH S3 per B2; Google Drive copy for production dump like staging 4D.
+5. I1/I2 on production remains gated (Identity Gate + schema promotion).
 
 ---
 
@@ -497,3 +567,4 @@ Not run. W2 callback to the test host was not configured.
 | 0.5 | 2026-12-04 21:24 Asia/Kuala_Lumpur | Phase 4E: load dump into `vividworks_staging_db`, app ownership and DML grants, spoke `psql` 12/49/16 |
 | 0.6 | 2026-12-04 22:16 Asia/Kuala_Lumpur | Phase 4F: isolated container on Central PG; `api-staging` still Supabase |
 | 0.7 | 2026-12-04 22:18 Asia/Kuala_Lumpur | Phase 4G: acceptance smoke on test host; +1 user, +1 generation |
+| 0.8 | 2026-12-04 22:26 Asia/Kuala_Lumpur | Phase 4H: production DB shell, backup + restore drill, hub WG peer; vm100 spoke pending sudo |

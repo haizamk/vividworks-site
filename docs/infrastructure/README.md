@@ -14,4 +14,4 @@ Phase 3 documents are **v1.1** (Phase 3.1 corrections: restore roles, test servi
 
 Execution log (live): [CENTRAL-POSTGRESQL-PHASE-4-EXECUTION-LOG.md](./CENTRAL-POSTGRESQL-PHASE-4-EXECUTION-LOG.md)
 
-Phase 4B–4G are live: staging dry-run acceptance on the isolated test container against Central PG. `api-staging.vividworks.my` still uses Supabase. Production spoke and cutover need an explicit owner gate.
+Phase 4B–4H are live for staging acceptance and production **prep** (empty production DB, pre-migration backup on hub, hub WireGuard peer for vm100). `api.vividworks.my` still uses Supabase until an explicit cutover. vm100 WireGuard install needs owner sudo (see execution log B3).
