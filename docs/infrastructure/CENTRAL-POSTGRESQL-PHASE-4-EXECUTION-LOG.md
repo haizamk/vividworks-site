@@ -489,7 +489,7 @@ No data loaded into `vividworks_production_db` in 4H (cutover gate).
 | Check | Result |
 |-------|--------|
 | Hub ↔ vm100 WG handshake | **OK** (latest handshake observed both sides) |
-| ICMP `ping 10.77.0.1` | **Not relied on** (100% loss; staging path same pattern on some probes) |
+| ICMP `ping 10.77.0.1` | **Not a pass/fail signal** (often 100% loss; `install-wireguard.sh` previously used `set -e` on ping and exited before `wireguard_install_ok` even when the tunnel worked) |
 | `psql` `sslmode=require` as `vividworks_production_app` | **OK** — `inet_server_addr()` **`10.77.0.1`**, `public` tables **0** |
 
 ### Supabase production logical backup
