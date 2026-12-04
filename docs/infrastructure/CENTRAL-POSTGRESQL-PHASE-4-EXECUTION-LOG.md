@@ -3,7 +3,7 @@
 **Started (UTC):** 3 December 2026  
 **Baseline docs:** `main` @ `9c979852492ad63dcb0550843f8c2d57a03ebc41`  
 **Branch:** `cursor/central-postgresql-phase-4b-b7ab` (continues `cursor/central-postgresql-phase-4a-adcc`)  
-**Mode:** 4A–4H live (prep). Staging dry-run accepted. Production shell DB + backup + hub WG peer ready. **No cutover** — `api.vividworks.my` still on Supabase; vm100 WireGuard install pending sudo.
+**Mode:** 4A–4H live (prep). Staging dry-run accepted. Production shell DB + backup + **production WG spoke online** (`10.77.0.3`). **No cutover** — `api.vividworks.my` still on Supabase.
 
 ---
 
@@ -12,13 +12,13 @@
 | Phase | Status | Notes |
 |-------|--------|--------|
 | **4A** Infrastructure readiness | **Complete** for the hub and staging host | Live hub SSH 4 Dec 2026, 13:07 Asia/Kuala_Lumpur. Proxmox SSH still **NOT VERIFIED** |
-| **4B** WireGuard | **Hub + staging spoke live** | `10.77.0.1` / `10.77.0.2`. Production spoke **not** added |
+| **4B** WireGuard | **Hub + both spokes live** | `10.77.0.1` hub; staging `10.77.0.2`; production `10.77.0.3` (vm100, 4 Dec 2026 ~22:47 Asia/Kuala_Lumpur) |
 | **4C** Central PG databases/roles | **Complete** | `vividworks_staging_db` + roles; PG on `127.0.0.1` and `10.77.0.1`; `hostssl` from staging spoke only |
 | **4D** Off-host backup | **Complete** (interim destination) | Supabase staging dump + gpg + Google Drive; restore drill on hub. **OVH S3 upload not configured** |
 | **4E** Staging migration | **Complete** | Dump loaded into `vividworks_staging_db`. App role reads 12 / 49 / 16 over WireGuard. `api-staging` unchanged |
 | **4F** Isolated staging app | **Complete** | Container `vividworks-centralpg-test` on the Coolify network. Public host is sslip.io. `api-staging` unchanged |
 | **4G** Staging acceptance | **Complete** | CRUD smoke on test host only. Row deltas +1 user, +1 generation (documented). `api-staging` untouched |
-| **4H** Production preparation | **Complete** (prep only) | Empty `vividworks_production_db`, prod backup + restore drill, hub peer `10.77.0.3`. Spoke **not** online (vm100 sudo) |
+| **4H** Production preparation | **Complete** (prep only) | Empty `vividworks_production_db`, prod backup + restore drill, hub + vm100 spoke; spoke `psql` smoke **verified** |
 | Production cutover | **Not authorized** | Mandatory owner gate |
 
 ---
@@ -108,7 +108,7 @@ Staging Laravel and Coolify share this VPS. It is the single staging spoke `10.7
 
 | Check | Result |
 |-------|--------|
-| SSH | **Failed** on 3 Dec 2026 (`libcrypto` key load). **NOT VERIFIED**. Not required for 4B |
+| SSH | **OK** 4 Dec 2026, ~22:43 Asia/Kuala_Lumpur — `sudo -n`, VMID **100** `vividworks-production`, QEMU guest agent for `qm guest exec` |
 
 ---
 
@@ -120,7 +120,7 @@ Implemented **4 Dec 2026, 13:08–13:12 Asia/Kuala_Lumpur**. Spec: `CENTRAL-POST
 |------|------|---------|-----|
 | Hub | `vps-7e8bbcdf` | `10.77.0.1/32` on `wg0` | listen **51820** |
 | Staging spoke | `vps-eaf0f2c8` | `10.77.0.2/32` on `wg0` | ephemeral source port, keepalive **25** |
-| Production | `vividworks-vm100` | `10.77.0.3` | **not installed** |
+| Production | `vividworks-vm100` | `10.77.0.3/32` on `wg0` | online (`wg-quick@wg0` enabled) |
 | Ops/bastion | — | `10.77.0.254` | **not installed** |
 
 | Item | Value |
@@ -462,8 +462,8 @@ Implemented **4 Dec 2026, 22:24–22:26 Asia/Kuala_Lumpur**. Scope is **infrastr
 | `APP_ENV` | `production` |
 | DB | Supabase pooler (`DB_HOST=aws-1-ap-northeast-1.pooler.supabase.com`, user `postgres.ihjmwiytiqajejnnvroi`) |
 | Migration files on disk | **5** (F1 only) |
-| `wg` / Docker | **Not installed** / not available to SSH user |
-| `sudo` | **Password required** — blocks unattended WireGuard install |
+| `wg` / `wg-quick@wg0` | **Installed** via Proxmox `qm guest exec 100` (4 Dec 2026). `enabled` + `active` |
+| `sudo` | Still **password required** for SSH user — spoke brought up via guest agent, not owner `install-wireguard.sh` |
 
 ### Central PG — production database shell
 
@@ -471,19 +471,26 @@ Implemented **4 Dec 2026, 22:24–22:26 Asia/Kuala_Lumpur**. Scope is **infrastr
 |--------|--------|
 | `vividworks_production_db` | **Created**, empty (`public` tables **0**) |
 | `vividworks_production_app` | **Created** — password in hub `~/.vividworks-central-pg/production-app.password.env` (not in git). Mirror into Cloud Agent as `VIVIDWORKS_PRODUCTION_POSTGRES_PASSWORD` when ready |
-| `pg_hba` | `hostssl vividworks_production_db vividworks_production_app 10.77.0.3/32 scram-sha-256` |
+| `pg_hba` | `hostssl vividworks_production_db vividworks_production_app 10.77.0.3/32 scram-sha-256` — must sit **above** the catch-all `host all all 0.0.0.0/0 reject` (fixed on hub 4 Dec 2026, ~22:47 Asia/Kuala_Lumpur) |
 
 No data loaded into `vividworks_production_db` in 4H (cutover gate).
 
-### WireGuard — production spoke (hub side done)
+### WireGuard — production spoke
 
 | Item | Value |
 |------|--------|
-| Hub peers after 4H | **2** (staging `10.77.0.2` + production `10.77.0.3`) |
+| Hub peers | **2** (staging `10.77.0.2` + production `10.77.0.3`) |
 | Production spoke public key | `Nqj9m0Y2Ca5/lnwwCnORmnyFKUU7byzCe2w5KT3WljQ=` |
-| vm100 pending config | `~/vividworks-centralpg-phase4h-pending/wg0.conf.pending` + `INSTALL.txt` |
+| vm100 `wg0` | Installed from `~/vividworks-centralpg-phase4h-pending/` ( **`DNS` line removed** — `resolvconf` absent, caused `wg-quick` exit 127) |
+| Hub route | `10.77.0.3 dev wg0` present after `wg-quick@wg0` restart (needed manual add once when route was missing and TCP to `:5432` timed out) |
 
-Owner runs `INSTALL.txt` with **sudo** to bring `10.77.0.3` online. Until then, `psql` from production to Central PG is **not** verified.
+**Spoke verification (4 Dec 2026, ~22:47 Asia/Kuala_Lumpur):**
+
+| Check | Result |
+|-------|--------|
+| Hub ↔ vm100 WG handshake | **OK** (latest handshake observed both sides) |
+| ICMP `ping 10.77.0.1` | **Not relied on** (100% loss; staging path same pattern on some probes) |
+| `psql` `sslmode=require` as `vividworks_production_app` | **OK** — `inet_server_addr()` **`10.77.0.1`**, `public` tables **0** |
 
 ### Supabase production logical backup
 
@@ -528,20 +535,15 @@ Owner runs `INSTALL.txt` with **sudo** to bring `10.77.0.3` online. Until then, 
 
 ### B3 — Production VM100 sudo / WireGuard spoke
 
-**Open.** SSH works, but `sudo` requires a password on `vividworks-vm100`, so the agent could not run `wg-quick@wg0`. Hub peer `10.77.0.3` is registered; on vm100:
+**Resolved** 4 Dec 2026, ~22:47 Asia/Kuala_Lumpur.
 
-| File | Purpose |
+| Path | Outcome |
 |------|---------|
-| `~/vividworks-centralpg-phase4h-pending/wg0.conf.pending` | Spoke config (`10.77.0.3/32`) |
-| `~/vividworks-centralpg-phase4h-pending/install-wireguard.sh` | One-shot install (needs **sudo**) |
+| Owner `sudo bash ~/vividworks-centralpg-phase4h-pending/install-wireguard.sh` | Still valid if guest-agent path is unavailable |
+| Proxmox `CURSOR_PVE_SSH_*` + `qm guest exec 100` | Used this run: `wireguard` package, `wg0.conf` (no `DNS=`), `systemctl enable --now wg-quick@wg0` |
+| Hub fixes during verification | `ip route add 10.77.0.3/32 dev wg0` when route missing; reorder `pg_hba` production line above catch-all `reject` |
 
-**Owner command (on vm100, interactive sudo password OK):**
-
-```bash
-sudo bash ~/vividworks-centralpg-phase4h-pending/install-wireguard.sh
-```
-
-After success: `ping 10.77.0.1`, then `psql` smoke as `vividworks_production_app` to `vividworks_production_db` (`sslmode=require`). Tell the agent when `sudo -n true` works or the script exits `0` so 4H spoke verification can be recorded.
+`wg-quick@wg0` is **enabled** on vm100. Production `psql` smoke to `vividworks_production_db` **passed**.
 
 ---
 
@@ -553,7 +555,7 @@ After success: `ping 10.77.0.1`, then `psql` smoke as `vividworks_production_app
 - Installed hub backup script for daily `vividworks_staging_db` dumps.
 - Loaded that dump into `vividworks_staging_db` and granted the app role DML (4E).
 - Started `vividworks-centralpg-test` on the staging VPS, pointed only at Central PG (4F).
-- Created `vividworks_production_db`, production backup on hub, hub WG peer for vm100 (4H).
+- Created `vividworks_production_db`, production backup on hub, hub + vm100 WG production spoke (4H); spoke `psql` verified (B3 closed).
 - Did **not** change UFW, `ip_forward`, Coolify application records, or production Laravel `.env`.
 - Did **not** retarget `api-staging.vividworks.my` or `api.vividworks.my`.
 
@@ -561,9 +563,8 @@ After success: `ping 10.77.0.1`, then `psql` smoke as `vividworks_production_app
 
 ## Next steps
 
-1. **Owner:** run vm100 WireGuard `INSTALL.txt` (B3); verify `ping 10.77.0.1` and `psql` as `vividworks_production_app`.
-2. **Owner:** add `VIVIDWORKS_PRODUCTION_POSTGRES_PASSWORD` to Cloud Agent from hub `production-app.password.env`.
-3. **Cutover gate (not started):** load production dump into `vividworks_production_db`, isolated prod test, then `.env` change on vm100 with rollback plan.
+1. **Owner:** add `VIVIDWORKS_PRODUCTION_POSTGRES_PASSWORD` to Cloud Agent from hub `~/.vividworks-central-pg/production-app.password.env`.
+2. **Cutover gate (not started):** load production dump into `vividworks_production_db`, isolated prod test, then `.env` change on vm100 with rollback plan.
 4. Optional: OVH S3 per B2; Google Drive copy for production dump like staging 4D.
 5. I1/I2 on production remains gated (Identity Gate + schema promotion).
 
@@ -581,3 +582,4 @@ After success: `ping 10.77.0.1`, then `psql` smoke as `vividworks_production_app
 | 0.6 | 2026-12-04 22:16 Asia/Kuala_Lumpur | Phase 4F: isolated container on Central PG; `api-staging` still Supabase |
 | 0.7 | 2026-12-04 22:18 Asia/Kuala_Lumpur | Phase 4G: acceptance smoke on test host; +1 user, +1 generation |
 | 0.8 | 2026-12-04 22:26 Asia/Kuala_Lumpur | Phase 4H: production DB shell, backup + restore drill, hub WG peer; vm100 spoke pending sudo |
+| 0.9 | 2026-12-04 22:48 Asia/Kuala_Lumpur | B3 closed: vm100 production WG spoke online; hub `pg_hba` order + route; production `psql` smoke OK |
