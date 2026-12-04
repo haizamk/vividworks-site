@@ -3,7 +3,7 @@
 **Started (UTC):** 3 December 2026  
 **Baseline docs:** `main` @ `9c979852492ad63dcb0550843f8c2d57a03ebc41`  
 **Branch:** `cursor/central-postgresql-phase-4b-b7ab` (continues `cursor/central-postgresql-phase-4a-adcc`)  
-**Mode:** 4A–4C live on hub + staging spoke. Empty `vividworks_staging_db`. No dump/restore. No production spoke. No Laravel env changes.
+**Mode:** 4A–4D live. `vividworks_staging_db` still **empty** (verify restore used temp DB then dropped). Pre-migration Supabase dump off-host. No production spoke. No Laravel env changes.
 
 ---
 
@@ -14,8 +14,8 @@
 | **4A** Infrastructure readiness | **Complete** for the hub and staging host | Live hub SSH 4 Dec 2026, 13:07 Asia/Kuala_Lumpur. Proxmox SSH still **NOT VERIFIED** |
 | **4B** WireGuard | **Hub + staging spoke live** | `10.77.0.1` / `10.77.0.2`. Production spoke **not** added |
 | **4C** Central PG databases/roles | **Complete** | `vividworks_staging_db` + roles; PG on `127.0.0.1` and `10.77.0.1`; `hostssl` from staging spoke only |
-| 4D Off-host backup | **Not started** | OVH credentials **NOT VERIFIED** |
-| 4E Staging migration | **Not started** | Restore via local superuser on hub or migration role when ops peer exists |
+| **4D** Off-host backup | **Complete** (interim destination) | Supabase staging dump + gpg + Google Drive; restore drill on hub. **OVH S3 upload not configured** |
+| 4E Staging migration | **Not started** | Load dump into `vividworks_staging_db` + runbook §8–9 |
 | 4F Isolated staging app | **Not started** | Staging SSH is verified; do not retarget `api-staging.vividworks.my` |
 | 4G Staging acceptance | **Not started** | — |
 | 4H Production preparation | **Not started** | — |
@@ -218,33 +218,82 @@ sudo systemctl restart postgresql@18-main
 
 ---
 
+## Phase 4D — Off-host backup and restore drill
+
+Implemented **4 Dec 2026, ~16:53–17:05 Asia/Kuala_Lumpur**. Runbook §2 pattern; off-host destination follows A4.45 (Google Drive) because **OVH Object Storage secrets are not in Cloud Agent** (B2 partial).
+
+### Supabase staging logical backup
+
+| Field | Value |
+|-------|--------|
+| Source | `vividworks-staging` ref `tnvjesekmmnvbfevlwmd` |
+| Path | Session pooler `aws-1-ap-northeast-1.pooler.supabase.com:5432`, user `postgres.tnvjesekmmnvbfevlwmd` |
+| Command | `pg_dump -Fc -n public --no-owner --no-acl` (client **17.12**) |
+| Migrations at dump | **12** |
+| Dump size | **84,907** bytes |
+| Dump SHA-256 | `078b5f05017a9e9d8b5622b9d91c0cda92b9a7fa419449031a0ed660fb0e5df6` |
+| Encryption | **gpg** symmetric AES256 → **54,282** bytes |
+| GPG SHA-256 | `6f10240e7d2e615d2279951c10b4960fb7c3fb7148cdcac3b6a24be7c7ad80ab` |
+
+**Off-host copies (Google Drive):**
+
+- Folder: [Central-PostgreSQL-Phase4D](https://drive.google.com/drive/folders/1S1wnR_WfqNydFt8piZ-hrttWoHElwRWb) under VividWorks Drive.
+- Encrypted dump file id `1tR17OX4-Gt_2FwAsCi3J1nu_JM6Nl9vT`
+- Manifest id `1GRYw6_bllDVQ21ePtJZXLMywN17pTCYR`
+
+**On hub** (`/var/backups/vividworks-central-pg/pre-migration/`, mode 700): matching `.dump`, `.dump.gpg`, and `manifest.txt`. GPG passphrase in ops file `backup-gpg.passphrase.env` (not in git).
+
+### Restore verification (Central PG 18.6)
+
+| Step | Result |
+|------|--------|
+| Decrypt gpg on hub | OK |
+| `pg_restore` into temp DB `vividworks_restore_verify_4d` | OK (`CREATE SCHEMA public` duplicate ignored; data loaded) |
+| `public.migrations` count | **12** |
+| `public.generations` count | **49** |
+| Public table count | **16** |
+| Temp DB dropped after verify | OK |
+| `vividworks_staging_db` | **Unchanged** (still empty) |
+
+### Central PG local backup baseline
+
+| Item | Value |
+|------|--------|
+| First daily-style dump | `/var/backups/vividworks-central-pg/daily/vividworks_staging_db_20261204T085246Z.dump` (empty DB shell) |
+| Scheduler script | `/usr/local/sbin/vividworks-central-pg-backup.sh` (local `pg_dump`; optional `aws s3 cp` when `OVH_S3_*` env vars exist on hub) |
+
+**Not done:** automated timer/cron, OVH bucket upload, production Supabase dump.
+
+---
+
 ## Blockers
 
 ### B1 — Central PostgreSQL hub SSH
 
-**Resolved** 4 Dec 2026. `CURSOR_CENTRAL_PG_SSH_HOST`, `CURSOR_CENTRAL_PG_SSH_USER`, and `CURSOR_CENTRAL_PG_SSH_KEY` authenticate. `sudo -n` works.
+**Resolved** 4 Dec 2026.
 
-### B2 — Off-host backup credentials (mandatory for 4D)
+### B2 — OVH Object Storage (S3-compatible upload)
 
-**Still open.** OVH Object Storage bucket, region, and API keys are **NOT VERIFIED**.
+**Partial.** Pre-migration backup and restore drill are **done** via Google Drive + hub storage. To enable `/usr/local/sbin/vividworks-central-pg-backup.sh` S3 upload, provision on the hub: `OVH_S3_ENDPOINT`, `OVH_S3_BUCKET`, `OVH_S3_ACCESS_KEY`, `OVH_S3_SECRET_KEY` (and install `aws` CLI if desired).
 
 ---
 
 ## What changed on the servers
 
-- Installed `wireguard` on the hub and on the staging VPS.
-- Brought up persistent `wg0` as in the table above (4B).
-- Created staging database and roles; set `listen_addresses` and `pg_hba` for TLS from the staging spoke (4C).
-- Did **not** change UFW, `ip_forward`, Docker, Coolify, Supabase, or Laravel environment variables.
-- Did **not** add the production peer or run `pg_dump` / `pg_restore`.
+- Installed `wireguard` on the hub and on the staging VPS (4B).
+- Created staging database and roles; PostgreSQL listens on WireGuard (4C).
+- Stored pre-migration Supabase dump (plain + gpg) on hub; verified `pg_restore` on PG 18 (4D).
+- Installed hub backup script for daily `vividworks_staging_db` dumps.
+- Did **not** change UFW, `ip_forward`, Docker, Coolify, Supabase project settings, or Laravel environment variables.
+- Did **not** add the production peer or load data into `vividworks_staging_db`.
 
 ---
 
 ## Next steps
 
-1. Phase 4D after **B2**: off-host backup and a restore test.
-2. Phase 4E: Supabase staging `pg_dump` + `pg_restore` into `vividworks_staging_db` (local superuser on hub), then runbook §8–9 grants/ownership.
-3. Phase 4F–4G: isolated Coolify test service pointed at `10.77.0.1` — **not** `api-staging.vividworks.my`.
+1. Phase **4E**: `pg_restore` pre-migration dump into `vividworks_staging_db`, runbook §8–9 grants/ownership.
+2. Phase **4F–4G**: isolated Coolify test service at `10.77.0.1` — **not** `api-staging.vividworks.my`.
+3. Optional: mirror OVH Object Storage per B2; add `systemd` timer for backup script.
 4. Production spoke `10.77.0.3` only after staging dry-run acceptance.
 
 ---
@@ -256,3 +305,4 @@ sudo systemctl restart postgresql@18-main
 | 0.1 | 2026-12-03 | Initial Phase 4A; staging host verified; blockers B1, B2 |
 | 0.2 | 2026-12-04 13:12 Asia/Kuala_Lumpur | Live hub baseline. Phase 4B hub + staging spoke. B1 closed. Production spoke not added |
 | 0.3 | 2026-12-04 16:45 Asia/Kuala_Lumpur | Phase 4C: `vividworks_staging_db`, roles, listen on WG, `psql` verified from staging spoke |
+| 0.4 | 2026-12-04 17:05 Asia/Kuala_Lumpur | Phase 4D: Supabase dump, gpg, Google Drive, hub restore drill (12 migrations / 49 generations) |

@@ -14,4 +14,4 @@ Phase 3 documents are **v1.1** (Phase 3.1 corrections: restore roles, test servi
 
 Execution log (live): [CENTRAL-POSTGRESQL-PHASE-4-EXECUTION-LOG.md](./CENTRAL-POSTGRESQL-PHASE-4-EXECUTION-LOG.md)
 
-Phase 4B–4C are live: WireGuard hub/spoke and empty `vividworks_staging_db` with roles on `10.77.0.1`. Dump/restore and the production spoke are not started. Production cutover still needs an explicit owner gate.
+Phase 4B–4D are live: WireGuard, staging DB shell on `10.77.0.1`, pre-migration Supabase backup off-host (Google Drive) with a verified restore drill on the hub. Loading `vividworks_staging_db` (4E) and the production spoke are not started. Production cutover still needs an explicit owner gate.
