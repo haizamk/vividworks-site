@@ -3,7 +3,7 @@
 **Started (UTC):** 3 December 2026  
 **Baseline docs:** `main` @ `9c979852492ad63dcb0550843f8c2d57a03ebc41`  
 **Branch:** `cursor/central-postgresql-phase-4b-b7ab` (continues `cursor/central-postgresql-phase-4a-adcc`)  
-**Mode:** 4A–4D live. `vividworks_staging_db` still **empty** (verify restore used temp DB then dropped). Pre-migration Supabase dump off-host. No production spoke. No Laravel env changes.
+**Mode:** 4A–4E live. `vividworks_staging_db` holds the 4 Dec 2026 Supabase staging `public` dump (12 migrations). Pre-migration dump remains off-host. No production spoke. No Laravel env changes. `api-staging.vividworks.my` still on Supabase.
 
 ---
 
@@ -15,7 +15,7 @@
 | **4B** WireGuard | **Hub + staging spoke live** | `10.77.0.1` / `10.77.0.2`. Production spoke **not** added |
 | **4C** Central PG databases/roles | **Complete** | `vividworks_staging_db` + roles; PG on `127.0.0.1` and `10.77.0.1`; `hostssl` from staging spoke only |
 | **4D** Off-host backup | **Complete** (interim destination) | Supabase staging dump + gpg + Google Drive; restore drill on hub. **OVH S3 upload not configured** |
-| 4E Staging migration | **Not started** | Load dump into `vividworks_staging_db` + runbook §8–9 |
+| **4E** Staging migration | **Complete** | Dump loaded into `vividworks_staging_db`. App role reads 12 / 49 / 16 over WireGuard. `api-staging` unchanged |
 | 4F Isolated staging app | **Not started** | Staging SSH is verified; do not retarget `api-staging.vividworks.my` |
 | 4G Staging acceptance | **Not started** | — |
 | 4H Production preparation | **Not started** | — |
@@ -266,6 +266,71 @@ Implemented **4 Dec 2026, ~16:53–17:05 Asia/Kuala_Lumpur**. Runbook §2 patter
 
 ---
 
+## Phase 4E — Load staging database
+
+Implemented **4 Dec 2026, 21:24 Asia/Kuala_Lumpur**. Source is the Phase 4D plain dump on the hub (SHA-256 `078b5f05017a9e9d8b5622b9d91c0cda92b9a7fa419449031a0ed660fb0e5df6`, unchanged). `pg_restore` 18.6 into `vividworks_staging_db` as local `postgres` with `--no-owner --role=vividworks_migration --exit-on-error`.
+
+**Excluded from the restore list (runbook §6–7):**
+
+| TOC entry | Reason |
+|-----------|--------|
+| `SCHEMA public` | Schema already exists and stays owned by `vividworks_migration` |
+| `FUNCTION public.rls_auto_enable()` | Supabase helper. Runbook §7.3 says do not recreate. Confirmed absent after restore |
+
+`CREATE EXTENSION` stayed at `plpgsql` only. No `vault` schema.
+
+### Row counts (match the 4D drill and the 4A snapshot)
+
+| Check | Result |
+|-------|--------|
+| `public` tables | **16** |
+| `public.migrations` | **12** |
+| `public.generations` | **49** |
+| `public.users` | **16** |
+| `public.tenants` | **2** |
+| `public.projects` | **3** |
+| `public.personal_access_tokens` | **16** |
+
+Migration ids, in order: `2026_10_25_000000_create_inquiries_table`, `2026_11_16_130000_create_generations_table`, `2026_11_16_130100_create_generation_attempts_table`, `2026_11_20_060000_create_generation_contexts_table`, `2026_11_22_110000_f1_mock_async_lifecycle`, `2026_11_27_130000_create_users_table`, `2026_11_27_130100_create_password_reset_tokens_table`, `2026_11_27_130200_create_personal_access_tokens_table`, `2026_12_01_100000_create_tenants_table`, `2026_12_01_100100_create_tenant_memberships_table`, `2026_12_01_100200_create_subscriptions_table`, `2026_12_01_100300_create_projects_table`.
+
+### Ownership and grants (runbook §8–9, spec §10.2–10.3)
+
+| Object | Owner after 4E |
+|--------|----------------|
+| Database `vividworks_staging_db` | `vividworks_migration` |
+| Schema `public` | `vividworks_migration` |
+| 16 tables, 2 sequences, 33 indexes | `vividworks_staging_app` |
+
+`vividworks_staging_app` has `USAGE` on `public`, `SELECT/INSERT/UPDATE/DELETE` on all current tables, and `USAGE/SELECT/UPDATE` on all current sequences. Default privileges from `vividworks_migration` grant the same DML to the app role for later objects. **No** `CREATE` on the schema. `rolbypassrls` stays **false**.
+
+### RLS (restored as dumped; not redesigned)
+
+Nine F1 tables have row security **on** and **zero** policies (`callback_inbox`, `generation_attempts`, `generation_audit_events`, `generation_contexts`, `generation_outbox`, `generation_reopens`, `generations`, `inquiries`, `migrations`). `FORCE ROW LEVEL SECURITY` is off. The seven I1/I2 tables have row security off. The app role sees the rows above because it **owns** those tables. This is narrower than Supabase `laravel_staging`, which has `rolbypassrls=true` (A4.62). A later owner decision can still disable RLS or turn on bypass before cutover.
+
+### Connectivity check
+
+From the staging spoke, `psql` as `vividworks_staging_app` with `sslmode=require`:
+
+| Field | Value |
+|-------|--------|
+| `current_user` | `vividworks_staging_app` |
+| `current_database()` | `vividworks_staging_db` |
+| `inet_server_addr()` | `10.77.0.1` |
+| migrations / generations / users | **12 / 49 / 16** |
+
+Public TCP `5432` from this agent after 4E: **connection refused** (errno 111). Listeners remain `127.0.0.1:5432` and `10.77.0.1:5432` only.
+
+| URL | HTTP | Body |
+|-----|------|------|
+| `https://api-staging.vividworks.my/api/health` | **200** | `{"ok":true,"service":"vividworks-my","storage":"postgres"}` |
+| `https://api.vividworks.my/api/health` | **200** | `{"ok":true,"service":"vividworks-my","storage":"postgres"}` |
+
+`storage` is still the existing backend. Laravel env was not changed.
+
+**Not done in 4E:** Coolify test service (4F), production spoke, `CREATE` for future `artisan migrate`, OVH upload, RLS redesign.
+
+---
+
 ## Blockers
 
 ### B1 — Central PostgreSQL hub SSH
@@ -284,16 +349,17 @@ Implemented **4 Dec 2026, ~16:53–17:05 Asia/Kuala_Lumpur**. Runbook §2 patter
 - Created staging database and roles; PostgreSQL listens on WireGuard (4C).
 - Stored pre-migration Supabase dump (plain + gpg) on hub; verified `pg_restore` on PG 18 (4D).
 - Installed hub backup script for daily `vividworks_staging_db` dumps.
+- Loaded that dump into `vividworks_staging_db` and granted the app role DML (4E).
 - Did **not** change UFW, `ip_forward`, Docker, Coolify, Supabase project settings, or Laravel environment variables.
-- Did **not** add the production peer or load data into `vividworks_staging_db`.
+- Did **not** add the production peer or retarget `api-staging.vividworks.my`.
 
 ---
 
 ## Next steps
 
-1. Phase **4E**: `pg_restore` pre-migration dump into `vividworks_staging_db`, runbook §8–9 grants/ownership.
-2. Phase **4F–4G**: isolated Coolify test service at `10.77.0.1` — **not** `api-staging.vividworks.my`.
-3. Optional: mirror OVH Object Storage per B2; add `systemd` timer for backup script.
+1. Phase **4F–4G**: isolated Coolify test service at `10.77.0.1` — **not** `api-staging.vividworks.my`. Hostname still needs an owner decision (runbook §11.2).
+2. Optional: mirror OVH Object Storage per B2; add `systemd` timer for backup script.
+3. RLS posture before cutover: keep owner-bypass as now, set `BYPASSRLS` like `laravel_staging`, or disable RLS.
 4. Production spoke `10.77.0.3` only after staging dry-run acceptance.
 
 ---
@@ -306,3 +372,4 @@ Implemented **4 Dec 2026, ~16:53–17:05 Asia/Kuala_Lumpur**. Runbook §2 patter
 | 0.2 | 2026-12-04 13:12 Asia/Kuala_Lumpur | Live hub baseline. Phase 4B hub + staging spoke. B1 closed. Production spoke not added |
 | 0.3 | 2026-12-04 16:45 Asia/Kuala_Lumpur | Phase 4C: `vividworks_staging_db`, roles, listen on WG, `psql` verified from staging spoke |
 | 0.4 | 2026-12-04 17:05 Asia/Kuala_Lumpur | Phase 4D: Supabase dump, gpg, Google Drive, hub restore drill (12 migrations / 49 generations) |
+| 0.5 | 2026-12-04 21:24 Asia/Kuala_Lumpur | Phase 4E: load dump into `vividworks_staging_db`, app ownership and DML grants, spoke `psql` 12/49/16 |
