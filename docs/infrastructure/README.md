@@ -14,4 +14,4 @@ Phase 3 documents are **v1.1** (Phase 3.1 corrections: restore roles, test servi
 
 Execution log (live): [CENTRAL-POSTGRESQL-PHASE-4-EXECUTION-LOG.md](./CENTRAL-POSTGRESQL-PHASE-4-EXECUTION-LOG.md)
 
-Phase 4B–4L: staging dry-run on Central PG; **production API** (`api.vividworks.my`) on Central PostgreSQL (4L cutover). **Parallel window:** monitor before Supabase decommission — `CENTRAL-POSTGRESQL-PRODUCTION-PARALLEL-WINDOW-2026-12-04.md` and `scripts/vm100-monitor-centralpg-production.sh`. Rollback: `scripts/vm100-rollback-centralpg-to-supabase.sh`.
+Phase 4B–4N: **production** (`api.vividworks.my`) and **staging** (`api-staging.vividworks.my`) on Central PostgreSQL. **4M parallel window** (production monitor before Supabase decommission). Rollback: `vm100-rollback-centralpg-to-supabase.sh`, `coolify-staging-rollback-centralpg-to-supabase.sh`.

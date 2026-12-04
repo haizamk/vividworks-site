@@ -3,7 +3,7 @@
 **Started (UTC):** 3 December 2026  
 **Baseline docs:** `main` @ `9c979852492ad63dcb0550843f8c2d57a03ebc41`  
 **Branch:** `cursor/central-postgresql-phase-4b-b7ab` (continues `cursor/central-postgresql-phase-4a-adcc`)  
-**Mode:** 4A–4L live. Staging dry-run accepted; **production API cut over** to Central PG **4 Dec 2026 ~23:10 Asia/Kuala_Lumpur**. `api-staging.vividworks.my` still Supabase. Supabase rollback `.env` backup on vm100.
+**Mode:** 4A–4N live. **Production** and **staging** APIs on Central PG (4L + 4N, 4 Dec 2026). Supabase rollback `.env` backups on vm100 and Coolify. Production parallel window (4M) continues.
 
 ---
 
@@ -24,6 +24,7 @@
 | **4K** Production acceptance (F1) | **Complete** | Health + `design-generations` on test listener only; **+1** generation on Central PG; no I1 routes (F1-only schema) |
 | **4L** Production cutover | **Complete** | `/var/www/vividworks-api/.env` → Central PG; backup `.env.supabase-backup-20261204T151032Z`; rollback script in repo |
 | **4M** Parallel window | **In progress** | Monitor production; Supabase prod project kept for rollback; decommission gated (see parallel-window doc) |
+| **4N** Staging cutover | **Complete** | `api-staging.vividworks.my` → Central PG via Coolify `cuasxybecmgbxocno5unto0x` |
 | Production cutover | **Done (API DB)** | `api.vividworks.my` on Central PG via php-fpm. Supabase credentials kept in backup file for rollback |
 
 ---
@@ -655,7 +656,48 @@ Executed **4 Dec 2026, 23:10 Asia/Kuala_Lumpur** with owner approval (Cloud Agen
 
 Repo script: `docs/infrastructure/scripts/vm100-rollback-centralpg-to-supabase.sh` (restore latest or `BACKUP=...` backup, `config:clear`, optional `php8.4-fpm` reload with sudo).
 
-**Not done:** Supabase project decommission, staging cutover, I1/I2 on production, `php artisan config:cache` rebuild, OVH S3 backups.
+**Not done:** Supabase project decommission, I1/I2 on production, `php artisan config:cache` rebuild, OVH S3 backups.
+
+---
+
+## Phase 4N — Staging cutover (api-staging.vividworks.my)
+
+Executed **4 Dec 2026, 23:29 Asia/Kuala_Lumpur** (owner request after 4L).
+
+### Target
+
+| Item | Value |
+|------|--------|
+| Coolify app | `vividworks-laravel-staging-api` (`cuasxybecmgbxocno5unto0x`) |
+| Public URL | `https://api-staging.vividworks.my` |
+| Env file | `/data/coolify/applications/cuasxybecmgbxocno5unto0x/.env` |
+| Container (post-cutover) | `cuasxybecmgbxocno5unto0x-20261201T075611` |
+
+### Actions
+
+| Step | Result |
+|------|--------|
+| Backup | `.env.supabase-backup-*` alongside Coolify `.env` |
+| DB config | Removed `DB_URL`; set `DB_HOST=10.77.0.1`, `DB_DATABASE=vividworks_staging_db`, `DB_USERNAME=vividworks_staging_app`, `DB_SSLMODE=require` |
+| Redeploy | `sudo docker compose … up -d --force-recreate` |
+| Orphan | Stopped prior container `cuasxybecmgbxocno5unto0x-20261201T064452` (still had Supabase env) |
+| Cache | `php artisan config:clear` in new container |
+
+### Verification
+
+| Check | Result |
+|-------|--------|
+| `db:show` | `vividworks_staging_db` @ **10.77.0.1**, PG **18.6** |
+| `inet_server_addr()` | **10.77.0.1/32** |
+| migrations / generations | **12 / 50** (matches Central PG post-4G) |
+| `GET https://api-staging.vividworks.my/api/health` | **200** |
+| `GET https://api.vividworks.my/api/health` | **200** (production unchanged) |
+
+### Rollback
+
+`docs/infrastructure/scripts/coolify-staging-rollback-centralpg-to-supabase.sh` on staging VPS.
+
+**Left running:** `vividworks-centralpg-test` (sslip.io test host) — optional removal after owner review.
 
 ---
 
@@ -672,7 +714,7 @@ Repo script: `docs/infrastructure/scripts/vm100-rollback-centralpg-to-supabase.s
 - Started loopback Central-PG test listener on vm100 (`127.0.0.1:19081`) with `config:clear` (4J–4K).
 - Did **not** change UFW, `ip_forward`, or Coolify staging application records.
 - **4L:** repointed production Laravel `.env` on vm100 to Central PG (`api.vividworks.my` traffic).
-- Did **not** retarget `api-staging.vividworks.my` (still Supabase).
+- **4N:** repointed Coolify staging API (`api-staging.vividworks.my`) to Central PG.
 
 ---
 
@@ -680,7 +722,7 @@ Repo script: `docs/infrastructure/scripts/vm100-rollback-centralpg-to-supabase.s
 
 1. **Parallel window (active):** monitor production per `CENTRAL-POSTGRESQL-PRODUCTION-PARALLEL-WINDOW-2026-12-04.md`; Cloud Agent timer **`vividworks-centralpg-4m-daily-7d`** (daily ~09:00 Asia/Kuala_Lumpur, 7 days) appends `CENTRAL-POSTGRESQL-PRODUCTION-MONITORING-LOG.md`.
 2. **Owner:** `sudo systemctl reload php8.4-fpm` on vm100 after future `.env` edits (optional hygiene post-4L).
-3. **Staging cutover:** optional `api-staging.vividworks.my` → Central PG (pattern from 4F test host).
+3. **Staging parallel window (optional):** keep Supabase staging project for rollback like production 4M.
 4. Optional: OVH S3 per B2; hub daily backups for `vividworks_production_db`.
 5. I1/I2 on production remains gated (Identity Gate + `artisan migrate` on vm100 when approved).
 6. After stable window: Supabase decommission planning (Phase 2 §7).
@@ -703,3 +745,4 @@ Repo script: `docs/infrastructure/scripts/vm100-rollback-centralpg-to-supabase.s
 | 1.0 | 2026-12-04 23:02 Asia/Kuala_Lumpur | 4I–4K: production dump on Central PG; vm100 loopback test app; F1 acceptance +1 generation |
 | 1.1 | 2026-12-04 23:10 Asia/Kuala_Lumpur | 4L: production cutover — `api.vividworks.my` Laravel `.env` → Central PG; Supabase `.env` backup retained |
 | 1.2 | 2026-12-04 23:11 Asia/Kuala_Lumpur | 4M: parallel-window monitoring plan + baseline snapshot; Supabase decommission not started |
+| 1.3 | 2026-12-04 23:29 Asia/Kuala_Lumpur | 4N: staging cutover — `api-staging.vividworks.my` → Central PG (Coolify) |
