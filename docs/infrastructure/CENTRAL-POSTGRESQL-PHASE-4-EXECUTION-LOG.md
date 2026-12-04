@@ -23,6 +23,7 @@
 | **4J** Isolated production test app | **Complete** | Loopback `php artisan serve` on vm100 (`127.0.0.1:19081`); `config:clear` before serve; production `.env` unchanged |
 | **4K** Production acceptance (F1) | **Complete** | Health + `design-generations` on test listener only; **+1** generation on Central PG; no I1 routes (F1-only schema) |
 | **4L** Production cutover | **Complete** | `/var/www/vividworks-api/.env` → Central PG; backup `.env.supabase-backup-20261204T151032Z`; rollback script in repo |
+| **4M** Parallel window | **In progress** | Monitor production; Supabase prod project kept for rollback; decommission gated (see parallel-window doc) |
 | Production cutover | **Done (API DB)** | `api.vividworks.my` on Central PG via php-fpm. Supabase credentials kept in backup file for rollback |
 
 ---
@@ -677,7 +678,7 @@ Repo script: `docs/infrastructure/scripts/vm100-rollback-centralpg-to-supabase.s
 
 ## Next steps
 
-1. **Owner:** keep Supabase production project alive during parallel window; run rollback script if needed.
+1. **Parallel window (active):** monitor production per `CENTRAL-POSTGRESQL-PRODUCTION-PARALLEL-WINDOW-2026-12-04.md`; daily `vm100-monitor-centralpg-production.sh` suggested ≥7 days before Supabase decommission sign-off.
 2. **Owner:** `sudo systemctl reload php8.4-fpm` on vm100 after future `.env` edits (optional hygiene post-4L).
 3. **Staging cutover:** optional `api-staging.vividworks.my` → Central PG (pattern from 4F test host).
 4. Optional: OVH S3 per B2; hub daily backups for `vividworks_production_db`.
@@ -701,3 +702,4 @@ Repo script: `docs/infrastructure/scripts/vm100-rollback-centralpg-to-supabase.s
 | 0.9 | 2026-12-04 22:48 Asia/Kuala_Lumpur | B3 closed: vm100 production WG spoke online; hub `pg_hba` order + route; production `psql` smoke OK |
 | 1.0 | 2026-12-04 23:02 Asia/Kuala_Lumpur | 4I–4K: production dump on Central PG; vm100 loopback test app; F1 acceptance +1 generation |
 | 1.1 | 2026-12-04 23:10 Asia/Kuala_Lumpur | 4L: production cutover — `api.vividworks.my` Laravel `.env` → Central PG; Supabase `.env` backup retained |
+| 1.2 | 2026-12-04 23:11 Asia/Kuala_Lumpur | 4M: parallel-window monitoring plan + baseline snapshot; Supabase decommission not started |
