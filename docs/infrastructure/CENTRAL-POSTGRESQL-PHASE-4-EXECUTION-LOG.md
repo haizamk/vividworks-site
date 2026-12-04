@@ -743,6 +743,19 @@ API was already **200** on `/api/health`; Coolify still showed **`vividworks-lar
 
 Live container `…075611` Docker health: **`curl http://127.0.0.1/fpm-ping`** → healthy throughout.
 
+### Coolify configuration page **500** (`The payload is invalid`)
+
+Opening **vividworks-laravel-staging-api** configuration threw **500** because `environment_variables.id=31` (`FRONTEND_URL`) was stored as **plaintext** in Postgres, not Laravel-encrypted JSON — Coolify could not decrypt when rendering Livewire env UI.
+
+| Fix | Result |
+|-----|--------|
+| Re-encrypt from on-disk `.env` via `encrypt()` + `DB::table` update (id 31) | Value prefix `eyJpdiI6…` |
+| Add missing preview row for `FRONTEND_URL` | Inserted `is_preview=t` |
+| Decrypt scan app id **4** | **34/34** variables OK |
+| `view:clear` + `cache:clear` | Coolify container |
+
+**Not caused by Central PG env sync** — pre-existing corrupt row; surfaced when opening configuration after cutover.
+
 ---
 
 ## What changed on the servers
@@ -791,3 +804,5 @@ Live container `…075611` Docker health: **`curl http://127.0.0.1/fpm-ping`** �
 | 1.2 | 2026-12-04 23:11 Asia/Kuala_Lumpur | 4M: parallel-window monitoring plan + baseline snapshot; Supabase decommission not started |
 | 1.3 | 2026-12-04 23:29 Asia/Kuala_Lumpur | 4N: staging cutover — `api-staging.vividworks.my` → Central PG (Coolify) |
 | 1.4 | 2026-12-04 23:45 Asia/Kuala_Lumpur | 4N follow-up: Coolify DB env sync (no `DB_URL`); removed `vividworks-centralpg-test` |
+| 1.5 | 2026-12-04 23:50 Asia/Kuala_Lumpur | Coolify staging app: fix Degraded badge (orphan container, `/api/health`, `running:healthy`) |
+| 1.6 | 2026-12-04 23:57 Asia/Kuala_Lumpur | Fix Coolify config 500: re-encrypt corrupt `FRONTEND_URL` env row |
