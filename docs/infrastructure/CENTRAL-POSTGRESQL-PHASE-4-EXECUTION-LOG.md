@@ -3,7 +3,7 @@
 **Started (UTC):** 3 December 2026  
 **Baseline docs:** `main` @ `9c979852492ad63dcb0550843f8c2d57a03ebc41`  
 **Branch:** `cursor/central-postgresql-phase-4b-b7ab` (continues `cursor/central-postgresql-phase-4a-adcc`)  
-**Mode:** 4A–4H live (prep). Staging dry-run accepted. Production shell DB + backup + **production WG spoke online** (`10.77.0.3`). **No cutover** — `api.vividworks.my` still on Supabase.
+**Mode:** 4A–4K live (prep). Staging dry-run accepted. Production data on Central PG + loopback test app on vm100. **No cutover** — `api.vividworks.my` / nginx php-fpm still on Supabase.
 
 ---
 
@@ -11,15 +11,18 @@
 
 | Phase | Status | Notes |
 |-------|--------|--------|
-| **4A** Infrastructure readiness | **Complete** for the hub and staging host | Live hub SSH 4 Dec 2026, 13:07 Asia/Kuala_Lumpur. Proxmox SSH still **NOT VERIFIED** |
+| **4A** Infrastructure readiness | **Complete** for the hub and staging host | Live hub SSH 4 Dec 2026, 13:07 Asia/Kuala_Lumpur. Proxmox SSH verified (B3 / guest exec) |
 | **4B** WireGuard | **Hub + both spokes live** | `10.77.0.1` hub; staging `10.77.0.2`; production `10.77.0.3` (vm100, 4 Dec 2026 ~22:47 Asia/Kuala_Lumpur) |
 | **4C** Central PG databases/roles | **Complete** | `vividworks_staging_db` + roles; PG on `127.0.0.1` and `10.77.0.1`; `hostssl` from staging spoke only |
 | **4D** Off-host backup | **Complete** (interim destination) | Supabase staging dump + gpg + Google Drive; restore drill on hub. **OVH S3 upload not configured** |
 | **4E** Staging migration | **Complete** | Dump loaded into `vividworks_staging_db`. App role reads 12 / 49 / 16 over WireGuard. `api-staging` unchanged |
 | **4F** Isolated staging app | **Complete** | Container `vividworks-centralpg-test` on the Coolify network. Public host is sslip.io. `api-staging` unchanged |
 | **4G** Staging acceptance | **Complete** | CRUD smoke on test host only. Row deltas +1 user, +1 generation (documented). `api-staging` untouched |
-| **4H** Production preparation | **Complete** (prep only) | Empty `vividworks_production_db`, prod backup + restore drill, hub + vm100 spoke; spoke `psql` smoke **verified** |
-| Production cutover | **Not authorized** | Mandatory owner gate |
+| **4H** Production preparation | **Complete** (prep only) | Prod backup + restore drill, hub + vm100 spoke; spoke `psql` smoke **verified** |
+| **4I** Production database load | **Complete** | Supabase prod dump → `vividworks_production_db`; 5 migrations / 9 tables / app ownership |
+| **4J** Isolated production test app | **Complete** | Loopback `php artisan serve` on vm100 (`127.0.0.1:19081`); `config:clear` before serve; production `.env` unchanged |
+| **4K** Production acceptance (F1) | **Complete** | Health + `design-generations` on test listener only; **+1** generation on Central PG; no I1 routes (F1-only schema) |
+| Production cutover | **Not authorized** | Repoint `/var/www/vividworks-api/.env` + nginx canonical traffic — mandatory owner gate |
 
 ---
 
@@ -547,6 +550,76 @@ No data loaded into `vividworks_production_db` in 4H (cutover gate).
 
 ---
 
+## Phase 4I — Load production database
+
+Implemented **4 Dec 2026, 23:00–23:01 Asia/Kuala_Lumpur**. Source: hub pre-migration dump `vividworks-production_pre-centralpg_20261204T142529Z.dump` (SHA-256 from 4H unchanged). `pg_restore` 18.6 into `vividworks_production_db` as local `postgres` with `--no-owner --role=vividworks_migration --exit-on-error`, TOC list excluding `rls_auto_enable()` (same pattern as 4E).
+
+### Row counts (match 4H restore drill)
+
+| Check | Result |
+|-------|--------|
+| `public` tables | **9** |
+| `public.migrations` | **5** |
+| `public.generations` | **0** (pre-smoke) |
+
+### Ownership and grants
+
+`REASSIGN OWNED BY vividworks_migration TO vividworks_production_app` plus DML grants and default privileges on `public` (mirrors 4E). Nine F1 tables owned by `vividworks_production_app`.
+
+### Connectivity
+
+From vm100 spoke, `psql` as `vividworks_production_app`: **5** migrations / **0** generations before acceptance writes.
+
+**Not done:** load into `api.vividworks.my` runtime, I1/I2 tables, OVH upload.
+
+---
+
+## Phase 4J — Isolated production test app (vm100)
+
+Implemented **4 Dec 2026, 23:01–23:02 Asia/Kuala_Lumpur**. vm100 has **no Docker**; canonical production remains **nginx + php-fpm** → Supabase.
+
+| Item | Value |
+|------|--------|
+| Listener | `http://127.0.0.1:19081` on vm100 only (not on public DNS) |
+| Code path | Same tree `/var/www/vividworks-api` as production |
+| DB override | `DB_HOST=10.77.0.1`, `DB_DATABASE=vividworks_production_db`, `DB_USERNAME=vividworks_production_app`, `DB_SSLMODE=require`, `DB_URL` cleared |
+| Bootstrap | `php artisan config:clear` before `php artisan serve` (required: `bootstrap/cache/config.php` was caching Supabase) |
+| Launcher | `~/vividworks-centralpg-prod-test/serve.sh` mode `700` (contains DB password — not in git) |
+
+**Not done:** public hostname, nginx vhost, owner `sudo` site deploy.
+
+### Rollback (test listener only)
+
+```bash
+pkill -f 'artisan serve --host=127.0.0.1 --port=19081'
+rm -rf ~/vividworks-centralpg-prod-test
+```
+
+Does not change `api.vividworks.my` or Central PostgreSQL data.
+
+---
+
+## Phase 4K — Production acceptance (F1 scope)
+
+Executed **4 Dec 2026, 23:02 Asia/Kuala_Lumpur** against `http://127.0.0.1:19081` on vm100 only. `https://api.vividworks.my/api/health` checked read-only.
+
+| Test | Result |
+|------|--------|
+| `GET /api/health` (loopback test) | **200** |
+| `POST /api/ai/design-generations` (unique `project_id` / `request_id`) | **200** `received: true`, generation persisted on **Central PG** |
+| `GET https://api.vividworks.my/api/health` | **200** (Supabase backend unchanged) |
+
+**Out of scope:** I1 `register` / `login` — production schema has **no** `users` table (5 migrations / F1 only). First mistaken smoke before `config:clear` did not write to Central PG; documented retry after cache clear.
+
+### Row counts vs post-4I baseline
+
+| Metric | Post-4I | After 4K | Delta |
+|--------|---------|----------|-------|
+| `migrations` | 5 | 5 | 0 |
+| `generations` | 0 | 1 | **+1** (`req-20261204T150224Z`, status `invoking`) |
+
+---
+
 ## What changed on the servers
 
 - Installed `wireguard` on the hub and on the staging VPS (4B).
@@ -556,7 +629,9 @@ No data loaded into `vividworks_production_db` in 4H (cutover gate).
 - Loaded that dump into `vividworks_staging_db` and granted the app role DML (4E).
 - Started `vividworks-centralpg-test` on the staging VPS, pointed only at Central PG (4F).
 - Created `vividworks_production_db`, production backup on hub, hub + vm100 WG production spoke (4H); spoke `psql` verified (B3 closed).
-- Did **not** change UFW, `ip_forward`, Coolify application records, or production Laravel `.env`.
+- Loaded production Supabase dump into `vividworks_production_db` and granted app role DML (4I).
+- Started loopback Central-PG test listener on vm100 (`127.0.0.1:19081`) with `config:clear` (4J–4K).
+- Did **not** change UFW, `ip_forward`, Coolify application records, or production Laravel `.env` used by nginx.
 - Did **not** retarget `api-staging.vividworks.my` or `api.vividworks.my`.
 
 ---
@@ -564,9 +639,9 @@ No data loaded into `vividworks_production_db` in 4H (cutover gate).
 ## Next steps
 
 1. **Owner:** add `VIVIDWORKS_PRODUCTION_POSTGRES_PASSWORD` to Cloud Agent from hub `~/.vividworks-central-pg/production-app.password.env`.
-2. **Cutover gate (not started):** load production dump into `vividworks_production_db`, isolated prod test, then `.env` change on vm100 with rollback plan.
-4. Optional: OVH S3 per B2; Google Drive copy for production dump like staging 4D.
-5. I1/I2 on production remains gated (Identity Gate + schema promotion).
+2. **Cutover gate (not started):** repoint `/var/www/vividworks-api/.env` to Central PG with rollback plan; optional public test vhost before switch.
+3. Optional: OVH S3 per B2; Google Drive copy for production dump like staging 4D.
+4. I1/I2 on production remains gated (Identity Gate + schema promotion / `artisan migrate` window).
 
 ---
 
@@ -583,3 +658,4 @@ No data loaded into `vividworks_production_db` in 4H (cutover gate).
 | 0.7 | 2026-12-04 22:18 Asia/Kuala_Lumpur | Phase 4G: acceptance smoke on test host; +1 user, +1 generation |
 | 0.8 | 2026-12-04 22:26 Asia/Kuala_Lumpur | Phase 4H: production DB shell, backup + restore drill, hub WG peer; vm100 spoke pending sudo |
 | 0.9 | 2026-12-04 22:48 Asia/Kuala_Lumpur | B3 closed: vm100 production WG spoke online; hub `pg_hba` order + route; production `psql` smoke OK |
+| 1.0 | 2026-12-04 23:02 Asia/Kuala_Lumpur | 4I–4K: production dump on Central PG; vm100 loopback test app; F1 acceptance +1 generation |

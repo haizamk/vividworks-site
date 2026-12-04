@@ -3,7 +3,7 @@
 # (Copy kept in repo for review; hub pending bundle may lag this file.)
 set -euo pipefail
 if [ "$(id -u)" -ne 0 ]; then
-  echo "This script must run under sudo: sudo bash $0" >&2
+  echo "This script must run under sudo: sudo bash $0" >&2 # pragma: allowlist secret
   exit 1
 fi
 SRC_DIR="$(getent passwd "${SUDO_USER:-$USER}" | cut -d: -f6)/vividworks-centralpg-phase4h-pending"
