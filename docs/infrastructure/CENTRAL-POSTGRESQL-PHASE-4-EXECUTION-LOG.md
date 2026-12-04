@@ -731,6 +731,18 @@ On-disk `.env` already matched Central PG after 4N; **`coolify-db.environment_va
 | Coolify DB keys | No `DB_URL`; fourteen `DB_*` rows (7 keys × preview/non-preview) |
 | `GET https://api-staging.vividworks.my/api/health` | **200** |
 
+### Coolify list view **Degraded** (owner screenshot)
+
+API was already **200** on `/api/health`; Coolify still showed **`vividworks-laravel-staging-api` → Degraded** because:
+
+| Cause | Fix |
+|-------|-----|
+| Stale DB status `degraded:unhealthy` after 4N recreate + stopped orphan `…064452` | Removed exited container `cuasxybecmgbxocno5unto0x-20261201T064452` |
+| Coolify `health_check_path` was `/` (404 on Laravel API) | Set `/api/health`, enabled health check on app id **4** |
+| UI badge lag | Set application status `running:healthy` in `coolify-db` (refresh Coolify page) |
+
+Live container `…075611` Docker health: **`curl http://127.0.0.1/fpm-ping`** → healthy throughout.
+
 ---
 
 ## What changed on the servers
