@@ -3,7 +3,7 @@
 **Started (UTC):** 3 December 2026  
 **Baseline docs:** `main` @ `9c979852492ad63dcb0550843f8c2d57a03ebc41`  
 **Branch:** `cursor/central-postgresql-phase-4b-b7ab` (continues `cursor/central-postgresql-phase-4a-adcc`)  
-**Mode:** 4A–4E live. `vividworks_staging_db` holds the 4 Dec 2026 Supabase staging `public` dump (12 migrations). Pre-migration dump remains off-host. No production spoke. No Laravel env changes. `api-staging.vividworks.my` still on Supabase.
+**Mode:** 4A–4F live. `vividworks_staging_db` holds the 4 Dec 2026 Supabase staging `public` dump (12 migrations). An isolated test container reads that database over WireGuard. Pre-migration dump remains off-host. No production spoke. `api-staging.vividworks.my` still on Supabase.
 
 ---
 
@@ -16,7 +16,7 @@
 | **4C** Central PG databases/roles | **Complete** | `vividworks_staging_db` + roles; PG on `127.0.0.1` and `10.77.0.1`; `hostssl` from staging spoke only |
 | **4D** Off-host backup | **Complete** (interim destination) | Supabase staging dump + gpg + Google Drive; restore drill on hub. **OVH S3 upload not configured** |
 | **4E** Staging migration | **Complete** | Dump loaded into `vividworks_staging_db`. App role reads 12 / 49 / 16 over WireGuard. `api-staging` unchanged |
-| 4F Isolated staging app | **Not started** | Staging SSH is verified; do not retarget `api-staging.vividworks.my` |
+| **4F** Isolated staging app | **Complete** | Container `vividworks-centralpg-test` on the Coolify network. Public host is sslip.io. `api-staging` unchanged |
 | 4G Staging acceptance | **Not started** | — |
 | 4H Production preparation | **Not started** | — |
 | Production cutover | **Not authorized** | Mandatory owner gate |
@@ -331,6 +331,64 @@ Public TCP `5432` from this agent after 4E: **connection refused** (errno 111). 
 
 ---
 
+## Phase 4F — Isolated staging app
+
+Implemented **4 Dec 2026, 22:16 Asia/Kuala_Lumpur**. A second container on the staging VPS uses the same image as Coolify app `vividworks-laravel-staging-api` (source commit `884cd2bf0fdd2517d3e5aa13bd9fca29c95e1ab5`, 12 migration files). It is not a Coolify-managed application (`coolify.managed=false`), so a later Coolify redeploy of `api-staging` does not replace it.
+
+| Item | Value |
+|------|--------|
+| Container | `vividworks-centralpg-test` |
+| Network | `coolify` (Traefik `coolify-proxy`) |
+| Hostname | `https://api-staging-centralpg-test.51.79.159.241.sslip.io` |
+| `APP_URL` | that hostname |
+| `DB_HOST` | `10.77.0.1` |
+| `DB_DATABASE` | `vividworks_staging_db` |
+| `DB_USERNAME` | `vividworks_staging_app` |
+| `DB_SSLMODE` | `require` |
+| `DB_URL` | **absent** (a copied Supabase URL would override `DB_HOST`) |
+| Env file | `~/vividworks-centralpg-test/runtime.env` mode `600` |
+
+No Cloudflare token is present in this agent or in Coolify's DNS provider tables, so `vividworks.my` DNS was not changed. `sslip.io` resolves straight to the staging VPS and matches the preview-host pattern Coolify already uses. Let's Encrypt issued the test certificate through the existing Traefik resolver.
+
+### Database identity inside the test container
+
+`php` bootstrap on `vividworks-centralpg-test`:
+
+| Field | Value |
+|-------|--------|
+| `current_database()` | `vividworks_staging_db` |
+| `current_user` | `vividworks_staging_app` |
+| `inet_server_addr()` | `10.77.0.1` |
+| migrations / generations | **12 / 49** |
+
+Public `GET /api/health` on the test host: **200** `{"ok":true,"service":"vividworks-my","storage":"postgres"}`.
+
+### Existing staging left in place
+
+| Check | Result |
+|-------|--------|
+| Coolify container `cuasxybecmgbxocno5unto0x-20261201T064452` | still **running**, started **2026-12-01T07:55:45Z** |
+| Its `APP_URL` | `https://api-staging.vividworks.my` |
+| Its `DB_URL` | still **Supabase** |
+| `https://api-staging.vividworks.my/api/health` | **200** |
+| `https://api.vividworks.my/api/health` | **200** |
+| `vividworks-platform-staging-api` | still running; not modified |
+
+Mail and callback secrets were copied so the image can boot. No register, mail, or n8n call was made against the test host.
+
+### Rollback (test container only)
+
+```bash
+sudo docker rm -f vividworks-centralpg-test
+rm -f ~/vividworks-centralpg-test/runtime.env
+```
+
+That removes the Traefik route. It does not change `api-staging`, Supabase, or Central PostgreSQL.
+
+**Not done in 4F:** CRUD acceptance (4G), `vividworks.my` test hostname, production spoke.
+
+---
+
 ## Blockers
 
 ### B1 — Central PostgreSQL hub SSH
@@ -350,17 +408,19 @@ Public TCP `5432` from this agent after 4E: **connection refused** (errno 111). 
 - Stored pre-migration Supabase dump (plain + gpg) on hub; verified `pg_restore` on PG 18 (4D).
 - Installed hub backup script for daily `vividworks_staging_db` dumps.
 - Loaded that dump into `vividworks_staging_db` and granted the app role DML (4E).
-- Did **not** change UFW, `ip_forward`, Docker, Coolify, Supabase project settings, or Laravel environment variables.
+- Started `vividworks-centralpg-test` on the staging VPS, pointed only at Central PG (4F).
+- Did **not** change UFW, `ip_forward`, Coolify application records, Supabase project settings, or the `api-staging` container env.
 - Did **not** add the production peer or retarget `api-staging.vividworks.my`.
 
 ---
 
 ## Next steps
 
-1. Phase **4F–4G**: isolated Coolify test service at `10.77.0.1` — **not** `api-staging.vividworks.my`. Hostname still needs an owner decision (runbook §11.2).
-2. Optional: mirror OVH Object Storage per B2; add `systemd` timer for backup script.
-3. RLS posture before cutover: keep owner-bypass as now, set `BYPASSRLS` like `laravel_staging`, or disable RLS.
-4. Production spoke `10.77.0.3` only after staging dry-run acceptance.
+1. Phase **4G**: CRUD acceptance on the test host only — not `api-staging.vividworks.my`.
+2. Optional: publish `api-staging-centralpg-test.vividworks.my` if a Cloudflare DNS change is wanted. The sslip.io host already serves the test.
+3. Optional: mirror OVH Object Storage per B2; add `systemd` timer for backup script.
+4. RLS posture before cutover: keep owner-bypass as now, set `BYPASSRLS` like `laravel_staging`, or disable RLS.
+5. Production spoke `10.77.0.3` only after staging dry-run acceptance.
 
 ---
 
@@ -373,3 +433,4 @@ Public TCP `5432` from this agent after 4E: **connection refused** (errno 111). 
 | 0.3 | 2026-12-04 16:45 Asia/Kuala_Lumpur | Phase 4C: `vividworks_staging_db`, roles, listen on WG, `psql` verified from staging spoke |
 | 0.4 | 2026-12-04 17:05 Asia/Kuala_Lumpur | Phase 4D: Supabase dump, gpg, Google Drive, hub restore drill (12 migrations / 49 generations) |
 | 0.5 | 2026-12-04 21:24 Asia/Kuala_Lumpur | Phase 4E: load dump into `vividworks_staging_db`, app ownership and DML grants, spoke `psql` 12/49/16 |
+| 0.6 | 2026-12-04 22:16 Asia/Kuala_Lumpur | Phase 4F: isolated container on Central PG; `api-staging` still Supabase |
