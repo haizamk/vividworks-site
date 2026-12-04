@@ -3,7 +3,7 @@
 **Started (UTC):** 3 December 2026  
 **Baseline docs:** `main` @ `9c979852492ad63dcb0550843f8c2d57a03ebc41`  
 **Branch:** `cursor/central-postgresql-phase-4b-b7ab` (continues `cursor/central-postgresql-phase-4a-adcc`)  
-**Mode:** Phase 4A live hub baseline complete. Phase 4B hub + staging spoke live. No production spoke. No database changes.
+**Mode:** 4A–4C live on hub + staging spoke. Empty `vividworks_staging_db`. No dump/restore. No production spoke. No Laravel env changes.
 
 ---
 
@@ -13,9 +13,9 @@
 |-------|--------|--------|
 | **4A** Infrastructure readiness | **Complete** for the hub and staging host | Live hub SSH 4 Dec 2026, 13:07 Asia/Kuala_Lumpur. Proxmox SSH still **NOT VERIFIED** |
 | **4B** WireGuard | **Hub + staging spoke live** | `10.77.0.1` / `10.77.0.2`. Production spoke **not** added |
-| 4C Central PG databases/roles | **Not started** | PostgreSQL still listens on `127.0.0.1` only |
+| **4C** Central PG databases/roles | **Complete** | `vividworks_staging_db` + roles; PG on `127.0.0.1` and `10.77.0.1`; `hostssl` from staging spoke only |
 | 4D Off-host backup | **Not started** | OVH credentials **NOT VERIFIED** |
-| 4E Staging migration | **Not started** | After 4C–4D |
+| 4E Staging migration | **Not started** | Restore via local superuser on hub or migration role when ops peer exists |
 | 4F Isolated staging app | **Not started** | Staging SSH is verified; do not retarget `api-staging.vividworks.my` |
 | 4G Staging acceptance | **Not started** | — |
 | 4H Production preparation | **Not started** | — |
@@ -148,7 +148,7 @@ Implemented **4 Dec 2026, 13:08–13:12 Asia/Kuala_Lumpur**. Spec: `CENTRAL-POST
 
 `wg set` adds a peer and does **not** install the `AllowedIPs` route. The first hub ping left via `ens3` until `systemctl restart wg-quick@wg0`. The hub peer has no `Endpoint`, so the spoke must send the first packet after a hub restart before the hub can answer.
 
-`psql` over the tunnel was **not** run. PostgreSQL is not listening on `10.77.0.1` yet (Phase 4C).
+During 4B, `psql` over the tunnel was not run (PostgreSQL was localhost-only until 4C).
 
 ### Rollback (tunnel only)
 
@@ -159,6 +159,62 @@ sudo systemctl disable --now wg-quick@wg0
 ```
 
 That stops `wg0` and removes it from boot. Key files stay on disk until an owner deletes them. Do not commit them. PostgreSQL, UFW, Docker, and the Laravel env were not part of this change, so they need no rollback.
+
+---
+
+## Phase 4C — Staging database and PostgreSQL on WireGuard
+
+Implemented **4 Dec 2026, ~16:45 Asia/Kuala_Lumpur** per WireGuard spec §8–10 and runbook §0 gates (DB + roles before restore).
+
+### Objects created
+
+| Object | Detail |
+|--------|--------|
+| Database | `vividworks_staging_db` **OWNER** `vividworks_migration` (empty) |
+| Role `vividworks_migration` | `LOGIN`, no superuser. Used for restore/DDL windows. **No** remote `pg_hba` line yet (ops peer `10.77.0.254` not built). Restore for 4E uses **local** `sudo -u postgres` on hub |
+| Role `vividworks_staging_app` | `LOGIN`, `GRANT CONNECT` + `USAGE ON SCHEMA public` on staging DB |
+| Schema `public` | **OWNER** `vividworks_migration` |
+| Extensions | `plpgsql` only (runbook §7.1; `pgcrypto` deferred) |
+
+**Credentials (not in git):**
+
+- `vividworks_staging_app` password: Cloud Agent secret `VIVIDWORKS_STAGING_POSTGRES_PASSWORD` (same value applied on hub).
+- `vividworks_migration` password: generated at apply time. Stored on the hub only in a mode-600 ops file under `.vividworks-central-pg/` (not in git). Mirror into Cloud Agent as `VIVIDWORKS_MIGRATION_POSTGRES_PASSWORD` when you want agent-driven restore without SSH.
+
+### PostgreSQL configuration (hub)
+
+| Setting | Value |
+|---------|--------|
+| `listen_addresses` | `localhost,10.77.0.1` |
+| `ssl` | `on` (OS-packaged snakeoil TLS cert/key, unchanged paths) |
+| Listeners after restart | `127.0.0.1:5432`, **`10.77.0.1:5432` only** — not on public NIC |
+| `pg_hba` (added) | `hostssl vividworks_staging_db vividworks_staging_app 10.77.0.2/32 scram-sha-256` |
+| `pg_hba` (added) | `host all all 0.0.0.0/0 reject` (catch-all) |
+| Remote `postgres` LOGIN | Still **not** allowed over the network |
+
+Public TCP `5432` from the Cloud Agent after 4C: **connection refused** (errno 111). Staging API health: **200** unchanged.
+
+### Connectivity verification
+
+| Test | Result |
+|------|--------|
+| Hub local `psql` `sslmode=require` as `vividworks_staging_app` | `current_user` + `current_database` OK |
+| Staging spoke `nc -zv 10.77.0.1 5432` | succeeded |
+| Staging spoke `psql` `sslmode=require` | `vividworks_staging_app`, `vividworks_staging_db`, **`inet_server_addr()` = `10.77.0.1`** |
+| Staging VPS | `postgresql-client` installed for the test only |
+
+**Not done in 4C:** table-level grants (runbook §9, post-restore), `pgcrypto`, production DB/roles, ops peer `pg_hba` for migration over WG.
+
+### Rollback (database layer)
+
+```bash
+# On hub — destroys empty staging DB only; does not touch WireGuard or Supabase
+sudo -u postgres psql -c "DROP DATABASE IF EXISTS vividworks_staging_db WITH (FORCE);"
+sudo -u postgres psql -c "DROP ROLE IF EXISTS vividworks_staging_app;"
+sudo -u postgres psql -c "DROP ROLE IF EXISTS vividworks_migration;"
+# Revert listen_addresses to localhost and remove Phase 4C pg_hba lines, then:
+sudo systemctl restart postgresql@18-main
+```
 
 ---
 
@@ -177,18 +233,19 @@ That stops `wg0` and removes it from boot. Key files stay on disk until an owner
 ## What changed on the servers
 
 - Installed `wireguard` on the hub and on the staging VPS.
-- Brought up persistent `wg0` as in the table above.
-- Did **not** change `listen_addresses`, `pg_hba`, roles, databases, UFW, `ip_forward`, Docker, Coolify, or Laravel environment variables.
-- Did **not** add the production peer.
+- Brought up persistent `wg0` as in the table above (4B).
+- Created staging database and roles; set `listen_addresses` and `pg_hba` for TLS from the staging spoke (4C).
+- Did **not** change UFW, `ip_forward`, Docker, Coolify, Supabase, or Laravel environment variables.
+- Did **not** add the production peer or run `pg_dump` / `pg_restore`.
 
 ---
 
 ## Next steps
 
-1. Phase 4C: `vividworks_staging_db` and roles on the hub; then `listen_addresses = 'localhost,10.77.0.1'` and `hostssl` from `10.77.0.2/32` only. Public `5432` stays closed.
-2. Phase 4D after B2: off-host backup and a restore test.
-3. Phase 4E–4G on an isolated Coolify service. `api-staging.vividworks.my` stays on Supabase until that service is accepted.
-4. Production spoke `10.77.0.3` only after staging is validated and the owner records the production endpoint in ops.
+1. Phase 4D after **B2**: off-host backup and a restore test.
+2. Phase 4E: Supabase staging `pg_dump` + `pg_restore` into `vividworks_staging_db` (local superuser on hub), then runbook §8–9 grants/ownership.
+3. Phase 4F–4G: isolated Coolify test service pointed at `10.77.0.1` — **not** `api-staging.vividworks.my`.
+4. Production spoke `10.77.0.3` only after staging dry-run acceptance.
 
 ---
 
@@ -198,3 +255,4 @@ That stops `wg0` and removes it from boot. Key files stay on disk until an owner
 |---------|------|--------|
 | 0.1 | 2026-12-03 | Initial Phase 4A; staging host verified; blockers B1, B2 |
 | 0.2 | 2026-12-04 13:12 Asia/Kuala_Lumpur | Live hub baseline. Phase 4B hub + staging spoke. B1 closed. Production spoke not added |
+| 0.3 | 2026-12-04 16:45 Asia/Kuala_Lumpur | Phase 4C: `vividworks_staging_db`, roles, listen on WG, `psql` verified from staging spoke |
