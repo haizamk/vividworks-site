@@ -678,7 +678,7 @@ Repo script: `docs/infrastructure/scripts/vm100-rollback-centralpg-to-supabase.s
 
 ## Next steps
 
-1. **Parallel window (active):** monitor production per `CENTRAL-POSTGRESQL-PRODUCTION-PARALLEL-WINDOW-2026-12-04.md`; daily `vm100-monitor-centralpg-production.sh` suggested ≥7 days before Supabase decommission sign-off.
+1. **Parallel window (active):** monitor production per `CENTRAL-POSTGRESQL-PRODUCTION-PARALLEL-WINDOW-2026-12-04.md`; Cloud Agent timer **`vividworks-centralpg-4m-daily-7d`** (daily ~09:00 Asia/Kuala_Lumpur, 7 days) appends `CENTRAL-POSTGRESQL-PRODUCTION-MONITORING-LOG.md`.
 2. **Owner:** `sudo systemctl reload php8.4-fpm` on vm100 after future `.env` edits (optional hygiene post-4L).
 3. **Staging cutover:** optional `api-staging.vividworks.my` → Central PG (pattern from 4F test host).
 4. Optional: OVH S3 per B2; hub daily backups for `vividworks_production_db`.
