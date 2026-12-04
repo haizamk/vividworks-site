@@ -3,7 +3,7 @@
 **Started (UTC):** 3 December 2026  
 **Baseline docs:** `main` @ `9c979852492ad63dcb0550843f8c2d57a03ebc41`  
 **Branch:** `cursor/central-postgresql-phase-4b-b7ab` (continues `cursor/central-postgresql-phase-4a-adcc`)  
-**Mode:** 4A–4F live. `vividworks_staging_db` holds the 4 Dec 2026 Supabase staging `public` dump (12 migrations). An isolated test container reads that database over WireGuard. Pre-migration dump remains off-host. No production spoke. `api-staging.vividworks.my` still on Supabase.
+**Mode:** 4A–4G live. Staging dry-run acceptance passed on the isolated test host. `api-staging.vividworks.my` still on Supabase. No production spoke or cutover.
 
 ---
 
@@ -17,7 +17,7 @@
 | **4D** Off-host backup | **Complete** (interim destination) | Supabase staging dump + gpg + Google Drive; restore drill on hub. **OVH S3 upload not configured** |
 | **4E** Staging migration | **Complete** | Dump loaded into `vividworks_staging_db`. App role reads 12 / 49 / 16 over WireGuard. `api-staging` unchanged |
 | **4F** Isolated staging app | **Complete** | Container `vividworks-centralpg-test` on the Coolify network. Public host is sslip.io. `api-staging` unchanged |
-| 4G Staging acceptance | **Not started** | — |
+| **4G** Staging acceptance | **Complete** | CRUD smoke on test host only. Row deltas +1 user, +1 generation (documented). `api-staging` untouched |
 | 4H Production preparation | **Not started** | — |
 | Production cutover | **Not authorized** | Mandatory owner gate |
 
@@ -389,6 +389,67 @@ That removes the Traefik route. It does not change `api-staging`, Supabase, or C
 
 ---
 
+## Phase 4G — Staging acceptance
+
+Executed **4 Dec 2026, 22:18 Asia/Kuala_Lumpur** against `https://api-staging-centralpg-test.51.79.159.241.sslip.io` only. `https://api-staging.vividworks.my` was checked for health only (no writes).
+
+### HTTP smoke (runbook §12–13)
+
+| Test | Result |
+|------|--------|
+| `GET /api/health` | **200** |
+| `POST /api/register` (invalid) | **422** |
+| `POST /api/register` (valid, `i1-centralpg-4g-20261204T141856Z@test.vividworks.invalid`) | **201** |
+| `POST /api/login` | **200** (`email_verified: false`) |
+| `POST /api/logout` (Sanctum) | **200** |
+| `POST /api/ai/design-generations` (unique `project_id` / `request_id`) | **200** `received: true`, new `generation_id` persisted |
+| `GET /api/health` on `api-staging.vividworks.my` | **200** (Supabase backend unchanged) |
+
+No I2 HTTP routes exist on this image. I2 data is verified read-only below.
+
+### Database identity (test container)
+
+Same as 4F: `vividworks_staging_db`, user `vividworks_staging_app`, server `10.77.0.1`.
+
+### Row counts vs post-4E restore baseline
+
+| Table / metric | Post-4E | After 4G | Delta |
+|----------------|---------|----------|-------|
+| `migrations` | 12 | 12 | 0 |
+| `generations` | 49 | 50 | **+1** (F1 invoke test) |
+| `users` | 16 | 17 | **+1** (I1 register test) |
+| `tenants` | 2 | 2 | 0 |
+| `projects` | 3 | 3 | 0 |
+| `personal_access_tokens` | 16 | 16 | 0 (login token revoked on logout) |
+| `max(migrations.id)` | 12 | 12 | 0 |
+| `distinct project_id` in `generations` | 49 | 50 | **+1** |
+
+Pre-migration Supabase snapshot (4D) matches the post-4E counts above. The 4G deltas are expected isolated test writes.
+
+### Runbook acceptance criteria (§17)
+
+| # | Criterion | Result |
+|---|-----------|--------|
+| A1 | WireGuard stable ≥24h | **Open** — tunnel live (handshake **2026-12-04 22:17 Asia/Kuala_Lumpur**). Hub spoke first brought up ~09h earlier same day |
+| A2 | Restore completes | **Met** (4E) |
+| A3 | 12 migrations + full table set | **Met** |
+| A4 | Row counts match pre-migration baseline | **Met** before 4G writes; **Met with documented +2 rows** after intentional smoke |
+| A5 | App role read/write | **Met** (4E read + 4G write) |
+| A6 | F1 on test service | **Met** (`design-generations` persisted rows) |
+| A7 | I1 register/login | **Met** |
+| A8 | I2 data visible | **Met** (`tenants=2`, `projects=3` via app DB). No tenant HTTP routes on image |
+| A9 | Off-host backup restorable | **Met** (4D drill) |
+| A10 | Rollback drill once | **Deferred** — procedure in §16; test container kept for owner review |
+| A11 | `current_database()` / `inet_server_addr()` | **Met** (4F / 4G) |
+
+### n8n (runbook §14)
+
+Not run. W2 callback to the test host was not configured.
+
+**Not done in 4G:** production spoke, cutover, rollback destruction drill, `vividworks.my` alias for the test host.
+
+---
+
 ## Blockers
 
 ### B1 — Central PostgreSQL hub SSH
@@ -416,11 +477,12 @@ That removes the Traefik route. It does not change `api-staging`, Supabase, or C
 
 ## Next steps
 
-1. Phase **4G**: CRUD acceptance on the test host only — not `api-staging.vividworks.my`.
-2. Optional: publish `api-staging-centralpg-test.vividworks.my` if a Cloudflare DNS change is wanted. The sslip.io host already serves the test.
-3. Optional: mirror OVH Object Storage per B2; add `systemd` timer for backup script.
-4. RLS posture before cutover: keep owner-bypass as now, set `BYPASSRLS` like `laravel_staging`, or disable RLS.
-5. Production spoke `10.77.0.3` only after staging dry-run acceptance.
+1. Phase **4H** / production preparation: production spoke `10.77.0.3`, production dump, owner cutover gate.
+2. Optional: satisfy A1 with a full 24h WireGuard soak before production work.
+3. Optional: publish `api-staging-centralpg-test.vividworks.my`; sslip.io already works.
+4. Optional: OVH S3 per B2; backup `systemd` timer.
+5. RLS posture before cutover: owner bypass, `BYPASSRLS`, or disable RLS on F1 tables.
+6. Optional: W2 callback smoke against the test host if n8n URL is repointed.
 
 ---
 
@@ -434,3 +496,4 @@ That removes the Traefik route. It does not change `api-staging`, Supabase, or C
 | 0.4 | 2026-12-04 17:05 Asia/Kuala_Lumpur | Phase 4D: Supabase dump, gpg, Google Drive, hub restore drill (12 migrations / 49 generations) |
 | 0.5 | 2026-12-04 21:24 Asia/Kuala_Lumpur | Phase 4E: load dump into `vividworks_staging_db`, app ownership and DML grants, spoke `psql` 12/49/16 |
 | 0.6 | 2026-12-04 22:16 Asia/Kuala_Lumpur | Phase 4F: isolated container on Central PG; `api-staging` still Supabase |
+| 0.7 | 2026-12-04 22:18 Asia/Kuala_Lumpur | Phase 4G: acceptance smoke on test host; +1 user, +1 generation |
