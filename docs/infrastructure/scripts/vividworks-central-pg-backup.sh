@@ -13,14 +13,14 @@ GPG_PASSPHRASE_FILE="${GPG_PASSPHRASE_FILE:-$VW_PG_CONFIG_DIR/backup-gpg.passphr
 RETENTION_STAGING_DAYS="${RETENTION_STAGING_DAYS:-14}"
 RETENTION_PRODUCTION_DAYS="${RETENTION_PRODUCTION_DAYS:-30}"
 
+log() { echo "[central-pg-backup] $*"; }
+
 mapfile -t DATABASES < <(sudo -u postgres psql -At -c \
   "SELECT datname FROM pg_database WHERE datname LIKE '%_staging_db' OR datname LIKE '%_production_db' ORDER BY 1")
 if ((${#DATABASES[@]} == 0)); then
   log "no databases matched *_staging_db / *_production_db"
   exit 1
 fi
-
-log() { echo "[vividworks-central-pg-backup] $*"; }
 
 install -d -m 755 "$VW_PG_BACKUP_DIR"
 install -d -m 700 -o postgres -g postgres "$VW_PG_BACKUP_DIR/daily"
@@ -99,6 +99,11 @@ log "start STAMP=$STAMP"
 for db in "${DATABASES[@]}"; do
   backup_one "$db"
 done
-prune_local vividworks_staging_db "$RETENTION_STAGING_DAYS"
-prune_local vividworks_production_db "$RETENTION_PRODUCTION_DAYS"
+for db in "${DATABASES[@]}"; do
+  if [[ "$db" == *_staging_db ]]; then
+    prune_local "$db" "$RETENTION_STAGING_DAYS"
+  elif [[ "$db" == *_production_db ]]; then
+    prune_local "$db" "$RETENTION_PRODUCTION_DAYS"
+  fi
+done
 log "done"
