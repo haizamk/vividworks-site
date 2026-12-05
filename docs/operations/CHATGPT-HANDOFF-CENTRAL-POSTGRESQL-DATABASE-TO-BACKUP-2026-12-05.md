@@ -16,7 +16,7 @@
 | **Staging API** | `https://api-staging.vividworks.my` → DB **`vividworks_staging_db`** on hub (cutover **4N**, 4 Dis 2026) |
 | **Supabase** | Projek staging + production **masih wujud** untuk **rollback** dalam tetingkap paralel **4M** — **jangan decommission** tanpa sign-off |
 | **Backup utama (B2)** | **Restic** → OVH Object Storage bucket **`OVH_S3_BUCKET`** (region **sgp**); hub `backup.env` + timer **aktif** (5 Dis 2026 petang MYT) |
-| **Dokumentasi Phase 4 live** | Dalam PR **#19** (`cursor/central-postgresql-phase-4b-b7ab`), **belum merge** ke `main` (log pelaksanaan penuh) |
+| **Dokumentasi Phase 4 live** | **Merged** ke `main` (PR **#21**, Dis 2026) — log pelaksanaan + handoff OVH |
 | **Dokumentasi Phase 1–3** | Sudah di **`main`** (merge PR #18, Dis 2026) |
 
 ---
@@ -80,7 +80,7 @@ Direkod terperinci dalam **`CENTRAL-POSTGRESQL-PHASE-4-EXECUTION-LOG.md`** (bran
 
 **Cloud Agent environment** `khairul-haizam/vividworks-site` (id `ca5115ab-d05a-11f1-89ee-7aa6f0729b11`):
 
-- SSH: `CURSOR_CENTRAL_PG_SSH_*`, `CURSOR_VM100_SSH_*`, `CURSOR_PVE_SSH_*`, `VIVIDPREVIEW_SSH_KEY`
+- SSH: `CURSOR_CENTRAL_PG_SSH_*`, `CURSOR_VM100_SSH_*`, `CURSOR_PVE_SSH_*`, `VIVIDPREVIEW_SSH_KEY`, **`VIVIDPREVIEW_SSH_USER`** (env var, sama seperti `preview-deploy.yml`)
 - Postgres staging (automation): **`VIVIDWORKS_STAGING_POSTGRES_PASSWORD`** (canonical; lihat `A4.45`)
 - OVH backup: `OVH_S3_ACCESS_KEY`, `OVH_S3_SECRET_KEY`, `OVH_S3_BUCKET`, `OVH_S3_ENDPOINT`, `OVH_S3_REGION`, `RESTIC_PASSWORD`
 - Lain: `GITHUB_TOKEN`, `N8N_API_KEY`, `VIVIDWORKS_BACKUP_GPG_PASSPHRASE`

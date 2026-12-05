@@ -12,7 +12,7 @@
 |--------|---------------------|
 | Central PG hub + vm100 WG spoke (`10.77.0.3`) | **Production** database path |
 | Supabase project `ihjmwiytiqajejnnvroi` | **Rollback only** — keep credentials in backup `.env`; optional read-only parity checks |
-| `api-staging.vividworks.my` | Unchanged (still Supabase unless separately cut over) |
+| `api-staging.vividworks.my` | **Central PG** (`vividworks_staging_db`) since **4N** (4 Dec 2026); Supabase staging project kept for rollback only |
 
 **Do not** delete Supabase projects, rotate away pooler passwords on Supabase, or remove backup `.env` files until sign-off below.
 

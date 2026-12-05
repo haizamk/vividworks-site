@@ -11,4 +11,4 @@ Append one row per daily check. Baseline from cutover + first automated week.
 | 2026-12-05 21:30 | 4 | 200 (prod + staging) | 10.77.0.1 | 5 | 1 | active (hub peers &lt;2m) | 0 | Staging **12/50** hub-only; Coolify SSH denied; **6** restic snaps; backup Result=success; 1 supabase .env backup |
 | 2026-12-05 21:42 | 5 | 200 (prod + staging) | 10.77.0.1 | 5 | 1 | active | 0 | Staging **12/50** via `VIVIDPREVIEW_SSH_USER`+docker; ssh-preview helper; timer enabled |
 
-<!-- Agent adds rows 6–7 on subsequent daily runs (do not backfill without new checks) -->
+<!-- Agent adds rows 6–7 per 4M-DAILY-AGENT-RUNBOOK.md (day 6 earliest 2026-12-06 MYT; day 7 earliest 2026-12-07 MYT) -->
