@@ -11,6 +11,7 @@ const ContactPage = lazy(() => import("../pages/ContactPage.tsx"));
 const PrivacyPage = lazy(() => import("../pages/PrivacyPage.tsx"));
 const TermsPage = lazy(() => import("../pages/TermsPage.tsx"));
 const ComingSoonPage = lazy(() => import("../pages/ComingSoonPage.tsx"));
+const ForgotPasswordPage = lazy(() => import("../pages/ForgotPasswordPage.tsx"));
 const ResetPasswordPage = lazy(() => import("../pages/ResetPasswordPage.tsx"));
 const NotFoundPage = lazy(() => import("../pages/NotFoundPage.tsx"));
 
@@ -28,6 +29,7 @@ export function AppRoutes() {
           <Route path="privacy" element={<PrivacyPage />} />
           <Route path="terms" element={<TermsPage />} />
           <Route path="akan-datang" element={<ComingSoonPage />} />
+          <Route path="forgot-password" element={<ForgotPasswordPage />} />
           <Route path="reset-password" element={<ResetPasswordPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
