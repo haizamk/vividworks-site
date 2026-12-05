@@ -19,9 +19,11 @@ return [
 
     'allowed_methods' => ['POST', 'OPTIONS'],
 
-    'allowed_origins' => array_values(array_filter([
+    'allowed_origins' => array_values(array_filter(array_unique([
         env('FRONTEND_URL'),
-    ])),
+        // Staging API often omits FRONTEND_URL in Coolify; preview marketing still calls identity routes.
+        env('APP_ENV') === 'staging' ? 'https://preview.vividworks.my' : null,
+    ]))),
 
     'allowed_origins_patterns' => [],
 

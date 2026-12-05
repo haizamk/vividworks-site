@@ -12,7 +12,9 @@ Go-live requires `VIVIDWORKS_PROD_GO_LIVE=approved-by-owner` and explicit `VIVID
 
 Tagged deploy: `.github/workflows/production-deploy.yml` on `marketing-prod/vYYYY.MM.DD.N`.
 
-**Build-time (Vite):** set `VITE_SITE_URL`, `VITE_CONTACT_EMAIL`, `VITE_SAAS_*` via GHA env/secrets or VPS file `~/vividworks-prod/production-build.env` (see `production-build.env.example`).
+**Build-time (Vite):** set `VITE_SITE_URL`, `VITE_LARAVEL_API_URL`, `VITE_CONTACT_EMAIL`, `VITE_SAAS_*` via GHA env/secrets or VPS file `~/vividworks-prod/production-build.env` (see `production-build.env.example`).
+
+**Preview:** `~/vividpreview/preview-build.env` (see `deploy/preview/preview-build.env.example`); redeploy via `.github/workflows/preview-deploy.yml` or `~/bin/vividpreview-deploy`.
 
 Go-live checklist (tahap A–F): `docs/marketing/MKT-04-VIVIDWORKS-MARKETING-GO-LIVE-CHECKLIST.md`.
 

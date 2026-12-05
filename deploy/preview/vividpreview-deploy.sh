@@ -13,6 +13,34 @@ log() {
   printf '[vividpreview-deploy] %s\n' "$*"
 }
 
+load_preview_build_env() {
+  local env_file="${VIVIDPREVIEW_BUILD_ENV:-${APP_ROOT}/preview-build.env}" # pragma: allowlist secret
+  if [[ -f "$env_file" ]]; then
+    set -a
+    # shellcheck disable=SC1090
+    source "$env_file"
+    set +a
+    log "Loaded preview build env from ${env_file}"
+  else
+    log "No preview build env at ${env_file} (VITE_LARAVEL_API_URL will be empty)"
+  fi
+}
+
+append_vite_docker_build_args() {
+  local -n out_ref=$1
+  local key val
+  out_ref=()
+  for key in VITE_SITE_URL VITE_LARAVEL_API_URL VITE_CONTACT_EMAIL VITE_SAAS_LOGIN_URL VITE_SAAS_REGISTER_URL VITE_SAAS_EDITOR_URL; do
+    val="${!key:-}"
+    if [[ -n "$val" ]]; then
+      out_ref+=(--build-arg "${key}=${val}")
+    fi
+  done
+  if [[ -z "${VITE_SITE_URL:-}" ]]; then
+    out_ref+=(--build-arg "VITE_SITE_URL=https://preview.vividworks.my")
+  fi
+}
+
 ensure_docker() {
   if ! command -v docker >/dev/null 2>&1; then
     log "docker not found"
@@ -76,6 +104,7 @@ run_container() {
 }
 
 mkdir -p "$RELEASES"
+load_preview_build_env
 ensure_docker
 
 stamp="$(date -u +%Y%m%dT%H%M%SZ)"
@@ -92,7 +121,9 @@ log "Receiving source into ${target}"
 tar -xzf - -C "$target"
 
 log "Building image ${image_tag}"
-sudo docker build -t "$image_tag" "$target"
+vite_args=()
+append_vite_docker_build_args vite_args
+sudo docker build "${vite_args[@]}" -t "$image_tag" "$target"
 
 ln -sfn "$target" "$CURRENT"
 
