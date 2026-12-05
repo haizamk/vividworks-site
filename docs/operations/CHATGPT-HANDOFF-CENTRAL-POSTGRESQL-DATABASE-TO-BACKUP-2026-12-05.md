@@ -68,7 +68,7 @@ Direkod terperinci dalam **`CENTRAL-POSTGRESQL-PHASE-4-EXECUTION-LOG.md`** (bran
 | Peranan | Host / URL |
 |---------|------------|
 | Central PG hub | `vps-7e8bbcdf` (IPv4 dalam secret `CURSOR_CENTRAL_PG_SSH_HOST`) |
-| Staging Laravel (Coolify) | `vps-eaf0f2c8` / `51.79.159.241` — SSH `VIVIDPREVIEW_SSH_USER` + `VIVIDPREVIEW_SSH_KEY`; set juga `VIVIDPREVIEW_SSH_USER=VIVIDPREVIEW_SSH_USER` dalam environment agent |
+| Staging Laravel (Coolify) | `vps-eaf0f2c8` / `51.79.159.241` — `VIVIDPREVIEW_SSH_USER` + `VIVIDPREVIEW_SSH_KEY` (sama user seperti preview-deploy; **bukan** `coolify@`) |
 | Production Laravel | `vividworks-vm100` (SSH `CURSOR_VM100_*`) |
 | Supabase staging ref | `tnvjesekmmnvbfevlwmd` |
 | Supabase production ref | `ihjmwiytiqajejnnvroi` |

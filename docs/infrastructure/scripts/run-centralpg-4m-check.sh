@@ -10,6 +10,7 @@ curl -sS -o /dev/null -w "staging_api=%{http_code}\n" https://api-staging.vividw
 
 key=$(mktemp)
 export SSH_KEY="${CURSOR_VM100_SSH_KEY:?}"
+# pragma: allowlist secret
 "$VW_SITE/.github/scripts/write-ssh-key.sh" "$key"
 ssh -i "$key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new \
   "${CURSOR_VM100_SSH_USER}@${CURSOR_VM100_SSH_HOST}" \
