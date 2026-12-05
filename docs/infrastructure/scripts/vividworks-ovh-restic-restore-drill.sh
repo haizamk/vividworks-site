@@ -47,9 +47,10 @@ if ! sudo -u postgres pg_restore -d "$DRILL_DB" --no-owner --no-acl --exit-on-er
   fail "pg_restore exited with error"
 fi
 
-read -r MIG_COUNT GEN_COUNT <<<"$(sudo -u postgres psql -d "$DRILL_DB" -tA -c \
-  "SELECT (SELECT count(*)::text FROM migrations), (SELECT count(*)::text FROM generations);")"
-[[ -n "$MIG_COUNT" && -n "$GEN_COUNT" ]] || fail "could not read migration/generation counts"
+MIG_COUNT="$(sudo -u postgres psql -d "$DRILL_DB" -tAc "SELECT count(*) FROM migrations;" || true)"
+GEN_COUNT="$(sudo -u postgres psql -d "$DRILL_DB" -tAc "SELECT count(*) FROM generations;" || true)"
+[[ "$MIG_COUNT" =~ ^[0-9]+$ ]] || fail "migrations count missing or invalid (got: ${MIG_COUNT:-<empty>})"
+[[ "$GEN_COUNT" =~ ^[0-9]+$ ]] || fail "generations count missing or invalid (got: ${GEN_COUNT:-<empty>})"
 log "verified migrations=$MIG_COUNT generations=$GEN_COUNT"
 if [[ "$MIG_COUNT" -lt 1 ]]; then
   fail "migrations table empty or missing (count=$MIG_COUNT)"
