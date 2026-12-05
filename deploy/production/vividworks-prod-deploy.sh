@@ -36,7 +36,7 @@ append_vite_docker_build_args() {
   local -n out_ref=$1
   local key val
   out_ref=()
-  for key in VITE_SITE_URL VITE_CONTACT_EMAIL VITE_SAAS_LOGIN_URL VITE_SAAS_REGISTER_URL VITE_SAAS_EDITOR_URL; do
+  for key in VITE_SITE_URL VITE_LARAVEL_API_URL VITE_CONTACT_EMAIL VITE_SAAS_LOGIN_URL VITE_SAAS_REGISTER_URL VITE_SAAS_EDITOR_URL; do
     val="${!key:-}"
     if [[ -n "$val" ]]; then
       out_ref+=(--build-arg "${key}=${val}")

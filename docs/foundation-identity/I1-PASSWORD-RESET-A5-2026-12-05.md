@@ -31,7 +31,10 @@ Pautan UX:
 ## Belum dalam A5 (ops / QA)
 
 - E2E e-mel **delivered** ke inbox sebenar (Fasa A2)
-- Deploy preview/prod dengan `VITE_LARAVEL_API_URL` + `FRONTEND_URL` pada API staging/production
+- Preview: `~/vividpreview/preview-build.env` (`deploy/preview/preview-build.env.example`) — `VITE_LARAVEL_API_URL=https://api-staging.vividworks.my`
+- Prod: `~/vividworks-prod/production-build.env` — `VITE_LARAVEL_API_URL=https://api.vividworks.my`
+- Staging Coolify: `FRONTEND_URL=https://preview.vividworks.my` (CORS + pautan e-mel reset ke preview)
+- Prod: `FRONTEND_URL=https://vividworks.my` apabila deploy production
 - Production I1 (A6)
 
 ## Pengesahan tempatan
