@@ -837,3 +837,4 @@ Pre-deploy `config_hash` ≠ `deploymentConfigurationHash()` (“Changes pending
 | 1.8 | 2026-12-05 12:32 Asia/Kuala_Lumpur | B2: hub daily backup script (prod+staging), gpg, systemd timer; OVH upload awaits credentials |
 | 1.9 | 2026-12-05 12:38 Asia/Kuala_Lumpur | B2: Restic+Rclone OVH architecture; hub install; blocked on OVH panel secrets |
 | 2.0 | 2026-12-05 21:10 Asia/Kuala_Lumpur | B2 **complete:** OVH backup.env, hub `backup.env`, restic backups + timer; ChatGPT handoff DB→backup |
+| 2.1 | 2026-12-05 21:25 Asia/Kuala_Lumpur | Restore drill: strict pg_restore/verify; 4M day 3; hub drill script differs from repo until redeploy |
