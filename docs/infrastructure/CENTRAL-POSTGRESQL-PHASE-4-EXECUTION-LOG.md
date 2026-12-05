@@ -536,9 +536,9 @@ No data loaded into `vividworks_production_db` in 4H (cutover gate).
 
 **Resolved** 4 Dec 2026.
 
-### B2 — OVH Object Storage (S3-compatible upload)
+### B2 — OVH Object Storage (Restic + Rclone)
 
-**Partial → hub automation live (5 Dec 2026).** Google Drive remains **4D archive only**; new off-host target is **OVH Object Storage**.
+**Partial (5 Dec 2026).** Google Drive = **4D archive only**. Off-host: **OVH** via **Restic** + **Rclone** — `CENTRAL-POSTGRESQL-BACKUP-ARCHITECTURE-OVH.md`.
 
 | Item | Status |
 |------|--------|
