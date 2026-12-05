@@ -66,7 +66,7 @@ curl -sS https://api-staging.vividworks.my/api/health
 
 | Peranan | Host SSH / akses | Apa disahkan |
 |---------|------------------|--------------|
-| Staging API | Coolify VPS (`VIVIDPREVIEW_SSH_*` / rekod teknikal) | `docker ps`, app `vividworks-laravel-staging-api` |
+| Staging API | Coolify VPS `51.79.159.241` — SSH **`VIVIDPREVIEW_SSH_USER`** + `VIVIDPREVIEW_SSH_KEY` (lihat `COOLIFY-VPS-SSH-ACCESS-2026-12-05.md`) | `sudo docker ps`, filter `cuasxybecmgbxocno5unto0x-` |
 | Production API | VM100 (`CURSOR_VM100_SSH_*` / rekod teknikal) | nginx site `api.vividworks.my`, path app Laravel |
 | Proxmox / VM | Panel Proxmox (luar skop fail ini) | VM100 guest |
 

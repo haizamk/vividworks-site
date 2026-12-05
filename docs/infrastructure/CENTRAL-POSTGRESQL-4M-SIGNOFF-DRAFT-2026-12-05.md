@@ -55,7 +55,7 @@ See live rows in `CENTRAL-POSTGRESQL-PRODUCTION-MONITORING-LOG.md`.
 ## Outstanding risks
 
 1. **4M week incomplete** — days 5–7 checks still required before decommission planning.
-2. ~~**Staging SSH**~~ **Resolved (2026-12-05)** — use **preview-deploy SSH user**, not `coolify@` (no such Unix user). Key unchanged.
+2. ~~**Staging SSH**~~ **Resolved** — login **`VIVIDPREVIEW_SSH_USER@51.79.159.241`** + `VIVIDPREVIEW_SSH_KEY`; not `coolify@`.
 3. **Duplicate Cursor secret** — `SUPABASE_STAGING_POSTGRES_PASSWORD` still **bound** alongside canonical `VIVIDWORKS_STAGING_POSTGRES_PASSWORD` (app bindings); pod injects canonical only.
 4. **I1/I2 production** — not in scope; F1 production schema on Central PG only.
 
