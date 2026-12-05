@@ -17,12 +17,12 @@
 
 Tambah environment variable (bukan secret):
 
-- `VIVIDPREVIEW_SSH_USER` = `VIVIDPREVIEW_SSH_USER`
+- `VIVIDPREVIEW_SSH_USER` — nilai sama dengan user SSH dalam `preview-deploy.yml` (login lalai OVH pada VPS ini, **bukan** `coolify`)
 
 Guna helper:
 
 ```bash
-export VIVIDPREVIEW_SSH_USER=VIVIDPREVIEW_SSH_USER
+export VIVIDPREVIEW_SSH_USER='…'  # match preview-deploy / production-deploy
 export VIVIDPREVIEW_SSH_KEY=… # injected
 .github/scripts/ssh-preview-vps.sh 'sudo docker ps'
 ```
