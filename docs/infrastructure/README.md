@@ -14,4 +14,4 @@ Phase 3 documents are **v1.1** (Phase 3.1 corrections: restore roles, test servi
 
 Execution log (live): [CENTRAL-POSTGRESQL-PHASE-4-EXECUTION-LOG.md](./CENTRAL-POSTGRESQL-PHASE-4-EXECUTION-LOG.md)
 
-Phase 4B–4N: **production** (`api.vividworks.my`) and **staging** (`api-staging.vividworks.my`) on Central PostgreSQL. **4M parallel window** (production monitor before Supabase decommission). Rollback: `vm100-rollback-centralpg-to-supabase.sh`, `coolify-staging-rollback-centralpg-to-supabase.sh`. **Backups:** daily on hub + **OVH Object Storage** setup: [CENTRAL-POSTGRESQL-OVH-BACKUP-SETUP.md](./CENTRAL-POSTGRESQL-OVH-BACKUP-SETUP.md) (Google Drive = 4D legacy only).
+Phase 4B–4N: **production** (`api.vividworks.my`) and **staging** (`api-staging.vividworks.my`) on Central PostgreSQL. **4M parallel window** (production monitor before Supabase decommission). Rollback: `vm100-rollback-centralpg-to-supabase.sh`, `coolify-staging-rollback-centralpg-to-supabase.sh`. **Backups:** [CENTRAL-POSTGRESQL-BACKUP-ARCHITECTURE-OVH.md](./CENTRAL-POSTGRESQL-BACKUP-ARCHITECTURE-OVH.md) — Restic + Rclone → OVH Object Storage (Google Drive = 4D legacy only).

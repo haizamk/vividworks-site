@@ -15,7 +15,7 @@
 | **4B** WireGuard | **Hub + both spokes live** | `10.77.0.1` hub; staging `10.77.0.2`; production `10.77.0.3` (vm100, 4 Dec 2026 ~22:47 Asia/Kuala_Lumpur) |
 | **4C** Central PG databases/roles | **Complete** | `vividworks_staging_db` + roles; PG on `127.0.0.1` and `10.77.0.1`; `hostssl` from staging spoke only |
 | **4D** Off-host backup | **Complete** (interim) | Supabase staging dump + gpg + Google Drive (legacy); restore drill on hub |
-| **B2** OVH off-host | **In progress** | Daily hub backups + gpg; **OVH upload** pending `ovh-s3.env` on hub (5 Dec 2026) |
+| **B2** OVH off-host | **In progress** | Restic + Rclone architecture documented; hub install pending OVH panel credentials (5 Dec 2026) |
 | **4E** Staging migration | **Complete** | Dump loaded into `vividworks_staging_db`. App role reads 12 / 49 / 16 over WireGuard. `api-staging` unchanged |
 | **4F** Isolated staging app | **Complete** | Container `vividworks-centralpg-test` on the Coolify network. Public host is sslip.io. `api-staging` unchanged |
 | **4G** Staging acceptance | **Complete** | CRUD smoke on test host only. Row deltas +1 user, +1 generation (documented). `api-staging` untouched |
@@ -834,3 +834,4 @@ Pre-deploy `config_hash` ≠ `deploymentConfigurationHash()` (“Changes pending
 | 1.6 | 2026-12-04 23:57 Asia/Kuala_Lumpur | Fix Coolify config 500: re-encrypt corrupt `FRONTEND_URL` env row |
 | 1.7 | 2026-12-05 00:05 Asia/Kuala_Lumpur | Coolify redeploy staging API; `.env` + health verified on Central PG |
 | 1.8 | 2026-12-05 12:32 Asia/Kuala_Lumpur | B2: hub daily backup script (prod+staging), gpg, systemd timer; OVH upload awaits credentials |
+| 1.9 | 2026-12-05 12:38 Asia/Kuala_Lumpur | B2: Restic+Rclone OVH architecture; hub install; blocked on OVH panel secrets |

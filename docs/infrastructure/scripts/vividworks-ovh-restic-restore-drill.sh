@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Non-destructive restore drill: latest postgres stdin snapshot → temp DB → counts → cleanup.
+set -euo pipefail
+: "${VW_PG_CONFIG_DIR:?}"
+BACKUP_ENV="${VW_PG_CONFIG_DIR}/backup.env"
+# shellcheck disable=SC1090
+set -a && source "$BACKUP_ENV" && set +a
+export RESTIC_REPOSITORY RESTIC_PASSWORD
+export AWS_ACCESS_KEY_ID="$OVH_S3_ACCESS_KEY" AWS_SECRET_ACCESS_KEY="$OVH_S3_SECRET_KEY"
+export AWS_DEFAULT_REGION="${OVH_S3_REGION:-gra}"
+
+DRILL_DB="centralpg_restore_drill_$(date -u +%Y%m%dT%H%M%SZ)"
+WORKDIR="$(mktemp -d)"
+trap 'rm -rf "$WORKDIR"; sudo -u postgres dropdb --if-exists "'"$DRILL_DB"'" 2>/dev/null || true' EXIT
+
+restic snapshots --tag postgres --last 1
+SNAP="${1:-latest}"
+log() { echo "[restore-drill] $*"; }
+
+log "restore snapshot=$SNAP to $WORKDIR"
+restic restore "$SNAP" --include '/postgres/*' --target "$WORKDIR"
+
+DUMP="$(find "$WORKDIR" -name '*.dump' -type f | head -1)"
+[[ -n "$DUMP" ]] || { log "no .dump in restore tree"; exit 1; }
+
+log "create drill DB $DRILL_DB"
+sudo -u postgres createdb "$DRILL_DB"
+sudo -u postgres pg_restore -d "$DRILL_DB" --no-owner --no-acl "$DUMP" || true
+
+sudo -u postgres psql -d "$DRILL_DB" -t -c \
+  "SELECT 'migrations='||(SELECT count(*) FROM migrations)||' generations='||(SELECT count(*) FROM generations);"
+
+log "drop drill DB"
+sudo -u postgres dropdb "$DRILL_DB"
+trap - EXIT
+rm -rf "$WORKDIR"
+log "drill OK"
