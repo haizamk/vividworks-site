@@ -19,12 +19,12 @@ done
 if [[ ! -f /etc/central-pg-backup/backup.env.example ]]; then
   cat > /etc/central-pg-backup/backup.env.example <<'EOF'
 # Copy to backup.env (chmod 600). Values from OVH Control Panel only.
-OVH_S3_ENDPOINT=https://s3.gra.io.cloud.ovh.net
-OVH_S3_REGION=gra
-OVH_S3_BUCKET=CHANGE_ME
+OVH_S3_ENDPOINT=https://s3.sgp.io.cloud.ovh.net
+OVH_S3_REGION=sgp
+OVH_S3_BUCKET=vividworks
 OVH_S3_ACCESS_KEY=CHANGE_ME
 OVH_S3_SECRET_KEY=CHANGE_ME
-RESTIC_REPOSITORY=s3:https://s3.gra.io.cloud.ovh.net/CHANGE_ME/restic/central-pg-hub
+RESTIC_REPOSITORY=s3:https://s3.sgp.io.cloud.ovh.net/vividworks/restic/central-pg-hub
 RESTIC_PASSWORD=CHANGE_ME
 RESTIC_KEEP_DAILY=14
 RESTIC_KEEP_WEEKLY=8

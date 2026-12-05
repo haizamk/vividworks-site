@@ -20,8 +20,8 @@ All **future** off-host backups for VividWorks infrastructure target **OVHcloud 
 Before first `restic init`:
 
 - [ ] Object Storage **tier** chosen (Standard / etc.) and **region** confirmed (e.g. GRA, SBG).
-- [ ] **Endpoint** URL copied (e.g. `https://s3.gra.io.cloud.ovh.net`).
-- [ ] **Bucket** created (private; versioning/lifecycle per your compliance).
+- [ ] **Endpoint** URL copied from panel (VividWorks: `https://s3.sgp.io.cloud.ovh.net/` — **Singapore SGP**).
+- [ ] **Bucket** created (VividWorks: **`vividworks`**, private; versioning **enabled** in panel).
 - [ ] **S3 user** access + secret key with write to that bucket only.
 - [ ] **Cost** understood: storage GB-month, egress/retrieval, API operations.
 - [ ] **Do not** assume credentials or bucket exist until verified in panel.
@@ -47,7 +47,7 @@ File: `/etc/central-pg-backup/backup.env` (mode `600`), keys:
 | `OVH_S3_REGION` | Region id (e.g. `gra`) |
 | `OVH_S3_BUCKET` | Bucket name |
 | `OVH_S3_ACCESS_KEY` / `OVH_S3_SECRET_KEY` | S3 user |
-| `RESTIC_REPOSITORY` | e.g. `s3:https://<endpoint>/<bucket>/restic/central-pg-hub` |
+| `RESTIC_REPOSITORY` | e.g. `s3:https://s3.sgp.io.cloud.ovh.net/vividworks/restic/central-pg-hub` |
 | `RESTIC_PASSWORD` | Restic repository encryption password |
 
 Rclone: `/etc/central-pg-backup/rclone.conf` (mode `600`), remote name `ovh-backup` — generated from the same S3 vars.
