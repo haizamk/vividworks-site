@@ -542,13 +542,12 @@ No data loaded into `vividworks_production_db` in 4H (cutover gate).
 
 | Item | Status |
 |------|--------|
-| Script (repo + hub) | `docs/infrastructure/scripts/vividworks-central-pg-backup.sh` — **staging + production** `pg_dump`, gpg, local retention |
-| `aws` CLI on hub | **Installed** (apt `awscli`) |
-| systemd timer | `vividworks-central-pg-backup.timer` **enabled** (03:15 UTC daily) |
-| Manual run **20261205T043241Z** | Both DBs dumped + `.gpg` on hub; **no S3 upload** until `/etc/vividworks-central-pg/ovh-s3.env` |
-| Owner doc | `CENTRAL-POSTGRESQL-OVH-BACKUP-SETUP.md`; push creds: `scripts/push-ovh-s3-env-to-hub.sh` + Cursor secrets `OVH_S3_*` |
+| Hub stack | restic 0.18.1 + rclone; `vividworks-ovh-restic-backup.timer` enabled (03:20 UTC) |
+| Legacy | `vividworks-central-pg-backup.timer` disabled until OVH path verified |
+| Blocker | No OVH endpoint/bucket/S3 keys/`RESTIC_PASSWORD` in agent |
+| Unblock | `push-ovh-backup-env-to-hub.sh` + backup service + restore drill |
 
-**Still owner:** create OVH bucket + S3 user; add four secrets in Cursor; agent or operator runs push script + one backup to verify `s3 ls`.
+**Owner:** OVH pre-flight checklist in architecture doc; six Cursor secrets.
 
 ### B3 — Production VM100 sudo / WireGuard spoke
 
