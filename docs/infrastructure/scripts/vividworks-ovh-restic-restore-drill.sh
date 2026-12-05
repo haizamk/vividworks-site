@@ -13,8 +13,13 @@ DRILL_DB="centralpg_restore_drill_$(date -u +%Y%m%dT%H%M%SZ)"
 WORKDIR="$(mktemp -d)"
 trap 'rm -rf "$WORKDIR"; sudo -u postgres dropdb --if-exists "'"$DRILL_DB"'" 2>/dev/null || true' EXIT
 
-restic snapshots --tag postgres --last 1
-SNAP="${1:-latest}"
+if [[ -n "${1:-}" ]]; then
+  SNAP="$1"
+else
+  SNAP="$(restic snapshots --tag postgres --latest 1 | awk '/^[0-9a-f]{8} / {id=$1} END {print id}')"
+  [[ -n "$SNAP" ]] || { echo "[restore-drill] no postgres snapshot found" >&2; exit 1; }
+fi
+restic snapshots --tag postgres --latest 1
 log() { echo "[restore-drill] $*"; }
 
 log "restore snapshot=$SNAP to $WORKDIR"
@@ -22,6 +27,7 @@ restic restore "$SNAP" --include '/postgres/*' --target "$WORKDIR"
 
 DUMP="$(find "$WORKDIR" -name '*.dump' -type f | head -1)"
 [[ -n "$DUMP" ]] || { log "no .dump in restore tree"; exit 1; }
+chmod a+r "$DUMP"
 
 log "create drill DB $DRILL_DB"
 sudo -u postgres createdb "$DRILL_DB"
