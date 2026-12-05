@@ -14,7 +14,8 @@
 | **4A** Infrastructure readiness | **Complete** for the hub and staging host | Live hub SSH 4 Dec 2026, 13:07 Asia/Kuala_Lumpur. Proxmox SSH verified (B3 / guest exec) |
 | **4B** WireGuard | **Hub + both spokes live** | `10.77.0.1` hub; staging `10.77.0.2`; production `10.77.0.3` (vm100, 4 Dec 2026 ~22:47 Asia/Kuala_Lumpur) |
 | **4C** Central PG databases/roles | **Complete** | `vividworks_staging_db` + roles; PG on `127.0.0.1` and `10.77.0.1`; `hostssl` from staging spoke only |
-| **4D** Off-host backup | **Complete** (interim destination) | Supabase staging dump + gpg + Google Drive; restore drill on hub. **OVH S3 upload not configured** |
+| **4D** Off-host backup | **Complete** (interim) | Supabase staging dump + gpg + Google Drive (legacy); restore drill on hub |
+| **B2** OVH off-host | **In progress** | Daily hub backups + gpg; **OVH upload** pending `ovh-s3.env` on hub (5 Dec 2026) |
 | **4E** Staging migration | **Complete** | Dump loaded into `vividworks_staging_db`. App role reads 12 / 49 / 16 over WireGuard. `api-staging` unchanged |
 | **4F** Isolated staging app | **Complete** | Container `vividworks-centralpg-test` on the Coolify network. Public host is sslip.io. `api-staging` unchanged |
 | **4G** Staging acceptance | **Complete** | CRUD smoke on test host only. Row deltas +1 user, +1 generation (documented). `api-staging` untouched |
@@ -537,7 +538,17 @@ No data loaded into `vividworks_production_db` in 4H (cutover gate).
 
 ### B2 — OVH Object Storage (S3-compatible upload)
 
-**Partial.** Staging off-host copy used Google Drive (4D). Production pre-migration dump is on the hub (4H). To enable `/usr/local/sbin/vividworks-central-pg-backup.sh` S3 upload, provision on the hub: `OVH_S3_ENDPOINT`, `OVH_S3_BUCKET`, `OVH_S3_ACCESS_KEY`, `OVH_S3_SECRET_KEY` (and install `aws` CLI if desired).
+**Partial → hub automation live (5 Dec 2026).** Google Drive remains **4D archive only**; new off-host target is **OVH Object Storage**.
+
+| Item | Status |
+|------|--------|
+| Script (repo + hub) | `docs/infrastructure/scripts/vividworks-central-pg-backup.sh` — **staging + production** `pg_dump`, gpg, local retention |
+| `aws` CLI on hub | **Installed** (apt `awscli`) |
+| systemd timer | `vividworks-central-pg-backup.timer` **enabled** (03:15 UTC daily) |
+| Manual run **20261205T043241Z** | Both DBs dumped + `.gpg` on hub; **no S3 upload** until `/etc/vividworks-central-pg/ovh-s3.env` |
+| Owner doc | `CENTRAL-POSTGRESQL-OVH-BACKUP-SETUP.md`; push creds: `scripts/push-ovh-s3-env-to-hub.sh` + Cursor secrets `OVH_S3_*` |
+
+**Still owner:** create OVH bucket + S3 user; add four secrets in Cursor; agent or operator runs push script + one backup to verify `s3 ls`.
 
 ### B3 — Production VM100 sudo / WireGuard spoke
 
@@ -795,7 +806,7 @@ Pre-deploy `config_hash` ≠ `deploymentConfigurationHash()` (“Changes pending
 1. **Parallel window (active):** monitor production per `CENTRAL-POSTGRESQL-PRODUCTION-PARALLEL-WINDOW-2026-12-04.md`; Cloud Agent timer **`vividworks-centralpg-4m-daily-7d`** (daily ~09:00 Asia/Kuala_Lumpur, 7 days) appends `CENTRAL-POSTGRESQL-PRODUCTION-MONITORING-LOG.md`.
 2. **Owner:** `sudo systemctl reload php8.4-fpm` on vm100 after future `.env` edits (optional hygiene post-4L).
 3. **Staging parallel window (optional):** keep Supabase staging project for rollback like production 4M.
-4. Optional: OVH S3 per B2; hub daily backups for `vividworks_production_db`.
+4. **B2:** add OVH S3 creds on hub → verify upload; optional one-shot upload of `pre-migration*` dumps to bucket.
 5. I1/I2 on production remains gated (Identity Gate + `artisan migrate` on vm100 when approved).
 6. After stable window: Supabase decommission planning (Phase 2 §7).
 
@@ -821,3 +832,5 @@ Pre-deploy `config_hash` ≠ `deploymentConfigurationHash()` (“Changes pending
 | 1.4 | 2026-12-04 23:45 Asia/Kuala_Lumpur | 4N follow-up: Coolify DB env sync (no `DB_URL`); removed `vividworks-centralpg-test` |
 | 1.5 | 2026-12-04 23:50 Asia/Kuala_Lumpur | Coolify staging app: fix Degraded badge (orphan container, `/api/health`, `running:healthy`) |
 | 1.6 | 2026-12-04 23:57 Asia/Kuala_Lumpur | Fix Coolify config 500: re-encrypt corrupt `FRONTEND_URL` env row |
+| 1.7 | 2026-12-05 00:05 Asia/Kuala_Lumpur | Coolify redeploy staging API; `.env` + health verified on Central PG |
+| 1.8 | 2026-12-05 12:32 Asia/Kuala_Lumpur | B2: hub daily backup script (prod+staging), gpg, systemd timer; OVH upload awaits credentials |
