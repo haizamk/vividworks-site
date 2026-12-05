@@ -15,7 +15,7 @@
 | **4B** WireGuard | **Hub + both spokes live** | `10.77.0.1` hub; staging `10.77.0.2`; production `10.77.0.3` (vm100, 4 Dec 2026 ~22:47 Asia/Kuala_Lumpur) |
 | **4C** Central PG databases/roles | **Complete** | `vividworks_staging_db` + roles; PG on `127.0.0.1` and `10.77.0.1`; `hostssl` from staging spoke only |
 | **4D** Off-host backup | **Complete** (interim) | Supabase staging dump + gpg + Google Drive (legacy); restore drill on hub |
-| **B2** OVH off-host | **In progress** | Restic + Rclone architecture documented; hub install pending OVH panel credentials (5 Dec 2026) |
+| **B2** OVH off-host | **Complete** (primary) | `OVH_S3_BUCKET` on hub (sgp); hub `backup.env` live; `restic init` + manual/timer backups **5 Dec 2026** (~20:52–21:00 MYT); ≥5 snapshots |
 | **4E** Staging migration | **Complete** | Dump loaded into `vividworks_staging_db`. App role reads 12 / 49 / 16 over WireGuard. `api-staging` unchanged |
 | **4F** Isolated staging app | **Complete** | Container `vividworks-centralpg-test` on the Coolify network. Public host is sslip.io. `api-staging` unchanged |
 | **4G** Staging acceptance | **Complete** | CRUD smoke on test host only. Row deltas +1 user, +1 generation (documented). `api-staging` untouched |
@@ -802,12 +802,14 @@ Pre-deploy `config_hash` ≠ `deploymentConfigurationHash()` (“Changes pending
 
 ## Next steps
 
-1. **Parallel window (active):** monitor production per `CENTRAL-POSTGRESQL-PRODUCTION-PARALLEL-WINDOW-2026-12-04.md`; Cloud Agent timer **`vividworks-centralpg-4m-daily-7d`** (daily ~09:00 Asia/Kuala_Lumpur, 7 days) appends `CENTRAL-POSTGRESQL-PRODUCTION-MONITORING-LOG.md`.
-2. **Owner:** `sudo systemctl reload php8.4-fpm` on vm100 after future `.env` edits (optional hygiene post-4L).
-3. **Staging parallel window (optional):** keep Supabase staging project for rollback like production 4M.
-4. **B2:** add OVH S3 creds on hub → verify upload; optional one-shot upload of `pre-migration*` dumps to bucket.
-5. I1/I2 on production remains gated (Identity Gate + `artisan migrate` on vm100 when approved).
-6. After stable window: Supabase decommission planning (Phase 2 §7).
+1. **Parallel window (active):** monitor production per `CENTRAL-POSTGRESQL-PRODUCTION-PARALLEL-WINDOW-2026-12-04.md`; append `CENTRAL-POSTGRESQL-PRODUCTION-MONITORING-LOG.md` daily.
+2. **ChatGPT handoff:** `docs/operations/CHATGPT-HANDOFF-CENTRAL-POSTGRESQL-DATABASE-TO-BACKUP-2026-12-05.md` (database → backup timeline + pending §6).
+3. **Merge PR #19** to `main` when Khairul approves (execution log + backup scripts).
+4. **B2 follow-up:** Restic restore drill; optional upload legacy `pre-migration*` dumps to OVH.
+5. **Owner:** `sudo systemctl reload php8.4-fpm` on vm100 after future `.env` edits (optional hygiene post-4L).
+6. **Staging parallel window (optional):** keep Supabase staging project for rollback like production 4M.
+7. I1/I2 on production remains gated (Identity Gate + `artisan migrate` on vm100 when approved).
+8. After stable window: Supabase decommission planning (Phase 2 §7).
 
 ---
 
@@ -834,3 +836,4 @@ Pre-deploy `config_hash` ≠ `deploymentConfigurationHash()` (“Changes pending
 | 1.7 | 2026-12-05 00:05 Asia/Kuala_Lumpur | Coolify redeploy staging API; `.env` + health verified on Central PG |
 | 1.8 | 2026-12-05 12:32 Asia/Kuala_Lumpur | B2: hub daily backup script (prod+staging), gpg, systemd timer; OVH upload awaits credentials |
 | 1.9 | 2026-12-05 12:38 Asia/Kuala_Lumpur | B2: Restic+Rclone OVH architecture; hub install; blocked on OVH panel secrets |
+| 2.0 | 2026-12-05 21:10 Asia/Kuala_Lumpur | B2 **complete:** OVH backup.env, hub `backup.env`, restic backups + timer; ChatGPT handoff DB→backup |
