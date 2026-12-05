@@ -11,7 +11,7 @@ export AWS_DEFAULT_REGION="${OVH_S3_REGION:-gra}"
 
 DRILL_DB="centralpg_restore_drill_$(date -u +%Y%m%dT%H%M%SZ)"
 WORKDIR="$(mktemp -d)"
-trap 'rm -rf "$WORKDIR"; sudo -u postgres dropdb --if-exists "'"$DRILL_DB"'" 2>/dev/null || true' EXIT
+trap 'rm -rf "$WORKDIR" "${LOCAL_DUMP:-}"; sudo -u postgres dropdb --if-exists "'"$DRILL_DB"'" 2>/dev/null || true' EXIT
 
 if [[ -n "${1:-}" ]]; then
   SNAP="$1"
@@ -27,12 +27,13 @@ restic restore "$SNAP" --include '/postgres/*' --target "$WORKDIR"
 
 DUMP="$(find "$WORKDIR" -name '*.dump' -type f | head -1)"
 [[ -n "$DUMP" ]] || { log "no .dump in restore tree"; exit 1; }
-chown postgres:postgres "$DUMP"
-chmod u+rw "$DUMP"
+LOCAL_DUMP="$(mktemp --tmpdir drill-restore-XXXX.dump)"
+chown postgres:postgres "$LOCAL_DUMP"
+install -o postgres -g postgres -m 600 "$DUMP" "$LOCAL_DUMP"
 
 log "create drill DB $DRILL_DB"
 sudo -u postgres createdb "$DRILL_DB"
-sudo -u postgres pg_restore -d "$DRILL_DB" --no-owner --no-acl "$DUMP" || true
+sudo -u postgres pg_restore -d "$DRILL_DB" --no-owner --no-acl "$LOCAL_DUMP" || true
 
 sudo -u postgres psql -d "$DRILL_DB" -t -c \
   "SELECT 'migrations='||(SELECT count(*) FROM migrations)||' generations='||(SELECT count(*) FROM generations);"
