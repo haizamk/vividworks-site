@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-: "${VW_PG_CONFIG_DIR:?}"
+VW_PG_CONFIG_DIR="${VW_PG_CONFIG_DIR:-/etc/central-pg-backup}"
 BACKUP_ENV="${VW_PG_CONFIG_DIR}/backup.env"
 [[ -f "$BACKUP_ENV" ]] || { echo "missing $BACKUP_ENV"; exit 2; }
 # shellcheck disable=SC1090

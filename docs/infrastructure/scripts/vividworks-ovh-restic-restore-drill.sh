@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Non-destructive restore drill: latest postgres stdin snapshot → temp DB → counts → cleanup.
 set -euo pipefail
-: "${VW_PG_CONFIG_DIR:?}"
+VW_PG_CONFIG_DIR="${VW_PG_CONFIG_DIR:-/etc/central-pg-backup}"
 BACKUP_ENV="${VW_PG_CONFIG_DIR}/backup.env"
 # shellcheck disable=SC1090
 set -a && source "$BACKUP_ENV" && set +a

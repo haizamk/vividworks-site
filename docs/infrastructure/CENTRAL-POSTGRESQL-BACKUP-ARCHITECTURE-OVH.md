@@ -54,6 +54,8 @@ Rclone: `/etc/central-pg-backup/rclone.conf` (mode `600`), remote name `ovh-back
 
 Push from Cursor Agent after secrets are saved: `docs/infrastructure/scripts/push-ovh-backup-env-to-hub.sh`
 
+**Cursor note:** Grok Build **app** secrets (publish) do not inject into the agent shell. Use **Cloud Agent environment secrets** with the same variable names so `push-ovh-backup-env-to-hub.sh` can run on the agent, or run that script locally with the exports set.
+
 ## Retention (default — adjust in `backup.env`)
 
 | Policy | Default |
