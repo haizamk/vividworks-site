@@ -102,7 +102,7 @@ Both APIs still use their existing Postgres backends. `storage` was not switched
 | Public IPv4 | `51.79.159.241` |
 | OVH hostname | `vps-eaf0f2c8` |
 | OS | 24.04.5 LTS |
-| SSH | `VIVIDPREVIEW_SSH_KEY`, sudo without a password |
+| SSH | `VIVIDPREVIEW_SSH_USER` + `VIVIDPREVIEW_SSH_KEY` (`VIVIDPREVIEW_SSH_USER`), sudo without a password — not `coolify@` |
 | UFW | **active**, default deny incoming, allow outgoing. Rules for 22/80/443/8000/6001/6002. **No 51820 rule added** |
 | `net.ipv4.ip_forward` | `1` (already set for Docker; left unchanged) |
 | Staging API container | `vividworks-platform-staging-api` still running after the package install |
