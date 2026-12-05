@@ -27,7 +27,8 @@ restic restore "$SNAP" --include '/postgres/*' --target "$WORKDIR"
 
 DUMP="$(find "$WORKDIR" -name '*.dump' -type f | head -1)"
 [[ -n "$DUMP" ]] || { log "no .dump in restore tree"; exit 1; }
-chmod a+r "$DUMP"
+chown postgres:postgres "$DUMP"
+chmod u+rw "$DUMP"
 
 log "create drill DB $DRILL_DB"
 sudo -u postgres createdb "$DRILL_DB"
