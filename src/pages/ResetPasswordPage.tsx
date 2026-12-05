@@ -88,7 +88,10 @@ export default function ResetPasswordPage() {
           <div className="mt-8 max-w-xl rounded-2xl border border-line bg-surface p-6 text-sm text-muted">
             <p>Pautan set semula tidak lengkap atau tidak sah.</p>
             <p className="mt-3">
-              Minta pautan baharu daripada aplikasi atau hubungi{" "}
+              <Link to="/forgot-password" className="font-semibold text-brand underline-offset-2 hover:underline">
+                Minta pautan set semula baharu
+              </Link>{" "}
+              atau hubungi{" "}
               <Link to="/contact" className="font-semibold text-brand underline-offset-2 hover:underline">
                 sokongan
               </Link>

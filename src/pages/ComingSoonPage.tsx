@@ -77,6 +77,15 @@ export default function ComingSoonPage() {
             Hubungi Kami
           </Button>
         </div>
+        {intent === "log-masuk" ? (
+          <p className="mt-6 text-sm text-muted">
+            Lupa kata laluan?{" "}
+            <Link to="/forgot-password" className="font-semibold text-brand underline-offset-2 hover:underline">
+              Minta pautan set semula
+            </Link>{" "}
+            (API identiti Laravel, berasingan daripada log masuk penuh).
+          </p>
+        ) : null}
         <ul className="mt-8 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold">
           <li>
             <Link to="/pricing" className="text-brand">
