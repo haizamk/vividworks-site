@@ -30,7 +30,7 @@ See live rows in `CENTRAL-POSTGRESQL-PRODUCTION-MONITORING-LOG.md`.
 | Staging API | HTTP **200** (~0.80s) |
 | Production DB (vm100 app path) | `10.77.0.1/32`, `vividworks_production_db`, **5** migrations, **1** generation |
 | Staging DB (hub read-only) | `vividworks_staging_db`, **12** migrations, **50** generations |
-| Staging DB (Coolify container) | **Not verified** — `VIVIDPREVIEW_SSH_KEY` rejected by `coolify@51.79.159.241` |
+| Staging DB (Coolify container) | **Verified** via preview-deploy SSH user + `sudo docker` — **12 / 50**, DB `10.77.0.1/32` (see `COOLIFY-VPS-SSH-ACCESS-2026-12-05.md`) |
 | vm100 `wg-quick@wg0` | **active** |
 | Hub WireGuard | 2 peers; handshakes **&lt; 2 min** |
 | SQL errors (prod, today UTC) | **0** |
@@ -55,7 +55,7 @@ See live rows in `CENTRAL-POSTGRESQL-PRODUCTION-MONITORING-LOG.md`.
 ## Outstanding risks
 
 1. **4M week incomplete** — days 5–7 checks still required before decommission planning.
-2. **Staging SSH** — Coolify host no longer accepts deployed `vividworks-coolify` public key for `coolify@`; staging app counts not independently confirmed from container.
+2. ~~**Staging SSH**~~ **Resolved (2026-12-05)** — use **preview-deploy SSH user**, not `coolify@` (no such Unix user). Key unchanged.
 3. **Duplicate Cursor secret** — `SUPABASE_STAGING_POSTGRES_PASSWORD` still **bound** alongside canonical `VIVIDWORKS_STAGING_POSTGRES_PASSWORD` (app bindings); pod injects canonical only.
 4. **I1/I2 production** — not in scope; F1 production schema on Central PG only.
 
