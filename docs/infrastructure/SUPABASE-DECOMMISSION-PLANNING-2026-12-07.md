@@ -1,7 +1,7 @@
 # Supabase decommission — planning checklist (execute gated)
 
-**Status:** **Planning only** — owner **E** not approved ([4M owner sign-off](./CENTRAL-POSTGRESQL-4M-OWNER-SIGNOFF-2026-12-07.md)).  
-**Do not** cancel projects, rotate away passwords, or delete `.env.supabase-backup-*` until a separate **execute** approval.
+**Status:** **Execute in progress** — owner **E** approved 7 Dec 2026; see [execution log](./SUPABASE-DECOMMISSION-EXECUTION-2026-12-07.md).  
+**Do not** delete `.env.supabase-backup-*` on servers without a separate ops decision.
 
 ---
 
@@ -12,7 +12,7 @@
 | 1 | 4M minimum sign-off | **Done** — owner 7 Dis 2026 |
 | 2 | OVH restic restore drill (hub) since B2 growth | **Done** 2026-12-07 ~07:52 MYT — snapshot `388f8759` (staging dump); drill DB **12** migrations / **50** generations; `vividworks-ovh-restic-restore-drill.sh` **OK** |
 | 3 | Final optional Supabase read-only row counts | **Skipped** (owner accepted stable Central PG counts) |
-| 4 | Explicit **execute** approval from Khairul | **Open** |
+| 4 | Explicit **execute** approval from Khairul | **Done** 7 Dec 2026 |
 | 5 | n8n / VividAI no hidden Supabase dependency | Re-confirm per Phase 2 plan §8 |
 
 ---
