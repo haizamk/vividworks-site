@@ -18,7 +18,7 @@
 | # | Kerja | Status |
 |---|--------|--------|
 | A1 | Register + login + verify staging E2E | ✅ 2026-11-30 — `I1-STAGING-VERIFY-2026-11-30.md` |
-| A2 | Inbox **delivered** ke domain sebenar (bukan `.invalid`) | ⏳ pilihan QA owner |
+| A2 | Inbox **delivered** ke domain sebenar (bukan `.invalid`) | ✅ 2026-12-06 — reset staging E2E; `I1-A2-PASSWORD-RESET-DELIVERY-2026-12-06.md` |
 | A3 | Backup DB sebelum ujian migrate lanjut | ⏳ ops |
 | A4 | RLS role staging dokumentasi | ⏳ ops |
 | A5 | Password reset (kod) | ✅ 2026-12-05 — `I1-PASSWORD-RESET-A5-2026-12-05.md` |

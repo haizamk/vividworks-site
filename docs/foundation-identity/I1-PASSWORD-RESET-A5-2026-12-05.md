@@ -30,7 +30,7 @@ Pautan UX:
 
 ## Belum dalam A5 (ops / QA)
 
-- E2E e-mel **delivered** ke inbox sebenar (Fasa A2)
+- E2E e-mel **delivered** — lihat `I1-A2-PASSWORD-RESET-DELIVERY-2026-12-06.md` ✅
 - Preview: `~/vividpreview/preview-build.env` (`deploy/preview/preview-build.env.example`) — `VITE_LARAVEL_API_URL=https://api-staging.vividworks.my`
 - Prod: `~/vividworks-prod/production-build.env` — `VITE_LARAVEL_API_URL=https://api.vividworks.my`
 - Staging Coolify: `FRONTEND_URL=https://preview.vividworks.my` (CORS + pautan e-mel reset ke preview)
