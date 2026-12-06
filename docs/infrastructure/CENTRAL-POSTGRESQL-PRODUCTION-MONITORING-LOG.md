@@ -11,5 +11,6 @@ Append one row per daily check. Baseline from cutover + first automated week.
 | 2026-12-05 21:30 | 4 | 200 (prod + staging) | 10.77.0.1 | 5 | 1 | active (hub peers &lt;2m) | 0 | Staging **12/50** hub-only; Coolify SSH denied; **6** restic snaps; backup Result=success; 1 supabase .env backup |
 | 2026-12-05 21:42 | 5 | 200 (prod + staging) | 10.77.0.1 | 5 | 1 | active | 0 | Staging **12/50** via `VIVIDPREVIEW_SSH_USER`+docker; ssh-preview helper; timer enabled |
 | 2026-12-06 09:00 | 6 | 200 (prod + staging) | 10.77.0.1 | 5 | 1 | active (latest handshake: 25 seconds ago) | 0 | staging **12/50** via Coolify SSH; restic timer active |
+| 2026-12-07 07:46 | 7 | 200 (prod + staging) | 10.77.0.1 | 5 | 1 | active (latest handshake: 22 seconds ago) | 0 | staging **12/50** via Coolify SSH; restic timer active; **4M week complete** (days 0–7) |
 
-<!-- Agent adds row 7 per 4M-DAILY-AGENT-RUNBOOK.md (day 7 earliest 2026-12-07 MYT) -->
+<!-- Days 0–7 logged; owner sign-off before Supabase decommission -->

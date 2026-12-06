@@ -1,6 +1,6 @@
 # Central PostgreSQL — 4M parallel window sign-off (DRAFT)
 
-**Status:** **Incomplete** — day **6** logged (**2026-12-06 09:00** MYT); day **7** scheduled (**2026-12-07** MYT).  
+**Status:** **4M monitoring week complete (days 0–7)** — **owner review required** before any Supabase decommission; projects **remain active** for rollback until explicit sign-off.  
 **Purpose:** Prepare owner review; **not** authorization to decommission Supabase.
 
 ---
@@ -16,9 +16,15 @@
 | 4 | 2026-12-05 21:30 | 200 | 200 | 5 / 1 | Hub read-only **12 / 50**; Coolify SSH denied | No |
 | 5 | 2026-12-05 21:42+ | 200 | 200 | 5 / 1 | Coolify **12 / 50**, `10.77.0.1`; `VIVIDPREVIEW_SSH_USER` env OK | No |
 | 6 | 2026-12-06 09:00 | 200 | 200 | 5 / 1 | Coolify **12 / 50**, `10.77.0.1`; WG handshake ~25s; restic timer active | No |
-| 7 | *scheduled* | — | — | — | Same; then week summary | — |
+| 7 | 2026-12-07 07:46 | 200 | 200 | 5 / 1 | Coolify **12 / 50**, `10.77.0.1`; WG ~22s; restic timer active | No |
 
 See live rows in `CENTRAL-POSTGRESQL-PRODUCTION-MONITORING-LOG.md`.
+
+### Week summary (days 0–7)
+
+Production and staging APIs stayed **200**; both environments used Central PG **`10.77.0.1`** throughout (prod **5/1** mig/gen; staging **12/50**). WireGuard and hub restic timer remained healthy on sampled days. **No** rollback triggers. Supabase projects and `.env.supabase-backup-*` **unchanged** (rollback path preserved).
+
+**Next (owner):** Complete §5 checklist in `CENTRAL-POSTGRESQL-PRODUCTION-PARALLEL-WINDOW-2026-12-04.md` before decommission **execution**.
 
 ---
 
@@ -47,7 +53,7 @@ See live rows in `CENTRAL-POSTGRESQL-PRODUCTION-MONITORING-LOG.md`.
 
 ## Outstanding risks
 
-1. **4M week incomplete** — day **7** check on **7 Dec 2026 MYT** only (no backfill).
+1. ~~**4M week incomplete**~~ **Resolved** — days **0–7** logged (**2026-12-04** → **2026-12-07** MYT); no rollback triggers across the window.
 2. ~~**Staging SSH**~~ **Resolved** — see day 5.
 3. **Duplicate Cursor secret** — `SUPABASE_STAGING_POSTGRES_PASSWORD` still **bound** alongside canonical `VIVIDWORKS_STAGING_POSTGRES_PASSWORD`; **await Khairul approval** to unbind.
 4. **I1/I2 production** — not in scope; F1 production schema on Central PG only.
@@ -58,8 +64,9 @@ See live rows in `CENTRAL-POSTGRESQL-PRODUCTION-MONITORING-LOG.md`.
 
 | Question | Recommendation |
 |----------|----------------|
-| Ready for **Supabase production decommission planning**? | **No** — complete 4M days **6–7**, then owner sign-off per parallel-window doc. |
-| Ready to **continue** production on Central PG? | **Yes** — no rollback triggers through day 5. |
+| Ready for **Supabase decommission *planning*** (not execution)? | **Yes** — 4M days **0–7** complete; use parallel-window owner checklist before any delete/unbind. |
+| Ready to **execute** Supabase decommission? | **No** — explicit Khairul sign-off + rollback drill still required. |
+| Ready to **continue** production on Central PG? | **Yes** — no rollback triggers through day **7**. |
 | Unbind `SUPABASE_STAGING_POSTGRES_PASSWORD`? | **Await Khairul approval** — canonical name documented; no automatic unbind. |
 
 **Do not decommission Supabase** in this window.
