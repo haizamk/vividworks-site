@@ -1,6 +1,6 @@
 # Central PostgreSQL — 4M parallel window sign-off (DRAFT)
 
-**Status:** **4M monitoring week complete (days 0–7)** — **owner review required** before any Supabase decommission; projects **remain active** for rollback until explicit sign-off.  
+**Status:** **4M minimum owner sign-off recorded** ([2026-12-07](./CENTRAL-POSTGRESQL-4M-OWNER-SIGNOFF-2026-12-07.md)) — **execute** decommission **not** approved; Supabase projects **remain active**.  
 **Purpose:** Prepare owner review; **not** authorization to decommission Supabase.
 
 ---

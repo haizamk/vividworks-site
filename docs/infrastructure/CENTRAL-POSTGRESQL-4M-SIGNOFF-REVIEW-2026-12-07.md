@@ -76,3 +76,4 @@ Copy ke PR / nota bila anda sign-off:
 | Version | Date (MYT) | Change |
 |---------|------------|--------|
 | 0.1 | 2026-12-07 07:47 | Initial owner worksheet after day 7 probe |
+| 0.2 | 2026-12-07 ~08:00 | Owner decisions recorded in [OWNER-SIGNOFF](./CENTRAL-POSTGRESQL-4M-OWNER-SIGNOFF-2026-12-07.md) |

@@ -3,7 +3,7 @@
 **Started (UTC):** 3 December 2026  
 **Baseline docs:** `main` @ `9c979852492ad63dcb0550843f8c2d57a03ebc41`  
 **Branch:** `cursor/central-postgresql-phase-4b-b7ab` (continues `cursor/central-postgresql-phase-4a-adcc`)  
-**Mode:** 4A–4N live. **Production** and **staging** APIs on Central PG (4L + 4N, 4 Dec 2026). Supabase rollback `.env` backups on vm100 and Coolify. Production parallel window (4M) continues.
+**Mode:** 4A–4N live. **Production** and **staging** APIs on Central PG (4L + 4N, 4 Dec 2026). Supabase rollback `.env` backups on vm100 and Coolify. **4M parallel window complete** — owner sign-off 7 Dec 2026 ([record](./CENTRAL-POSTGRESQL-4M-OWNER-SIGNOFF-2026-12-07.md)); decommission **planning** only.
 
 ---
 
@@ -24,7 +24,7 @@
 | **4J** Isolated production test app | **Complete** | Loopback `php artisan serve` on vm100 (`127.0.0.1:19081`); `config:clear` before serve; production `.env` unchanged |
 | **4K** Production acceptance (F1) | **Complete** | Health + `design-generations` on test listener only; **+1** generation on Central PG; no I1 routes (F1-only schema) |
 | **4L** Production cutover | **Complete** | `/var/www/vividworks-api/.env` → Central PG; backup `.env.supabase-backup-20261204T151032Z`; rollback script in repo |
-| **4M** Parallel window | **In progress** | Monitor production; Supabase prod project kept for rollback; decommission gated (see parallel-window doc) |
+| **4M** Parallel window | **Complete (minimum)** | Days 0–7 logged; owner 7-day sign-off 7 Dec 2026; execute decommission gated ([planning](./SUPABASE-DECOMMISSION-PLANNING-2026-12-07.md)) |
 | **4N** Staging cutover | **Complete** | `api-staging.vividworks.my` → Central PG via Coolify `cuasxybecmgbxocno5unto0x` |
 | Production cutover | **Done (API DB)** | `api.vividworks.my` on Central PG via php-fpm. Supabase credentials kept in backup file for rollback |
 
