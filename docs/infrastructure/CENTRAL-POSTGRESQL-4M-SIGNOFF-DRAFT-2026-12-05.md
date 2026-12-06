@@ -1,6 +1,6 @@
 # Central PostgreSQL — 4M parallel window sign-off (DRAFT)
 
-**Status:** **Incomplete** — monitoring days **6–7** scheduled (**2026-12-06** and **2026-12-07** MYT); day **5** complete with Coolify SSH verified.  
+**Status:** **Incomplete** — day **6** logged (**2026-12-06 09:00** MYT); day **7** scheduled (**2026-12-07** MYT).  
 **Purpose:** Prepare owner review; **not** authorization to decommission Supabase.
 
 ---
@@ -15,7 +15,7 @@
 | 3 | 2026-12-05 21:25 | 200 | 200 | 5 / 1 | Hub read-only **12 / 50** | No |
 | 4 | 2026-12-05 21:30 | 200 | 200 | 5 / 1 | Hub read-only **12 / 50**; Coolify SSH denied | No |
 | 5 | 2026-12-05 21:42+ | 200 | 200 | 5 / 1 | Coolify **12 / 50**, `10.77.0.1`; `VIVIDPREVIEW_SSH_USER` env OK | No |
-| 6 | *scheduled* | — | — | — | Runbook `4M-DAILY-AGENT-RUNBOOK.md` | — |
+| 6 | 2026-12-06 09:00 | 200 | 200 | 5 / 1 | Coolify **12 / 50**, `10.77.0.1`; WG handshake ~25s; restic timer active | No |
 | 7 | *scheduled* | — | — | — | Same; then week summary | — |
 
 See live rows in `CENTRAL-POSTGRESQL-PRODUCTION-MONITORING-LOG.md`.
@@ -47,7 +47,7 @@ See live rows in `CENTRAL-POSTGRESQL-PRODUCTION-MONITORING-LOG.md`.
 
 ## Outstanding risks
 
-1. **4M week incomplete** — days **6–7** checks on **6–7 Dec 2026 MYT** (no backfill).
+1. **4M week incomplete** — day **7** check on **7 Dec 2026 MYT** only (no backfill).
 2. ~~**Staging SSH**~~ **Resolved** — see day 5.
 3. **Duplicate Cursor secret** — `SUPABASE_STAGING_POSTGRES_PASSWORD` still **bound** alongside canonical `VIVIDWORKS_STAGING_POSTGRES_PASSWORD`; **await Khairul approval** to unbind.
 4. **I1/I2 production** — not in scope; F1 production schema on Central PG only.
