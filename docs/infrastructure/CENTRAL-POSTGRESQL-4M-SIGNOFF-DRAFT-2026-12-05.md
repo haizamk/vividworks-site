@@ -24,7 +24,7 @@ See live rows in `CENTRAL-POSTGRESQL-PRODUCTION-MONITORING-LOG.md`.
 
 Production and staging APIs stayed **200**; both environments used Central PG **`10.77.0.1`** throughout (prod **5/1** mig/gen; staging **12/50**). WireGuard and hub restic timer remained healthy on sampled days. **No** rollback triggers. Supabase projects and `.env.supabase-backup-*` **unchanged** (rollback path preserved).
 
-**Next (owner):** Complete §5 checklist in `CENTRAL-POSTGRESQL-PRODUCTION-PARALLEL-WINDOW-2026-12-04.md` before decommission **execution**.
+**Next (owner):** Semak dan tick [4M sign-off review worksheet](./CENTRAL-POSTGRESQL-4M-SIGNOFF-REVIEW-2026-12-07.md) (§5 mapping); then decide execute vs planning-only.
 
 ---
 
