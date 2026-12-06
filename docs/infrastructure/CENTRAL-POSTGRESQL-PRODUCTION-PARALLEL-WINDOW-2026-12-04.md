@@ -85,12 +85,14 @@ Production app must keep using Central PG `.env` except during a controlled main
 
 ## Sign-off before Supabase decommission (owner)
 
-- [ ] Parallel window met (suggest **≥ 7 days** minimum; **14–30 days** if conservative — owner picks)
-- [ ] No rollback invoked; no unresolved DB incidents
-- [ ] Hub backup path for `vividworks_production_db` documented (daily script or manual)
-- [ ] Final parity: migrations/generations/inquiries acceptable vs last Supabase snapshot
-- [ ] Rollback drill **understood** (not necessarily executed in prod)
-- [ ] Staging cutover decision recorded (separate from prod decommission)
+**Worksheet (evidence 2026-12-07):** [CENTRAL-POSTGRESQL-4M-SIGNOFF-REVIEW-2026-12-07.md](./CENTRAL-POSTGRESQL-4M-SIGNOFF-REVIEW-2026-12-07.md) — agent status per row; **owner** checks below when approving.
+
+- [ ] Parallel window met (suggest **≥ 7 days** minimum; **14–30 days** if conservative — owner picks) — *evidence: days 0–7 logged; owner confirms 7 vs longer*
+- [ ] No rollback invoked; no unresolved DB incidents — *evidence: met in 4M log*
+- [ ] Hub backup path for `vividworks_production_db` documented (daily script or manual) — *evidence: OVH/restic docs + active timer*
+- [ ] Final parity: migrations/generations/inquiries acceptable vs last Supabase snapshot — *evidence: **partial** — stable Central PG counts; optional Supabase re-compare*
+- [ ] Rollback drill **understood** (not necessarily executed in prod) — *owner attestation*
+- [ ] Staging cutover decision recorded (separate from prod decommission) — *evidence: Phase 4N execution log*
 
 After sign-off: Phase 2 decommission planning (remove keys, cancel Supabase project) — **separate change**, not automatic.
 
