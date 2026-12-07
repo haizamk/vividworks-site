@@ -109,6 +109,7 @@ jobs:
           ROUTING_HOST: ${{ steps.routing.outputs.host }}
           GO_LIVE: ${{ steps.routing.outputs.go_live }}
           VITE_SITE_URL: https://vividworks.my
+          VITE_LARAVEL_API_URL: https://api.vividworks.my
           VITE_CONTACT_EMAIL: ${{ secrets.MARKETING_VITE_CONTACT_EMAIL }}
           VITE_SAAS_LOGIN_URL: ""
           VITE_SAAS_REGISTER_URL: ""
