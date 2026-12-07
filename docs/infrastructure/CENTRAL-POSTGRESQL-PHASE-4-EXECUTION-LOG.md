@@ -3,7 +3,7 @@
 **Started (UTC):** 3 December 2026  
 **Baseline docs:** `main` @ `9c979852492ad63dcb0550843f8c2d57a03ebc41`  
 **Branch:** `cursor/central-postgresql-phase-4b-b7ab` (continues `cursor/central-postgresql-phase-4a-adcc`)  
-**Mode:** 4A–4N live. **Production** and **staging** APIs on Central PG (4L + 4N, 4 Dec 2026). Supabase rollback `.env` backups on vm100 and Coolify. **4M complete** — owner sign-off 7 Dec 2026; Supabase decommission **executing** ([log](./SUPABASE-DECOMMISSION-EXECUTION-2026-12-07.md)).
+**Mode:** 4A–4N live. **Production** and **staging** APIs on Central PG (4L + 4N, 4 Dec 2026). Supabase rollback `.env` backups on vm100 and Coolify. **4M complete** — owner sign-off 7 Dec 2026; **Central PG only** for ops ([post-4M](./CENTRAL-POSTGRESQL-POST-4M-OPS-2026-12-07.md)).
 
 ---
 
@@ -25,7 +25,8 @@
 | **4K** Production acceptance (F1) | **Complete** | Health + `design-generations` on test listener only; **+1** generation on Central PG; no I1 routes (F1-only schema) |
 | **4L** Production cutover | **Complete** | `/var/www/vividworks-api/.env` → Central PG; backup `.env.supabase-backup-20261204T151032Z`; rollback script in repo |
 | **4M** Parallel window | **Complete (minimum)** | Days 0–7 logged; owner sign-off 7 Dec 2026 |
-| **Supabase decommission** | **In progress** | Staging `tnvjesekmmnvbfevlwmd` **pausing** via MCP; prod `ihjmwiytiqajejnnvroi` — pause blocked (dashboard); APIs on Central PG |
+| **Supabase (cloud)** | **Disengaged** | Projek kekal; APIs on Central PG; rollback `.env` on hosts |
+| **Next milestone** | **A6** | [I1 production gate](../foundation-identity/I1-A6-PRODUCTION-GATE-CHECKLIST-2026-12-07.md) |
 | **4N** Staging cutover | **Complete** | `api-staging.vividworks.my` → Central PG via Coolify `cuasxybecmgbxocno5unto0x` |
 | Production cutover | **Done (API DB)** | `api.vividworks.my` on Central PG via php-fpm. Supabase credentials kept in backup file for rollback |
 
