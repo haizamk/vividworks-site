@@ -12,6 +12,7 @@
 | 6 | **2026-12-06** ~09:00 | Do not backfill before this calendar day |
 | 7 | **2026-12-07** ~09:00 | After day 7, update sign-off draft summary |
 | 7† (post-A6) | **2026-12-07** evening | Optional recheck after prod I1 migrate (`migrations=8`); ops loop logged |
+| 8+ (weekly) | **~09:00 MYT** once per week | Owner opted in post–housekeeping; use `--suggest-row 8` then 9, 10, … |
 
 Days **0–5** are already recorded in `CENTRAL-POSTGRESQL-PRODUCTION-MONITORING-LOG.md`.
 

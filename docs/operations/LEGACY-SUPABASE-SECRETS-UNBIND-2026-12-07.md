@@ -17,6 +17,10 @@
 
 ## Unbind (owner — Cursor dashboard)
 
+**Personal secrets** (`Dashboard` → **Cloud Agents** → **Secrets** → **Personal**): if **no** names start with `SUPABASE_` and **`VIVIDWORKS_STAGING_POSTGRES_PASSWORD`** is present, housekeeping is **done** — do not delete the SSH/backup rows in that list.
+
+Otherwise:
+
 1. Open [Cursor](https://cursor.com) → **Dashboard** → **Cloud Agents** → environment **vividworks-site** (or team secrets).
 2. **Secrets** → locate bindings used only for Supabase pooler (names vary; common duplicate):
    - `SUPABASE_STAGING_POSTGRES_PASSWORD` — **unbind** (keep canonical `VIVIDWORKS_STAGING_POSTGRES_PASSWORD`).

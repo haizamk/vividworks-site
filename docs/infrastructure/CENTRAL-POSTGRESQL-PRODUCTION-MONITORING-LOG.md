@@ -13,5 +13,6 @@ Append one row per daily check. Baseline from cutover + first automated week.
 | 2026-12-06 09:00 | 6 | 200 (prod + staging) | 10.77.0.1 | 5 | 1 | active (latest handshake: 25 seconds ago) | 0 | staging **12/50** via Coolify SSH; restic timer active |
 | 2026-12-07 07:46 | 7 | 200 (prod + staging) | 10.77.0.1 | 5 | 1 | active (latest handshake: 22 seconds ago) | 0 | staging **12/50** via Coolify SSH; restic timer active; **4M week complete** (days 0–7) |
 | 2026-12-07 23:21 | 7 (post-A6) | 200 (prod + staging) | 10.77.0.1 | 8 | 1 | active (latest handshake: 26 seconds ago) | 0 | Ops loop: prod **I1** migrations **8** after A6; marketing `marketing-prod/v2026.12.07.2`; staging **12/50** |
+| 2026-12-07 23:45 | 8 | 200 (prod + staging) | 10.77.0.1 | 8 | 1 | active (latest handshake: 37 seconds ago) | 0 | Weekly extension (owner housekeeping done); staging **12/50** via Coolify SSH; restic timer active; Personal secrets: `VIVIDWORKS_STAGING_POSTGRES_PASSWORD` only (no `SUPABASE_*`) |
 
-<!-- Days 0–7 logged; owner sign-off before Supabase decommission -->
+<!-- Days 0–8 logged (7 = 4M minimum + post-A6); owner sign-off before Supabase decommission -->
