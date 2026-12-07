@@ -28,7 +28,7 @@
 
 ## Verify (after unbind)
 
-From a Cloud Agent: confirm the secrets UI no longer lists duplicate Supabase staging password binding; staging automation still uses **`VIVIDWORKS_STAGING_POSTGRES_PASSWORD`** per [4M daily runbook](../infrastructure/4M-DAILY-AGENT-RUNBOOK.md) if that doc exists, else post-4M ops.
+From a Cloud Agent: confirm the secrets UI no longer lists duplicate Supabase staging password binding; staging automation still uses **`VIVIDWORKS_STAGING_POSTGRES_PASSWORD`** per [4M daily runbook](../infrastructure/4M-DAILY-AGENT-RUNBOOK.md).
 
 ---
 
