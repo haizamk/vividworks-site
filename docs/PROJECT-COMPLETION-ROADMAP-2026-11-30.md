@@ -7,7 +7,8 @@
 
 ## Sudah
 
-- Marketing production `https://vividworks.my` (tag `marketing-prod/v2026.11.30.1`, MKT-04–06)
+- Marketing production `https://vividworks.my` (tag `marketing-prod/v2026.12.07.2`, MKT-04–06; I1 reset UI A6 G8)
+- Production I1 identity on `api.vividworks.my` (A6 **complete** 7 Dec 2026)
 - Laravel F1 + staging API; n8n W1; I1 API + jadual `users` pada staging
 - Resend transport smoke (A4.57, 2026-11-27)
 
@@ -22,7 +23,7 @@
 | A3 | Backup DB sebelum ujian migrate lanjut | ⏳ ops |
 | A4 | RLS role staging dokumentasi | ⏳ ops |
 | A5 | Password reset (kod) | ✅ 2026-12-05 — `I1-PASSWORD-RESET-A5-2026-12-05.md` |
-| A6 | Production I1 | 🔄 migrate **done** 7 Dec — E2E pending fpm reload + Resend on vm100 ([execution](./foundation-identity/I1-A6-PRODUCTION-EXECUTION-2026-12-07.md)) |
+| A6 | Production I1 | ✅ 7 Dec 2026 — migrate, Resend, marketing reset UI, owner E2E ([execution](./foundation-identity/I1-A6-PRODUCTION-EXECUTION-2026-12-07.md)) |
 
 ---
 
