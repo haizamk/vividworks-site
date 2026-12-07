@@ -316,7 +316,12 @@ main() {
   log "Building image ${image_tag} (git ${GIT_SHA})"
   local vite_args=()
   append_vite_docker_build_args vite_args
+  local no_cache_flag=()
+  if [[ "${VIVIDWORKS_DOCKER_BUILD_NO_CACHE:-}" == "1" ]]; then
+    no_cache_flag=(--no-cache)
+  fi
   sudo docker build \
+    "${no_cache_flag[@]}" \
     --build-arg "VIVIDWORKS_GIT_SHA=${GIT_SHA}" \
     --build-arg "VIVIDWORKS_RELEASE_TAG=${RELEASE_TAG}" \
     "${vite_args[@]}" \
