@@ -12,6 +12,8 @@ use App\Http\Controllers\Api\DesignCallbackController;
 use App\Http\Controllers\Api\DesignGenerationController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\InquiryController;
+use App\Http\Controllers\Api\OnboardingController;
+use App\Http\Controllers\Api\StoreProjectController;
 use App\Http\Middleware\AuthenticateDesignCallback;
 use App\Http\Middleware\LimitContactRequests;
 use App\Http\Middleware\RejectOversizedDesignCallback;
@@ -31,6 +33,10 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('/logout', LogoutController::class);
     Route::post('/email/verification-notification', ResendVerificationController::class)
         ->middleware('throttle:6,1');
+    Route::post('/onboarding', OnboardingController::class)
+        ->middleware(['verified', 'throttle:12,1']);
+    Route::post('/projects', StoreProjectController::class)
+        ->middleware(['verified', 'throttle:12,1']);
 });
 Route::post('/contact', ContactController::class)->middleware(LimitContactRequests::class);
 Route::get('/inquiries', InquiryController::class);
