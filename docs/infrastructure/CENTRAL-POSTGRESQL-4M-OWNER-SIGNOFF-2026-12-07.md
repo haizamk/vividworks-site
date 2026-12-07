@@ -14,7 +14,7 @@
 | **B** | Parity akhir vs Supabase | **Diterima** kiraan stabil Central PG (prod **5/1**, staging **12/50**) sepanjang window — tiada re-compare Supabase diminta |
 | **C** | Rollback drill | **Difahami** — script + `.env.supabase-backup-*` kekal; tiada rollback dilaksana |
 | **D** | Staging cutover **4N** | **Disahkan** — staging pada Central PG; projek Supabase staging kekal rollback |
-| **E** | **Execute** decommission Supabase | **Belum diluluskan** — terus **planning** sahaja ([SUPABASE-DECOMMISSION-PLANNING-2026-12-07.md](./SUPABASE-DECOMMISSION-PLANNING-2026-12-07.md)) |
+| **E** | **Execute** decommission Supabase | **Diluluskan** 7 Dec 2026 — log [SUPABASE-DECOMMISSION-EXECUTION-2026-12-07.md](./SUPABASE-DECOMMISSION-EXECUTION-2026-12-07.md); staging **pausing**; production **requires dashboard** (MCP permission denied) |
 
 ---
 
