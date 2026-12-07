@@ -48,7 +48,7 @@ Read-only probe (`run-centralpg-4m-check.sh`, 2026-12-07 07:47 MYT):
 
 | Item | Owner action |
 |------|----------------|
-| Duplicate Cursor secret `SUPABASE_STAGING_POSTGRES_PASSWORD` | Unbind per [CURSOR-SECRETS-SUPABASE-UNBIND-2026-12-07.md](../operations/CURSOR-SECRETS-SUPABASE-UNBIND-2026-12-07.md) (canonical: `VIVIDWORKS_STAGING_POSTGRES_PASSWORD`) |
+| Duplicate Cursor secret `SUPABASE_STAGING_POSTGRES_PASSWORD` | Unbind per [LEGACY-SUPABASE-SECRETS-UNBIND-2026-12-07.md](../operations/LEGACY-SUPABASE-SECRETS-UNBIND-2026-12-07.md) (canonical: `VIVIDWORKS_STAGING_POSTGRES_PASSWORD`) |
 | Restic **restore drill** on hub since last B2 snapshot growth | Consider one drill per [BACKUP-ARCHITECTURE-OVH.md](./CENTRAL-POSTGRESQL-BACKUP-ARCHITECTURE-OVH.md) before cancel Supabase |
 | Weekly monitoring days **8–30** | Pilih: teruskan cadangan parallel-window atau stop at day 7 minimum |
 | Production I1 (A6) | ✅ **Complete** 7 Dec — [execution](../foundation-identity/I1-A6-PRODUCTION-EXECUTION-2026-12-07.md); decommission DB masih berasingan |

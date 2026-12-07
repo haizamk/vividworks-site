@@ -24,7 +24,7 @@ Agents and deploys **must** use `VIVIDWORKS_*` / hub paths — not Supabase pool
 | Projek cloud | Owner: **biarkan aktif** (tiada pause/padam wajib); **bukan** DB operasi |
 | Agents | **Jangan** panggil Supabase MCP, semak kiraan, atau sunting projek untuk rutin |
 | Rollback | `vm100-rollback-centralpg-to-supabase.sh` + `.env.supabase-backup-*` **kekal** on-host only |
-| Cursor secrets | **Unbind** legacy `SUPABASE_*` di dashboard — runbook [CURSOR-SECRETS-SUPABASE-UNBIND-2026-12-07.md](../operations/CURSOR-SECRETS-SUPABASE-UNBIND-2026-12-07.md); canonical: `VIVIDWORKS_STAGING_POSTGRES_PASSWORD` |
+| Cursor secrets | **Unbind** legacy `SUPABASE_*` di dashboard — runbook [LEGACY-SUPABASE-SECRETS-UNBIND-2026-12-07.md](../operations/LEGACY-SUPABASE-SECRETS-UNBIND-2026-12-07.md); canonical: `VIVIDWORKS_STAGING_POSTGRES_PASSWORD` |
 
 **PR #31 follow-up:** staging pernah **pausing** → **restore_project** 7 Dec 2026 (owner minta Supabase kekal tanpa pause). Lihat [execution log](./SUPABASE-DECOMMISSION-EXECUTION-2026-12-07.md) §revocation.
 
