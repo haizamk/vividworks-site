@@ -11,12 +11,15 @@
 | Medan | Nilai |
 |-------|--------|
 | URL | `https://vividworks.my` |
-| Release tag | `marketing-prod/v2026.11.29.1` |
-| Git SHA (label VPS) | `5f8fa7b90f0db3684f040297d9e67e88be890891` |
-| Image (VPS) | `vividworks-prod:20261129T132447Z` |
+| Release tag | `marketing-prod/v2026.12.07.2` (I1 A6 G8 — reset/forgot UI + `VITE_LARAVEL_API_URL`) |
+| Git SHA (label VPS) | `83bcbe5` (+ docs on `main` @ `e4da340`) |
 | Contact (VITE) | `support@vividworks.my` |
 | Container | `vividworks-prod-site` @ `51.79.159.241` |
 | Inquiries | File storage, volume `vividworks-prod-inquiries-data` → `/app/data` |
+| Build env (VPS) | `~/vividworks-prod/production-build.env` — `VITE_LARAVEL_API_URL=https://api.vividworks.my` |
+| Deploy | Git tag + **workflow_dispatch** apex only (tag `push` auto-deploy disabled 7 Dec 2026) |
+
+**Arkib MKT-04 asal:** `marketing-prod/v2026.11.29.1` @ `5f8fa7b`, image `vividworks-prod:20261129T132447Z`.
 
 ---
 

@@ -4,7 +4,7 @@
 **Skop:** Laman marketing `khairul-haizam/vividworks-site` pada VPS Coolify (`51.79.159.241`) — **bukan** Laravel API (`api.vividworks.my`)  
 **Rujukan:** MKT-01, MKT-03, PR Origin **#13**, `deploy/production/README.md`  
 **Status:** **COMPLETE** (30 November 2026) — marketing **live** pada `https://vividworks.my`  
-**Release semasa:** `marketing-prod/v2026.11.29.1` · SHA `5f8fa7b` · penutupan: [MKT-04-CLOSURE-COMPLETE](./MKT-04-CLOSURE-COMPLETE-2026-11-30.md)
+**Release semasa:** `marketing-prod/v2026.12.07.2` · penutupan asal MKT-04: [MKT-04-CLOSURE-COMPLETE](./MKT-04-CLOSURE-COMPLETE-2026-11-30.md) (kemas kini ops 7 Dec 2026)
 
 ---
 

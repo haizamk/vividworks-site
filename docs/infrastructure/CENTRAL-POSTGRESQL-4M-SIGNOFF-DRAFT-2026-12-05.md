@@ -17,12 +17,13 @@
 | 5 | 2026-12-05 21:42+ | 200 | 200 | 5 / 1 | Coolify **12 / 50**, `10.77.0.1`; `VIVIDPREVIEW_SSH_USER` env OK | No |
 | 6 | 2026-12-06 09:00 | 200 | 200 | 5 / 1 | Coolify **12 / 50**, `10.77.0.1`; WG handshake ~25s; restic timer active | No |
 | 7 | 2026-12-07 07:46 | 200 | 200 | 5 / 1 | Coolify **12 / 50**, `10.77.0.1`; WG ~22s; restic timer active | No |
+| 7† | 2026-12-07 23:21 | 200 | 200 | **8** / 1 | Post-A6 ops recheck (`run-centralpg-4m-check.sh --suggest-row 7`); prod I1 migrate complete | No |
 
 See live rows in `CENTRAL-POSTGRESQL-PRODUCTION-MONITORING-LOG.md`.
 
 ### Week summary (days 0–7)
 
-Production and staging APIs stayed **200**; both environments used Central PG **`10.77.0.1`** throughout (prod **5/1** mig/gen; staging **12/50**). WireGuard and hub restic timer remained healthy on sampled days. **No** rollback triggers. Supabase projects and `.env.supabase-backup-*` **unchanged** (rollback path preserved).
+Production and staging APIs stayed **200**; both environments used Central PG **`10.77.0.1`** throughout (prod **5/1** mig/gen through morning day 7; **8/1** after I1 A6 prod migrate — row 7†). Staging **12/50**. WireGuard and hub restic timer remained healthy on sampled days. **No** rollback triggers. Supabase projects and `.env.supabase-backup-*` **unchanged** (rollback path preserved).
 
 **Next (owner):** Semak dan tick [4M sign-off review worksheet](./CENTRAL-POSTGRESQL-4M-SIGNOFF-REVIEW-2026-12-07.md) (§5 mapping); then decide execute vs planning-only.
 

@@ -17,9 +17,7 @@ on:
         required: false
         default: ""
         type: string
-  push:
-    tags:
-      - "marketing-prod/v*"
+  # Tags are pushed for release record only; deploy via workflow_dispatch (avoids candidate-only push overwriting apex Traefik).
 
 concurrency:
   group: vividworks-prod
