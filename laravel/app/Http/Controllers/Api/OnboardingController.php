@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Subscription;
 use App\Models\Tenant;
 use App\Models\TenantMembership;
+use App\Models\User;
 use App\Support\Identity\PersonalTenantResolver;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,7 +20,7 @@ class OnboardingController extends Controller
         $user = $request->user();
 
         $existing = $resolver->forUser($user);
-        if ($existing !== null) {
+        if ($existing !== null && $this->hasFreeActiveSubscription($existing)) {
             return response()->json([
                 'message' => 'Onboarding sudah lengkap.',
                 'tenant_id' => $existing->id,
@@ -29,8 +30,12 @@ class OnboardingController extends Controller
 
         /** @var array{tenant: Tenant, created: bool} $result */
         $result = DB::transaction(function () use ($user, $resolver): array {
+            User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+
             $again = $resolver->forUser($user);
             if ($again !== null) {
+                $this->ensureFreeActiveSubscription($again);
+
                 return ['tenant' => $again, 'created' => false];
             }
 
@@ -58,12 +63,7 @@ class OnboardingController extends Controller
                 'joined_at' => now(),
             ]);
 
-            Subscription::create([
-                'tenant_id' => $tenant->id,
-                'plan_code' => 'free',
-                'status' => 'active',
-                'starts_at' => now(),
-            ]);
+            $this->ensureFreeActiveSubscription($tenant);
 
             return ['tenant' => $tenant, 'created' => true];
         });
@@ -84,5 +84,34 @@ class OnboardingController extends Controller
             'slug' => $tenant->slug,
             'plan_code' => 'free',
         ], 201);
+    }
+
+    /**
+     * Serialize subscription creation per tenant and avoid duplicate active free rows
+     * when onboarding is retried or races are serialized via the user row lock.
+     */
+    private function hasFreeActiveSubscription(Tenant $tenant): bool
+    {
+        return Subscription::query()
+            ->where('tenant_id', $tenant->id)
+            ->where('plan_code', 'free')
+            ->where('status', 'active')
+            ->exists();
+    }
+
+    private function ensureFreeActiveSubscription(Tenant $tenant): void
+    {
+        Tenant::query()->whereKey($tenant->id)->lockForUpdate()->first();
+
+        if ($this->hasFreeActiveSubscription($tenant)) {
+            return;
+        }
+
+        Subscription::create([
+            'tenant_id' => $tenant->id,
+            'plan_code' => 'free',
+            'status' => 'active',
+            'starts_at' => now(),
+        ]);
     }
 }

@@ -49,6 +49,56 @@ class I2OnboardingTest extends TestCase
         $this->postJson('/api/onboarding')->assertOk();
         $this->assertSame($count, Tenant::query()->count());
         $this->assertSame(1, Subscription::query()->where('plan_code', 'free')->where('status', 'active')->count());
+        $this->assertSame(1, TenantMembership::query()->where('user_id', $user->id)->count());
+    }
+
+    public function test_repeat_onboarding_does_not_duplicate_owner_membership_or_free_subscription(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $this->postJson('/api/onboarding')->assertCreated();
+        $tenantId = Tenant::query()->firstOrFail()->id;
+
+        $this->postJson('/api/onboarding')->assertOk();
+
+        $this->assertSame(1, Tenant::query()->count());
+        $this->assertSame(1, TenantMembership::query()->where('user_id', $user->id)->where('role', 'owner')->count());
+        $this->assertSame(
+            1,
+            Subscription::query()
+                ->where('tenant_id', $tenantId)
+                ->where('plan_code', 'free')
+                ->where('status', 'active')
+                ->count()
+        );
+    }
+
+    public function test_onboarding_ensures_subscription_when_membership_exists_without_subscription(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $tenant = Tenant::create([
+            'slug' => 'orphan-sub',
+            'name' => $user->name,
+            'status' => 'active',
+        ]);
+        TenantMembership::create([
+            'tenant_id' => $tenant->id,
+            'user_id' => $user->id,
+            'role' => 'owner',
+            'joined_at' => now(),
+        ]);
+
+        $this->postJson('/api/onboarding')->assertOk();
+
+        $this->assertSame(1, Tenant::query()->count());
+        $this->assertDatabaseHas('subscriptions', [
+            'tenant_id' => $tenant->id,
+            'plan_code' => 'free',
+            'status' => 'active',
+        ]);
     }
 
     public function test_unverified_user_cannot_onboard(): void

@@ -1,20 +1,21 @@
 # I2 — test results (local PHPUnit)
 
-**Date:** 8 December 2026 (~00:20 MYT)  
-**Environment:** Cloud agent VM — **SQLite `:memory:`** (`phpunit.xml`)  
+**Date:** 8 December 2026 (~00:35 MYT)  
+**Branch:** `cursor/i2-repository-consolidation` (concurrency pass)  
+**Environment:** SQLite `:memory:` (`phpunit.xml`)  
 **Command:** `cd laravel && ./vendor/bin/phpunit`
 
 ---
 
-## Summary
+## Summary (latest run)
 
 | Metric | Value |
 |--------|--------|
-| Total tests | **106** |
-| Passed | **105** |
+| Total tests | **108** |
+| Passed | **107** |
 | Skipped | **1** |
 | Failed | **0** |
-| Assertions | **781** |
+| Assertions | **790** |
 | Duration | ~1.8s |
 
 ---
@@ -23,51 +24,38 @@
 
 | # | Scenario | Result |
 |---|----------|--------|
-| 1 | Verified onboard → 201 + tenant/membership/subscription | Pass |
-| 2 | Idempotent repeat → 200, same tenant count | Pass |
-| 3 | Unverified onboard → 403, zero I2 rows | Pass |
-| 4 | Verified project after onboard → 201, `vw_*` project_id | Pass |
-| 5 | Unverified project → 403 | Pass |
-| 6 | Project without onboard → 403 | Pass |
-| 7 | Per-user tenant isolation | Pass |
-| 8 | `public_id` UUID format | Pass |
-| 9 | Global `project_id` uniqueness (DB) | Pass |
-| 10 | Onboarding rollback on subscription failure | Pass |
-| 11 | Pre-existing membership → 200, no duplicate tenant | Pass |
+| 1 | First onboard → 201, one tenant | Pass |
+| 2 | Repeat onboard → 200, no duplicate tenant | Pass |
+| 3 | Repeat onboard → single owner membership + single free/active sub | Pass |
+| 4 | Membership without subscription → onboard repairs sub | Pass |
+| 5 | Unverified onboard → 403, zero I2 rows | Pass |
+| 6 | Project flows / isolation / UUID / unique project_id | Pass |
+| 7 | Transaction rollback on subscription failure | Pass |
+| 8 | Pre-existing membership → 200 | Pass |
 
 ---
 
-## Regression suites (unchanged behaviour)
+## Regression
 
 | Suite | Result |
 |-------|--------|
-| `I1IdentityTest` | Pass |
-| `I1PasswordResetTest` | Pass |
-| `DesignGenerationTest` | Pass |
-| `DesignCallbackTest` | Pass |
-| `F1MockLifecycleTest` | Pass |
-| Other unit/feature | Pass |
+| I1 identity + password reset | Pass |
+| F1 design generation / callback / lifecycle | Pass |
+| Unit validators | Pass |
 
 ---
 
-## Skipped
+## Concurrency testing limitation
 
-| Test | Reason |
-|------|--------|
-| (1 test in suite) | Pre-existing skip in Laravel test suite — not introduced by I2 |
+| Method | Status |
+|--------|--------|
+| Parallel HTTP / dual-session Postgres `FOR UPDATE` | **Not run** (forbidden: no shared staging/prod DB) |
+| SQLite PHPUnit proving row-lock races | **Not claimed** — sequential tests only |
 
----
-
-## Not run
-
-| Item | Reason |
-|------|--------|
-| Staging / production DB | **Forbidden** by task boundary |
-| `artisan migrate` on shared DB | **Forbidden** — RefreshDatabase uses in-memory SQLite only |
-| Deploy / Coolify | **Not authorized** |
+Post-merge validation plan: see [I2-IDEMPOTENCY-AND-CONSTRAINT-REVIEW.md](./I2-IDEMPOTENCY-AND-CONSTRAINT-REVIEW.md) §4.
 
 ---
 
-## PHP tooling note
+## Boundaries
 
-PHPUnit executed after local `php-cli` + `composer install` in `laravel/` (agent VM). CI on PR should run `laravel` tests per `marketing-verify.yml` if wired — confirm on PR checks.
+No `artisan migrate`, no staging/production DB, no deploy.
