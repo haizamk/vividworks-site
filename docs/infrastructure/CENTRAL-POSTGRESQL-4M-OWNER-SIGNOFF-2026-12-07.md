@@ -14,7 +14,7 @@
 | **B** | Parity akhir vs Supabase | **Diterima** kiraan stabil Central PG (prod **5/1**, staging **12/50**) sepanjang window — tiada re-compare Supabase diminta |
 | **C** | Rollback drill | **Difahami** — script + `.env.supabase-backup-*` kekal; tiada rollback dilaksana |
 | **D** | Staging cutover **4N** | **Disahkan** — staging pada Central PG; projek Supabase staging kekal rollback |
-| **E** | **Execute** decommission Supabase | **Diluluskan** 7 Dec 2026 — log [SUPABASE-DECOMMISSION-EXECUTION-2026-12-07.md](./SUPABASE-DECOMMISSION-EXECUTION-2026-12-07.md); staging **pausing**; production **requires dashboard** (MCP permission denied) |
+| **E** | Decommission Supabase | **Tidak dijalankan** — owner 7 Dec 2026: projek Supabase **kekal**; tiada pause; agent **putus** hubungan operasi ([post-4M ops](./CENTRAL-POSTGRESQL-POST-4M-OPS-2026-12-07.md)) |
 
 ---
 
@@ -22,7 +22,7 @@
 
 - Production **terus** pada Central PostgreSQL.
 - Projek Supabase prod/staging **kekal aktif**; backup `.env` **jangan** dibuang.
-- Fasa seterusnya: **Phase 2 decommission planning** (checklist), bukan cancel projek.
+- Fasa seterusnya: **A6 Production I1** — [gate checklist](../foundation-identity/I1-A6-PRODUCTION-GATE-CHECKLIST-2026-12-07.md); baseline ops [post-4M](./CENTRAL-POSTGRESQL-POST-4M-OPS-2026-12-07.md).
 
 ---
 

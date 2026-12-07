@@ -36,22 +36,22 @@ Environment: `khairul-haizam/vividworks-site` (dashboard Secrets).
 
 SSH to Coolify: `.github/scripts/ssh-preview-vps.sh` — **not** `coolify@` (see `docs/operations/COOLIFY-VPS-SSH-ACCESS-2026-12-05.md`).
 
-Duplicate secret `SUPABASE_STAGING_POSTGRES_PASSWORD` may still be bound in the UI; **do not unbind** without explicit owner approval.
+Legacy `SUPABASE_*` secrets may still appear in the Cursor UI; owner disengaged Supabase ops (7 Dec 2026). Safe to **unbind** when convenient; canonical DB secret: `VIVIDWORKS_STAGING_POSTGRES_PASSWORD`.
 
-## Central PostgreSQL 4M parallel window (do not disrupt)
+## Central PostgreSQL (post-4M)
 
-While the **4M** production parallel window is open (see `docs/infrastructure/CENTRAL-POSTGRESQL-PRODUCTION-PARALLEL-WINDOW-2026-12-04.md`):
+**4M minimum complete** (owner 7 Dec 2026). Production and staging APIs use **hub Postgres only** — see `docs/infrastructure/CENTRAL-POSTGRESQL-POST-4M-OPS-2026-12-07.md`.
 
 **Do**
 
-- Run daily checks per `docs/infrastructure/4M-DAILY-AGENT-RUNBOOK.md` on calendar days **6** and **7** (MYT), using `docs/infrastructure/scripts/run-centralpg-4m-check.sh`.
-- Timer subscription `vividworks-centralpg-4m-daily-7d` (~09:00 MYT) may wake the agent for this.
+- Use Central PG / `VIVIDWORKS_*` credentials and hub backup (Restic) for database work.
+- For production I1 (roadmap **A6**), follow `docs/foundation-identity/I1-A6-PRODUCTION-GATE-CHECKLIST-2026-12-07.md` and get explicit owner gate **G4** before prod `migrate`.
 
 **Do not**
 
-- Decommission or delete **Supabase** projects, or remove production rollback `.env` backups on vm100.
-- Run `vm100-rollback-centralpg-to-supabase.sh` or staging rollback except in a documented incident with owner decision.
-- Backfill 4M monitoring log days before their calendar dates.
+- Call **Supabase MCP** or treat Supabase projects as live DB for this repo (cloud projects may remain; not our ops path).
+- Remove production rollback `.env.supabase-backup-*` on vm100/Coolify without a separate owner decision.
+- Run `vm100-rollback-centralpg-to-supabase.sh` except in a documented incident with owner decision.
 - Change production/staging Laravel `.env` database URLs on live hosts unless explicitly requested for a controlled maintenance task.
 
 Marketing preview deploys (`preview-deploy.yml`) and docs-only changes are fine when they do not alter live DB connectivity.

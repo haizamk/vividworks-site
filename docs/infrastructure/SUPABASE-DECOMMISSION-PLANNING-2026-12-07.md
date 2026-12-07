@@ -1,6 +1,6 @@
 # Supabase decommission — planning checklist (execute gated)
 
-**Status:** **Execute in progress** — owner **E** approved 7 Dec 2026; see [execution log](./SUPABASE-DECOMMISSION-EXECUTION-2026-12-07.md).  
+**Status:** **Superseded** — owner 7 Dec 2026: Supabase projek **kekal**; tiada decommission/pause; operasi hanya Central PG ([post-4M ops](./CENTRAL-POSTGRESQL-POST-4M-OPS-2026-12-07.md)).  
 **Do not** delete `.env.supabase-backup-*` on servers without a separate ops decision.
 
 ---
