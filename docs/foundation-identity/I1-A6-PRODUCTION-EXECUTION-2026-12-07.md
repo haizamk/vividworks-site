@@ -14,7 +14,7 @@
 | G5 | Pre-migrate backup | **Done** — hub `/var/backups/vividworks/pre-i1-a6-20261207T000525Z.sql.gz` |
 | G6 | Resend prod domain + env | **Done** 7 Dec 2026 — `MAIL_MAILER=resend`, `RESEND_API_KEY`, `noreply@mail.vividworks.my` on vm100 |
 | G7 | `APP_URL` / `FRONTEND_URL` | **Done** — `https://api.vividworks.my`, `https://vividworks.my` |
-| G8 | Marketing prod `/reset-password` | **Done** — tag `marketing-prod/v2026.12.07.1` @ `f11b340`; bundle `index-BENIbGYz.js` includes reset/forgot routes |
+| G8 | Marketing prod `/reset-password` | **Done** — tag `marketing-prod/v2026.12.07.2` @ `83bcbe5`; `VITE_LARAVEL_API_URL` + Docker cache fix; reset UI verified in browser |
 
 ---
 
@@ -34,8 +34,8 @@
 
 | Item | Value |
 |------|--------|
-| Release tag | `marketing-prod/v2026.12.07.1` |
-| Source | `main` @ `f11b340` |
+| Release tag | `marketing-prod/v2026.12.07.2` |
+| Source | `main` @ `83bcbe5` |
 | Deploy | GHA `production-deploy.yml` with `routing_host=vividworks.my`, `go_live_approval=approved-by-owner` |
 | Image | `vividworks-prod:20261207T1439*` (VPS) |
 | Traefik | `Host(vividworks.my) \|\| Host(marketing-prod-candidate…sslip.io)` |

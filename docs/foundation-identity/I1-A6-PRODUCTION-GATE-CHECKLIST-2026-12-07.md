@@ -19,7 +19,7 @@ Staging proof already exists: [I1-STAGING-VERIFY-2026-11-30.md](./I1-STAGING-VER
 | G5 | Logical backup **immediately before** migrate | **Done** — hub `/var/backups/vividworks/pre-i1-a6-20261207T000525Z.sql.gz` |
 | G6 | Resend **production** domain + from-address | **Done** 7 Dec 2026 |
 | G7 | vm100 `APP_URL`, `FRONTEND_URL`, mail vars | **Done** |
-| G8 | Marketing prod + `/reset-password` | **Done** — `marketing-prod/v2026.12.07.1` |
+| G8 | Marketing prod + `/reset-password` | **Done** — `marketing-prod/v2026.12.07.2` |
 
 ---
 
@@ -58,7 +58,7 @@ Staging proof already exists: [I1-STAGING-VERIFY-2026-11-30.md](./I1-STAGING-VER
 | Backup snapshot / dump | `pre-i1-a6-20261207T000525Z.sql.gz` on hub |
 | Post-migrate migrations count | **8** |
 | Owner E2E (register/verify/login/reset) | **Done** 7 Dec 2026 (API + mail; marketing reset route after G8 tag) |
-| Marketing prod tag | `marketing-prod/v2026.12.07.1` @ `f11b340` |
+| Marketing prod tag | `marketing-prod/v2026.12.07.2` @ `83bcbe5` |
 | Notes | [I1-A6-PRODUCTION-EXECUTION-2026-12-07.md](./I1-A6-PRODUCTION-EXECUTION-2026-12-07.md) |
 
 ---
