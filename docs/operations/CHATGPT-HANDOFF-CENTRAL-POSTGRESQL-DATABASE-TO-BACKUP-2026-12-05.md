@@ -47,7 +47,7 @@ Direkod terperinci dalam **`CENTRAL-POSTGRESQL-PHASE-4-EXECUTION-LOG.md`** (bran
 | **4H–4K** Production prep + F1 acceptance | Selesai | Prod dump ke hub; ujian loopback vm100 |
 | **4L** Production cutover | Selesai | `api.vividworks.my` → Central PG; `.env.supabase-backup-*` disimpan |
 | **4N** Staging cutover | Selesai | Coolify staging → Central PG; test container dibuang |
-| **4M** Parallel window | **Berjalan** | Monitor harian; Supabase untuk rollback |
+| **4M** Parallel window | **Minimum selesai** (hari 0–7 + post-A6); hari 8+ mingguan pilihan | Monitor log; Supabase untuk rollback |
 
 ### 2.3 Backup OVH (B2) — kemajuan 5 Dec 2026
 
@@ -85,7 +85,7 @@ Direkod terperinci dalam **`CENTRAL-POSTGRESQL-PHASE-4-EXECUTION-LOG.md`** (bran
 - OVH backup: `OVH_S3_ACCESS_KEY`, `OVH_S3_SECRET_KEY`, `OVH_S3_BUCKET`, `OVH_S3_ENDPOINT`, `OVH_S3_REGION`, `RESTIC_PASSWORD`
 - Lain: `GITHUB_TOKEN`, `N8N_API_KEY`, `VIVIDWORKS_BACKUP_GPG_PASSPHRASE`
 
-**Tindakan housekeeping:** unbind `SUPABASE_STAGING_POSTGRES_PASSWORD` dalam Cursor (duplicate name) — **pending pengesahan Khairul** dalam UI Secrets.
+**Tindakan housekeeping:** unbind `SUPABASE_*` — **selesai** 7 Dec 2026 (Personal secrets: tiada `SUPABASE_*`; `VIVIDWORKS_STAGING_POSTGRES_PASSWORD` ada). Rujuk [CHATGPT-HANDOFF-PROJECT-STATUS-2026-12-07.md](./CHATGPT-HANDOFF-PROJECT-STATUS-2026-12-07.md).
 
 **GitHub:** Token patut akaun **`haizamk`** untuk `haizamk/vividworks-site`; Origin kekal di `khairul-haizam/vividworks-site` pada Cursor.
 
@@ -117,7 +117,7 @@ Rujukan tambahan (branch PR #20): `docs/operations/CHATGPT-HANDOFF-OVH-GITHUB-SE
 | 7 | **I2** merge ke `haizamk/vividworks-platform` `main` | Gated | Appendix runbook migrasi |
 | 8 | **Staging parallel window** (optional) | Rendah | Sama seperti 4M untuk staging Supabase |
 | 9 | **`environment.json` install** | Sederhana | Tambah `restic` + `python3-boto3` untuk agent semak backup |
-| 10 | **Cursor unbind** `SUPABASE_STAGING_POSTGRES_PASSWORD` | Sederhana | Elak dua nama password staging |
+| 10 | **Cursor unbind** `SUPABASE_*` | ✅ Done | Personal secrets tiada duplicate |
 | 11 | **Merge PR #20** (handoff OVH lama + checklist) | Rendah | Kemas kini status post-B2 dalam fail itu |
 
 ### 6.2 Produk / gates (luar cutover DB tetapi berkaitan)
