@@ -15,11 +15,11 @@ Staging proof already exists: [I1-STAGING-VERIFY-2026-11-30.md](./I1-STAGING-VER
 | G1 | 4M sign-off + APIs on Central PG | **Done** 7 Dec 2026 |
 | G2 | Hub Restic backups + restore drill OK | **Done** 7 Dec 2026 |
 | G3 | Supabase **not** in active `.env` (rollback files only) | **Done** (4L / 4N) |
-| G4 | Owner **explicit** approval for prod identity migrations | **Pending** — tick before migrate |
-| G5 | Logical backup **immediately before** migrate (hub restic or `pg_dump` prod DB) | **Pending** |
-| G6 | Resend **production** domain + from-address verified for verify/reset mail | **Verify** |
-| G7 | vm100 `APP_URL`, `FRONTEND_URL`, mail vars match production URLs | **Verify** on host |
-| G8 | Marketing prod build includes `VITE_LARAVEL_API_URL=https://api.vividworks.my` + `/reset-password` route | **Verify** before reset E2E |
+| G4 | Owner **explicit** approval for prod identity migrations | **Done** 7 Dec 2026 (Khairul — «teruskan g4») |
+| G5 | Logical backup **immediately before** migrate | **Done** — hub `/var/backups/vividworks/pre-i1-a6-20261207T000525Z.sql.gz` |
+| G6 | Resend **production** domain + from-address | **Domain verified**; vm100 `RESEND_API_KEY` + `MAIL_MAILER=resend` **pending** |
+| G7 | vm100 `APP_URL`, `FRONTEND_URL`, mail vars | **Partial** — `FRONTEND_URL=https://vividworks.my` set; mail pending G6 |
+| G8 | Marketing prod + `/reset-password` | Page **200**; API URL in bundle — verify at next prod marketing tag |
 
 ---
 
@@ -52,13 +52,13 @@ Staging proof already exists: [I1-STAGING-VERIFY-2026-11-30.md](./I1-STAGING-VER
 
 | Field | Value |
 |-------|--------|
-| Approved by | |
-| Migrate at (MYT) | |
-| `main` commit | |
-| Backup snapshot / dump | |
-| Post-migrate migrations count | |
-| Owner E2E (register/verify/login/reset) | |
-| Notes | |
+| Approved by | Khairul (G4, 7 Dec 2026) |
+| Migrate at (MYT) | ~08:06 |
+| `main` commit | `8570115` (docs @ #32); code overlay from workspace `main` |
+| Backup snapshot / dump | `pre-i1-a6-20261207T000525Z.sql.gz` on hub |
+| Post-migrate migrations count | **8** |
+| Owner E2E (register/verify/login/reset) | **Pending** — POST via php-fpm **503**; reload fpm + Resend env |
+| Notes | [I1-A6-PRODUCTION-EXECUTION-2026-12-07.md](./I1-A6-PRODUCTION-EXECUTION-2026-12-07.md) |
 
 ---
 
