@@ -12,5 +12,6 @@ Append one row per daily check. Baseline from cutover + first automated week.
 | 2026-12-05 21:42 | 5 | 200 (prod + staging) | 10.77.0.1 | 5 | 1 | active | 0 | Staging **12/50** via `VIVIDPREVIEW_SSH_USER`+docker; ssh-preview helper; timer enabled |
 | 2026-12-06 09:00 | 6 | 200 (prod + staging) | 10.77.0.1 | 5 | 1 | active (latest handshake: 25 seconds ago) | 0 | staging **12/50** via Coolify SSH; restic timer active |
 | 2026-12-07 07:46 | 7 | 200 (prod + staging) | 10.77.0.1 | 5 | 1 | active (latest handshake: 22 seconds ago) | 0 | staging **12/50** via Coolify SSH; restic timer active; **4M week complete** (days 0–7) |
+| 2026-12-07 23:21 | 7 (post-A6) | 200 (prod + staging) | 10.77.0.1 | 8 | 1 | active (latest handshake: 26 seconds ago) | 0 | Ops loop: prod **I1** migrations **8** after A6; marketing `marketing-prod/v2026.12.07.2`; staging **12/50** |
 
 <!-- Days 0–7 logged; owner sign-off before Supabase decommission -->

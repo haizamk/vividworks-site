@@ -10,9 +10,15 @@
 
 Go-live requires `VIVIDWORKS_PROD_GO_LIVE=approved-by-owner` and explicit `VIVIDWORKS_PROD_ROUTING_HOST=vividworks.my` (plus separate www redirect work — not enabled in MKT-03).
 
-Tagged deploy: `.github/workflows/production-deploy.yml` on `marketing-prod/vYYYY.MM.DD.N`.
+Tagged releases: git tag `marketing-prod/vYYYY.MM.DD.N`, push tag to Origin/GitHub mirror, then **workflow_dispatch** only (`.github/workflows/production-deploy.yml`).
 
-**Tag `push` vs apex:** A push of `marketing-prod/v*` runs the workflow with **candidate-only** Traefik host (no `vividworks.my`). For apex go-live, use **workflow_dispatch** with `routing_host=vividworks.my` and `go_live_approval=approved-by-owner`. If both fire for the same tag, the tag-push run can briefly replace apex labels — redeploy apex via dispatch if `vividworks.my` shows Coolify **503**.
+1. `ref` = tag name  
+2. **Apex:** `routing_host=vividworks.my`, `go_live_approval=approved-by-owner`  
+3. **Candidate test only:** omit go-live; default `routing_host` = candidate sslip.io  
+
+**Do not** re-enable `on.push.tags` — it deployed candidate-only and could drop apex routing (Coolify **503** on `vividworks.my`).
+
+**VPS build env (required for I1 reset/forgot UI):** `~/vividworks-prod/production-build.env` must include `VITE_LARAVEL_API_URL=https://api.vividworks.my` (see `production-build.env.example`). GHA also passes the same var at deploy time.
 
 **Build-time (Vite):** set `VITE_SITE_URL`, `VITE_LARAVEL_API_URL`, `VITE_CONTACT_EMAIL`, `VITE_SAAS_*` via GHA env/secrets or VPS file `~/vividworks-prod/production-build.env` (see `production-build.env.example`).
 

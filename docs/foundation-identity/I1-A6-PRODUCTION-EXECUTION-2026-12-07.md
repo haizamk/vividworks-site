@@ -44,6 +44,12 @@
 
 ---
 
+## P0 milestone
+
+**Production I1 closed** on `api.vividworks.my` + marketing reset UI (7 Dec 2026) — register/verify/login/forgot/reset proven (API + browser). **Out of scope:** I2, I3, public marketing registration CTA, F1 prod guards.
+
+---
+
 ## Owner E2E (record)
 
 | Step | Result |
