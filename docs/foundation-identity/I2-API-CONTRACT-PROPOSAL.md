@@ -1,7 +1,7 @@
 # I2 — API contract proposal (staging baseline)
 
 **Date:** 7 December 2026 (MYT)  
-**Status:** PROPOSAL — reflects **deployed staging** behaviour; **not** implemented on `vividworks-site` `main`  
+**Status:** PROPOSAL — aligned with **`vividworks-site` `main`** (`ff3bb4d`) and staging **`b8fefc2`** (8 Dec 2026 redeploy)  
 **Auth:** Laravel Sanctum bearer token unless noted
 
 ---

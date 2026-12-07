@@ -1,7 +1,7 @@
 # I2 — implementation changelog (repository consolidation)
 
 **Date:** 8 December 2026 (MYT)  
-**Branch:** `cursor/i2-repository-consolidation`  
+**Branch:** merged to `main` (`ff3bb4d`, PR #40); staging stitch sync `b8fefc2`  
 **Source reference:** `haizamk/stitch-vividworks` @ `vividworks/development-stitch` (GitHub); staging container audit 7 Dec 2026
 
 ---
