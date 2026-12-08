@@ -35,12 +35,14 @@
 
 **Notes**
 
-- Requests use `Accept: application/json` (standard API client). Anonymous calls **without** `Accept` can still **500** until PR #45 (`redirectGuestsTo` for `api/*`) is merged and redeployed.
 - B5 sample: `delivery_classification: unknown`, `status: invoking` (default `UnknownDesignInvokeStub` on staging).
 
 ---
 
-## 3. Follow-up
+## 3. B1 without `Accept` (follow-up deploy)
 
-- Merge **#45** and redeploy staging for bare JSON clients on B1.
-- Optional: sign-off row on `I3-STAGING-ACCEPTANCE-CHECKLIST.md`.
+| Commit | Image / deploy | `POST /api/ai/design-generations` (JSON body, no `Accept`) |
+|--------|----------------|------------------------------------------------------------|
+| `774e68a` | `l4ppm1n70qkjiptmthzcf3kj` | **401** `Unauthenticated.` |
+
+`redirectGuestsTo` returns `null` for all guests (API-first) after merge of #45 follow-up on `main`.
