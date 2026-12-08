@@ -19,12 +19,12 @@
 
 | # | Scenario | HTTP | Pass |
 |---|----------|------|------|
-| B1 | Anonymous `POST /api/ai/design-generations` | **401** | ☐ |
-| B2 | Unverified user + valid payload | **403** | ☐ |
-| B3 | Verified, not onboarded | **403** | ☐ |
-| B4 | Verified + onboarded + **foreign** `project_id` | **403** | ☐ |
-| B5 | Verified + onboarded + **own** `project_id` | **202/200** (F1 mock) | ☐ |
-| B6 | Callback without user token | **unchanged** (secret auth) | ☐ |
+| B1 | Anonymous `POST /api/ai/design-generations` | **401** | ✅ (8 Dec 2026 — see `I3-STAGING-DEPLOY-ACCEPTANCE-2026-12-08.md`) |
+| B2 | Unverified user + valid payload | **403** | ✅ |
+| B3 | Verified, not onboarded | **403** | ✅ |
+| B4 | Verified + onboarded + **foreign** `project_id` | **403** | ✅ |
+| B5 | Verified + onboarded + **own** `project_id` | **202/200** (F1 mock) | ✅ |
+| B6 | Callback without user token | **unchanged** (secret auth) | ✅ |
 
 ---
 
