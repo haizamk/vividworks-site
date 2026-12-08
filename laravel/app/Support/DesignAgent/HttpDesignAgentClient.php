@@ -4,6 +4,7 @@ namespace App\Support\DesignAgent;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
+use JsonException;
 use RuntimeException;
 
 /**
@@ -44,11 +45,32 @@ class HttpDesignAgentClient implements DesignAgentClient
             throw new DesignAgentResponseTooLargeException;
         }
 
-        $decoded = $response->json();
+        $decoded = self::decodeResponseJson($rawBody);
         if ($decoded === null && trim($rawBody) !== '' && trim($rawBody) !== 'null') {
             return new DesignAgentResponse($response->status(), null);
         }
 
         return new DesignAgentResponse($response->status(), $decoded);
+    }
+
+    /**
+     * Decode the raw W1 body in object mode so JSON objects stay stdClass.
+     *
+     * Laravel's Response::json() uses associative arrays and can turn objects
+     * such as {"0":"alpha","1":"beta"} into PHP lists. That distinction must
+     * survive until DesignAgentSyncPayloadHasher runs.
+     */
+    private static function decodeResponseJson(string $rawBody): mixed
+    {
+        $trimmed = trim($rawBody);
+        if ($trimmed === '') {
+            return null;
+        }
+
+        try {
+            return json_decode($trimmed, false, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            return null;
+        }
     }
 }

@@ -6,6 +6,7 @@ use App\Support\DesignAgent\DesignAgentHttpLimits;
 use App\Support\DesignAgent\DesignAgentResponseTooLargeException;
 use App\Support\DesignAgent\HttpDesignAgentClient;
 use Illuminate\Support\Facades\Http;
+use stdClass;
 use Tests\Concerns\CapturesHttpTransportTimeout;
 use Tests\TestCase;
 
@@ -48,6 +49,42 @@ class HttpDesignAgentClientTest extends TestCase
 
         $this->assertSame(47, DesignAgentHttpLimits::timeoutSeconds());
         $this->assertSame(DesignAgentHttpLimits::timeoutSeconds(), $this->capturedHttpTransportTimeout);
+    }
+
+    public function test_malformed_json_returns_null_body_without_using_associative_decode(): void
+    {
+        Http::fake([
+            'https://n8n.test/*' => Http::response('not-json', 200),
+        ]);
+
+        $response = $this->app->make(HttpDesignAgentClient::class)->send([
+            'project_id' => 'p',
+            'request_id' => 'r',
+        ]);
+
+        $this->assertSame(200, $response->httpStatus);
+        $this->assertNull($response->body);
+    }
+
+    public function test_decode_preserves_numeric_object_property_names_in_nested_values(): void
+    {
+        Http::fake([
+            'https://n8n.test/*' => Http::response(
+                '{"outer":{"0":"alpha","1":"beta"},"list":["a","b"]}',
+                200,
+                ['Content-Type' => 'application/json'],
+            ),
+        ]);
+
+        $response = $this->app->make(HttpDesignAgentClient::class)->send([
+            'project_id' => 'p',
+            'request_id' => 'r',
+        ]);
+
+        $this->assertInstanceOf(stdClass::class, $response->body);
+        $this->assertInstanceOf(stdClass::class, $response->body->outer);
+        $this->assertIsArray($response->body->list);
+        $this->assertSame('{"0":"alpha","1":"beta"}', json_encode($response->body->outer, JSON_THROW_ON_ERROR));
     }
 
     public function test_oversized_raw_body_throws_before_json_decode(): void
