@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Support\DesignGenerationService;
+use App\Support\Identity\ProjectAuthorizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use JsonException;
@@ -16,8 +17,11 @@ use JsonException;
  */
 class DesignGenerationController extends Controller
 {
-    public function __invoke(Request $request, DesignGenerationService $service): JsonResponse
-    {
+    public function __invoke(
+        Request $request,
+        DesignGenerationService $service,
+        ProjectAuthorizer $projectAuthorizer,
+    ): JsonResponse {
         if (! $request->isJson()) {
             return response()->json([
                 'received' => false,
@@ -45,6 +49,11 @@ class DesignGenerationController extends Controller
                 'message' => 'Generation request is invalid.',
                 'errors' => ['body' => 'Body must be a JSON object.'],
             ], 422);
+        }
+
+        $projectId = $payload['project_id'] ?? null;
+        if (is_string($projectId) && trim($projectId) !== '') {
+            $projectAuthorizer->assertUserOwnsProjectId($request->user(), trim($projectId));
         }
 
         $result = $service->generate($payload);

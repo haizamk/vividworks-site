@@ -13,10 +13,12 @@ use App\Support\DesignAgent\InvokeClassification;
 use App\Support\SiteSpec\ActiveTemplateCatalogue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use RuntimeException;
+use Tests\Concerns\AuthenticatesProjectOwner;
 use Tests\TestCase;
 
 class DesignGenerationTest extends TestCase
 {
+    use AuthenticatesProjectOwner;
     use RefreshDatabase;
 
     public function test_page_counts_one_two_and_three_are_accepted_without_calling_the_network(): void
@@ -38,6 +40,7 @@ class DesignGenerationTest extends TestCase
                 return InvokeClassification::accepted202('job-'.$pageCount);
             });
 
+            $this->authenticateForProject("project-{$pageCount}");
             $this->postJson('/api/ai/design-generations', $this->request("project-{$pageCount}", "request-{$pageCount}", [
                 'page_count' => $pageCount,
             ]))
@@ -70,6 +73,7 @@ class DesignGenerationTest extends TestCase
             $this->fail('The stub was called for an invalid page_count.');
         });
 
+        $this->authenticateForProject('project-001');
         $missing = $this->request('project-001', 'request-001');
         unset($missing['page_count']);
         $this->postJson('/api/ai/design-generations', $missing)
@@ -102,6 +106,7 @@ class DesignGenerationTest extends TestCase
             $this->fail('The stub was called for an unknown template.');
         });
 
+        $this->authenticateForProject('project-002');
         $this->postJson('/api/ai/design-generations', $this->request('project-002', 'request-002', [
             'page_count' => 1,
             'template_id' => 'food-cafe',
@@ -116,11 +121,13 @@ class DesignGenerationTest extends TestCase
             return InvokeClassification::accepted202('job-template');
         });
 
+        $this->authenticateForProject('project-001');
         $this->postJson('/api/ai/design-generations', $this->request('project-001', 'request-001', [
             'page_count' => 1,
             'template_id' => 'food-restaurant',
         ]))->assertStatus(202);
 
+        $this->authenticateForProject('project-003');
         $this->postJson('/api/ai/design-generations', $this->request('project-003', 'request-003', [
             'page_count' => 1,
             'active_templates' => array_merge(ActiveTemplateCatalogue::ids(), ['food-cafe']),
@@ -138,6 +145,7 @@ class DesignGenerationTest extends TestCase
             throw new RuntimeException('stub failed after commit');
         });
 
+        $this->authenticateForProject('project-001');
         $this->postJson('/api/ai/design-generations', $this->request('project-001', 'request-001', [
             'page_count' => 1,
         ]))
@@ -163,6 +171,7 @@ class DesignGenerationTest extends TestCase
     {
         $this->bindStub(fn (): InvokeClassification => InvokeClassification::rejected400('page_count is not accepted'));
 
+        $this->authenticateForProject('project-001');
         $this->postJson('/api/ai/design-generations', $this->request('project-001', 'request-001', [
             'page_count' => 1,
         ]))
@@ -181,6 +190,7 @@ class DesignGenerationTest extends TestCase
     {
         $this->bindStub(fn (): InvokeClassification => InvokeClassification::rejectedOther(401));
 
+        $this->authenticateForProject('project-001');
         $this->postJson('/api/ai/design-generations', $this->request('project-001', 'request-001', [
             'page_count' => 1,
         ]))

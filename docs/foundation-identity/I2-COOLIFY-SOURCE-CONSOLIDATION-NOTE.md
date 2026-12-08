@@ -4,24 +4,20 @@
 
 ---
 
-## 1. Coolify repoint to `vividworks-site` — **BLOCKED** (documented)
+## 1. Coolify repoint to `vividworks-site` — **DONE** (8 Dec 2026)
 
-| Field | Current (staging API) | Target |
-|-------|----------------------|--------|
-| `git_repository` | `haizamk/stitch-vividworks` | `haizamk/vividworks-site` |
-| `git_branch` | `vividworks/development-stitch` | `main` |
-| `base_directory` | `/laravel` | `/laravel` (OK) |
-| `dockerfile_location` | `/Dockerfile` (repository top-level) | **Missing on `vividworks-site`** |
+| Field | Value (staging API `cuasxybecmgbxocno5unto0x`) |
+|-------|-----------------------------------------------|
+| `git_repository` | `haizamk/vividworks-site` |
+| `git_branch` | `main` |
+| `base_directory` | `/` (top-level build context for `Dockerfile.laravel`) |
+| `dockerfile_location` | `/Dockerfile.laravel` |
 
-**Cause:** the top-level `vividworks-site` `Dockerfile` is **marketing Node** only. Staging Laravel image requires multi-stage **PHP + nginx** Dockerfile and `docker/` assets (present on `stitch-vividworks`, absent here).
+**Unblocked by:** PR #43 Dockerfile consolidation on `main` (`c1679af`).
 
-**Safe interim:** Keep Coolify on stitch; sync I2/I3 commits to `vividworks/development-stitch` before redeploy (pattern used for `b8fefc2`).
+**Redeploy (this session):** deployment `30nqb0yrvibdsoypla9swxfn`, image `cuasxybecmgbxocno5unto0x:c1679af86a25accc3014e81835ffce63129a04e4`, `GET /api/health` **200**.
 
-**Unblock path (follow-up PR):**
-
-1. Port `stitch-vividworks` `Dockerfile` + `docker/**` into `vividworks-site` (or `deploy/laravel-api/`).  
-2. Point Coolify `git_repository` + `dockerfile_location`.  
-3. Redeploy; smoke health + D1/D7 sample.
+**Interim stitch sync** (`b8fefc2` pattern) is **no longer required** for staging API builds.
 
 ---
 
@@ -43,6 +39,6 @@
 
 | Priority | Action |
 |----------|--------|
-| P1 | Dockerfile port PR before Coolify repoint |
+| P1 | ~~Dockerfile port PR before Coolify repoint~~ **done** |
 | P2 | Optional unique index on `subscriptions` (separate owner gate) |
-| P3 | Automate stitch sync from `main` until repoint |
+| P3 | I3 PR merge + redeploy; run `I3-STAGING-ACCEPTANCE-CHECKLIST.md` |
