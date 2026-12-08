@@ -87,7 +87,7 @@
 
 | # | Criterion | Pass |
 |---|-----------|------|
-| G1 | `POST /api/ai/design-generations` still public until I3 gate | ☐ |
+| G1 | `POST /api/ai/design-generations` still public until I3 gate | ☑ (audited 8 Dec; see I3-STAGING-AUDIT-REPORT) |
 | G2 | Documented mapping project_id vs public_id for clients | ☐ |
 
 ---
