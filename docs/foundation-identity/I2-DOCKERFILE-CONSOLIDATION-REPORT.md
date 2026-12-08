@@ -54,7 +54,7 @@ No intentional change to PHP extensions, healthcheck CMD, entrypoint behavior, o
 
 | Step | Result |
 |------|--------|
-| `docker build -f Dockerfile.laravel` (preview VPS) | See PR / CI artifact log — **agent run** |
+| `docker build -f Dockerfile.laravel` (preview VPS, GitHub branch) | **PASS** after vendor-stage `mkdir -p storage/*` (`.dockerignore` omits log paths) — log: `/opt/cursor/artifacts/docker-laravel-build.log` |
 | Application PHPUnit | **No `laravel/` code diff** — run on merge gate if required |
 | Coolify deploy | **Not run** (out of scope) |
 
