@@ -37,10 +37,11 @@ Route::middleware('auth:sanctum')->group(function (): void {
         ->middleware(['verified', 'throttle:12,1']);
     Route::post('/projects', StoreProjectController::class)
         ->middleware(['verified', 'throttle:12,1']);
+    Route::post('/ai/design-generations', DesignGenerationController::class)
+        ->middleware(['verified', 'throttle:12,1']);
 });
 Route::post('/contact', ContactController::class)->middleware(LimitContactRequests::class);
 Route::get('/inquiries', InquiryController::class);
-Route::post('/ai/design-generations', DesignGenerationController::class);
 Route::post('/ai/design-callback', DesignCallbackController::class)->middleware([
     AuthenticateDesignCallback::class,
     RejectOversizedDesignCallback::class,

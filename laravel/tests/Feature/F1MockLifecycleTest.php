@@ -11,10 +11,12 @@ use App\Support\DesignAgent\DesignInvokeStub;
 use App\Support\DesignAgent\InvokeClassification;
 use App\Support\F1MockDispatcher;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\AuthenticatesProjectOwner;
 use Tests\TestCase;
 
 class F1MockLifecycleTest extends TestCase
 {
+    use AuthenticatesProjectOwner;
     use RefreshDatabase;
 
     private const TOKEN = 'test-callback-token';
@@ -29,6 +31,7 @@ class F1MockLifecycleTest extends TestCase
     {
         $this->bindStub(fn (): InvokeClassification => new InvokeClassification(InvokeClassification::CONFIRMED_NOT_SENT));
 
+        $this->authenticateForProject('project-proof');
         $this->postJson('/api/ai/design-generations', $this->request('project-proof', 'request-proof'))
             ->assertOk()
             ->assertJsonPath('delivery_classification', 'unknown');
@@ -38,6 +41,7 @@ class F1MockLifecycleTest extends TestCase
 
         $this->bindStub(fn (): InvokeClassification => InvokeClassification::confirmedNotSent());
 
+        $this->authenticateForProject('project-sent');
         $this->postJson('/api/ai/design-generations', $this->request('project-sent', 'request-sent'))
             ->assertOk()
             ->assertJsonPath('delivery_classification', 'confirmed_not_sent')
@@ -59,6 +63,7 @@ class F1MockLifecycleTest extends TestCase
     public function test_operational_unconfirmed_does_not_collapse_into_the_attempt_status(): void
     {
         $this->bindStub(fn (): InvokeClassification => InvokeClassification::accepted202('job-open'));
+        $this->authenticateForProject('project-open');
         $this->postJson('/api/ai/design-generations', $this->request('project-open', 'request-open'))->assertStatus(202);
 
         $generation = Generation::query()->firstOrFail();
@@ -74,6 +79,7 @@ class F1MockLifecycleTest extends TestCase
     public function test_manual_reopen_is_explicit_and_does_not_retry_from_retryable(): void
     {
         $this->bindStub(fn (): InvokeClassification => InvokeClassification::accepted202('job-reopen'));
+        $this->authenticateForProject('project-reopen');
         $this->postJson('/api/ai/design-generations', $this->request('project-reopen', 'request-reopen'))->assertStatus(202);
 
         $generation = Generation::query()->firstOrFail();
@@ -97,6 +103,7 @@ class F1MockLifecycleTest extends TestCase
     public function test_callback_without_attempt_id_matches_the_recorded_job_and_retryable_creates_no_attempt(): void
     {
         $this->bindStub(fn (): InvokeClassification => InvokeClassification::accepted202('job-callback'));
+        $this->authenticateForProject('project-callback');
         $this->postJson('/api/ai/design-generations', $this->request('project-callback', 'request-callback'))->assertStatus(202);
 
         $body = $this->successBody();
@@ -110,6 +117,7 @@ class F1MockLifecycleTest extends TestCase
         $this->assertArrayNotHasKey('media_allowlist', Generation::query()->firstOrFail()->sitespec);
 
         $this->bindStub(fn (): InvokeClassification => InvokeClassification::accepted202('job-error'));
+        $this->authenticateForProject('project-error');
         $this->postJson('/api/ai/design-generations', $this->request('project-error', 'request-error'))->assertStatus(202);
 
         $error = $body;
@@ -137,6 +145,7 @@ class F1MockLifecycleTest extends TestCase
     public function test_duplicate_callback_id_does_not_apply_twice(): void
     {
         $this->bindStub(fn (): InvokeClassification => InvokeClassification::accepted202('job-dup'));
+        $this->authenticateForProject('project-dup');
         $this->postJson('/api/ai/design-generations', $this->request('project-dup', 'request-dup'))->assertStatus(202);
 
         $body = $this->successBody();

@@ -65,9 +65,9 @@ class I1IdentityTest extends TestCase
         $this->assertNotNull($user->fresh()->email_verified_at);
     }
 
-    public function test_f1_design_generation_route_still_unauthenticated(): void
+    public function test_f1_design_generation_route_requires_authentication(): void
     {
         $this->postJson('/api/ai/design-generations', [])
-            ->assertStatus(422);
+            ->assertUnauthorized();
     }
 }
