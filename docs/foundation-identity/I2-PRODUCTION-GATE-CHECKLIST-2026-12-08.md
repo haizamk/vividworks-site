@@ -13,7 +13,7 @@
 |---|------|--------|
 | G1 | I2 on canonical `main` + PHPUnit green | **Done** (`9cdbe81`, PR #40) |
 | G2 | Staging I2 deploy + D1–D7 acceptance | **Done** 8 Dec 2026 |
-| G3 | Staging I3 **recommended** before prod F1 exposure | **Open** — F1 still public on staging until I3 |
+| G3 | Staging I3 **recommended** before prod F1 exposure | **Done** 8 Dec 2026 — B1–B6; see [I3-STAGING-DEPLOY-ACCEPTANCE-2026-12-08.md](./I3-STAGING-DEPLOY-ACCEPTANCE-2026-12-08.md) |
 | G4 | 4M / Central PG backups current | **Owner attest** (hub Restic) |
 | G5 | Owner **explicit** approval for prod I2 migrate | **Not requested** |
 | G6 | Logical backup immediately before prod I2 migrate | **Not done** |
@@ -42,7 +42,7 @@
 5. `config:clear` / cache per vm100 practice.  
 6. Smoke: health 200; `migrate:status` → **12** migrations.  
 7. **Do not** enable public marketing SaaS CTA until product gate.  
-8. I3 on prod F1 — **separate** gate after staging I3 proof.
+8. I3 on prod F1 — **separate** gate; staging proof complete — use [I3-PRODUCTION-GATE-CHECKLIST-2026-12-08.md](./I3-PRODUCTION-GATE-CHECKLIST-2026-12-08.md).
 
 ---
 

@@ -1,8 +1,7 @@
 # I3 — staging audit report (F1 auth gate spike)
 
 **Date:** 8 December 2026 (MYT)  
-**Scope:** Read-only — repository, staging HTTP probes, Coolify metadata  
-**Out of scope:** Code changes, migrate, production, I3 implementation
+**Scope:** Read-only spike (pre-I3). **Superseded** for runtime by [I3-STAGING-DEPLOY-ACCEPTANCE-2026-12-08.md](./I3-STAGING-DEPLOY-ACCEPTANCE-2026-12-08.md) (I3 live on staging `774e68a…`, Coolify SoT `vividworks-site` `main`).
 
 ---
 

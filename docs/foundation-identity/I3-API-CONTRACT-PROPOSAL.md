@@ -1,7 +1,7 @@
 # I3 — API contract proposal (F1 invoke gate)
 
 **Date:** 8 December 2026 (MYT)  
-**Status:** PROPOSAL — **not implemented**  
+**Status:** **Implemented** on staging (`main` @ `0701c68+`). Production: gated — [I3-PRODUCTION-GATE-CHECKLIST-2026-12-08.md](./I3-PRODUCTION-GATE-CHECKLIST-2026-12-08.md).  
 **Endpoint:** `POST /api/ai/design-generations` (unchanged path)
 
 ---

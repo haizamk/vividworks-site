@@ -1,7 +1,7 @@
 # I3 — middleware & ownership spike
 
 **Date:** 8 December 2026 (MYT)  
-**Scope:** Design only — no code in this task
+**Scope:** Design spike (historical). **Implemented:** `ProjectAuthorizer`, route middleware — [I3-STAGING-IMPLEMENTATION-2026-12-08.md](./I3-STAGING-IMPLEMENTATION-2026-12-08.md).
 
 ---
 
