@@ -23,11 +23,12 @@
 | C10 | n8n workflows calling `design-generations` | **PASS** | None found |
 | C11 | W1 callback contract | **PASS** | Secret header unchanged |
 | C12 | W2 production readiness | **BLOCKED** | Inactive; staging callback URL |
-| C13 | Legacy `project_id` without `projects` row | **NOT VERIFIED** | Owner policy for prod traffic |
+| C13 | Legacy `project_id` / orphan invoke policy | **PASS** | Strict 403 consistent with I3 proposal + D-LEGACY-47; **no** exception required (see preflight §5.1) |
 | C14 | I1 full regression on prod | **NOT VERIFIED** | Out of I2 E2E scope |
 | C15 | F1 callback prod smoke | **NOT VERIFIED** | Not in I2 E2E |
-| C16 | vm100 `VIVIDAI_*` env for live W1 | **NOT VERIFIED** | No config read this task |
+| C16 | vm100 `VIVIDAI_*` / W1 target config | **PASS** (stub) / **GAP** (live + B6) | Keys in `.env`; callback + design-agent values **empty**; stub path OK for I3 gate ([preflight §7.1](./I3-PRODUCTION-PREFLIGHT-2026-12-08.md)) |
 | C17 | Marketing CTA / customer funnel | **BLOCKED** | Explicitly out of scope |
+| C18 | Direct F1 callers (repo inventory) | **PASS** | No prod tokenless automation in repo; staging scripts + PHPUnit only ([preflight §13](./I3-PRODUCTION-PREFLIGHT-2026-12-08.md)) |
 
 ---
 
@@ -44,27 +45,27 @@
 
 ## 3. Recommendation
 
-### **READY FOR OWNER APPROVAL**
+### **READY FOR I3 G5**
 
-of the **next authorization step only**: explicit **I3 production G5** (deploy Laravel ≥ `774e68a` to vm100 + prod smoke B1–B6 + execution record).
+Documentation and policy blockers from PR **#47** are **resolved**. Khairul may authorize the **I3 production G5** step: deploy Laravel ≥ **`774e68a`** to vm100, then controlled prod smoke + execution record.
 
-This is **not** approval to deploy without a separate written G5. Until then:
+**This audit does not execute G5.** Deploy and smoke remain **blocked** until separate written owner authorization.
 
-### Deployment posture: **NOT READY** (execution blocked)
+**Not ready to claim “I3 live”** until C8/C9 complete.
 
 ---
 
-## 4. Outstanding requirements before I3 production deploy
+## 4. Outstanding requirements (execution window)
 
-1. **Written G5** — I3 prod deploy on vm100 (artifact SHA recorded).
-2. **Deploy** — Minimum **`774e68a`** (I3 + API 401 guest fix); confirm no accidental partial tree.
-3. **Prod smoke** — B1–B6 per [I3-PRODUCTION-GATE-CHECKLIST](../foundation-identity/I3-PRODUCTION-GATE-CHECKLIST-2026-12-08.md); new `I3-PRODUCTION-EXECUTION-*.md`.
-4. **Legacy F1 decision** — Accept 403 for orphan `project_id` on prod or document exceptions.
-5. **Direct F1 clients** — Inventory non-n8n callers of prod `design-generations` (scripts, future apps); ensure Bearer + owned project post-I3.
-6. **Optional** — Fresh logical backup immediately before deploy (I2 G6 exists).
-7. **W2** — Keep **off**; if ever enabled, retarget callback to `api.vividworks.my` and re-audit.
-8. **Update stale checklist rows** — [I3-PRODUCTION-GATE-CHECKLIST](../foundation-identity/I3-PRODUCTION-GATE-CHECKLIST-2026-12-08.md) G4 still says “8 migrations” — align to post-I2 reality when editing next.
-9. **Test user cleanup** — Separate authorization (I2 E2E rows remain).
+1. **Written G5** — explicit I3 prod deploy + smoke authorization.
+2. **Deploy** — vm100 artifact ≥ **`774e68a`**; FPM/cache per ops practice.
+3. **Secrets before B6** — Set non-empty **`VIVIDAI_CALLBACK_TOKEN`** on vm100 (currently empty); design-agent vars only if enabling live W1 forward in same window.
+4. **Prod smoke** — B1–B6 analogue + `I3-PRODUCTION-EXECUTION-*.md`.
+5. **Optional** — Fresh logical backup (I2 G6 on file).
+6. **W2** — Keep **off**.
+7. **Checklist hygiene** — Update I3 prod gate checklist G4 text (12 migrations / I2 done).
+8. **Test user cleanup** — Separate authorization.
+9. **External clients** — Post-I3, any manual tokenless prod F1 usage outside repo is operator responsibility (none identified in repo).
 
 ---
 
@@ -79,3 +80,4 @@ Khairul reviews this package, then issues **explicit I3 production G5** authoriz
 | Version | Date (MYT) | Change |
 |---------|------------|--------|
 | 1.0 | 2026-12-08 | Consolidated gate recommendation |
+| 1.1 | 2026-12-08 | G5 blocker resolution audit; **READY FOR I3 G5** |
