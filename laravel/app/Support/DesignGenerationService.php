@@ -14,8 +14,9 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * F1 mock invoke. The parent, attempt, and outbox commit before the stub runs.
- * The stub does not open a network connection. SiteSpec is written only by a later callback.
+ * F1 invoke. The parent, attempt, and outbox commit before the stub runs.
+ * With {@see UnknownDesignInvokeStub}, no bytes leave Laravel and SiteSpec waits for callback.
+ * With {@see HttpDesignInvokeStub}, W1 may return SiteSpec synchronously on the same request.
  */
 class DesignGenerationService
 {
