@@ -286,7 +286,7 @@ class DesignAgentSyncInvokeTest extends TestCase
         $this->assertSame(1, Generation::query()->where('project_id', 'project-sync')->count());
     }
 
-    public function test_forwarding_uses_configured_timeout_value(): void
+    public function test_forwarding_applies_configured_timeout_to_http_client(): void
     {
         $this->configureDesignAgentForwarding(45);
         $this->fakeDesignAgent([
@@ -297,7 +297,26 @@ class DesignAgentSyncInvokeTest extends TestCase
         $this->postJson('/api/ai/design-generations', $this->generationRequest('project-sync', 'request-timeout-config'))
             ->assertOk();
 
-        Http::assertSent(fn ($request) => true);
-        $this->assertSame(45, (int) config('services.vividai.design_agent_timeout'));
+        $httpRequest = Http::recorded()->first()[0];
+        $this->assertSame(45, $httpRequest->attributes()['vividai_design_agent_timeout_seconds']);
+    }
+
+    public function test_oversized_w1_response_is_ambiguous_and_never_sync_completed(): void
+    {
+        $this->configureDesignAgentForwarding();
+        config(['services.vividai.design_agent_max_response_bytes' => 256]);
+        Http::fake([
+            'https://n8n.test/*' => Http::response(str_repeat('x', 400), 200),
+        ]);
+
+        $this->authenticateForProject('project-sync');
+        $this->postJson('/api/ai/design-generations', $this->generationRequest('project-sync', 'request-oversize'))
+            ->assertOk()
+            ->assertJsonPath('delivery_classification', InvokeClassification::UNKNOWN)
+            ->assertJsonPath('applied', false);
+
+        $generation = Generation::query()->where('request_id', 'request-oversize')->firstOrFail();
+        $this->assertNull($generation->sitespec);
+        $this->assertSame('ambiguous', $generation->attempts()->firstOrFail()->status);
     }
 }

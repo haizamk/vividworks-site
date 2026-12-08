@@ -410,9 +410,13 @@ Stop here per original I4 read-only scope. **No staging or production integratio
 | `rejected_other` | **200** | false | `invoking` | Auth/5xx/non-200 HTTP from agent |
 | `unknown` | **200** | false | `invoking` / `ambiguous` | Transport failure or unparseable / invalid agent body |
 
-### 14.2 Timeout
+### 14.2 Timeout and sync response size (Guru review)
 
-Default remains **120s** via `VIVIDAI_DESIGN_AGENT_TIMEOUT`. `.env.example` documents that operators must align this with PHP-FPM, proxy, and n8n webhook limits before raising it.
+See **`docs/operations/I4-W1-SYNC-HTTP-LIMITS-2026-12-08.md`** for the full stack relationship (Laravel client, PHP-FPM, proxy, n8n ~3 min W1).
+
+- Default **`VIVIDAI_DESIGN_AGENT_TIMEOUT=120`** unchanged (below documented W1 duration until infra is confirmed).
+- **`VIVIDAI_DESIGN_AGENT_MAX_RESPONSE_BYTES`** guards sync invoke raw bodies; **`VIVIDAI_CALLBACK_MAX_BYTES`** does not apply to invoke.
+- Oversized bodies → `unknown`, never `sync_completed`.
 
 ### 14.3 Staging authorization verdict (post-implementation)
 

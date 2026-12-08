@@ -20,6 +20,8 @@ class HttpDesignInvokeStub implements DesignInvokeStub
     {
         try {
             $response = $this->client->send($payload);
+        } catch (DesignAgentResponseTooLargeException) {
+            return InvokeClassification::unknown(200);
         } catch (ConnectionException $exception) {
             throw new RuntimeException('Design Agent could not be reached.', 0, $exception);
         }

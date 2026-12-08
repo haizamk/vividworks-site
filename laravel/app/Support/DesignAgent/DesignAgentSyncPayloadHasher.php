@@ -2,6 +2,8 @@
 
 namespace App\Support\DesignAgent;
 
+use stdClass;
+
 /**
  * Stable hash for idempotent synchronous invoke completion.
  */
@@ -20,29 +22,34 @@ final class DesignAgentSyncPayloadHasher
             'status' => 'ok',
         ];
 
-        return hash('sha256', self::canonicalize($payload));
+        return hash('sha256', json_encode(self::normalize($payload), JSON_THROW_ON_ERROR));
     }
 
-    /**
-     * @param  array<string, mixed>  $value
-     */
-    private static function canonicalize(array $value): string
+    private static function normalize(mixed $value): mixed
     {
-        self::ksortRecursive($value);
-
-        return json_encode($value, JSON_THROW_ON_ERROR);
-    }
-
-    /**
-     * @param  array<string, mixed>  $value
-     */
-    private static function ksortRecursive(array &$value): void
-    {
-        ksort($value);
-        foreach ($value as &$entry) {
-            if (is_array($entry)) {
-                self::ksortRecursive($entry);
-            }
+        if ($value instanceof stdClass) {
+            return self::normalize((array) $value);
         }
+
+        if (! is_array($value)) {
+            return $value;
+        }
+
+        if (array_is_list($value)) {
+            $normalized = [];
+            foreach ($value as $entry) {
+                $normalized[] = self::normalize($entry);
+            }
+
+            return $normalized;
+        }
+
+        $normalized = [];
+        foreach ($value as $key => $entry) {
+            $normalized[$key] = self::normalize($entry);
+        }
+        ksort($normalized);
+
+        return $normalized;
     }
 }
