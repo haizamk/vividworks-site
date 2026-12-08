@@ -1,7 +1,7 @@
 # ChatGPT (Guru) handoff — VividWorks status
 
 **Date:** 8 December 2026 (MYT)  
-**Canonical repo:** `khairul-haizam/vividworks-site` (`main` @ `9cdbe81` after PR #41)  
+**Canonical repo:** `khairul-haizam/vividworks-site` (`main` @ `02d002d` after PR #42)  
 **Mirror:** `haizamk/vividworks-site`
 
 ---
