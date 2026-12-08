@@ -4,6 +4,7 @@ namespace App\Support\DesignAgent;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
+use JsonException;
 use RuntimeException;
 
 /**
@@ -21,8 +22,11 @@ class HttpDesignAgentClient implements DesignAgentClient
             throw new RuntimeException('Design Agent URL is not configured.');
         }
 
+        $timeoutSeconds = DesignAgentHttpLimits::timeoutSeconds();
+        $maxResponseBytes = DesignAgentHttpLimits::maxResponseBytes();
+
         $request = Http::acceptJson()
-            ->timeout((int) config('services.vividai.design_agent_timeout', 120));
+            ->timeout($timeoutSeconds);
 
         $header = (string) config('services.vividai.design_agent_header');
         $token = (string) config('services.vividai.design_agent_token');
@@ -36,6 +40,37 @@ class HttpDesignAgentClient implements DesignAgentClient
             throw new RuntimeException('Design Agent could not be reached.', 0, $exception);
         }
 
-        return new DesignAgentResponse($response->status(), $response->json());
+        $rawBody = $response->body();
+        if (strlen($rawBody) > $maxResponseBytes) {
+            throw new DesignAgentResponseTooLargeException;
+        }
+
+        $decoded = self::decodeResponseJson($rawBody);
+        if ($decoded === null && trim($rawBody) !== '' && trim($rawBody) !== 'null') {
+            return new DesignAgentResponse($response->status(), null);
+        }
+
+        return new DesignAgentResponse($response->status(), $decoded);
+    }
+
+    /**
+     * Decode the raw W1 body in object mode so JSON objects stay stdClass.
+     *
+     * Laravel's Response::json() uses associative arrays and can turn objects
+     * such as {"0":"alpha","1":"beta"} into PHP lists. That distinction must
+     * survive until DesignAgentSyncPayloadHasher runs.
+     */
+    private static function decodeResponseJson(string $rawBody): mixed
+    {
+        $trimmed = trim($rawBody);
+        if ($trimmed === '') {
+            return null;
+        }
+
+        try {
+            return json_decode($trimmed, false, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            return null;
+        }
     }
 }

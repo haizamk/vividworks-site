@@ -18,6 +18,8 @@ class InvokeClassification
 
     public const UNKNOWN = 'unknown';
 
+    public const SYNC_COMPLETED = 'sync_completed';
+
     /**
      * @param  array<string, mixed>|null  $details
      */
@@ -29,11 +31,18 @@ class InvokeClassification
         public ?string $message = null,
         public ?array $details = null,
         public bool $positiveProofNotSent = false,
+        public ?DesignAgentSyncSuccess $syncSuccess = null,
+        public ?string $syncPayloadHash = null,
     ) {}
 
-    public static function unknown(): self
+    public static function unknown(?int $httpStatus = null): self
     {
-        return new self(self::UNKNOWN);
+        return new self(self::UNKNOWN, $httpStatus);
+    }
+
+    public static function syncCompleted(DesignAgentSyncSuccess $success, string $payloadHash): self
+    {
+        return new self(self::SYNC_COMPLETED, 200, null, null, null, null, false, $success, $payloadHash);
     }
 
     public static function accepted202(string $jobId): self

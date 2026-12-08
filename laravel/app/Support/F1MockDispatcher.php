@@ -18,6 +18,10 @@ use Illuminate\Support\Str;
  */
 class F1MockDispatcher
 {
+    public function __construct(
+        private DesignSyncInvokeApplier $syncApplier,
+    ) {}
+
     public function apply(Generation $generation, GenerationAttempt $attempt, InvokeClassification $classification): DesignCallbackResult
     {
         if ($classification->name === InvokeClassification::CONFIRMED_NOT_SENT && ! $classification->positiveProofNotSent) {
@@ -32,8 +36,17 @@ class F1MockDispatcher
             $classification = new InvokeClassification(InvokeClassification::REJECTED_OTHER, $classification->httpStatus);
         }
 
+        if ($classification->name === InvokeClassification::SYNC_COMPLETED && (
+            $classification->syncSuccess === null
+            || ! is_string($classification->syncPayloadHash)
+            || $classification->syncPayloadHash === ''
+        )) {
+            $classification = InvokeClassification::unknown($classification->httpStatus);
+        }
+
         return match ($classification->name) {
             InvokeClassification::ACCEPTED_202 => $this->accepted($generation, $attempt, $classification),
+            InvokeClassification::SYNC_COMPLETED => $this->syncCompleted($generation, $attempt, $classification),
             InvokeClassification::REJECTED_400 => $this->rejected400($generation, $attempt, $classification),
             InvokeClassification::REJECTED_OTHER => $this->rejectedOther($generation, $attempt, $classification),
             InvokeClassification::CONFIRMED_NOT_SENT => $this->notSent($generation, $attempt),
@@ -191,6 +204,24 @@ class F1MockDispatcher
                 'status' => 'pending_invoke',
             ]);
         });
+    }
+
+    private function syncCompleted(Generation $generation, GenerationAttempt $attempt, InvokeClassification $classification): DesignCallbackResult
+    {
+        $outbox = GenerationOutbox::query()->where('attempt_id', $attempt->id)->firstOrFail();
+        $result = $this->syncApplier->apply(
+            $generation,
+            $attempt,
+            $outbox,
+            $classification->syncSuccess,
+            (string) $classification->syncPayloadHash,
+        );
+
+        if ($result !== null) {
+            return $result;
+        }
+
+        return $this->unknown($generation, $attempt, InvokeClassification::unknown($classification->httpStatus ?? 200));
     }
 
     private function accepted(Generation $generation, GenerationAttempt $attempt, InvokeClassification $classification): DesignCallbackResult
