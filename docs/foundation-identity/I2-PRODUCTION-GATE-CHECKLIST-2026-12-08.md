@@ -3,7 +3,7 @@
 **Date:** 8 December 2026 (MYT)  
 **Target:** `https://api.vividworks.my` + Central PG `vividworks_production_db`  
 **Pattern:** Mirror [I1-A6-PRODUCTION-GATE-CHECKLIST-2026-12-07.md](./I1-A6-PRODUCTION-GATE-CHECKLIST-2026-12-07.md)  
-**Status:** **DRAFT — no production migrate or deploy authorized by this document**
+**Status:** **G5 executed** — see [I2-PRODUCTION-EXECUTION-2026-12-08.md](./I2-PRODUCTION-EXECUTION-2026-12-08.md)
 
 ---
 
