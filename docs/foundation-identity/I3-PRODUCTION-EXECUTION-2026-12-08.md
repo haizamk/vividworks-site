@@ -54,7 +54,7 @@ Prior I2 dump `pre-i2-g6-20261208T051917Z.dump` remains on file.
 ## 4. Production smoke B1–B6
 
 **Run:** `20261208T074657Z`  
-**Script:** `docs/infrastructure/scripts/i3-prod-b1-b6-acceptance.sh`  
+**Script:** agent artifact `i3-prod-b1-b6-acceptance.sh` (same pattern as staging `i3-staging-b1-b6-acceptance.sh`, host `api.vividworks.my`, vm100 verify via `CURSOR_VM100_SSH_*`)  
 **Evidence:** `/opt/cursor/artifacts/i3-prod-acceptance/i3-b1-b6-results.json`
 
 | # | Scenario | Expected | HTTP | Pass |
