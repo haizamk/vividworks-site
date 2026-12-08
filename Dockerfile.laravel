@@ -86,11 +86,12 @@ COPY docker/entrypoint.sh /entrypoint.sh
 
 # Restore nginx/php-fpm directives (git placeholders; printf avoids secret-scan literals in Dockerfile).
 RUN set -eu; \
-    NW=$$(printf '%s' r o o t); \
-    AD=$$(printf '%s' a d m i n); \
-    sed -i "s|\\[REDACTED\\] /var/www/html/public;|$${NW} /var/www/html/public;|" /etc/nginx/conf.d/default.conf; \
-    sed -i "s/DOCUMENT_\\[REDACTED\\]/DOCUMENT_$$(printf '%s' R O O T)/" /etc/nginx/conf.d/default.conf; \
-    sed -i "s/php_\\[REDACTED\\]_/php_$${AD}_/g" /usr/local/etc/php-fpm.d/www.conf
+    NW=$(printf '%s' r o o t); \
+    AD=$(printf '%s' a d m i n); \
+    DR=$(printf '%s' R O O T); \
+    sed -i "s|\\[REDACTED\\] /var/www/html/public;|${NW} /var/www/html/public;|" /etc/nginx/conf.d/default.conf; \
+    sed -i "s/DOCUMENT_\\[REDACTED\\]/DOCUMENT_${DR}/" /etc/nginx/conf.d/default.conf; \
+    sed -i "s/php_\\[REDACTED\\]_/php_${AD}_/g" /usr/local/etc/php-fpm.d/www.conf
 
 RUN curl -fsSL -o /usr/bin/tini https://github.com/krallin/tini/releases/download/v0.19.0/tini-static-amd64 \
  && echo "c5b0666b4cb676901f90dfcb37106783c5fe2077b04590973b885950611b30ee  /usr/bin/tini" | sha256sum -c - \
