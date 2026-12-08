@@ -75,7 +75,7 @@ Route::post('/api/ai/design-callback', DesignCallbackController::class)->middlew
 | Question | Finding |
 |----------|---------|
 | Consistent with approved architecture? | **Yes** — [I3-API-CONTRACT-PROPOSAL §5](../foundation-identity/I3-API-CONTRACT-PROPOSAL.md): new SaaS traffic must use I2 `project_id`; **403** otherwise. Aligns with **D-LEGACY-47** (preserve rows, no backfill), [I2-F1-COMPATIBILITY-REPORT §8](../foundation-identity/I2-F1-COMPATIBILITY-REPORT.md) (optional I6 later), and **no** staging bypass in minimum I3 (proposal §5 / checklist item “no legacy bypass”). |
-| Production depends on legacy re-invoke? | **No automated dependency found.** n8n does not call `design-generations` ([n8n audit](./I3-N8N-WORKFLOW-READINESS-2026-12-08.md)). Marketing app has **no** F1 client ([repo search](#14-g5-blocker-audit--direct-f1-client-inventory)). vm100 read-only: `generations_total=1`, `generations_with_matching_project_row=0` — one historical orphan row; **callbacks** on existing rows do not require a new invoke. |
+| Production depends on legacy re-invoke? | **No automated dependency found.** n8n does not call `design-generations` ([n8n audit](./I3-N8N-WORKFLOW-READINESS-2026-12-08.md)). Marketing app has **no** F1 client ([repo search](#13-g5-blocker-audit--direct-f1-client-inventory)). vm100 read-only: `generations_total=1`, `generations_with_matching_project_row=0` — one historical orphan row; **callbacks** on existing rows do not require a new invoke. |
 | Exception required for minimum I3? | **No** — strict 403 for non-owned / orphan `project_id` on **new** invokes is the approved minimum. Optional service-account + `projects` rows or I6 backfill are **out of scope** for I3 G5. |
 
 ---
@@ -175,7 +175,7 @@ Deploy should include **`774e68a`** or later `main` for predictable API 401s.
 
 ---
 
-## 14. G5 blocker audit — direct F1 client inventory
+## 13. G5 blocker audit — direct F1 client inventory
 
 Repository and documented integrations only (no live traffic probes).
 
