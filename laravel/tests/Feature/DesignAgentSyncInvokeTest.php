@@ -3,8 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Generation;
-use App\Models\GenerationAttempt;
 use App\Models\GenerationOutbox;
+use App\Support\DesignAgent\DesignAgentHttpLimits;
 use App\Support\DesignAgent\DesignAgentInvokeConfiguration;
 use App\Support\DesignAgent\DesignInvokeStub;
 use App\Support\DesignAgent\HttpDesignInvokeStub;
@@ -14,12 +14,14 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Tests\Concerns\AuthenticatesProjectOwner;
+use Tests\Concerns\CapturesHttpTransportTimeout;
 use Tests\Concerns\InteractsWithW1SyncAgent;
 use Tests\TestCase;
 
 class DesignAgentSyncInvokeTest extends TestCase
 {
     use AuthenticatesProjectOwner;
+    use CapturesHttpTransportTimeout;
     use InteractsWithW1SyncAgent;
     use RefreshDatabase;
 
@@ -289,16 +291,17 @@ class DesignAgentSyncInvokeTest extends TestCase
     public function test_forwarding_applies_configured_timeout_to_http_client(): void
     {
         $this->configureDesignAgentForwarding(45);
-        $this->fakeDesignAgent([
+        $this->fakeHttpCapturingTransportTimeout(
             Http::response($this->w1SuccessBody('project-sync', 'request-timeout-config'), 200),
-        ]);
+        );
 
         $this->authenticateForProject('project-sync');
         $this->postJson('/api/ai/design-generations', $this->generationRequest('project-sync', 'request-timeout-config'))
-            ->assertOk();
+            ->assertOk()
+            ->assertJsonPath('delivery_classification', InvokeClassification::SYNC_COMPLETED);
 
-        $httpRequest = Http::recorded()->first()[0];
-        $this->assertSame(45, $httpRequest->attributes()['vividai_design_agent_timeout_seconds']);
+        $this->assertSame(45, DesignAgentHttpLimits::timeoutSeconds());
+        $this->assertSame(DesignAgentHttpLimits::timeoutSeconds(), $this->capturedHttpTransportTimeout);
     }
 
     public function test_oversized_w1_response_is_ambiguous_and_never_sync_completed(): void

@@ -25,10 +25,6 @@ class HttpDesignAgentClient implements DesignAgentClient
         $maxResponseBytes = DesignAgentHttpLimits::maxResponseBytes();
 
         $request = Http::acceptJson()
-            ->withAttributes([
-                'vividai_design_agent_timeout_seconds' => $timeoutSeconds,
-                'vividai_design_agent_max_response_bytes' => $maxResponseBytes,
-            ])
             ->timeout($timeoutSeconds);
 
         $header = (string) config('services.vividai.design_agent_header');
