@@ -54,7 +54,8 @@ No intentional change to PHP extensions, healthcheck CMD, entrypoint behavior, o
 
 | Step | Result |
 |------|--------|
-| `docker build -f Dockerfile.laravel` (preview VPS, GitHub branch) | **PASS** after vendor-stage `mkdir -p storage/*` (`.dockerignore` omits log paths) — log: `/opt/cursor/artifacts/docker-laravel-build.log` |
+| `docker build -f Dockerfile.laravel` (preview VPS @ `187e160`) | **PASS** — `php-fpm --test` + `nginx -t` in build; log: `/opt/cursor/artifacts/docker-laravel-build-pass.log` |
+| Ephemeral container smoke | `/api/health` **503** without DB env (expected); `fpm-ping` via published port **403** (nginx allows loopback only — build-stage `nginx -t` + `php-fpm --test` are the gate) |
 | Application PHPUnit | **No `laravel/` code diff** — run on merge gate if required |
 | Coolify deploy | **Not run** (out of scope) |
 
