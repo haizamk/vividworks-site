@@ -114,8 +114,10 @@ The following remain as documented in **ACCEPTED** [v1.11](./VIVIDWORKS-PROJECT-
 |------|--------|
 | PMR v1.12 **ACCEPTED** | **COMPLETE** (9 Dec 2026) |
 | Sanctum token hygiene | **COMPLETE** — [I4.27](../operations/I4.27-PRODUCTION-SANCTUM-TOKEN-HYGIENE-2026-12-09.md) |
-| OpenRouter invoice / dashboard reconciliation | **NOT VERIFIED** |
-| W2 async product path | **Inactive** |
+| OpenRouter invoice / dashboard reconciliation | **NOT VERIFIED** (portal) — app evidence in [I4.29](../operations/I4.29-GATE3-OPENROUTER-RECONCILIATION-2026-12-09.md) |
+| W2 async product path | **Inactive** — position [I4.31](../operations/I4.31-W2-ASYNC-PRODUCT-POSITION-2026-12-09.md) |
+| Gate 2 re-enable | Policy [I4.28](../operations/I4.28-GATE-2-REENABLE-POLICY-2026-12-09.md) — **not scheduled** |
+| vm100 code vs governance | [I4.30](../operations/I4.30-PRODUCTION-DEPLOY-POSTURE-2026-12-09.md) |
 | Additional production design-generation tests | **Not authorized** except explicit owner gates |
 | Gate 2 re-enable window | **Not scheduled** |
 
