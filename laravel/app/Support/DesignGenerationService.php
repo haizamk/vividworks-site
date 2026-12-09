@@ -6,8 +6,11 @@ use App\Models\Generation;
 use App\Models\GenerationAttempt;
 use App\Models\GenerationContext;
 use App\Models\GenerationOutbox;
+use App\Models\Project;
 use App\Support\DesignAgent\DesignInvokeStub;
 use App\Support\SiteSpec\ActiveTemplateCatalogue;
+use App\Support\TemplateLab\ProjectTemplatePolicy;
+use App\Support\TemplateLab\TenantSubscriptionEntitlementResolver;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -38,14 +41,28 @@ class DesignGenerationService
     public function __construct(
         private DesignInvokeStub $stub,
         private F1MockDispatcher $dispatcher,
+        private TenantSubscriptionEntitlementResolver $entitlementResolver,
+        private ProjectTemplatePolicy $templatePolicy,
     ) {}
+
+    /**
+     * @var list<string>
+     */
+    private array $surface3ActiveTemplates = [];
 
     /**
      * @param  array<string, mixed>  $input
      */
-    public function generate(array $input): DesignCallbackResult
+    public function generate(array $input, string $tenantId): DesignCallbackResult
     {
+        $this->surface3ActiveTemplates = [];
+
         $errors = $this->validate($input);
+        if ($errors !== []) {
+            return $this->invalid($errors);
+        }
+
+        $errors = $this->validateEntitlementAndTemplates($input, $tenantId);
         if ($errors !== []) {
             return $this->invalid($errors);
         }
@@ -120,7 +137,7 @@ class DesignGenerationService
                 'project_id' => $input['project_id'],
                 'request_id' => $input['request_id'],
                 'page_count' => $input['page_count'],
-                'active_templates' => ActiveTemplateCatalogue::ids(),
+                'active_templates' => $this->surface3ActiveTemplates,
                 'media_allowlist' => [],
             ]);
 
@@ -241,6 +258,58 @@ class DesignGenerationService
         }
 
         return $errors;
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array<string, string>
+     */
+    private function validateEntitlementAndTemplates(array $input, string $tenantId): array
+    {
+        $package = $input['package'];
+        assert(is_string($package));
+
+        $entitlement = $this->entitlementResolver->resolveForDesignGeneration($tenantId, $package);
+        if (isset($entitlement['errors'])) {
+            return $entitlement['errors'];
+        }
+
+        $projectId = $input['project_id'];
+        assert(is_string($projectId));
+
+        $project = Project::query()
+            ->where('tenant_id', $tenantId)
+            ->where('project_id', $projectId)
+            ->first();
+
+        if ($project === null) {
+            return ['project_id' => 'project_id is not recognized for this tenant.'];
+        }
+
+        $mode = $input['design_mode'];
+        assert(is_string($mode));
+
+        $inspiration = is_array($input['template_inspiration'] ?? null)
+            ? $input['template_inspiration']
+            : null;
+
+        $requestTemplateId = is_string($input['template_id'] ?? null) ? $input['template_id'] : null;
+
+        $result = $this->templatePolicy->validateDesignGeneration(
+            $project,
+            $entitlement['tier'],
+            $mode,
+            $inspiration,
+            $requestTemplateId,
+        );
+
+        if ($result['errors'] !== []) {
+            return $result['errors'];
+        }
+
+        $this->surface3ActiveTemplates = $result['surface3'];
+
+        return [];
     }
 
     /**

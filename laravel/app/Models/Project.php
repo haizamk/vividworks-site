@@ -22,6 +22,7 @@ class Project extends Model
         'project_id',
         'public_id',
         'display_name',
+        'selected_template_id',
         'created_by_user_id',
     ];
 

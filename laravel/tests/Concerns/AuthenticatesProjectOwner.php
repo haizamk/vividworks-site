@@ -12,8 +12,13 @@ use Laravel\Sanctum\Sanctum;
 
 trait AuthenticatesProjectOwner
 {
-    protected function authenticateForProject(string $projectId): User
-    {
+    protected const DEFAULT_MAIN_TEMPLATE = 'minimal-clean';
+
+    protected function authenticateForProject(
+        string $projectId,
+        ?string $selectedTemplateId = self::DEFAULT_MAIN_TEMPLATE,
+        string $planCode = 'free',
+    ): User {
         $user = User::factory()->create();
         $tenant = Tenant::create([
             'slug' => 't-'.Str::lower(Str::random(8)),
@@ -28,7 +33,7 @@ trait AuthenticatesProjectOwner
         ]);
         Subscription::create([
             'tenant_id' => $tenant->id,
-            'plan_code' => 'free',
+            'plan_code' => $planCode,
             'status' => 'active',
             'starts_at' => now(),
         ]);
@@ -37,11 +42,19 @@ trait AuthenticatesProjectOwner
             'project_id' => $projectId,
             'public_id' => (string) Str::uuid(),
             'display_name' => 'Test project',
+            'selected_template_id' => $selectedTemplateId,
             'created_by_user_id' => $user->id,
         ]);
 
         Sanctum::actingAs($user);
 
         return $user;
+    }
+
+    protected function authenticateGrowProject(
+        string $projectId,
+        ?string $selectedTemplateId = self::DEFAULT_MAIN_TEMPLATE,
+    ): User {
+        return $this->authenticateForProject($projectId, $selectedTemplateId, 'grow');
     }
 }

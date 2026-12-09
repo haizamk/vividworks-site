@@ -122,6 +122,7 @@ class I2OnboardingTest extends TestCase
 
         $response = $this->postJson('/api/projects', [
             'display_name' => 'Laman utama',
+            'selected_template_id' => 'minimal-clean',
         ]);
 
         $response->assertCreated()
@@ -166,11 +167,17 @@ class I2OnboardingTest extends TestCase
 
         Sanctum::actingAs($userA);
         $this->postJson('/api/onboarding')->assertCreated();
-        $projectA = $this->postJson('/api/projects', ['display_name' => 'A'])->assertCreated()->json('project_id');
+        $projectA = $this->postJson('/api/projects', [
+            'display_name' => 'A',
+            'selected_template_id' => 'minimal-clean',
+        ])->assertCreated()->json('project_id');
 
         Sanctum::actingAs($userB);
         $this->postJson('/api/onboarding')->assertCreated();
-        $projectB = $this->postJson('/api/projects', ['display_name' => 'B'])->assertCreated()->json('project_id');
+        $projectB = $this->postJson('/api/projects', [
+            'display_name' => 'B',
+            'selected_template_id' => 'minimal-clean',
+        ])->assertCreated()->json('project_id');
 
         $this->assertNotSame($projectA, $projectB);
         $this->assertSame(2, Tenant::query()->count());
@@ -186,7 +193,10 @@ class I2OnboardingTest extends TestCase
         Sanctum::actingAs($user);
         $this->postJson('/api/onboarding')->assertCreated();
 
-        $publicId = $this->postJson('/api/projects', ['display_name' => 'UUID'])
+        $publicId = $this->postJson('/api/projects', [
+            'display_name' => 'UUID',
+            'selected_template_id' => 'minimal-clean',
+        ])
             ->assertCreated()
             ->json('public_id');
 

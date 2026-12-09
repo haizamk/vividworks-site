@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Support\DesignGenerationService;
+use App\Support\Identity\PersonalTenantResolver;
 use App\Support\Identity\ProjectAuthorizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,6 +22,7 @@ class DesignGenerationController extends Controller
         Request $request,
         DesignGenerationService $service,
         ProjectAuthorizer $projectAuthorizer,
+        PersonalTenantResolver $tenantResolver,
     ): JsonResponse {
         if (! $request->isJson()) {
             return response()->json([
@@ -56,7 +58,8 @@ class DesignGenerationController extends Controller
             $projectAuthorizer->assertUserOwnsProjectId($request->user(), trim($projectId));
         }
 
-        $result = $service->generate($payload);
+        $tenant = $tenantResolver->requireForUser($request->user());
+        $result = $service->generate($payload, $tenant->id);
 
         return response()->json($result->body, $result->status);
     }
