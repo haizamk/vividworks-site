@@ -1,24 +1,32 @@
 # VividWorks — Project Master Record
 
 **Version:** 1.12  
-**Kind:** **SUPPLEMENT** (operational reconciliation — post–Gate 3 acceptance)  
-**Status:** **IN-REPO SUPPLEMENT** — does **not** replace owner **ACCEPTED** [v1.11](./VIVIDWORKS-PROJECT-MASTER-RECORD-v1.11-2026-12-09.md) for the Gate 3 milestone acceptance record  
+**Status:** **ACCEPTED**  
 **Date:** 9 December 2026 (Asia/Kuala_Lumpur)  
-**Repository governance ref:** `khairul-haizam/vividworks-site` — `main` @ `40e07e8` (Origin merge PR #54)  
+**Repository:** `khairul-haizam/vividworks-site` (`main` governance through PMR #55 merge `50d4ba6`; app deploy on vm100 unchanged at Gate 1 commit)  
+**Supersedes for live operational posture:** [v1.11 (ACCEPTED)](./VIVIDWORKS-PROJECT-MASTER-RECORD-v1.11-2026-12-09.md) posture tables — **v1.11 remains immutable** for Gate 3 milestone acceptance  
 **Index:** [`docs/governance/README.md`](./README.md)
+
+### Owner acceptance
+
+- **Owner decision:** **ACCEPTED**  
+- **Acceptance date:** 9 December 2026 (Asia/Kuala_Lumpur)  
+- This version is the **current accepted** Project Master Record for **live production operational posture** and post–Gate 3 reconciliation milestones.  
+- Owner export (PDF, owner-held): `VividWorks_Project_Master_Record_v1.12_ACCEPTED_2026-12-09.pdf` — not stored in git (pre-commit secret scan policy; same pattern as v1.11).  
+- [v1.11](./VIVIDWORKS-PROJECT-MASTER-RECORD-v1.11-2026-12-09.md) remains **immutable** for I4.10 Gates 1–3 and I4.17/I4.18 acceptance-era narrative.
 
 ### Relationship to v1.11
 
 | Record | Role |
 |--------|------|
 | [PMR v1.11](./VIVIDWORKS-PROJECT-MASTER-RECORD-v1.11-2026-12-09.md) | **ACCEPTED** — immutable summary of I4.10 Gates 1–3, I4.17 acceptance, I4.18 token revocation **as of acceptance** (forwarding **ON** at I4.17 checkpoint). **Do not edit.** |
-| **PMR v1.12 (this supplement)** | Updates **current production operational posture** and **post–acceptance** documentation milestones only. **Does not** change Gate 3 **PASS** verdict or I4.17 evidence. |
+| **PMR v1.12 (this document)** | **ACCEPTED** record for **current production operational posture** and post–acceptance milestones (rollback, assurance, Sanctum hygiene). **Does not** change Gate 3 **PASS** verdict or I4.17 evidence. |
 
 Formal Gate 3 acceptance remains [I4.17 post-Gate 3 production acceptance](../operations/I4.17-POST-GATE3-PRODUCTION-ACCEPTANCE.md).
 
-### Change summary (v1.12 supplement)
+### Change summary (v1.12)
 
-Records **post–Gate 3 operational reconciliation**: Phase 1 [production assurance report](../operations/VIVIDWORKS-POST-GATE3-PRODUCTION-ASSURANCE-REPORT.md) (Origin PR #53), owner-authorized **Gate 2 rollback**, [I4.26 rollback operational record](../operations/I4.26-GATE2-ROLLBACK-OPERATIONAL-RECORD.md) (Origin PR #54), and **current live** production W1 forwarding **OFF** (`UnknownDesignInvokeStub`). Clarifies that [PMR v1.11](./VIVIDWORKS-PROJECT-MASTER-RECORD-v1.11-2026-12-09.md) §§ posture tables describe the **historical** I4.17 checkpoint, not present live configuration.
+Records **post–Gate 3 operational reconciliation**: Phase 1 [production assurance report](../operations/VIVIDWORKS-POST-GATE3-PRODUCTION-ASSURANCE-REPORT.md) (PR #53), **Gate 2 rollback** [I4.26](../operations/I4.26-GATE2-ROLLBACK-OPERATIONAL-RECORD.md) (PR #54), **live** forwarding **OFF**, and **I4.27** production Sanctum hygiene (**11 → 0** gate/E2E tokens, 9 Dec 2026). [PMR v1.11](./VIVIDWORKS-PROJECT-MASTER-RECORD-v1.11-2026-12-09.md) posture tables remain the **historical** I4.17 checkpoint.
 
 ---
 
@@ -51,9 +59,8 @@ Records **post–Gate 3 operational reconciliation**: Phase 1 [production assura
 |----|-------------|--------|-------------------------|
 | **I4 assurance Phase 1** | Read-only post–Gate 3 reconciliation report | **COMPLETE** | [Assurance report](../operations/VIVIDWORKS-POST-GATE3-PRODUCTION-ASSURANCE-REPORT.md) — PR **#53** → `63296ef` |
 | **I4.26** | Gate 2 rollback operational record | **COMPLETE** | [I4.26](../operations/I4.26-GATE2-ROLLBACK-OPERATIONAL-RECORD.md) — PR **#54** → `40e07e8` |
-| **GitHub mirror** | `haizamk/vividworks-site` `main` aligned to Origin | **COMPLETE** (9 Dec 2026) | `github/main` @ `40e07e8` |
-
-**Not claimed:** PMR v1.12 owner PDF export or formal **ACCEPTED** ceremony — **REQUIRES OWNER DECISION** if v1.12 should supersede v1.11 for all milestone tracking.
+| **GitHub mirror** | `haizamk/vividworks-site` `main` aligned to Origin | **COMPLETE** (9 Dec 2026) | `github/main` through `50d4ba6` |
+| **I4.27** | Production Sanctum token hygiene | **COMPLETE** | [I4.27](../operations/I4.27-PRODUCTION-SANCTUM-TOKEN-HYGIENE-2026-12-09.md) — **0** active tokens after maintenance |
 
 ---
 
@@ -69,7 +76,7 @@ Records **post–Gate 3 operational reconciliation**: Phase 1 [production assura
 | Laravel timeout env | **360** s |
 | Rollback `.env` backup suffix | `pre-gate2-rollback-20261209T023218Z` (see I4.26) |
 | Gate 3 test Sanctum device | **Revoked** (I4.18) |
-| Other production Sanctum tokens | **~11** (see I4.26 / assurance report) |
+| Production Sanctum tokens (active) | **0** after [I4.27](../operations/I4.27-PRODUCTION-SANCTUM-TOKEN-HYGIENE-2026-12-09.md) (was **11** gate/E2E rows) |
 | Health at last verification | **HTTP 200** |
 | Unauthenticated `POST /api/ai/design-generations` | **HTTP 401** at last verification |
 
@@ -105,8 +112,8 @@ The following remain as documented in **ACCEPTED** [v1.11](./VIVIDWORKS-PROJECT-
 
 | Item | Status |
 |------|--------|
-| PMR v1.12 formal **ACCEPTED** status | **Pending** owner decision (this file is **SUPPLEMENT**) |
-| Sanctum token hygiene (~11 tokens) | **Pending** owner policy — see assurance report |
+| PMR v1.12 **ACCEPTED** | **COMPLETE** (9 Dec 2026) |
+| Sanctum token hygiene | **COMPLETE** — [I4.27](../operations/I4.27-PRODUCTION-SANCTUM-TOKEN-HYGIENE-2026-12-09.md) |
 | OpenRouter invoice / dashboard reconciliation | **NOT VERIFIED** |
 | W2 async product path | **Inactive** |
 | Additional production design-generation tests | **Not authorized** except explicit owner gates |
@@ -119,7 +126,7 @@ The following remain as documented in **ACCEPTED** [v1.11](./VIVIDWORKS-PROJECT-
 | Version | Date | Status | Notes |
 |---------|------|--------|-------|
 | 1.11 | 9 Dec 2026 | **ACCEPTED** | Gate 1–3, I4.17/I4.18 — [immutable](./VIVIDWORKS-PROJECT-MASTER-RECORD-v1.11-2026-12-09.md) |
-| **1.12** | **9 Dec 2026** | **SUPPLEMENT** | **This document** — post–Gate 3 rollback & live **OFF** posture |
+| **1.12** | **9 Dec 2026** | **ACCEPTED** | **This document** — post–Gate 3 rollback, live **OFF**, I4.27 hygiene |
 
 ---
 
@@ -132,3 +139,4 @@ The following remain as documented in **ACCEPTED** [v1.11](./VIVIDWORKS-PROJECT-
 | [I4.26](../operations/I4.26-GATE2-ROLLBACK-OPERATIONAL-RECORD.md) | Rollback operational record |
 | [Assurance report Phase 1](../operations/VIVIDWORKS-POST-GATE3-PRODUCTION-ASSURANCE-REPORT.md) | Read-only assurance |
 | [I4.10B runbook](../operations/I4-10B-PRODUCTION-DEPLOY-TIMEOUT-RUNBOOK-2026-12-08.md) | Gates, rollback §F.2 |
+| [I4.27 Sanctum hygiene](../operations/I4.27-PRODUCTION-SANCTUM-TOKEN-HYGIENE-2026-12-09.md) | Token policy & maintenance |
