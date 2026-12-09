@@ -1,17 +1,18 @@
 # VividWorks — Project Master Record
 
 **Version:** 1.11  
-**Status:** **DRAFT** — pending owner review and acceptance  
+**Status:** **ACCEPTED**  
 **Date:** 9 December 2026 (Asia/Kuala_Lumpur)  
 **Repository:** `khairul-haizam/vividworks-site` (`main` @ `327e9e0` code on vm100; governance docs may be ahead on agent branches)  
-**Supersedes for status/milestones (when accepted):** [v1.10 (ACCEPTED)](./VIVIDWORKS-PROJECT-MASTER-RECORD-v1.10-2026-12-09.md) — **v1.10 remains immutable and is still the accepted canonical record until this version is explicitly accepted**  
+**Supersedes for status/milestones:** [v1.10 (ACCEPTED)](./VIVIDWORKS-PROJECT-MASTER-RECORD-v1.10-2026-12-09.md) — **v1.10 remains immutable historical record**  
 **Index:** [`docs/governance/README.md`](./README.md)
 
 ### Owner acceptance
 
-- **Owner decision:** *Pending*  
-- **Acceptance date:** *Not set*  
-- Until accepted, [v1.10](./VIVIDWORKS-PROJECT-MASTER-RECORD-v1.10-2026-12-09.md) remains the **current accepted** Project Master Record.  
+- **Owner decision:** **ACCEPTED**  
+- **Acceptance date:** 9 December 2026 (Asia/Kuala_Lumpur)  
+- This version is the **current accepted** Project Master Record for **project status and milestone tracking**.  
+- Owner export (PDF, owner-held): `VividWorks_Project_Master_Record_v1.11_ACCEPTED_2026-12-09.pdf` — not stored in git (pre-commit secret scan on embedded PDF content).  
 - [v1.9](./VIVIDWORKS-PROJECT-MASTER-RECORD-v1.9-2026-12-08.md) and [v1.10](./VIVIDWORKS-PROJECT-MASTER-RECORD-v1.10-2026-12-09.md) remain **immutable historical records** — do not edit them.
 
 ### Change summary (v1.11)
@@ -245,7 +246,7 @@ Prior ambiguous smoke generations (for example `invoking` / `unknown` states) re
 | Gate 3 authorization scope | **Exactly one** controlled request — **not** unlimited future production calls |
 | Forwarding operational policy | **Pending** owner decision (keep **ON** vs roll back to Gate 1-style **OFF**) |
 
-**I4.19 and this PMR draft do not** change forwarding, workflows, or production configuration.
+**Governance-only tasks** (for example I4.19 documentation preparation) **do not** change forwarding, workflows, or production configuration.
 
 ---
 
@@ -253,11 +254,10 @@ Prior ambiguous smoke generations (for example `invoking` / `unknown` states) re
 
 | Item | Status |
 |------|--------|
-| **PMR v1.11** owner review and acceptance | **Pending** (this document **DRAFT**) |
 | Production forwarding **operational policy** (ON vs OFF) | **Pending** owner decision |
 | OpenRouter invoice / dashboard reconciliation | **NOT VERIFIED** |
 | W2 async product path | **Inactive** — separate owner decision |
-| Additional production design-generation tests | **Not authorized** by I4.19 / this PMR draft |
+| Additional production design-generation tests | **Not authorized** except explicit owner gates |
 | `.env` ownership / FPM readability | Operational hygiene (see v1.10 Gate 1 notes) |
 | Marketing SaaS / editor / renderer | Roadmap — see [`PROJECT-COMPLETION-ROADMAP-2026-11-30.md`](../PROJECT-COMPLETION-ROADMAP-2026-11-30.md) |
 
@@ -270,7 +270,7 @@ Prior ambiguous smoke generations (for example `invoking` / `unknown` states) re
 | 1.8 | ≤ 22 Nov 2026 | **DRAFT** | External; [lineage](./VIVIDWORKS-PROJECT-MASTER-RECORD-v1.8-LINEAGE.md) |
 | 1.9 | 8 Dec 2026 | **ACCEPTED** | I4.9 complete; [immutable record](./VIVIDWORKS-PROJECT-MASTER-RECORD-v1.9-2026-12-08.md) |
 | 1.10 | 9 Dec 2026 | **ACCEPTED** | I4.10 Gate 1 + C.1; forwarding off at acceptance — [immutable record](./VIVIDWORKS-PROJECT-MASTER-RECORD-v1.10-2026-12-09.md) |
-| **1.11** | **9 Dec 2026** | **DRAFT** | **This document** — I4.10 Gate 1–3, I4.17 acceptance, I4.18 token revocation / local doc commit |
+| **1.11** | **9 Dec 2026** | **ACCEPTED** | **This document** — I4.10 Gate 1–3, I4.17 acceptance, I4.18 token revocation / local doc commit |
 
 ---
 
@@ -278,7 +278,7 @@ Prior ambiguous smoke generations (for example `invoking` / `unknown` states) re
 
 | Document | Role |
 |----------|------|
-| [v1.10 PMR](./VIVIDWORKS-PROJECT-MASTER-RECORD-v1.10-2026-12-09.md) | Last **accepted** record (Gate 1 era) |
+| [v1.10 PMR](./VIVIDWORKS-PROJECT-MASTER-RECORD-v1.10-2026-12-09.md) | Prior **accepted** record (Gate 1 era; immutable) |
 | [v1.9 PMR](./VIVIDWORKS-PROJECT-MASTER-RECORD-v1.9-2026-12-08.md) | I4.9 accepted baseline |
 | [I4.17 Gate 3 production acceptance](../operations/I4.17-POST-GATE3-PRODUCTION-ACCEPTANCE.md) | Formal controlled-test acceptance |
 | [I4.10B runbook](../operations/I4-10B-PRODUCTION-DEPLOY-TIMEOUT-RUNBOOK-2026-12-08.md) | Production gates & deploy |
