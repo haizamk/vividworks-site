@@ -4,7 +4,7 @@
 |-------|--------|
 | Run ID | `RENDER-INTEGRATION-1-IMPLEMENTATION-20261209` |
 | Branch | `cursor/tmpl-assoc-1-2289` |
-| HEAD SHA | `b1ecc8598912138a2fbd34c75dd0552bfd12e5b0` (unchanged — no git commit) |
+| HEAD SHA | See branch `cursor/tmpl-assoc-1-2289` (committed and pushed; PR #59 on Origin) |
 
 ## Architecture implemented
 
@@ -22,7 +22,7 @@ Flow:
 
 1. `sitespec:render {generation_id}` resolves **exactly one** `Generation` by UUID.
 2. `Project` resolved via `projects.project_id = generations.project_id`.
-3. SiteSpec validated with `SiteSpecStructuralValidator`; missing `sitespec` rejected.
+3. SiteSpec validated with `SiteSpecStructuralValidator`, then `SiteSpecSemanticValidator` using stored `generation_contexts` (same context model as design callbacks); missing `sitespec` or context rejected.
 4. Profile JSON via `ProjectProfileProvider` → `ProjectProfileData` (optional `project_profiles` row; see RENDER-DATA-1).
 5. Temp JSON under `storage/framework/cache/site-render/`; output under private storage.
 6. `RendererRunner` invokes Node CLI via Symfony `Process`.
@@ -84,7 +84,7 @@ On renderer failure, partial files may remain under the generation output direct
 |-------------|--------|-------|
 | Cloud Agent VM (Dec 2026) | **NOT VERIFIED** | No Docker CLI on agent runner |
 | VM101 `vw-render-build-01` (Dec 2026) | **VERIFIED** | `docker build -f Dockerfile.laravel`; Node 22, CLI, `php-fpm --test`, `nginx -t` (see `RENDER-INTEGRATION-VERIFY-VM101-1` / stack install artifacts) |
-| GitHub Actions | **Planned via CI** | `.github/workflows/renderer-verify.yml` job `docker-laravel-image` (after push; not run until workflow is on remote) |
+| GitHub Actions | **VERIFIED** | `.github/workflows/renderer-verify.yml` job `docker-laravel-image` — passes on branch head (e.g. run `48487451906` on `f21556d`; updated on follow-up commits) |
 
 Local / build-VM commands:
 
@@ -111,10 +111,11 @@ export SITE_SPEC_RENDERER_CLI="$(pwd)/dist/cli.js"
 
 cd laravel && ./vendor/bin/phpunit \
   tests/Feature/SiteRenderIntegrationTest.php \
+  tests/Feature/ProjectTemplateTest.php \
   tests/Unit/ProjectProfileProviderTest.php \
   tests/Unit/ProjectProfileRulesTest.php \
   tests/Feature/ProjectProfileTest.php
-# SiteRender + ProjectProfile suites — pass on agent VM and VM101 (Dec 2026)
+# SiteRender, ProjectProfile, and TMPL-ASSOC template suites — pass locally and in CI
 ```
 
 Site render tests require built renderer CLI (`npm run build` in `packages/sitespec-renderer`).
@@ -162,7 +163,7 @@ Migration file (repository only until owner-approved deploy):
 
 ## Repository integration status
 
-All renderer, profile, integration, Dockerfile, and CI workflow changes remain **uncommitted** on branch `cursor/tmpl-assoc-1-2289` above HEAD `b1ecc8598912138a2fbd34c75dd0552bfd12e5b0` until an explicit commit/push is approved.
+Renderer, profile, integration, Dockerfile, and CI workflow changes are **committed and pushed** on branch `cursor/tmpl-assoc-1-2289` (Pull Request [#59](https://cursor.com/codebase/khairul-haizam/vividworks-site/pull/59) on Origin). **Staging hub Postgres migrations and API image deploy are not performed** by merge alone — separate owner approval required.
 
 ## Known limitations
 
