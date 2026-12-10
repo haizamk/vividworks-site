@@ -16,6 +16,7 @@ on:
       - "laravel/tests/Feature/SiteRenderIntegrationTest.php"
       - "laravel/tests/Unit/ProjectProfileProviderTest.php"
       - "laravel/tests/Unit/ProjectProfileRulesTest.php"
+      - "laravel/scripts/ci-validate-golden-sitespec-fixtures.php"
       - "Dockerfile.laravel"
       - ".github/workflows/renderer-verify.yml"
   push:
@@ -36,6 +37,7 @@ on:
       - "laravel/tests/Feature/SiteRenderIntegrationTest.php"
       - "laravel/tests/Unit/ProjectProfileProviderTest.php"
       - "laravel/tests/Unit/ProjectProfileRulesTest.php"
+      - "laravel/scripts/ci-validate-golden-sitespec-fixtures.php"
       - "Dockerfile.laravel"
       - ".github/workflows/renderer-verify.yml"
   workflow_dispatch:
@@ -101,20 +103,7 @@ jobs:
 
       - name: Validate golden fixtures (Laravel semantic)
         working-directory: laravel
-        run: |
-          for f in ../packages/sitespec-renderer/fixtures/sitespec/*.json; do
-            php -r "
-            require 'vendor/autoload.php';
-            use App\\Support\\SiteSpec\\SiteSpecStructuralValidator;
-            use App\\Support\\SiteSpec\\SiteSpecSemanticValidator;
-            use App\\Support\\SiteSpec\\SiteSpecRequestContext;
-            use App\\Support\\SiteSpec\\ActiveTemplateCatalogue;
-            \\\$obj=json_decode(file_get_contents('$f'));
-            if (!SiteSpecStructuralValidator::fromCanonicalFile()->validate(\\\$obj)->valid) { fwrite(STDERR, 'struct fail $f\n'); exit(1); }
-            \\\$pc=count(\\\$obj->pages);
-            if (!(new SiteSpecSemanticValidator())->validate(\\\$obj,new SiteSpecRequestContext(\\\$pc,ActiveTemplateCatalogue::ids(),[]))->valid) { fwrite(STDERR, 'sem fail $f\n'); exit(1); }
-            "
-          done
+        run: php scripts/ci-validate-golden-sitespec-fixtures.php
 
       - name: ProjectProfile and SiteRender PHPUnit (SQLite in-memory)
         working-directory: laravel
@@ -140,7 +129,7 @@ jobs:
       - name: Verify Node 22 and renderer CLI in runtime image
         run: |
           docker run --rm --entrypoint node vividworks-render-verify:ci --version | grep -q '^v22\.'
-          docker run --rm vividworks-render-verify:ci test -f /opt/sitespec-renderer/dist/cli.js
+          docker run --rm --entrypoint test vividworks-render-verify:ci -f /opt/sitespec-renderer/dist/cli.js
           docker run --rm --entrypoint node vividworks-render-verify:ci --check /opt/sitespec-renderer/dist/cli.js
 
       - name: Verify PHP-FPM and Nginx configuration
