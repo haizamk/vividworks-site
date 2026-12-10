@@ -1,0 +1,25 @@
+{
+  "name": "@vividworks/sitespec-renderer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SiteSpec 1.1 → static HTML/CSS renderer for customer sites",
+  "engines": {
+    "node": "22.x"
+  },
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "bin": {
+    "sitespec-render": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/**/*.test.js",
+    "render:fixtures": "node dist/cli.js render-all-fixtures"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "typescript": "~6.0.3"
+  }
+}

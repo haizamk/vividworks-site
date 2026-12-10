@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Studio Senja Demo",
+    "language": "ms",
+    "category": "services"
+  },
+  "design": {
+    "recommended_template_id": "minimal-clean",
+    "selected_template_id": "minimal-clean",
+    "selection_source": "ai",
+    "theme_source": "ai",
+    "theme": {
+      "primary_color": "#0f172a",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero-utama",
+          "type": "hero",
+          "heading": "Ruang yang tenang untuk perkhidmatan anda",
+          "description": "Contoh laman perniagaan dalam Bahasa Melayu dengan susun atur minimal.",
+          "cta": {
+            "label": "Hubungi kami",
+            "href": "#hubungi"
+          }
+        },
+        {
+          "id": "hubungi",
+          "type": "contact",
+          "heading": "Hubungi",
+          "description": "Sila hubungi kami melalui saluran keutamaan projek.",
+          "contact_ref": "primary_email"
+        }
+      ]
+    }
+  ]
+}

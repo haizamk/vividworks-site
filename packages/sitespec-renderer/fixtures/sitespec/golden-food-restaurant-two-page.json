@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Warung Selera Kampung",
+    "language": "ms",
+    "category": "food"
+  },
+  "design": {
+    "recommended_template_id": "food-restaurant",
+    "selected_template_id": "food-restaurant",
+    "selection_source": "ai",
+    "theme_source": "ai",
+    "theme": {
+      "primary_color": "#c2410c",
+      "font_token": "sans-classic"
+    }
+  },
+  "pages": [
+    {
+      "title": "Menu",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero-menu",
+          "type": "hero",
+          "heading": "Masakan kampung, rasa autentik",
+          "description": "Hidangan harian segar untuk keluarga anda."
+        },
+        {
+          "id": "hidangan",
+          "type": "services",
+          "heading": "Hidangan Pilihan",
+          "items": [
+            {
+              "heading": "Nasi campur",
+              "description": "Pelbagai lauk tradisional setiap hari."
+            },
+            {
+              "heading": "Sup tulang",
+              "description": "Perasa pekat, sesuai untuk hujung minggu."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Hubungi",
+      "slug": "contact",
+      "sections": [
+        {
+          "id": "kontak",
+          "type": "contact",
+          "heading": "Tempah atau tanya",
+          "description": "WhatsApp mungkin belum dikonfigurasi untuk projek ini.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

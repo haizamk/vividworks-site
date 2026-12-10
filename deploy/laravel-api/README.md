@@ -13,6 +13,8 @@ Canonical multi-stage image for **staging/production Laravel API** (nginx + PHP 
 docker build -f Dockerfile.laravel -t vividworks-laravel:validate .
 ```
 
+The runtime image includes **Node.js 22** and a built **SiteSpec renderer** at `/opt/sitespec-renderer/dist/cli.js` (see `SITE_SPEC_RENDERER_*` env defaults in `laravel/config/sitespec-renderer.php`).
+
 **Marketing** preview/production uses top-level `Dockerfile` (Node only) — unchanged.
 
 ## Future Coolify repoint (not automatic)
