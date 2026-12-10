@@ -113,6 +113,7 @@ jobs:
           ./vendor/bin/phpunit \
             tests/Feature/SiteRenderIntegrationTest.php \
             tests/Feature/ProjectProfileTest.php \
+            tests/Feature/ProjectTemplateTest.php \
             tests/Unit/ProjectProfileProviderTest.php \
             tests/Unit/ProjectProfileRulesTest.php
 
