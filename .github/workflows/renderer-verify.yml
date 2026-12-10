@@ -1,0 +1,140 @@
+name: Renderer verify
+
+on:
+  pull_request:
+    paths:
+      - "packages/sitespec-renderer/**"
+      - "laravel/app/Support/SiteRender/**"
+      - "laravel/app/Support/ProjectProfile/**"
+      - "laravel/app/Console/Commands/SiteSpecRenderCommand.php"
+      - "laravel/app/Models/ProjectProfile.php"
+      - "laravel/app/Models/Project.php"
+      - "laravel/config/sitespec-renderer.php"
+      - "laravel/database/migrations/2026_12_09_150000_create_project_profiles_table.php"
+      - "laravel/tests/Concerns/LoadsGoldenSiteSpec.php"
+      - "laravel/tests/Feature/ProjectProfileTest.php"
+      - "laravel/tests/Feature/SiteRenderIntegrationTest.php"
+      - "laravel/tests/Unit/ProjectProfileProviderTest.php"
+      - "laravel/tests/Unit/ProjectProfileRulesTest.php"
+      - "laravel/scripts/ci-validate-golden-sitespec-fixtures.php"
+      - "Dockerfile.laravel"
+      - ".github/workflows/renderer-verify.yml"
+  push:
+    branches:
+      - main
+      - "cursor/**"
+    paths:
+      - "packages/sitespec-renderer/**"
+      - "laravel/app/Support/SiteRender/**"
+      - "laravel/app/Support/ProjectProfile/**"
+      - "laravel/app/Console/Commands/SiteSpecRenderCommand.php"
+      - "laravel/app/Models/ProjectProfile.php"
+      - "laravel/app/Models/Project.php"
+      - "laravel/config/sitespec-renderer.php"
+      - "laravel/database/migrations/2026_12_09_150000_create_project_profiles_table.php"
+      - "laravel/tests/Concerns/LoadsGoldenSiteSpec.php"
+      - "laravel/tests/Feature/ProjectProfileTest.php"
+      - "laravel/tests/Feature/SiteRenderIntegrationTest.php"
+      - "laravel/tests/Unit/ProjectProfileProviderTest.php"
+      - "laravel/tests/Unit/ProjectProfileRulesTest.php"
+      - "laravel/scripts/ci-validate-golden-sitespec-fixtures.php"
+      - "Dockerfile.laravel"
+      - ".github/workflows/renderer-verify.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: renderer-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  renderer-package:
+    name: Renderer package (Node)
+    runs-on: ubuntu-latest # pragma: allowlist secret
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.x"
+          cache: npm
+          cache-dependency-path: packages/sitespec-renderer/package-lock.json
+
+      - name: Install renderer package
+        working-directory: packages/sitespec-renderer
+        run: npm ci
+
+      - name: Renderer tests
+        working-directory: packages/sitespec-renderer
+        run: npm test
+
+      - name: Golden fixture render demo
+        working-directory: packages/sitespec-renderer
+        run: node dist/cli.js render-all-fixtures
+
+  laravel-integration:
+    name: Laravel SiteRender integration
+    runs-on: ubuntu-latest # pragma: allowlist secret
+    needs: renderer-package
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.x"
+          cache: npm
+          cache-dependency-path: packages/sitespec-renderer/package-lock.json
+
+      - name: Build renderer CLI for Laravel Process runner
+        working-directory: packages/sitespec-renderer
+        run: |
+          npm ci
+          npm run build
+          test -f dist/cli.js
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: bcmath, curl, dom, fileinfo, intl, mbstring, openssl, pdo_sqlite, sqlite3, xml, zip
+          coverage: none
+
+      - name: Install Laravel dependencies
+        working-directory: laravel
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Validate golden fixtures (Laravel semantic)
+        working-directory: laravel
+        run: php scripts/ci-validate-golden-sitespec-fixtures.php
+
+      - name: ProjectProfile and SiteRender PHPUnit (SQLite in-memory)
+        working-directory: laravel
+        env:
+          SITE_SPEC_RENDERER_CLI: ${{ github.workspace }}/packages/sitespec-renderer/dist/cli.js
+        run: |
+          ./vendor/bin/phpunit \
+            tests/Feature/SiteRenderIntegrationTest.php \
+            tests/Feature/ProjectProfileTest.php \
+            tests/Feature/ProjectTemplateTest.php \
+            tests/Unit/ProjectProfileProviderTest.php \
+            tests/Unit/ProjectProfileRulesTest.php
+
+  docker-laravel-image:
+    name: Dockerfile.laravel build and runtime check
+    runs-on: ubuntu-latest # pragma: allowlist secret
+    needs: renderer-package
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Laravel API image
+        run: docker build -f Dockerfile.laravel -t vividworks-render-verify:ci .
+
+      - name: Verify Node 22 and renderer CLI in runtime image
+        run: |
+          docker run --rm --entrypoint node vividworks-render-verify:ci --version | grep -q '^v22\.'
+          docker run --rm --entrypoint test vividworks-render-verify:ci -f /opt/sitespec-renderer/dist/cli.js
+          docker run --rm --entrypoint node vividworks-render-verify:ci --check /opt/sitespec-renderer/dist/cli.js
+
+      - name: Verify PHP-FPM and Nginx configuration
+        run: |
+          docker run --rm --entrypoint php vividworks-render-verify:ci -v | head -1
+          docker run --rm --entrypoint php-fpm vividworks-render-verify:ci --test
+          docker run --rm --entrypoint nginx vividworks-render-verify:ci -t

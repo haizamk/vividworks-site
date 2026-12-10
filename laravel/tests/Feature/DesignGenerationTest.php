@@ -35,7 +35,7 @@ class DesignGenerationTest extends TestCase
                     ->firstOrFail();
                 $this->assertSame($pageCount, $context->page_count);
                 $this->assertSame([], $context->media_allowlist);
-                $this->assertSame(ActiveTemplateCatalogue::ids(), $context->active_templates);
+                $this->assertSame(['minimal-clean'], $context->active_templates);
 
                 return InvokeClassification::accepted202('job-'.$pageCount);
             });
@@ -53,6 +53,7 @@ class DesignGenerationTest extends TestCase
 
             $this->assertSame($pageCount, $captured['page_count']);
             $this->assertSame(ActiveTemplateCatalogue::ids(), $captured['active_templates']);
+            // Surface 2 webhook remains full catalogue; surface 3 persisted separately.
 
             $generation = Generation::query()->where('request_id', "request-{$pageCount}")->firstOrFail();
             $attempt = $generation->attempts()->firstOrFail();

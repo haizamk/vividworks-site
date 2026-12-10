@@ -1,0 +1,109 @@
+{
+  "site": {
+    "name": "Kedai Runcit Contoh",
+    "category": "retail",
+    "language": "ms"
+  },
+  "pages": [
+    {
+      "slug": "home",
+      "title": "Laman Utama",
+      "sections": [
+        {
+          "id": "sec_hero",
+          "cta": {
+            "href": "#sec_products",
+            "label": "Lihat Produk"
+          },
+          "type": "hero",
+          "heading": "Pilihan Terbaik Untuk Keperluan Anda",
+          "description": "Temui pelbagai pilihan produk berkualiti tinggi dengan pengalaman membeli-belah yang mudah dan pantas di Kedai Runcit Contoh."
+        },
+        {
+          "id": "sec_about",
+          "type": "about",
+          "heading": "Mengenai Kedai Runcit Contoh",
+          "description": "Kami komited untuk menyediakan produk runcit yang berkualiti serta perkhidmatan terbaik untuk memenuhi gaya hidup harian anda."
+        },
+        {
+          "id": "sec_products",
+          "type": "products",
+          "items": [
+            {
+              "heading": "Koleksi Premium",
+              "description": "Produk berkualiti tinggi yang tahan lama dan elegan."
+            },
+            {
+              "heading": "Koleksi Harian",
+              "description": "Pilihan praktikal dan versatil untuk kegunaan seharian."
+            },
+            {
+              "heading": "Aksesori Eksklusif",
+              "description": "Lengkapi gaya hidup anda dengan aksesori terkini."
+            }
+          ],
+          "heading": "Koleksi Produk Pilihan",
+          "description": "Semak rangkaian produk terlaris kami yang direka khas untuk kemudahan anda."
+        },
+        {
+          "id": "sec_services",
+          "type": "services",
+          "items": [
+            {
+              "heading": "Penghantaran Pantas",
+              "description": "Pesanan anda diproses dan dihantar dengan cepat terus ke pintu rumah."
+            },
+            {
+              "heading": "Khidmat Pelanggan Mesra",
+              "description": "Pasukan sokongan kami sentiasa bersedia membantu anda pada bila-bila masa."
+            },
+            {
+              "heading": "Jaminan Kualiti",
+              "description": "Semua produk kami menjalani pemeriksaan teliti untuk memastikan kualiti terbaik."
+            }
+          ],
+          "heading": "Kelebihan Membeli Bersama Kami",
+          "description": "Kami memastikan setiap pengalaman pembelian anda lancar dan memuaskan."
+        },
+        {
+          "id": "sec_testimonials",
+          "type": "testimonials",
+          "items": [
+            {
+              "heading": "Ahmad Razak",
+              "description": "Pengalaman membeli-belah yang sangat memuaskan. Servis laju dan barangan berkualiti."
+            },
+            {
+              "heading": "Nurul Huda",
+              "description": "Produk diterima dalam keadaan elok dan proses pesanan amat mudah."
+            }
+          ],
+          "heading": "Apa Kata Pelanggan Kami",
+          "description": "Dengarkan maklum balas daripada pelanggan yang telah mempercayai perkhidmatan kami."
+        },
+        {
+          "id": "sec_contact",
+          "cta": {
+            "href": "#sec_contact",
+            "label": "Hantar Mesej"
+          },
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "contact_ref": "primary_whatsapp",
+          "description": "Ada sebarang pertanyaan atau memerlukan bantuan lanjut? Hubungi kami sekarang melalui WhatsApp."
+        }
+      ]
+    }
+  ],
+  "design": {
+    "theme": {
+      "font_token": "sans-modern",
+      "primary_color": "#2563eb"
+    },
+    "theme_source": "ai",
+    "selection_source": "ai",
+    "selected_template_id": "modern-commerce",
+    "recommended_template_id": "modern-commerce"
+  },
+  "schema_version": "1.1"
+}

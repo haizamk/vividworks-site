@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Project extends Model
 {
@@ -22,6 +23,7 @@ class Project extends Model
         'project_id',
         'public_id',
         'display_name',
+        'selected_template_id',
         'created_by_user_id',
     ];
 
@@ -39,5 +41,13 @@ class Project extends Model
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by_user_id');
+    }
+
+    /**
+     * @return HasOne<ProjectProfile, $this>
+     */
+    public function profile(): HasOne
+    {
+        return $this->hasOne(ProjectProfile::class);
     }
 }

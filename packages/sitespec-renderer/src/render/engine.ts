@@ -1,0 +1,139 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { businessDisplayName } from "../contact/resolver.js";
+import { sha256Hex, stableJsonStringify } from "../hash.js";
+import { isActiveTemplateId } from "../catalogue.js";
+import { getTemplateConfig } from "../templates/config.js";
+import type {
+  RenderContext,
+  RenderOptions,
+  RenderOutput,
+  SiteManifest,
+  SiteSpecPage,
+  SiteSpecV11,
+} from "../types.js";
+import { buildSiteCss } from "./css.js";
+import { renderSectionHtml } from "./sections.js";
+import { escapeHtml } from "../escape.js";
+
+export const RENDERER_VERSION = "0.1.0";
+
+export function renderSiteToDirectory(
+  spec: SiteSpecV11,
+  ctx: RenderContext,
+  outputDir: string,
+  options: RenderOptions = {},
+): RenderOutput {
+  const templateId = spec.design.selected_template_id;
+  if (!isActiveTemplateId(templateId)) {
+    throw new Error(`Unknown template id: ${templateId}`);
+  }
+  const template = getTemplateConfig(templateId);
+  const rendererVersion = options.rendererVersion ?? RENDERER_VERSION;
+
+  const pagesDir = join(outputDir, "pages");
+  const assetsDir = join(outputDir, "assets");
+  mkdirSync(pagesDir, { recursive: true });
+  mkdirSync(assetsDir, { recursive: true });
+
+  const css = buildSiteCss(
+    template,
+    spec.design.theme.primary_color,
+    spec.design.theme.font_token,
+  );
+  const cssPath = join(assetsDir, "site.css");
+  writeFileSync(cssPath, css, "utf8");
+
+  const files: SiteManifest["files"] = [];
+  const fileBodies: Array<{ rel: string; body: string }> = [
+    { rel: "assets/site.css", body: css },
+  ];
+
+  for (const page of spec.pages) {
+    const fileName = page.slug === "home" ? "index.html" : `${page.slug}.html`;
+    const html = renderPageHtml(spec, page, ctx, template.layoutClass, "../assets/site.css");
+    const rel = `pages/${fileName}`;
+    const abs = join(pagesDir, fileName);
+    writeFileSync(abs, html, "utf8");
+    fileBodies.push({ rel, body: html });
+  }
+
+  for (const entry of fileBodies.sort((a, b) => a.rel.localeCompare(b.rel))) {
+    files.push({ path: entry.rel, sha256: sha256Hex(entry.body) });
+  }
+
+  const sitespecSha = sha256Hex(stableJsonStringify(spec));
+  const outputSha = sha256Hex(files.map((f) => `${f.path}:${f.sha256}`).join("\n"));
+
+  const manifest: SiteManifest = {
+    renderer_version: rendererVersion,
+    schema_version: "1.1",
+    template_id: templateId,
+    project_id: ctx.project.project_id,
+    sitespec_sha256: sitespecSha,
+    output_sha256: outputSha,
+    files,
+  };
+
+  const manifestBody = `${JSON.stringify(manifest, null, 2)}\n`;
+  writeFileSync(join(outputDir, "manifest.json"), manifestBody, "utf8");
+
+  return { outputDir, manifest };
+}
+
+function renderPageHtml(
+  spec: SiteSpecV11,
+  page: SiteSpecPage,
+  ctx: RenderContext,
+  layoutClass: string,
+  cssRel: string,
+): string {
+  const lang = spec.site.language;
+  const title = escapeHtml(page.title);
+  const siteName = escapeHtml(spec.site.name);
+  const description = pageMetaDescription(page);
+  const nav = renderNav(spec.pages, page.slug);
+  const sections = page.sections.map((s) => renderSectionHtml(s, page, ctx)).join("\n");
+  const brand = escapeHtml(businessDisplayName(ctx.project));
+  const year = "2026";
+
+  return `<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>${title} — ${siteName}</title>
+<meta name="description" content="${escapeHtml(description)}" />
+<link rel="stylesheet" href="${escapeHtml(cssRel)}" />
+</head>
+<body class="${escapeHtml(layoutClass)}">
+<header class="site-header">
+<a class="site-brand" href="${page.slug === "home" ? "index.html" : "index.html"}">${brand}</a>
+<nav aria-label="Utama">${nav}</nav>
+</header>
+<main class="site-main">
+${sections}
+</main>
+<footer class="site-footer">
+<p>© ${year} ${siteName}</p>
+</footer>
+</body>
+</html>
+`;
+}
+
+function renderNav(pages: SiteSpecPage[], currentSlug: string): string {
+  const links = pages.map((p) => {
+    const href = p.slug === "home" ? "index.html" : `${p.slug}.html`;
+    const label = escapeHtml(p.title);
+    const current = p.slug === currentSlug ? ' aria-current="page"' : "";
+    return `<li><a href="${href}"${current}>${label}</a></li>`;
+  });
+  return `<ul class="site-nav">${links.join("")}</ul>`;
+}
+
+function pageMetaDescription(page: SiteSpecPage): string {
+  const hero = page.sections.find((s) => s.type === "hero");
+  const text = hero?.description?.trim() || hero?.heading?.trim() || page.title;
+  return text.slice(0, 160);
+}
