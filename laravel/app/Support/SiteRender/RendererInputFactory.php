@@ -3,7 +3,10 @@
 namespace App\Support\SiteRender;
 
 use App\Models\Generation;
+use App\Models\GenerationContext;
 use App\Models\Project;
+use App\Support\SiteSpec\SiteSpecRequestContext;
+use App\Support\SiteSpec\SiteSpecSemanticValidator;
 use App\Support\SiteSpec\SiteSpecStructuralValidator;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
@@ -99,7 +102,49 @@ final class RendererInputFactory
             throw new SiteRenderException($message);
         }
 
+        $semanticErrors = $this->semanticValidationErrors($generation, $object);
+        if ($semanticErrors !== []) {
+            $path = (string) array_key_first($semanticErrors);
+            $message = $semanticErrors[$path];
+
+            throw new SiteRenderException("SiteSpec failed semantic validation ({$path}): {$message}");
+        }
+
         return $object;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function semanticValidationErrors(Generation $generation, stdClass $sitespec): array
+    {
+        $stored = GenerationContext::query()
+            ->where('generation_id', $generation->id)
+            ->where('project_id', $generation->project_id)
+            ->where('request_id', $generation->request_id)
+            ->first();
+
+        if ($stored === null) {
+            return [
+                'context' => 'No generation context is stored for this generation.',
+            ];
+        }
+
+        $result = (new SiteSpecSemanticValidator)->validate(
+            $sitespec,
+            new SiteSpecRequestContext(
+                $stored->page_count,
+                is_array($stored->active_templates) ? $stored->active_templates : null,
+                $stored->media_allowlist,
+            ),
+        );
+
+        $errors = [];
+        foreach ($result->violations as $violation) {
+            $errors[$violation->path] = $violation->message;
+        }
+
+        return $errors;
     }
 
     /**

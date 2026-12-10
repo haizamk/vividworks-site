@@ -3,8 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\Generation;
+use App\Models\GenerationContext;
 use App\Models\Project;
 use App\Models\ProjectProfile;
+use App\Support\SiteSpec\ActiveTemplateCatalogue;
 use App\Support\SiteRender\RendererRunner;
 use App\Support\SiteRender\SiteRenderService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -56,7 +58,7 @@ class SiteRenderIntegrationTest extends TestCase
             $this->authenticateForProject($businessProjectId);
         }
 
-        return Generation::create([
+        $generation = Generation::create([
             'id' => (string) Str::uuid(),
             'project_id' => $businessProjectId,
             'request_id' => 'render-req-'.$requestSuffix,
@@ -65,6 +67,19 @@ class SiteRenderIntegrationTest extends TestCase
             'accepted_at' => now(),
             'completed_at' => now(),
         ]);
+
+        if (is_array($sitespec)) {
+            GenerationContext::query()->create([
+                'generation_id' => $generation->id,
+                'project_id' => $generation->project_id,
+                'request_id' => $generation->request_id,
+                'page_count' => count($sitespec['pages'] ?? []),
+                'active_templates' => ActiveTemplateCatalogue::ids(),
+                'media_allowlist' => [],
+            ]);
+        }
+
+        return $generation;
     }
 
     public function test_render_with_complete_profile_produces_manifest_and_static_files(): void
@@ -239,5 +254,29 @@ class SiteRenderIntegrationTest extends TestCase
     {
         $exit = Artisan::call('sitespec:render', ['generation_id' => (string) Str::uuid()]);
         $this->assertNotSame(0, $exit);
+    }
+
+    public function test_semantically_invalid_sitespec_fails_before_renderer_runs(): void
+    {
+        $businessId = 'proj-render-semantic';
+        $generation = $this->seedGeneration($businessId, $this->goldenMinimalSiteSpec(), 'sem');
+        GenerationContext::query()
+            ->where('generation_id', $generation->id)
+            ->update(['page_count' => 2]);
+
+        $exit = Artisan::call('sitespec:render', ['generation_id' => $generation->id]);
+        $this->assertNotSame(0, $exit);
+        Storage::disk('local')->assertMissing('renders/'.$businessId.'/'.$generation->id.'/manifest.json');
+    }
+
+    public function test_missing_generation_context_fails_before_renderer_runs(): void
+    {
+        $businessId = 'proj-render-no-ctx';
+        $generation = $this->seedGeneration($businessId, $this->goldenMinimalSiteSpec(), 'ctx');
+        GenerationContext::query()->where('generation_id', $generation->id)->delete();
+
+        $exit = Artisan::call('sitespec:render', ['generation_id' => $generation->id]);
+        $this->assertNotSame(0, $exit);
+        Storage::disk('local')->assertMissing('renders/'.$businessId.'/'.$generation->id.'/manifest.json');
     }
 }
