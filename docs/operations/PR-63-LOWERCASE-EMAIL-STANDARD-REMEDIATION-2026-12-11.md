@@ -4,7 +4,7 @@
 **PR:** https://cursor.com/codebase/khairul-haizam/vividworks-site/pull/63  
 **Branch:** `cursor/email-lowercase-normalize-cb10`  
 **Previous HEAD (pre-remediation):** `5dc21008f24ba236f78e18c15ef61d1a2bf3407a`  
-**New HEAD:** _(see Git commit on this branch after remediation commit; run `git rev-parse HEAD` on branch tip)_  
+**New HEAD:** `3542dde` (full: `3542dde` — run `git rev-parse HEAD` on branch for current tip after any follow-up commits)  
 
 **Final verdict:** **PASS WITH CONDITIONS** — code remediation complete; owner must run Laravel PHPUnit locally/CI and staging migration preflight before merge/deploy.
 
