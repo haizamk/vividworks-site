@@ -26,7 +26,9 @@ Phase B (scale):  Browser → Cloudflare Worker route → R2 objects (Laravel st
 
 ## Phase 0 — Inventory before touching nameservers
 
-On **Spaceship → gosme.my → DNS**, export or screenshot **every** record:
+**Empty domain (gosme.my, Dec 2026):** no MX/website to preserve — skip detailed inventory; proceed to Phase 2 nameserver cutover after zone exists in Cloudflare.
+
+On **Spaceship → gosme.my → DNS**, export or screenshot **every** record (when not empty):
 
 - **A / AAAA / CNAME** (website, apex, www)
 - **MX** (mail)
@@ -41,7 +43,16 @@ If `gosme.my` has **no** production mail or site yet, note that explicitly in yo
 
 ## Phase 1 — Add `gosme.my` in Cloudflare (no transfer)
 
-**Prerequisite:** Cloudflare account with permission to add zones (this environment sees account zones including `vividworks.my`; **`gosme.my` not added yet** as of 2026-12-11).
+**Prerequisite:** Cloudflare account (this environment: **Soyahosting** account).
+
+**2026-12-11:** Zone **`gosme.my`** created via API — status **pending** until Spaceship nameservers update.
+
+| Field | Value |
+|-------|--------|
+| Zone ID | `f9398de8615fb996429ce98c96a91e49` |
+| Cloudflare NS | `joan.ns.cloudflare.com`, `tim.ns.cloudflare.com` |
+| Previous Spaceship NS | `launch1.spaceship.net`, `launch2.spaceship.net` |
+| Phase A DNS | `A` `*` → `51.79.159.241` **Proxied** (pre-created) |
 
 1. [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Add a site** / **Onboard a domain**.
 2. Enter **`gosme.my`**.
