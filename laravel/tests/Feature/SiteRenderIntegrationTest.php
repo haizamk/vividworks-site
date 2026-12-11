@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Generation;
+use App\Models\GenerationAttempt;
 use App\Models\GenerationContext;
+use App\Models\GenerationOutbox;
 use App\Models\Project;
 use App\Models\ProjectProfile;
 use App\Support\SiteSpec\ActiveTemplateCatalogue;
@@ -254,6 +256,50 @@ class SiteRenderIntegrationTest extends TestCase
     {
         $exit = Artisan::call('sitespec:render', ['generation_id' => (string) Str::uuid()]);
         $this->assertNotSame(0, $exit);
+    }
+
+    public function test_render_uses_outbox_active_templates_when_stored_context_is_surface3_narrow(): void
+    {
+        $businessId = 'proj-render-outbox-scope';
+        $spec = $this->goldenMinimalSiteSpec();
+        $spec['design']['recommended_template_id'] = 'food-restaurant';
+        $spec['design']['selected_template_id'] = 'food-restaurant';
+
+        $generation = $this->seedGeneration($businessId, $spec, 'outbox');
+        GenerationContext::query()
+            ->where('generation_id', $generation->id)
+            ->update(['active_templates' => ['minimal-clean']]);
+
+        $attempt = GenerationAttempt::query()->create([
+            'id' => (string) Str::uuid(),
+            'generation_id' => $generation->id,
+            'job_id' => null,
+            'attempt_number' => 1,
+            'status' => 'completed',
+            'invoke_correlation_key' => null,
+        ]);
+        $generation->current_attempt_id = $attempt->id;
+        $generation->save();
+
+        GenerationOutbox::query()->create([
+            'id' => (string) Str::uuid(),
+            'attempt_id' => $attempt->id,
+            'state' => 'dead',
+            'body' => [
+                'active_templates' => ActiveTemplateCatalogue::ids(),
+            ],
+        ]);
+
+        $project = Project::query()->where('project_id', $businessId)->firstOrFail();
+        ProjectProfile::create([
+            'project_id' => $project->id,
+            'business_name' => 'Kedai',
+            'primary_email' => 'hello@contoh.demo.invalid',
+            'primary_whatsapp' => '+60 12 345 6789',
+        ]);
+
+        $exit = Artisan::call('sitespec:render', ['generation_id' => $generation->id]);
+        $this->assertSame(0, $exit);
     }
 
     public function test_semantically_invalid_sitespec_fails_before_renderer_runs(): void

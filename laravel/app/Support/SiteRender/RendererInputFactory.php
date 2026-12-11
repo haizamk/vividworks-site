@@ -5,6 +5,7 @@ namespace App\Support\SiteRender;
 use App\Models\Generation;
 use App\Models\GenerationContext;
 use App\Models\Project;
+use App\Support\SiteSpec\GenerationSemanticTemplateScope;
 use App\Support\SiteSpec\SiteSpecRequestContext;
 use App\Support\SiteSpec\SiteSpecSemanticValidator;
 use App\Support\SiteSpec\SiteSpecStructuralValidator;
@@ -130,11 +131,13 @@ final class RendererInputFactory
             ];
         }
 
+        $activeTemplates = GenerationSemanticTemplateScope::activeTemplatesForValidation($generation, $stored);
+
         $result = (new SiteSpecSemanticValidator)->validate(
             $sitespec,
             new SiteSpecRequestContext(
                 $stored->page_count,
-                is_array($stored->active_templates) ? $stored->active_templates : null,
+                $activeTemplates,
                 $stored->media_allowlist,
             ),
         );

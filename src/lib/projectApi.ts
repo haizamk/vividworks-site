@@ -57,6 +57,9 @@ export type DesignGenerationPayload = {
     category: string;
     description: string;
   };
+  template_inspiration?: {
+    template_id: string;
+  };
 };
 
 export type DesignGenerationResult = {

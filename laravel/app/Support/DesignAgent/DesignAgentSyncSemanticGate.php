@@ -4,6 +4,7 @@ namespace App\Support\DesignAgent;
 
 use App\Models\Generation;
 use App\Models\GenerationContext;
+use App\Support\SiteSpec\GenerationSemanticTemplateScope;
 use App\Support\SiteSpec\SiteSpecRequestContext;
 use App\Support\SiteSpec\SiteSpecSemanticValidator;
 use stdClass;
@@ -37,9 +38,11 @@ final class DesignAgentSyncSemanticGate
             ];
         }
 
-        $activeTemplates = is_array($invokeActiveTemplates) && $invokeActiveTemplates !== []
-            ? $invokeActiveTemplates
-            : (is_array($stored->active_templates) ? $stored->active_templates : null);
+        $activeTemplates = GenerationSemanticTemplateScope::activeTemplatesForValidation(
+            $generation,
+            $stored,
+            $invokeActiveTemplates,
+        );
 
         $result = (new SiteSpecSemanticValidator)->validate(
             $sitespec,

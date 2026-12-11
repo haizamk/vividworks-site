@@ -95,8 +95,8 @@ Legacy rows were **not** repaired.
 
 ## 8. Recommended follow-up
 
-1. **Wizard / render alignment** — decide policy for `from_scratch` when W1 selects a template outside Surface 3 `active_templates` (expand context vs constrain W1 vs user messaging before render).
-2. **STG-E2E scripted fixture** — optionally add API script under `docs/infrastructure/scripts/` (read-only ops pattern) for repeatable F→H with `template_inspired`.
+1. ~~**Wizard / render alignment**~~ — addressed in PR **wizard-render-alignment**: wizard uses `template_inspired`; render/callback semantic checks use outbox Surface-2 `active_templates` via `GenerationSemanticTemplateScope`.
+2. **STG-E2E scripted fixture** — optionally add API script under `docs/infrastructure/scripts/` (read-only ops pattern) for repeatable F→H.
 3. **PREVIEW-URL-1** — HTTP preview of render output (Plan 1 critical path).
 
 ---

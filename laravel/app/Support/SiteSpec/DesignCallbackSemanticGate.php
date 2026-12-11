@@ -35,7 +35,12 @@ class DesignCallbackSemanticGate
             return [];
         }
 
-        $generation = Generation::query()->whereKey($attempt->generation_id)->first(['id', 'project_id', 'request_id']);
+        $generation = Generation::query()->whereKey($attempt->generation_id)->first([
+            'id',
+            'project_id',
+            'request_id',
+            'current_attempt_id',
+        ]);
         if ($generation === null) {
             return [];
         }
@@ -59,11 +64,13 @@ class DesignCallbackSemanticGate
             ];
         }
 
+        $activeTemplates = GenerationSemanticTemplateScope::activeTemplatesForValidation($generation, $stored);
+
         $result = (new SiteSpecSemanticValidator)->validate(
             $callback->sitespec,
             new SiteSpecRequestContext(
                 $stored->page_count,
-                is_array($stored->active_templates) ? $stored->active_templates : null,
+                $activeTemplates,
                 $stored->media_allowlist,
             ),
         );

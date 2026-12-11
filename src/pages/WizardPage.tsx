@@ -133,8 +133,9 @@ export default function WizardPage() {
         request_id: requestId,
         page_count: 1,
         package: "free",
-        design_mode: "from_scratch",
+        design_mode: "template_inspired",
         language: "ms",
+        template_inspiration: { template_id: templateId },
         business: {
           name: business.trim() || "Perniagaan",
           category: "retail",
