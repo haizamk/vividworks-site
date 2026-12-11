@@ -23,6 +23,16 @@ function templatePreviewSrc(templateId: string | null): string {
   return "/templates/minimal-clean-desktop.svg";
 }
 
+function projectStatusBadge(project: ProjectListItem): string {
+  const generation = project.latest_generation;
+  if (!generation) return "baru";
+  if (generation.has_sitespec) return "SiteSpec";
+  if (generation.status === "completed") return "Selesai";
+  if (generation.status === "failed") return "Gagal";
+  if (generation.status === "invoking" || generation.status === "pending_invoke") return "Diproses";
+  return generation.status;
+}
+
 function ProjectCard({ project }: { project: ProjectListItem }) {
   const statusText = project.latest_generation
     ? generationStatusLabel(project.latest_generation)
@@ -43,7 +53,7 @@ function ProjectCard({ project }: { project: ProjectListItem }) {
           ) : null}
         </div>
         <span className="rounded-full bg-fp-indigo-soft px-3 py-1 text-xs font-semibold text-fp-indigo">
-          {project.latest_generation?.has_sitespec ? "SiteSpec" : project.latest_generation?.status ?? "baru"}
+          {projectStatusBadge(project)}
         </span>
       </div>
       <img
@@ -52,6 +62,12 @@ function ProjectCard({ project }: { project: ProjectListItem }) {
         className="mt-4 aspect-[16/7] w-full rounded-2xl border border-fp-line object-cover object-top"
       />
       <p className="mt-4 text-sm leading-6 text-fp-muted">{statusText}</p>
+      {project.latest_generation?.status === "invoking" && project.latest_generation.has_sitespec !== true ? (
+        <p className="mt-2 text-xs leading-5 text-fp-muted">
+          Jika status kekal lama tanpa SiteSpec, projek ini mungkin daripada penjanaan pra-pembetulan W1. Cipta
+          penjanaan baharu melalui wizard.
+        </p>
+      ) : null}
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
         <Link
           to={`/studio/editor?project=${encodeURIComponent(project.project_id)}`}
@@ -66,9 +82,12 @@ function ProjectCard({ project }: { project: ProjectListItem }) {
 }
 
 export function SitesPage() {
-  const { state, apiConfigured, authenticated } = useBackendProjectList();
+  const { state, apiConfigured, authenticated, page, setPage, perPage, hasInProgress, refresh } =
+    useBackendProjectList();
   const [note, setNote] = useState("Laman ini contoh. Ia belum diterbitkan.");
   const showApiList = apiConfigured && authenticated && state.kind !== "idle";
+  const meta = state.kind === "ready" ? state.result.meta : null;
+  const showPagination = meta !== null && meta.last_page > 1;
 
   async function copy() {
     try {
@@ -96,6 +115,10 @@ export function SitesPage() {
         <p className="text-sm text-fp-muted">Memuatkan projek…</p>
       ) : null}
 
+      {showApiList && hasInProgress ? (
+        <p className="mb-3 text-xs text-fp-muted">Status diproses dikemas kini automatik setiap 12 saat.</p>
+      ) : null}
+
       {showApiList && state.kind === "error" ? (
         <p className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{state.message}</p>
       ) : null}
@@ -105,11 +128,38 @@ export function SitesPage() {
           {state.result.data.map((project) => (
             <ProjectCard key={project.project_id} project={project} />
           ))}
-          {state.result.meta.total > state.result.data.length ? (
+          <div className="flex flex-col gap-3 border-t border-fp-line pt-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs text-fp-muted">
-              Menunjukkan {state.result.data.length} daripada {state.result.meta.total} projek.
+              {meta
+                ? `Halaman ${meta.current_page} / ${meta.last_page} · ${meta.total} projek (${perPage} setiap halaman)`
+                : null}
             </p>
-          ) : null}
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={!showPagination || page <= 1}
+                onClick={() => setPage((current) => Math.max(1, current - 1))}
+                className="inline-flex h-10 items-center justify-center rounded-xl border border-fp-line px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Sebelumnya
+              </button>
+              <button
+                type="button"
+                disabled={!showPagination || (meta !== null && page >= meta.last_page)}
+                onClick={() => setPage((current) => current + 1)}
+                className="inline-flex h-10 items-center justify-center rounded-xl border border-fp-line px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Seterusnya
+              </button>
+              <button
+                type="button"
+                onClick={() => void refresh()}
+                className="inline-flex h-10 items-center justify-center rounded-xl border border-fp-indigo/30 bg-fp-indigo-soft px-4 text-sm font-semibold text-fp-indigo"
+              >
+                Muat semula
+              </button>
+            </div>
+          </div>
         </div>
       ) : null}
 

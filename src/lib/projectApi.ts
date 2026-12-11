@@ -132,6 +132,33 @@ export async function postProject(payload: ProjectCreatePayload): Promise<Projec
   throwFromResponse(response, body, "Gagal mencipta projek.");
 }
 
+/** Refresh in-progress rows using GET /api/generations (authoritative has_sitespec). */
+export async function enrichProjectListItems(items: ProjectListItem[]): Promise<ProjectListItem[]> {
+  return Promise.all(
+    items.map(async (item) => {
+      const summary = item.latest_generation;
+      if (!summary?.generation_id || !isGenerationInProgress(summary.status)) {
+        return item;
+      }
+      try {
+        const live = await getGeneration(summary.generation_id);
+        return {
+          ...item,
+          latest_generation: {
+            generation_id: live.generation_id,
+            request_id: live.request_id,
+            status: live.status,
+            attempt_status: live.attempt_status,
+            has_sitespec: live.has_sitespec,
+          },
+        };
+      } catch {
+        return item;
+      }
+    }),
+  );
+}
+
 export async function listProjects(params: { page?: number; perPage?: number } = {}): Promise<ProjectListResult> {
   const base = apiBase();
   if (!base) throw missingApiError();

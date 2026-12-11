@@ -171,6 +171,20 @@ describe("projectApi", () => {
     assert.equal(result.meta.total, 1);
   });
 
+  it("listProjects passes page and per_page query params", async () => {
+    globalThis.fetch = async (url) => {
+      assert.equal(String(url), "https://api.test.local/api/projects?page=2&per_page=5");
+      return new Response(
+        JSON.stringify({
+          data: [],
+          meta: { current_page: 2, per_page: 5, total: 0, last_page: 1 },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    };
+    await listProjects({ page: 2, perPage: 5 });
+  });
+
   it("getProject clears session on 401", async () => {
     globalThis.fetch = async () =>
       new Response(JSON.stringify({ message: "Unauthenticated." }), {

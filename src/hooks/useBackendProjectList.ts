@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { IdentityApiError, laravelIdentityApiBase } from "../lib/identityApi.ts";
-import { listProjects, type ProjectListResult } from "../lib/projectApi.ts";
 import { getAuthSession } from "../lib/authSession.ts";
+import { IdentityApiError, laravelIdentityApiBase } from "../lib/identityApi.ts";
+import {
+  enrichProjectListItems,
+  isGenerationInProgress,
+  listProjects,
+  type ProjectListResult,
+} from "../lib/projectApi.ts";
 
 type ListState =
   | { kind: "idle" }
@@ -9,30 +14,65 @@ type ListState =
   | { kind: "ready"; result: ProjectListResult }
   | { kind: "error"; message: string };
 
-export function useBackendProjectList() {
+const DEFAULT_PER_PAGE = 10;
+
+export function useBackendProjectList(options: { perPage?: number } = {}) {
+  const perPage = options.perPage ?? DEFAULT_PER_PAGE;
+  const [page, setPage] = useState(1);
   const [state, setState] = useState<ListState>({ kind: "idle" });
   const apiConfigured = laravelIdentityApiBase().length > 0;
   const session = getAuthSession();
 
-  const refresh = useCallback(async () => {
-    if (!apiConfigured || !session?.token) {
-      setState({ kind: "idle" });
-      return;
-    }
-    setState({ kind: "loading" });
-    try {
-      const result = await listProjects();
-      setState({ kind: "ready", result });
-    } catch (error) {
-      const message =
-        error instanceof IdentityApiError ? error.message : "Gagal memuatkan senarai projek.";
-      setState({ kind: "error", message });
-    }
-  }, [apiConfigured, session?.token]);
+  const refresh = useCallback(
+    async (opts: { silent?: boolean } = {}) => {
+      if (!apiConfigured || !session?.token) {
+        setState({ kind: "idle" });
+        return;
+      }
+      if (!opts.silent) {
+        setState({ kind: "loading" });
+      }
+      try {
+        const result = await listProjects({ page, perPage });
+        const data = await enrichProjectListItems(result.data);
+        setState({ kind: "ready", result: { ...result, data } });
+      } catch (error) {
+        const message =
+          error instanceof IdentityApiError ? error.message : "Gagal memuatkan senarai projek.";
+        setState({ kind: "error", message });
+      }
+    },
+    [apiConfigured, session?.token, page, perPage],
+  );
 
   useEffect(() => {
     void refresh();
   }, [refresh]);
 
-  return { state, refresh, apiConfigured, authenticated: Boolean(session?.token) };
+  useEffect(() => {
+    if (state.kind !== "ready") return;
+    const polling = state.result.data.some((item) =>
+      isGenerationInProgress(item.latest_generation?.status),
+    );
+    if (!polling) return;
+    const handle = window.setInterval(() => {
+      void refresh({ silent: true });
+    }, 12_000);
+    return () => window.clearInterval(handle);
+  }, [refresh, state]);
+
+  const hasInProgress =
+    state.kind === "ready" &&
+    state.result.data.some((item) => isGenerationInProgress(item.latest_generation?.status));
+
+  return {
+    state,
+    refresh,
+    page,
+    setPage,
+    perPage,
+    apiConfigured,
+    authenticated: Boolean(session?.token),
+    hasInProgress,
+  };
 }
