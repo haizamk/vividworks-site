@@ -131,11 +131,11 @@ Laravel continues to: render SiteSpec, write immutable release artifacts, update
 | Add zone `gosme.my` in Cloudflare | Khairul | ☐ |
 | Recreate MX/TXT/other in Cloudflare | Khairul | ☐ |
 | Custom NS at Spaceship → Cloudflare | Khairul | ☐ |
-| Zone **Active** in Cloudflare | — | ☐ |
+| Zone **Active** in Cloudflare | — | **Done** (2026-12-11) |
 | Phase A: `*` → VPS proxied | Khairul / agent | **Done** (CF DNS) |
-| Spaceship NS → Cloudflare | Khairul | **In propagation** (2026-12-11) |
-| Traefik `*.gosme.my` on staging API | ops | **Done** — `/data/coolify/proxy/dynamic/vividworks-gosme-publish.yaml` → API `10.0.1.16:80` |
-| Staging HTTPS smoke `https://{slug}.gosme.my/` | ops | ☐ |
+| Spaceship NS → Cloudflare | Khairul | **Done** — NS `joan` / `tim`, Spaceship cutover complete |
+| Traefik `*.gosme.my` on staging API | ops | **Done** — Traefik v3 rule `HostRegexp(\`^[a-z0-9-]+\\.gosme\\.my$\`)` → container `cuasxybecmgbxocno5unto0x-20261211T163716:80`. Restate the backend after a Coolify recreate (name/IP change). Staging API has **no persistent volume** for `storage/app`; a force-recreate wipes on-disk releases until republish. |
+| Staging HTTPS smoke `https://{slug}.gosme.my/` | ops | **Done** (2026-12-11) — `https://spae2e-demo.gosme.my/` → **200** HTML via Cloudflare Phase A |
 | Phase B: Worker + R2 + `192.0.2.1` | future milestone | ☐ |
 
 ---
