@@ -2,7 +2,9 @@
 
 **Date (UTC):** 2026-12-11  
 **Builds on:** HOST-SUBDOMAIN-1 + PUB-IMMUTABLE-1  
-**Production:** Not deployed.
+**Production:** Not deployed.  
+**Merged:** `main` @ `3385f4c` (Origin PR #74).  
+**Publish host (staging pilot):** `gosme.my` — `{slug}.gosme.my` (Spaceship DNS; see `GOSME-PUBLISH-DNS-SPACESHIP-2026-12-11.md`).
 
 ## Summary
 

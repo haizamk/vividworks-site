@@ -62,6 +62,7 @@ final class SitePublicationActivator
         }
 
         $publication->slug = $slug;
+        $publication->parent_host = $parentHost;
         $publication->active_release_id = $release->id;
         $publication->save();
 

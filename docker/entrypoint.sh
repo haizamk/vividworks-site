@@ -22,7 +22,7 @@ if [[ ! -f public/index.php || ! -f public/index.html ]]; then
   exit 1
 fi
 
-PUBLISH_PARENT_HOST="${SITE_PUBLISH_PARENT_HOST:-sites-staging.vividworks.my}"
+PUBLISH_PARENT_HOST="${SITE_PUBLISH_PARENT_HOST:-gosme.my}"
 PUBLISH_PARENT_HOST_ESCAPED="${PUBLISH_PARENT_HOST//./\\.}"
 if [[ -f /etc/nginx/conf.d/site-publish.conf.template ]]; then
   sed -e "s/__PUBLISH_PARENT_HOST__/${PUBLISH_PARENT_HOST}/g" \
