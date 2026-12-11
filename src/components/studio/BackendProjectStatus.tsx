@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
+import { GenerationPreviewButton } from "./GenerationPreviewButton.tsx";
 import { useBackendProject } from "../../hooks/useBackendProject.ts";
+import { laravelIdentityApiBase } from "../../lib/identityApi.ts";
 
 type BackendProjectStatusProps = {
   projectId?: string | null;
@@ -65,7 +67,12 @@ export function BackendProjectStatus({ projectId, compact = false }: BackendProj
           </p>
           <p className="mt-2 leading-6">{statusLabel}</p>
           {generation.has_sitespec ? (
-            <p className="mt-2 font-semibold text-[#166534]">SiteSpec disimpan pada pelayan.</p>
+            <>
+              <p className="mt-2 font-semibold text-[#166534]">SiteSpec disimpan pada pelayan.</p>
+              {laravelIdentityApiBase() ? (
+                <GenerationPreviewButton generationId={generation.generation_id} />
+              ) : null}
+            </>
           ) : null}
         </div>
       ) : (

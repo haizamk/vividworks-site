@@ -14,6 +14,8 @@ use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\IndexProjectsController;
 use App\Http\Controllers\Api\InquiryController;
 use App\Http\Controllers\Api\OnboardingController;
+use App\Http\Controllers\Api\GenerationPreviewController;
+use App\Http\Controllers\Api\RenderGenerationController;
 use App\Http\Controllers\Api\ShowGenerationController;
 use App\Http\Controllers\Api\ShowProjectController;
 use App\Http\Controllers\Api\StoreProjectController;
@@ -48,6 +50,16 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/generations/{generationId}', ShowGenerationController::class)
         ->middleware(['verified', 'throttle:60,1'])
         ->where('generationId', '[0-9a-f-]{36}');
+    Route::post('/generations/{generationId}/render', RenderGenerationController::class)
+        ->middleware(['verified', 'throttle:12,1'])
+        ->where('generationId', '[0-9a-f-]{36}');
+    Route::get('/generations/{generationId}/preview', [GenerationPreviewController::class, 'meta'])
+        ->middleware(['verified', 'throttle:60,1'])
+        ->where('generationId', '[0-9a-f-]{36}');
+    Route::get('/generations/{generationId}/preview/{filePath}', [GenerationPreviewController::class, 'file'])
+        ->middleware(['verified', 'throttle:120,1'])
+        ->where('generationId', '[0-9a-f-]{36}')
+        ->where('filePath', '.+');
     Route::post('/ai/design-generations', DesignGenerationController::class)
         ->middleware(['verified', 'throttle:12,1']);
 });

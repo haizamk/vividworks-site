@@ -302,3 +302,62 @@ export function generationStatusLabel(
   }
   return `Status pelayan: ${summary.status}${summary.attempt_status ? ` (${summary.attempt_status})` : ""}`;
 }
+
+export type GenerationRenderResult = {
+  received: boolean;
+  generation_id: string;
+  project_id: string;
+  manifest?: Record<string, unknown>;
+  output_sha256?: string | null;
+  preview?: {
+    entry_path: string;
+    entry_url: string;
+    manifest_url: string;
+  };
+};
+
+export async function postGenerationRender(generationId: string): Promise<GenerationRenderResult> {
+  const base = apiBase();
+  if (!base) throw missingApiError();
+  requireToken();
+
+  const response = await fetch(`${base}/api/generations/${encodeURIComponent(generationId)}/render`, {
+    method: "POST",
+    headers: authRequestHeaders({ Accept: "application/json" }),
+  });
+
+  const body = await parseJsonBody(response);
+  if (response.ok && body) {
+    return body as unknown as GenerationRenderResult;
+  }
+  throwFromResponse(response, body, "Gagal merender pratonton.");
+}
+
+/** Authenticated HTML entry page for a rendered generation. */
+export async function fetchGenerationPreviewHtml(generationId: string): Promise<string> {
+  const base = apiBase();
+  if (!base) throw missingApiError();
+  requireToken();
+
+  const response = await fetch(
+    `${base}/api/generations/${encodeURIComponent(generationId)}/preview/pages/index.html`,
+    { headers: authRequestHeaders({ Accept: "text/html" }) },
+  );
+
+  if (response.status === 401) {
+    clearAuthSession();
+  }
+  if (!response.ok) {
+    const body = await parseJsonBody(response);
+    throwFromResponse(response, body, "Pratonton HTML tidak tersedia.");
+  }
+
+  return response.text();
+}
+
+export function openPreviewHtmlInNewTab(html: string): void {
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  window.open(url, "_blank", "noopener,noreferrer");
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
