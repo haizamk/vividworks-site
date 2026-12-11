@@ -138,6 +138,7 @@ Laravel continues to: render SiteSpec, write immutable release artifacts, update
 | Staging API persistent `storage/app/private` | ops | **Done** (2026-12-11) — see **`GOSME-STAGING-API-PERSISTENT-STORAGE-2026-12-11.md`** |
 | Staging HTTPS smoke `https://{slug}.gosme.my/` | ops | **Done** (2026-12-11) — `https://spae2e-demo.gosme.my/` → **200** HTML via Cloudflare Phase A |
 | Phase B: Worker + R2 + `192.0.2.1` | ops | **Done** (2026-12-11) — see **`GOSME-PHASE-B-CUTOVER-2026-12-11.md`** |
+| Prod/staging domain separation | ops | **In progress** (2026-12-11) — production `*.gosme.my` Worker; staging `staging.gosme.my` — **`GOSME-DOMAIN-SEPARATION-MIGRATION-AUDIT-2026-12-11.md`** |
 
 ---
 

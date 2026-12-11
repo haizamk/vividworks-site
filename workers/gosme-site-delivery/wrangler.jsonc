@@ -25,9 +25,9 @@
   "env": {
     "staging": {
       "workers_dev": false,
-      "routes": [{ "pattern": "*.gosme.my/*", "zone_name": "gosme.my" }],
+      "routes": [{ "pattern": "*.staging.gosme.my/*", "zone_name": "gosme.my" }],
       "vars": {
-        "PARENT_HOST": "gosme.my",
+        "PARENT_HOST": "staging.gosme.my",
         "DELIVERY_MODE": "r2"
       },
       "r2_buckets": [
@@ -44,6 +44,8 @@
       ]
     },
     "production": {
+      "workers_dev": false,
+      "routes": [{ "pattern": "*.gosme.my/*", "zone_name": "gosme.my" }],
       "vars": {
         "PARENT_HOST": "gosme.my",
         "DELIVERY_MODE": "r2"
@@ -52,6 +54,12 @@
         {
           "binding": "RELEASES",
           "bucket_name": "vividworks-site-releases-production"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "SLUG_INDEX",
+          "id": "7b71affcbee8403d8fb2bcd7f6ff9985"
         }
       ]
     }
