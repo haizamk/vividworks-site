@@ -17,6 +17,7 @@ const {
   generationStatusLabel,
   getProject,
   isGenerationInProgress,
+  listProjects,
   postDesignGeneration,
   postProject,
 } = await import("../src/lib/projectApi.ts");
@@ -140,6 +141,34 @@ describe("projectApi", () => {
     assert.equal(summary.has_sitespec, false);
     const label = generationStatusLabel(summary);
     assert.doesNotMatch(label, /SiteSpec tersedia/);
+  });
+
+  it("listProjects sends bearer token and parses paginated data", async () => {
+    globalThis.fetch = async (url, init) => {
+      assert.equal(String(url), "https://api.test.local/api/projects");
+      assert.equal(init.headers.Authorization, "Bearer token-1");
+      return new Response(
+        JSON.stringify({
+          data: [
+            {
+              project_id: "vw_a",
+              public_id: "uuid-a",
+              display_name: "A",
+              selected_template_id: "minimal-clean",
+              created_at: "2026-12-11T00:00:00+00:00",
+              latest_generation: null,
+            },
+          ],
+          meta: { current_page: 1, per_page: 20, total: 1, last_page: 1 },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    };
+
+    const result = await listProjects();
+    assert.equal(result.data.length, 1);
+    assert.equal(result.data[0].project_id, "vw_a");
+    assert.equal(result.meta.total, 1);
   });
 
   it("getProject clears session on 401", async () => {
