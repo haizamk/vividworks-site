@@ -55,16 +55,23 @@ wrangler deploy --env production
 
 Dual bindings: production + staging R2/KV; `STAGING_SLUG_PREFIX=demo-`.
 
-## 4. Remaining (owner)
+## 4. Post-deploy enablement (2026-12-12 UTC)
+
+| Step | Result |
+|------|--------|
+| Hub backup | `vividworks_production_db_pre-gosme-publish-20261211T235308Z.dump` on Central PG hub (`sha256` `09b8de38…`) |
+| R2 + Cloudflare on vm100 | `SITE_PUBLISH_R2_ENABLED=true`; `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_API_TOKEN` set (values in host `.env` only) |
+| SiteSpec renderer on vm100 | Portable Node **22.12** under deploy user `~/opt/`; `SITE_SPEC_RENDERER_*` → `~/packages/sitespec-renderer/dist/cli.js` (vm100 is **not** the Docker image layout) |
+| Prod E2E publish | Generation `249469d8-635e-45bb-9dc1-ea611d0b7bcf` / project `vw_i2prode2_01m9a90d3kyj4kzvhtrka6gt6j` → slug **`gosme-prod-smoke-dec12`** release `22ac6b78-5959-4d8e-8153-01668cb77167` |
+
+## 5. Optional follow-up
 
 | Step | Action |
 |------|--------|
-| Hub backup | Logical dump / Restic before first prod publish |
-| Enable R2 upload | Set `SITE_PUBLISH_R2_ENABLED=true` + confirm `CLOUDFLARE_*` on vm100 |
-| Prod E2E | Publish test slug on prod API → `https://{slug}.gosme.my/` **200** (not `demo-`) |
-| Optional | Decommission interim `*.staging.gosme.my` grey-cloud + Traefik publish file |
+| Renderer ops | Document or automate Node + renderer path on vm100 (or migrate prod API to `Dockerfile.laravel` like Coolify) |
+| Cleanup | Decommission interim `*.staging.gosme.my` grey-cloud + Traefik publish file |
 
-## 5. Smoke summary (2026-12-12 UTC)
+## 6. Smoke summary (2026-12-12 UTC)
 
 | URL | Result |
 |-----|--------|
@@ -72,3 +79,4 @@ Dual bindings: production + staging R2/KV; `STAGING_SLUG_PREFIX=demo-`.
 | `https://api-staging.vividworks.my/api/health` | **200** |
 | `https://demo-spae2e-demo.gosme.my/` | **200** staging delivery |
 | `https://spae2e-demo.gosme.my/` | **404** / unpublished (prod KV; expected) |
+| `https://gosme-prod-smoke-dec12.gosme.my/` | **200** HTML; `X-Vividworks-Delivery-Env: production` |
