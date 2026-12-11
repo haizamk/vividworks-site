@@ -2,7 +2,7 @@
 
 **Date (UTC):** 2026-12-11
 **Task ID:** SPA-API-INTEGRATION-1 (+ UI-COPY-CLEANUP closeout)
-**Canonical deploy ref:** Origin `main` **`8b978e6`** (UI copy closeout #66 on `95a6765` CORS + integration `f0bf9af`)
+**Canonical deploy ref:** Origin `main` **`bc9b0ed`** (laman pagination + invoking refresh on `dde44f3` project list)
 
 **Commit / deploy**
 
@@ -11,7 +11,7 @@
 | Integration PR | [#64](https://cursor.com/codebase/khairul-haizam/vividworks-site/pull/64) — merged to `main` |
 | Staging CORS / register hardening | [#65](https://cursor.com/codebase/khairul-haizam/vividworks-site/pull/65) — merged @ `95a6765` |
 | UI copy (wizard / editor shell) | [#66](https://cursor.com/codebase/khairul-haizam/vividworks-site/pull/66) merged @ `8b978e6` |
-| Staging API + SPA | API @ `95a6765`; SPA redeploy @ `8b978e6` (`vividworks-saas-staging-ui`); migration `creation_request_id` applied on API deploy `f0bf9af` |
+| Staging API + SPA | API @ `dde44f3` / W1 @ `01da9b7`; SPA redeploy @ `bc9b0ed` (`vividworks-saas-staging-ui`); migration `creation_request_id` applied on API deploy `f0bf9af` |
 | Production API | vm100 @ `f0bf9af` then code refresh @ `95a6765` (4 migrations on first deploy; no new migrations on CORS-only refresh) |
 
 **Acceptance artifacts (staging E2E, steps 4–10):**
@@ -241,7 +241,7 @@ Mocked frontend tests at implementation time; **staging browser E2E pass** recor
 
 1. **AI delivery** — Staging can still return `status: invoking` without `has_sitespec` (STG-E2E-1). SPA now shows that honestly; it does not fix W1/n8n.
 2. **Editor canvas** — Still local demo blocks; no SiteSpec-driven editor until a later milestone.
-3. **Project list** — `GET /api/projects` added in `dde44f3`; Studio **Laman Web Saya** (`/studio/laman`) lists tenant projects when API is configured.
+3. **Project list** — `GET /api/projects` @ `dde44f3`; `/studio/laman` paginates + refreshes in-progress rows via per-generation GET @ `bc9b0ed`. Legacy E2E rows may stay **Diproses** without SiteSpec (pre–W1-fix); UI hints to start a new wizard generation.
 4. **Backend read routes** — Deployed on staging and production API @ `f0bf9af`.
 5. **409 handling** — On `identity_conflict`, recovery uses `latest_generation` only when `latest_generation.request_id` matches the current `request_id` (see `recoverGenerationIdFromProjectConflict` in `wizardGenerationFlow.ts`).
 6. **Misleading demo copy** — Wizard and studio shell still showed global “data tidak dihantar” banners after API went live; **UI-COPY-CLEANUP** adjusts copy when `VITE_LARAVEL_API_URL` is set (editor canvas remains local-demo until SiteSpec/GrapesJS).
@@ -285,8 +285,7 @@ Use **one** project and **one** generation request per acceptance run.
 ## 8. Recommended next task
 
 1. **W1-STG-DIAGNOSE** if generation stays `invoking` without SiteSpec (async pipeline).
-2. **Pagination UX** on `/studio/laman` when `meta.total` > `per_page` (API supports pages; UI shows first page only).
-3. **APP-PROD-SAAS** / Gate 2 only with explicit owner approval (no `app.vividworks.my` today).
+2. **APP-PROD-SAAS** / Gate 2 only with explicit owner approval (no `app.vividworks.my` today).
 
 ---
 
