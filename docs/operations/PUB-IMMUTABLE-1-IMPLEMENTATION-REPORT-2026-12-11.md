@@ -1,8 +1,18 @@
 # PUB-IMMUTABLE-1 — Immutable release publish + public API hosting (MVP)
 
 **Date (UTC):** 2026-12-11  
-**Branch:** `cursor/pub-immutable-1-cb10`  
+**Canonical ref:** `main` @ `2cc954937d84f9ebf66c3f2b05b24c780eef35b1`  
 **Production:** Not deployed.
+
+## Staging acceptance (2026-12-11 UTC)
+
+| Step | Result |
+|------|--------|
+| Coolify deploy API + SPA @ `2cc9549` | **Done** (deployments `ebfa4aee-…`, `dbfdbb15-…`) |
+| `php artisan migrate --force` (`site_releases`) | **DONE** |
+| `POST …/publish` (gen `f932d2fe-c9fd-4c24-bc15-59d0dab90cad`) | **201** |
+| Public `GET …/site-releases/{id}/pages/index.html` (no auth) | **200** |
+| Public `GET …/assets/site.css` | **200** |
 
 ## Summary
 
