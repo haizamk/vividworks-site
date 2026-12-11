@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Copy, MousePointerClick, Sparkles, Users } from "lucide-react";
+import { BackendProjectStatus } from "../../components/studio/BackendProjectStatus.tsx";
+import { getAuthSession } from "../../lib/authSession.ts";
 import { DemoBanner } from "../DemoBanner.tsx";
 import { demoUser } from "../demo.ts";
 import { StudioShell } from "./Shell.tsx";
@@ -19,11 +21,17 @@ const tools = [
 ];
 
 export function DashboardPage() {
+  const sessionEmail = getAuthSession()?.email;
   return (
     <StudioShell title="Papan pemuka">
-      <section className="rounded-3xl border border-fp-line bg-white p-5 sm:p-6">
-        <p className="text-sm font-semibold text-fp-indigo">Akaun contoh</p>
-        <h2 className="mt-2 text-2xl font-bold sm:text-3xl">Selamat kembali, {demoUser.name}</h2>
+      <BackendProjectStatus />
+      <section className="mt-4 rounded-3xl border border-fp-line bg-white p-5 sm:p-6">
+        <p className="text-sm font-semibold text-fp-indigo">
+          {sessionEmail ? "Akaun berautentikasi" : "Akaun contoh"}
+        </p>
+        <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
+          Selamat kembali, {sessionEmail ?? demoUser.name}
+        </h2>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-fp-muted">
           Laman {demoUser.business} ialah data contoh. Naik taraf tidak mempunyai harga. Tiada bil RM59 atau tempoh percubaan.
         </p>

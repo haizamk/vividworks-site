@@ -1,0 +1,234 @@
+# SPA-API-INTEGRATION-1 — Implementation report
+
+**Date (UTC):** 2026-12-11  
+**Task ID:** SPA-API-INTEGRATION-1  
+**Base refs:** Origin `main` `2380317`; staging deploy `3cf55c7` (pre-this work)  
+**Commit / deploy:** Not performed (awaiting separate approval)
+
+---
+
+## 1. Implementation summary
+
+The SaaS SPA now calls the existing Laravel **project create** and **design-generation** endpoints from the wizard, persists the returned `project_id` and generation identifiers in session storage, surfaces **backend generation status** in Studio (dashboard + editor), and preserves **`?template=`** through the login redirect.
+
+**Backend addition (read-only, required for Studio reload):** two GET routes were added because `main` previously exposed only `POST /api/projects` and `POST /api/ai/design-generations`, which could not satisfy “load project / revisit generation status” without inventing client-only state.
+
+| Area | Before | After |
+|------|--------|-------|
+| Wizard final step | Local timeout → demo editor | `POST /api/projects` + `POST /api/ai/design-generations` |
+| Login redirect | Lost query string | `rememberAuthReturnTo` + `resolveLoginDestination` |
+| Studio | `demoUser` only | `BackendProjectStatus` loads `GET /api/projects/{id}` |
+| Editor | Demo blocks only | Same + live generation status polling while in progress |
+
+**Not in scope (unchanged):** W1/n8n delivery, async callbacks, GrapesJS, marketing site, production.
+
+---
+
+## 2. Files changed
+
+| File | Reason |
+|------|--------|
+| `laravel/app/Http/Controllers/Api/ShowProjectController.php` | Return project + latest generation summary |
+| `laravel/app/Http/Controllers/Api/ShowGenerationController.php` | Return generation status for polling |
+| `laravel/routes/api.php` | Register GET routes (auth + verified) |
+| `laravel/tests/Feature/ShowProjectGenerationTest.php` | PHPUnit coverage for new routes |
+| `src/lib/projectApi.ts` | API client for projects & generations |
+| `src/lib/projectSession.ts` | Active project + generation request de-duplication |
+| `src/lib/authReturnTo.ts` | Safe return paths after login |
+| `src/lib/authFlow.ts` | Post-login navigation to intended URL |
+| `src/components/auth/RequireAuth.tsx` | Store full path+search before login |
+| `src/pages/LoginPage.tsx` | Pass `from` into `completeLoginNavigation` |
+| `src/pages/WizardPage.tsx` | Real project + generation flow |
+| `src/hooks/useBackendProject.ts` | Load/refresh/poll backend project |
+| `src/components/studio/BackendProjectStatus.tsx` | UI for API project + status |
+| `src/stitch/studio/EditorPage.tsx` | Show backend status; `?project=` |
+| `src/stitch/studio/DashboardPage.tsx` | Show backend status for active project |
+| `shared/projectApi.test.mjs` | Mocked API client tests |
+| `shared/authReturnTo.test.mjs` | Template preservation helpers |
+| `shared/authFlow.test.mjs` | Return-path navigation |
+| `package.json` | Include new tests in `npm test` |
+
+---
+
+## 3. API contract (SPA uses)
+
+Base URL: `VITE_LARAVEL_API_URL` (no trailing slash).  
+Auth: `Authorization: Bearer <sanctum token>` from `vividworks.auth.session`.
+
+### `POST /api/projects` (existing)
+
+**Request**
+
+```json
+{
+  "display_name": "string, required, max 255",
+  "selected_template_id": "string, required for starter; official catalogue id"
+}
+```
+
+**Success `201`**
+
+```json
+{
+  "message": "Projek dicipta.",
+  "project_id": "vw_…",
+  "public_id": "uuid",
+  "display_name": "…",
+  "selected_template_id": "minimal-clean"
+}
+```
+
+### `GET /api/projects/{projectId}` (new)
+
+**Success `200`**
+
+```json
+{
+  "project_id": "vw_…",
+  "public_id": "uuid",
+  "display_name": "…",
+  "selected_template_id": "minimal-clean",
+  "latest_generation": {
+    "generation_id": "uuid",
+    "request_id": "spa-…",
+    "status": "invoking",
+    "attempt_status": "ambiguous",
+    "has_sitespec": false
+  }
+}
+```
+
+`latest_generation` is `null` when no generation exists.  
+`403` when project not owned (`project_forbidden`).
+
+### `POST /api/ai/design-generations` (existing)
+
+**Request** (wizard uses `from_scratch`, `page_count: 1`, `package: "free"`)
+
+```json
+{
+  "project_id": "vw_…",
+  "request_id": "unique per attempt; SPA uses stable spa-uuid per project session",
+  "page_count": 1,
+  "package": "free",
+  "design_mode": "from_scratch",
+  "language": "ms",
+  "business": {
+    "name": "…",
+    "category": "retail",
+    "description": "…"
+  }
+}
+```
+
+**Success `200`** (fields from `F1MockDispatcher` / service; not all always present)
+
+```json
+{
+  "received": true,
+  "applied": false,
+  "delivery_classification": "unknown",
+  "generation_id": "uuid",
+  "request_id": "…",
+  "status": "invoking",
+  "attempt_status": "ambiguous"
+}
+```
+
+**Duplicate `409`**
+
+```json
+{
+  "received": false,
+  "error_code": "identity_conflict",
+  "message": "A generation already exists for this project_id and request_id."
+}
+```
+
+SPA handles `409` by loading `latest_generation` via `GET /api/projects/{id}`.
+
+Terminal statuses treated as non-polling: `completed`, `failed`, `expired`, `rejected`.  
+**SPA does not mark complete when `has_sitespec` is false.**
+
+### `GET /api/generations/{generationId}` (new)
+
+**Success `200`**
+
+```json
+{
+  "generation_id": "uuid",
+  "project_id": "vw_…",
+  "request_id": "…",
+  "status": "invoking",
+  "attempt_status": "ambiguous",
+  "has_sitespec": false
+}
+```
+
+---
+
+## 4. Test results
+
+| Suite | Command | Result |
+|-------|---------|--------|
+| Frontend unit | `npm test` | **23/23 pass** (includes `projectApi`, `authReturnTo`, updated `authFlow`) |
+| Typecheck | `npm run typecheck` | **Pass** |
+| Laravel feature | `./vendor/bin/phpunit --filter ShowProjectGenerationTest` | **3/3 pass** |
+
+Mocked frontend tests only; no staging browser run in this task (deploy not authorized).
+
+---
+
+## 5. Known limitations
+
+1. **AI delivery** — Staging can still return `status: invoking` without `has_sitespec` (STG-E2E-1). SPA now shows that honestly; it does not fix W1/n8n.
+2. **Editor canvas** — Still local demo blocks; no SiteSpec-driven editor until a later milestone.
+3. **No project list API** — Only one “active” project id in session; dashboard uses last wizard project.
+4. **Backend read routes** — New GET endpoints require API deploy before staging acceptance works end-to-end.
+5. **409 handling** — Relies on `latest_generation` on project show when duplicate `request_id` is reused (by design for de-duplication).
+
+---
+
+## 6. Staging acceptance procedure (manual — do not auto-deploy)
+
+**Prerequisites:** Deploy API + SaaS UI builds containing this implementation to staging (`app-staging`, `api-staging`).
+
+1. Log out; open `https://preview.vividworks.my/templates/` while logged out.
+2. Click template CTA → confirm redirect to login with message referencing wizard.
+3. Log in as approved staging identity (password via secure channel only).
+4. Confirm landing URL is `https://app-staging.vividworks.my/wizard?template=minimal-clean` (template preserved).
+5. Complete wizard once; on final step confirm API calls (network tab): `POST /api/projects` **201**, `POST /api/ai/design-generations` **200**.
+6. Note `project_id` in Studio banner; verify same id via authenticated `GET /api/projects/{id}`.
+7. Confirm `selected_template_id` is `minimal-clean` in API response.
+8. Record `generation_id` and `request_id` from banner or generation response.
+9. Confirm UI shows backend `status` / `attempt_status` (e.g. `invoking`) — **not** “completed” unless `has_sitespec: true`.
+10. Navigate away to `/studio`, return to `/studio/editor?project={id}`; confirm status refreshes (poll every 12s while in progress).
+
+**Pass criteria for SPA-API-INTEGRATION-1:** steps 4–10 with real API traffic.  
+**Separate criterion for full E2E:** `has_sitespec: true` and render path (not required to pass this task).
+
+Use **one** project and **one** generation request per acceptance run.
+
+---
+
+## 7. Status separation
+
+| Dimension | Status after this implementation |
+|-----------|-----------------------------------|
+| **SPA integration** | **Implementation-complete** (pending deploy + manual acceptance) |
+| **AI async delivery** | **Unchanged** — may remain `invoking` on staging |
+| **SiteSpec availability** | **Independent** — shown only when `has_sitespec: true` |
+
+---
+
+## 8. Recommended next task
+
+1. **Owner-approved deploy** of API + SaaS UI to staging, then re-run **STG-E2E-1** sections D–H through the SPA (not curl-only).
+2. **W1-STG-DIAGNOSE** (separate authorization) if generation stays `invoking` without SiteSpec.
+3. **SPA-PROJECT-LIST** or **GET /api/projects** index when multi-project UX is required.
+
+---
+
+## 9. Production
+
+No production configuration, deploy, or testing was performed.

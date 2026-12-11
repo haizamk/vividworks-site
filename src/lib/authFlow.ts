@@ -1,4 +1,5 @@
 import type { NavigateFunction } from "react-router-dom";
+import { resolveLoginDestination } from "./authReturnTo.ts";
 import { IdentityApiError, postOnboarding } from "./identityApi.ts";
 import { type AuthSession, clearAuthSession, setAuthSession } from "./authSession.ts";
 
@@ -17,6 +18,7 @@ export async function completeLoginNavigation(
   email: string,
   token: string,
   emailVerified: boolean,
+  returnTo?: string | null,
 ): Promise<void> {
   if (!emailVerified) {
     persistLoginSession(email, token, false);
@@ -36,5 +38,5 @@ export async function completeLoginNavigation(
   }
 
   persistLoginSession(email, token, true);
-  navigate("/studio", { replace: true });
+  navigate(resolveLoginDestination(returnTo), { replace: true });
 }
