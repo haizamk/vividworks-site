@@ -1,8 +1,9 @@
 # Published sites on `*.gosme.my` — Spaceship DNS + Coolify edge
 
 **Date (UTC):** 2026-12-11  
-**Registrar / DNS:** [Spaceship](https://www.spaceship.com) (`gosme.my`)  
-**App origin:** Coolify staging API container (`vividworks-laravel-staging-api`, same VPS as `api-staging.vividworks.my`)
+**Registrar:** [Spaceship](https://www.spaceship.com) (`gosme.my`)  
+**DNS / edge (target):** **Cloudflare** — custom nameservers at Spaceship; see **`GOSME-CLOUDFLARE-SPACESHIP-ONBOARDING-2026-12-11.md`**  
+**App origin (Phase A pilot):** Coolify staging API container (`vividworks-laravel-staging-api`, VPS **51.79.159.241**)
 
 ## URL shape
 
@@ -10,25 +11,17 @@ Customer sites: `https://{slug}.gosme.my/`
 Laravel resolves the slug from the `Host` header (`SitePublishHost::slugFromHost`).  
 Config: `SITE_PUBLISH_PARENT_HOST=gosme.my` (staging default in `config/site-publishing.php` when `APP_ENV=staging`).
 
-## Spaceship DNS (operator)
+## DNS (operator)
 
-In Spaceship DNS for **gosme.my**:
+**Preferred:** After the Cloudflare zone is active, create a proxied wildcard (Phase A):
 
-| Type | Name / host | Value | Notes |
-|------|-------------|-------|--------|
-| **A** | `@` | *(optional)* marketing apex | Not required for slug publish |
-| **A** or **CNAME** | `*` | Staging VPS public IPv4 **51.79.159.241** | Wildcard for `{slug}.gosme.my` |
-| **CNAME** | `*` → `api-staging.vividworks.my` | Alternative if you terminate TLS only on vividworks zone | Must not loop; prefer **A @ origin** for pilot |
+| Type | Name | Content | Proxy |
+|------|------|---------|-------|
+| **A** | `*` | **51.79.159.241** | Proxied |
 
-Spaceship UI names vary (“Subdomain”, `*`, or `*.gosme.my`). Goal: any `{slug}.gosme.my` resolves to the same origin that serves the Laravel API publish vhost.
+Point Spaceship nameservers at Cloudflare; avoid maintaining a duplicate wildcard at Spaceship after cutover. Full steps: **`GOSME-CLOUDFLARE-SPACESHIP-ONBOARDING-2026-12-11.md`**.
 
-**TLS:** Traefik on Coolify must issue certs for `*.gosme.my` (DNS-01 via Cloudflare is *not* required if cert resolver hits HTTP-01 per host — wildcard usually needs DNS challenge). For pilot, either:
-
-- DNS-01 with a provider Spaceship/Cloudflare supports in Traefik, or  
-- Per-slug routers (impractical), or  
-- Cloudflare proxy in front of `*.gosme.my` with origin cert on VPS
-
-Document the chosen TLS path in Coolify after first successful HTTPS fetch.
+**TLS:** With orange-cloud proxy, browsers hit Cloudflare first; origin can use a Cloudflare origin certificate or Traefik on the VPS.
 
 ## Coolify / container
 

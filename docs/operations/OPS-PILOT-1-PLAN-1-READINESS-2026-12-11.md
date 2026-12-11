@@ -14,7 +14,7 @@ A verified test tenant can: register → wizard project → SiteSpec generation 
 |----|------|---------------------|
 | G-PUB-1 | `site_releases` + `site_publications` migrations on staging API | **Implemented** — run `migrate --force` after deploy |
 | G-PUB-2 | Publish + capability URL `GET /api/site-releases/{id}/…` | **Verified** staging (PUB-IMMUTABLE-1) |
-| G-PUB-3 | Subdomain `https://{slug}.gosme.my` (Spaceship DNS) | **Partial** — app layer OK; wildcard `*.gosme.my` + Traefik TLS pending — see `GOSME-PUBLISH-DNS-SPACESHIP-2026-12-11.md` |
+| G-PUB-3 | Subdomain `https://{slug}.gosme.my` (Cloudflare + Spaceship NS) | **Partial** — API `site_url` OK; zone onboarding + Phase A wildcard pending — see `GOSME-CLOUDFLARE-SPACESHIP-ONBOARDING-2026-12-11.md` |
 | G-PUB-4 | Rollback API `POST …/publication/rollback` | **Implemented** (PUB-ROLLBACK-1) |
 | G-BACKUP | Hub Restic snapshot before schema publish migrations | **Required** — reuse Phase F / SPA-API deploy runbook |
 | G-RTO | RTO / who may invoke rollback | **OWNER DECISION REQUIRED** — not in repo I0 register |
