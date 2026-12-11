@@ -128,10 +128,44 @@ class AuthUiStagingCorsTest extends TestCase
                 'api/email/verify/*',
                 'api/forgot-password',
                 'api/reset-password',
+                'api/projects',
+                'api/projects/*',
+                'api/generations/*',
+                'api/ai/design-generations',
             ] as $expected
         ) {
             $this->assertContains($expected, $paths, "Missing CORS path: {$expected}");
         }
+    }
+
+    public function test_options_preflight_on_projects_allows_app_staging_with_authorization(): void
+    {
+        $this->applyCorsConfig($this->corsConfigWithAppEnv('staging'));
+
+        $response = $this->preflight(
+            '/api/projects',
+            'https://app-staging.vividworks.my',
+            'POST',
+            ['authorization', 'content-type', 'accept'],
+        );
+
+        $response->assertNoContent();
+        $response->assertHeader('Access-Control-Allow-Origin', 'https://app-staging.vividworks.my');
+    }
+
+    public function test_options_preflight_on_design_generations_allows_app_staging(): void
+    {
+        $this->applyCorsConfig($this->corsConfigWithAppEnv('staging'));
+
+        $response = $this->preflight(
+            '/api/ai/design-generations',
+            'https://app-staging.vividworks.my',
+            'POST',
+            ['authorization', 'content-type', 'accept'],
+        );
+
+        $response->assertNoContent();
+        $response->assertHeader('Access-Control-Allow-Origin', 'https://app-staging.vividworks.my');
     }
 
     public function test_options_preflight_on_login_allows_app_staging_with_authorization(): void

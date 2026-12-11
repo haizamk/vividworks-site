@@ -33,7 +33,11 @@ class RegisterController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
-        event(new Registered($user));
+        try {
+            event(new Registered($user));
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
 
         return response()->json([
             'message' => 'Pendaftaran berjaya. Sila sahkan e-mel anda.',
