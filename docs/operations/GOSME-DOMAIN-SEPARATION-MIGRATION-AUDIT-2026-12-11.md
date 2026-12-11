@@ -16,7 +16,7 @@
 | Separate R2 | **VERIFIED** |
 | Separate KV | **VERIFIED** |
 | Staging API `parent_host` + KV keys | **VERIFIED** |
-| Production Laravel publish stack on vm100 | **CONFIGURED** (migrations + env; R2 upload **disabled** until smoke — see `GOSME-POST-PR83-DEPLOY-2026-12-12.md`) |
+| Production Laravel publish stack on vm100 | **LIVE** (R2/KV enabled; smoke slug `gosme-prod-smoke-dec12` — `GOSME-POST-PR83-DEPLOY-2026-12-12.md`) |
 
 ---
 
@@ -112,9 +112,9 @@ Removed orphan Worker route `*.staging.gosme.my/*`.
 
 1. ~~ACM / `*.staging.gosme.my`~~ — superseded by **`demo-` prefix** (see §5b).
 2. ~~**Coolify deploy** staging API with `SitePublishSlug::withPublicationPrefix`~~ — **done** 2026-12-12 (`0d74e6b` image).
-3. ~~**Production Laravel:** deploy + migrate + env~~ — **done** 2026-12-12; hub backup **before first prod publish** still recommended.
-4. **Production E2E:** Hub backup → `SITE_PUBLISH_R2_ENABLED=true` → publish test on prod API → `https://{slug}.gosme.my/` **200**.
-5. **Docs:** Update onboarding checklist; optional decommission `*.staging.gosme.my` interim path.
+3. ~~**Production Laravel:** deploy + migrate + env + hub backup + R2 enable~~ — **done** 2026-12-12.
+4. ~~**Production E2E**~~ — **done** 2026-12-12: `https://gosme-prod-smoke-dec12.gosme.my/` **200** (`X-Vividworks-Delivery-Env: production`).
+5. **Docs / ops:** Renderer on vm100 (portable Node); optional migrate prod API to `Dockerfile.laravel`; decommission `*.staging.gosme.my` interim path.
 
 ---
 
