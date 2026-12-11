@@ -12,6 +12,7 @@
 | **Jangan** guna | `coolify@` — **tiada** user Unix `coolify` pada VPS ini |
 | Docker | `sudo docker …` sebagai `VIVIDPREVIEW_SSH_USER` (passwordless sudo) |
 | Staging API container | filter `name=cuasxybecmgbxocno5unto0x-` |
+| Staging API release files (host) | `/data/coolify/applications/cuasxybecmgbxocno5unto0x/persistent/laravel-app-private` → container `/var/www/html/storage/app/private` |
 
 ## Cursor Cloud Agent
 
