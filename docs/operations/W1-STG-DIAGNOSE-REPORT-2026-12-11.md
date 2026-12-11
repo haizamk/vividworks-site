@@ -72,18 +72,30 @@ Intentional async-era comment in tests: *“Surface 2 webhook remains full catal
 
 ---
 
-## 5. Existing stuck rows
+## 5. Deploy and verification (2026-12-11)
 
-Generations already marked `unknown` / `invoking` were **not** auto-repaired in this task. After API deploy with the fix:
+| Step | Result |
+|------|--------|
+| Merge | `main` **`01da9b7`** (PR [#67](https://cursor.com/codebase/khairul-haizam/vividworks-site/pull/67)) |
+| Staging API deploy | Coolify app id **4** @ `01da9b7c943f77ae121c3ef3d6c9e2179efb6b59` |
+| Live test | `w1-stg-sync-verify-20261211T135612Z.json` — **`pass: true`** |
 
-- **New** `POST /api/ai/design-generations` requests should reach `sync_completed` when W1 returns within timeout.
-- **Old** rows need a **new** generation (`request_id`) or an owner-approved **reopen/resend** ops path (not implemented here).
+Verification highlights:
+
+- `POST /api/ai/design-generations` → **200**, `delivery_classification`: **`sync_completed`**, `status`: **`completed`**, `applied`: **true** (~10 s)
+- `GET /api/generations/874685e4-…` → **200**, `has_sitespec`: **true**
+
+Artifact: `/opt/cursor/artifacts/w1-stg-sync-verify-20261211T135612Z.json`
+
+## 6. Existing stuck rows
+
+Generations already marked `unknown` / `invoking` were **not** auto-repaired. **New** requests after `01da9b7` complete as above. Old rows need a **new** `request_id` or owner-approved reopen ops.
 
 ---
 
-## 6. Recommended follow-up
+## 7. Recommended follow-up
 
-1. Deploy staging API with fix; run one `i4-staging-probe-*` or SPA wizard generation; confirm `completed` + `has_sitespec`.
+1. Optional: re-run SPA wizard E2E to see `completed` / SiteSpec in UI banner.
 2. Optional: metrics on `sync_invoke_rejected_semantic` audit events (if audit table enabled on env).
 3. **SPA-PROJECT-LIST** / multi-project UX (Task C) independent.
 
