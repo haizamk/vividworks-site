@@ -2,7 +2,7 @@
 
 **Date (UTC):** 2026-12-11
 **Task ID:** SPA-API-INTEGRATION-1 (+ UI-COPY-CLEANUP closeout)
-**Canonical deploy ref:** Origin `main` **`95a6765`** (CORS + verified-email middleware on top of integration merge `f0bf9af`)
+**Canonical deploy ref:** Origin `main` **`8b978e6`** (UI copy closeout #66 on `95a6765` CORS + integration `f0bf9af`)
 
 **Commit / deploy**
 
@@ -10,8 +10,8 @@
 |------|--------|
 | Integration PR | [#64](https://cursor.com/codebase/khairul-haizam/vividworks-site/pull/64) — merged to `main` |
 | Staging CORS / register hardening | [#65](https://cursor.com/codebase/khairul-haizam/vividworks-site/pull/65) — merged @ `95a6765` |
-| UI copy (wizard / editor shell) | branch `cursor/ui-copy-spa-api-closeout-cb10` (post-`95a6765`) |
-| Staging API + SPA | Coolify @ `f0bf9af` then redeploy @ `95a6765`; migration `2026_12_11_120000_add_creation_request_id_to_projects_table` applied |
+| UI copy (wizard / editor shell) | [#66](https://cursor.com/codebase/khairul-haizam/vividworks-site/pull/66) merged @ `8b978e6` |
+| Staging API + SPA | API @ `95a6765`; SPA redeploy @ `8b978e6` (`vividworks-saas-staging-ui`); migration `creation_request_id` applied on API deploy `f0bf9af` |
 | Production API | vm100 @ `f0bf9af` then code refresh @ `95a6765` (4 migrations on first deploy; no new migrations on CORS-only refresh) |
 
 **Acceptance artifacts (staging E2E, steps 4–10):**
@@ -276,7 +276,7 @@ Use **one** project and **one** generation request per acceptance run.
 | Dimension | Status after deploy + acceptance |
 |-----------|-----------------------------------|
 | **SPA integration** | **Merged, deployed staging + prod API; staging E2E accepted** @ `95a6765` |
-| **UI copy honesty** | **Closeout in progress** — wizard/editor/shell when API configured |
+| **UI copy honesty** | **Merged + deployed staging SPA** @ `8b978e6` |
 | **AI async delivery** | **Unchanged** — staging generations can remain `invoking` without SiteSpec |
 | **SiteSpec availability** | **Independent** — shown only when `has_sitespec: true` |
 
