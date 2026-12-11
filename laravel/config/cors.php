@@ -7,27 +7,34 @@ return [
     | Cross-Origin Resource Sharing (CORS) Configuration
     |--------------------------------------------------------------------------
     |
-    | Marketing at FRONTEND_URL calls identity endpoints on the Laravel API host.
-    | Other /api routes remain same-origin or server-to-server unless extended.
+    | Browser clients on FRONTEND_URL, marketing preview, and SaaS app-staging
+    | call identity and onboarding endpoints on the Laravel API host.
     |
     */
 
     'paths' => [
+        'api/register',
+        'api/login',
+        'api/logout',
+        'api/email/verification-notification',
+        'api/onboarding',
+        'api/email/verify/*',
         'api/forgot-password',
         'api/reset-password',
     ],
 
-    'allowed_methods' => ['POST', 'OPTIONS'],
+    'allowed_methods' => ['GET', 'POST', 'OPTIONS'],
 
     'allowed_origins' => array_values(array_filter(array_unique([
         env('FRONTEND_URL'),
-        // Staging API often omits FRONTEND_URL in Coolify; preview marketing still calls identity routes.
+        // Staging API often omits FRONTEND_URL in Coolify; fixed hosts for browser SPAs.
         env('APP_ENV') === 'staging' ? 'https://preview.vividworks.my' : null,
+        env('APP_ENV') === 'staging' ? 'https://app-staging.vividworks.my' : null,
     ]))),
 
     'allowed_origins_patterns' => [],
 
-    'allowed_headers' => ['Content-Type', 'Accept'],
+    'allowed_headers' => ['Content-Type', 'Accept', 'Authorization'],
 
     'exposed_headers' => [],
 
