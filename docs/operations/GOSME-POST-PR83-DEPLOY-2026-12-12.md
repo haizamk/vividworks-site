@@ -1,0 +1,74 @@
+# GOSME — post PR #83 deploy execution
+
+**Date (UTC):** 2026-12-12  
+**Repo commit:** `0d74e6b38fc0f97ee974156942b5af1fe0f97103` (`main` after merge #83)  
+**Executor:** Cursor Cloud Agent (owner: «Ok sy dh merged. Kamu tolong selesai kn task seterusnya»)
+
+## Scope
+
+1. Redeploy Coolify **staging** Laravel API with publish slug-prefix code.
+2. Deploy **production** Laravel on vm100: code overlay, `site_*` migrations, publish env (R2 **off** until smoke).
+3. Redeploy **production** Cloudflare Worker from `main`.
+
+## 1. Coolify staging API
+
+| Item | Value |
+|------|--------|
+| App | `cuasxybecmgbxocno5unto0x` (`api-staging.vividworks.my`) |
+| Image | `cuasxybecmgbxocno5unto0x:0d74e6b38fc0f97ee974156942b5af1fe0f97103` |
+| `SITE_PUBLISH_SLUG_PREFIX` | `demo-` (config clear → **verified**) |
+| Persistent volume | `laravel-app-private` unchanged |
+| Health | `GET /api/health` → **200** |
+| Edge pilot | `https://demo-spae2e-demo.gosme.my/` → **200**, `X-Vividworks-Delivery-Env: staging` |
+
+Build: `docker build -f Dockerfile.laravel` on preview VPS from `main` tarball; `docker compose up -d --force-recreate` in Coolify app directory.
+
+## 2. Production vm100 (`api.vividworks.my`)
+
+| Item | Value |
+|------|--------|
+| Deploy method | `git archive laravel` → extract `--strip-components=1` under `/var/www/vividworks-api` |
+| Code backup | `$HOME/backups/pre-gosme-publish-20261211T231320Z/` (tree + `.env`) |
+| Migrations run | `2026_12_11_160000_create_site_releases_table`, `2026_12_11_170000_create_site_publications_table` |
+| `DEPLOYED_COMMIT.txt` | `0d74e6b…` / `gate=gosme-publish-code` |
+
+**Publish env added (names only):**
+
+- `SITE_PUBLISH_PARENT_HOST=gosme.my`
+- `SITE_PUBLISH_R2_BUCKET=vividworks-site-releases-production`
+- `SITE_PUBLISH_KV_NAMESPACE_ID=7b71affcbee8403d8fb2bcd7f6ff9985`
+- `SITE_PUBLISH_R2_ENABLED=false`
+- `SITE_PUBLISH_SLUG_PREFIX=` (empty on production)
+
+**Incident note:** After code overlay, public `/api/health` returned **500** until `.env` mode was widened to **644** (php-fpm `www-data` could not read group-restricted `.env`). CLI/`artisan serve` was unaffected. Health **200** restored.
+
+**Hub DB backup:** Migrate applied without a new hub Restic snapshot in this session. Prior hub dumps exist (e.g. `pre-i1-a6-20261207T000525Z.sql.gz`). Run hub backup before enabling `SITE_PUBLISH_R2_ENABLED=true` or first prod publish.
+
+## 3. Cloudflare Worker
+
+```text
+wrangler deploy --env production
+→ gosme-site-delivery-production
+→ route *.gosme.my/*
+→ version 26da8cd8-11b3-4f89-a2e8-9d11a676e14f
+```
+
+Dual bindings: production + staging R2/KV; `STAGING_SLUG_PREFIX=demo-`.
+
+## 4. Remaining (owner)
+
+| Step | Action |
+|------|--------|
+| Hub backup | Logical dump / Restic before first prod publish |
+| Enable R2 upload | Set `SITE_PUBLISH_R2_ENABLED=true` + confirm `CLOUDFLARE_*` on vm100 |
+| Prod E2E | Publish test slug on prod API → `https://{slug}.gosme.my/` **200** (not `demo-`) |
+| Optional | Decommission interim `*.staging.gosme.my` grey-cloud + Traefik publish file |
+
+## 5. Smoke summary (2026-12-12 UTC)
+
+| URL | Result |
+|-----|--------|
+| `https://api.vividworks.my/api/health` | **200** |
+| `https://api-staging.vividworks.my/api/health` | **200** |
+| `https://demo-spae2e-demo.gosme.my/` | **200** staging delivery |
+| `https://spae2e-demo.gosme.my/` | **404** / unpublished (prod KV; expected) |

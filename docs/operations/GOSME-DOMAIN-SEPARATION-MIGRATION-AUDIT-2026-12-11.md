@@ -16,7 +16,7 @@
 | Separate R2 | **VERIFIED** |
 | Separate KV | **VERIFIED** |
 | Staging API `parent_host` + KV keys | **VERIFIED** |
-| Production Laravel publish stack on vm100 | **NOT CONFIGURED** (no publish migrations on host; deploy pending) |
+| Production Laravel publish stack on vm100 | **CONFIGURED** (migrations + env; R2 upload **disabled** until smoke — see `GOSME-POST-PR83-DEPLOY-2026-12-12.md`) |
 
 ---
 
@@ -51,9 +51,9 @@
 
 ### 3.3 Coolify staging API
 
-- `SITE_PUBLISH_PARENT_HOST=staging.gosme.my` on application `.env`
-- Container recreated (name `cuasxybecmgbxocno5unto0x-20261211T163716`)
-- `site_publications`: `spae2e-demo` `parent_host` → `staging.gosme.my`; KV key `pub:staging.gosme.my:spae2e-demo` **VERIFIED**
+- `SITE_PUBLISH_PARENT_HOST=gosme.my`, `SITE_PUBLISH_SLUG_PREFIX=demo-` (see §5b)
+- Container recreated; image `cuasxybecmgbxocno5unto0x:0d74e6b…` (2026-12-12)
+- Pilot publication `demo-spae2e-demo` on `gosme.my`; KV under staging namespace **VERIFIED**
 
 ### 3.4 VPS Traefik (interim staging TLS)
 
@@ -62,7 +62,7 @@
 
 ### 3.5 Production vm100
 
-- **No changes** — publish migration files not present on `/var/www/vividworks-api`; production publish remains disabled until deploy + migrate + env (owner-controlled release).
+- **2026-12-12:** Deployed `main` @ `0d74e6b`; `site_releases` + `site_publications` migrated; publish env set with `SITE_PUBLISH_R2_ENABLED=false`. Details: `GOSME-POST-PR83-DEPLOY-2026-12-12.md`.
 
 ---
 
@@ -97,17 +97,24 @@
 
 ---
 
+## 5b. Update — `demo-` slug prefix (2026-12-11, no ACM)
+
+ACM declined (paid). Staging pilot moved to **`https://demo-{slug}.gosme.my/`** (Universal SSL).
+
+- Laravel: `SITE_PUBLISH_SLUG_PREFIX=demo-`, `parent_host=gosme.my`
+- Edge: `gosme-site-delivery-production` routes `demo-*` slugs to staging R2/KV; header `X-Vividworks-Delivery-Env: staging`
+- **VERIFIED:** `https://demo-spae2e-demo.gosme.my/` → **200** + staging env header
+- Details: `GOSME-STAGING-DEMO-PREFIX-2026-12-12.md`
+
+Removed orphan Worker route `*.staging.gosme.my/*`.
+
 ## 6. Follow-up sequence (owner-approved next steps)
 
-1. **ACM:** Enable Advanced Certificate Manager on `gosme.my`; order cert for `*.staging.gosme.my` (+ optional `staging.gosme.my`).
-2. **Staging Phase B restore:** Set `*.staging.gosme.my` → `192.0.2.1` **proxied**; confirm HTTPS + `X-Vividworks-Release-Id` from staging Worker; optionally retire Traefik staging router.
-3. **Production Laravel:** Deploy current `main` to vm100; hub backup; `migrate --force` for `site_releases` / `site_publications`; set env:
-   - `SITE_PUBLISH_PARENT_HOST=gosme.my`
-   - `SITE_PUBLISH_R2_BUCKET=vividworks-site-releases-production`
-   - `SITE_PUBLISH_KV_NAMESPACE_ID=7b71affcbee8403d8fb2bcd7f6ff9985`
-   - `SITE_PUBLISH_R2_ENABLED=true` (after smoke)
-4. **Production E2E:** Publish test project on prod API → prod R2/KV → `https://{slug}.gosme.my/` **200**.
-5. **Docs:** Update onboarding checklist; remove interim DNS comment when ACM live.
+1. ~~ACM / `*.staging.gosme.my`~~ — superseded by **`demo-` prefix** (see §5b).
+2. ~~**Coolify deploy** staging API with `SitePublishSlug::withPublicationPrefix`~~ — **done** 2026-12-12 (`0d74e6b` image).
+3. ~~**Production Laravel:** deploy + migrate + env~~ — **done** 2026-12-12; hub backup **before first prod publish** still recommended.
+4. **Production E2E:** Hub backup → `SITE_PUBLISH_R2_ENABLED=true` → publish test on prod API → `https://{slug}.gosme.my/` **200**.
+5. **Docs:** Update onboarding checklist; optional decommission `*.staging.gosme.my` interim path.
 
 ---
 
