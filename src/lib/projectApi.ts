@@ -31,6 +31,20 @@ export type ProjectRecord = {
   latest_generation: GenerationSummary | null;
 };
 
+export type ProjectListItem = ProjectRecord & {
+  created_at: string | null;
+};
+
+export type ProjectListResult = {
+  data: ProjectListItem[];
+  meta: {
+    current_page: number;
+    per_page: number;
+    total: number;
+    last_page: number;
+  };
+};
+
 export type DesignGenerationPayload = {
   project_id: string;
   request_id: string;
@@ -116,6 +130,27 @@ export async function postProject(payload: ProjectCreatePayload): Promise<Projec
     return body as unknown as ProjectCreateResult;
   }
   throwFromResponse(response, body, "Gagal mencipta projek.");
+}
+
+export async function listProjects(params: { page?: number; perPage?: number } = {}): Promise<ProjectListResult> {
+  const base = apiBase();
+  if (!base) throw missingApiError();
+  requireToken();
+
+  const query = new URLSearchParams();
+  if (params.page) query.set("page", String(params.page));
+  if (params.perPage) query.set("per_page", String(params.perPage));
+  const suffix = query.size > 0 ? `?${query}` : "";
+
+  const response = await fetch(`${base}/api/projects${suffix}`, {
+    headers: authRequestHeaders(),
+  });
+
+  const body = await parseJsonBody(response);
+  if (response.ok && body) {
+    return body as unknown as ProjectListResult;
+  }
+  throwFromResponse(response, body, "Gagal memuatkan senarai projek.");
 }
 
 export async function getProject(projectId: string): Promise<ProjectRecord> {
