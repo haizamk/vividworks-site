@@ -7,6 +7,7 @@ use App\Models\SiteRelease;
 use App\Models\User;
 use App\Support\Identity\PersonalTenantResolver;
 use App\Support\Identity\ProjectAuthorizer;
+use App\Support\SitePublish\Cloudflare\SitePublishDeliveryCoordinator;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -17,6 +18,7 @@ final class SiteReleasePublisher
         private ProjectAuthorizer $projectAuthorizer,
         private PersonalTenantResolver $tenantResolver,
         private SiteRenderService $renderService,
+        private SitePublishDeliveryCoordinator $deliveryCoordinator,
     ) {}
 
     public function publish(User $user, string $generationId): SiteReleasePublishResult
@@ -64,6 +66,8 @@ final class SiteReleasePublisher
             'storage_prefix' => $prefix,
             'created_by_user_id' => $user->id,
         ]);
+
+        $this->deliveryCoordinator->afterReleaseCreated($release);
 
         return SiteReleasePublishResult::success($release);
     }

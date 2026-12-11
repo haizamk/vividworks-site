@@ -7,6 +7,7 @@ use App\Models\SiteRelease;
 use App\Models\User;
 use App\Support\Identity\PersonalTenantResolver;
 use App\Support\Identity\ProjectAuthorizer;
+use App\Support\SitePublish\Cloudflare\SitePublishDeliveryCoordinator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -15,6 +16,7 @@ final class SitePublicationActivator
     public function __construct(
         private ProjectAuthorizer $projectAuthorizer,
         private PersonalTenantResolver $tenantResolver,
+        private SitePublishDeliveryCoordinator $deliveryCoordinator,
     ) {}
 
     /**
@@ -65,6 +67,7 @@ final class SitePublicationActivator
         $publication->parent_host = $parentHost;
         $publication->active_release_id = $release->id;
         $publication->save();
+        $this->deliveryCoordinator->afterPublicationChanged($publication);
 
         return $publication;
     }
@@ -98,6 +101,7 @@ final class SitePublicationActivator
 
         $publication->active_release_id = $release->id;
         $publication->save();
+        $this->deliveryCoordinator->afterPublicationChanged($publication);
 
         return $publication;
     }
@@ -118,6 +122,7 @@ final class SitePublicationActivator
 
         $publication->active_release_id = null;
         $publication->save();
+        $this->deliveryCoordinator->afterPublicationChanged($publication);
 
         return $publication;
     }

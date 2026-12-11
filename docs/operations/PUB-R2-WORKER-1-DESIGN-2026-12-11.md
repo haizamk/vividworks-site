@@ -90,11 +90,25 @@ Do **not** switch to Phase B until this gate passes.
 | 6 | Unpublish removes KV; URL **404** JSON |
 | 7 | Switch Cloudflare wildcard to Worker pattern per `GOSME-CLOUDFLARE-SPACESHIP-ONBOARDING-2026-12-11.md` |
 
-## Laravel work (not in this scaffold PR)
+## Laravel delivery sync (implemented)
 
-1. `SiteReleaseR2Mirror` — after local disk publish, `put` each manifest file to R2.
-2. `SitePublishKvIndex` — sync KV on activate / rollback / unpublish.
-3. Feature flag `SITE_PUBLISH_R2_ENABLED` (default `false` on staging until gate).
+Classes under `App\Support\SitePublish\Cloudflare\`:
+
+- `SiteReleaseR2Mirror` — after disk publish, `PUT` manifest + manifest.files to R2
+- `SitePublishKvIndex` — `PUT` / `DELETE` slug pointer on publish / rollback / unpublish
+- `SitePublishDeliveryCoordinator` — wired from `SiteReleasePublisher` + `SitePublicationActivator`
+
+**Env (API container secrets, never commit values):**
+
+| Variable | Purpose |
+|----------|---------|
+| `SITE_PUBLISH_R2_ENABLED` | `true` to mirror + KV |
+| `CLOUDFLARE_ACCOUNT_ID` | Account for R2 + KV API |
+| `CLOUDFLARE_API_TOKEN` | Token with R2 + Workers KV write |
+| `SITE_PUBLISH_R2_BUCKET` | e.g. `vividworks-site-releases-staging` |
+| `SITE_PUBLISH_KV_NAMESPACE_ID` | KV namespace bound to Worker |
+| `SITE_PUBLISH_R2_STRICT` / `SITE_PUBLISH_KV_STRICT` | `true` fails request if CF API errors (default `false`, log warning) |
+
 4. Optional: delete R2 objects only via separate lifecycle job (not on unpublish).
 
 ## Out of scope
