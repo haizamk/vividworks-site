@@ -355,6 +355,36 @@ export async function fetchGenerationPreviewHtml(generationId: string): Promise<
   return response.text();
 }
 
+export type SiteReleasePublishResult = {
+  received: boolean;
+  release_id?: string;
+  generation_id?: string;
+  project_id?: string;
+  output_sha256?: string;
+  urls?: {
+    entry_path: string;
+    entry_url: string;
+    manifest_url: string;
+  };
+};
+
+export async function postGenerationPublish(generationId: string): Promise<SiteReleasePublishResult> {
+  const base = apiBase();
+  if (!base) throw missingApiError();
+  requireToken();
+
+  const response = await fetch(`${base}/api/generations/${encodeURIComponent(generationId)}/publish`, {
+    method: "POST",
+    headers: authRequestHeaders({ Accept: "application/json" }),
+  });
+
+  const body = await parseJsonBody(response);
+  if (response.status === 201 && body) {
+    return body as unknown as SiteReleasePublishResult;
+  }
+  throwFromResponse(response, body, "Gagal menerbitkan laman.");
+}
+
 export function openPreviewHtmlInNewTab(html: string): void {
   const blob = new Blob([html], { type: "text/html;charset=utf-8" });
   const url = URL.createObjectURL(blob);

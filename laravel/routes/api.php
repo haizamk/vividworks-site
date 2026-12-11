@@ -15,7 +15,9 @@ use App\Http\Controllers\Api\IndexProjectsController;
 use App\Http\Controllers\Api\InquiryController;
 use App\Http\Controllers\Api\OnboardingController;
 use App\Http\Controllers\Api\GenerationPreviewController;
+use App\Http\Controllers\Api\PublishGenerationController;
 use App\Http\Controllers\Api\RenderGenerationController;
+use App\Http\Controllers\Api\SiteReleasePublicController;
 use App\Http\Controllers\Api\ShowGenerationController;
 use App\Http\Controllers\Api\ShowProjectController;
 use App\Http\Controllers\Api\StoreProjectController;
@@ -25,6 +27,14 @@ use App\Http\Middleware\RejectOversizedDesignCallback;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthController::class);
+
+Route::get('/site-releases/{releaseId}', [SiteReleasePublicController::class, 'meta'])
+    ->where('releaseId', '[0-9a-f-]{36}')
+    ->middleware('throttle:120,1');
+Route::get('/site-releases/{releaseId}/{filePath}', [SiteReleasePublicController::class, 'file'])
+    ->where('releaseId', '[0-9a-f-]{36}')
+    ->where('filePath', '.+')
+    ->middleware('throttle:240,1');
 
 Route::post('/register', RegisterController::class)->middleware(['identity.email', 'throttle:6,1']);
 Route::post('/login', LoginController::class)->middleware(['identity.email', 'throttle:6,1']);
@@ -51,6 +61,9 @@ Route::middleware('auth:sanctum')->group(function (): void {
         ->middleware(['verified', 'throttle:60,1'])
         ->where('generationId', '[0-9a-f-]{36}');
     Route::post('/generations/{generationId}/render', RenderGenerationController::class)
+        ->middleware(['verified', 'throttle:12,1'])
+        ->where('generationId', '[0-9a-f-]{36}');
+    Route::post('/generations/{generationId}/publish', PublishGenerationController::class)
         ->middleware(['verified', 'throttle:12,1'])
         ->where('generationId', '[0-9a-f-]{36}');
     Route::get('/generations/{generationId}/preview', [GenerationPreviewController::class, 'meta'])

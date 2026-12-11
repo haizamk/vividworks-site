@@ -22,4 +22,6 @@ return [
 
     'output_prefix' => env('SITE_SPEC_RENDERER_OUTPUT_PREFIX', 'renders'),
 
+    'release_prefix' => env('SITE_SPEC_RENDERER_RELEASE_PREFIX', 'releases'),
+
 ];

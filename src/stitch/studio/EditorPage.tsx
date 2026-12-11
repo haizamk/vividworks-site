@@ -1,6 +1,8 @@
 import { useMemo, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { BackendProjectStatus } from "../../components/studio/BackendProjectStatus.tsx";
+import { EditorPublishModal } from "../../components/studio/EditorPublishModal.tsx";
+import { useBackendProject } from "../../hooks/useBackendProject.ts";
 import { Monitor, Redo2, Smartphone, Tablet, Undo2 } from "lucide-react";
 import { Button } from "../../components/ui/Button.tsx";
 import { Modal } from "../../components/ui/Modal.tsx";
@@ -63,6 +65,11 @@ export function EditorPage() {
 
   const active = blocks.find((block) => block.id === selected) ?? blocks[0];
   const apiProject = Boolean(projectId) && laravelIdentityApiBase().length > 0;
+  const { state: backendState } = useBackendProject(projectId);
+  const publishGenerationId =
+    backendState.kind === "ready" && backendState.generation?.has_sitespec
+      ? backendState.generation.generation_id
+      : null;
 
   return (
     <StudioShell title={apiProject ? "Editor visual" : "Editor visual demo"} hideDemoBanner={apiProject}>
@@ -93,7 +100,15 @@ export function EditorPage() {
         <button type="button" className="inline-flex size-10 items-center justify-center rounded-xl bg-white ring-1 ring-fp-line disabled:opacity-40" aria-label="Buat semula" disabled={index >= history.length - 1} onClick={() => setIndex((value) => value + 1)}>
           <Redo2 size={16} />
         </button>
-        <Button variant="indigo" className="ml-auto" onClick={() => setPublishOpen(true)}>Terbit demo</Button>
+        {publishGenerationId ? (
+          <Button variant="indigo" className="ml-auto" onClick={() => setPublishOpen(true)}>
+            Terbit ke URL
+          </Button>
+        ) : (
+          <Button variant="indigo" className="ml-auto" disabled={apiProject} onClick={() => setPublishOpen(true)}>
+            {apiProject ? "Terbit (tunggu SiteSpec)" : "Terbit demo"}
+          </Button>
+        )}
       </div>
 
       <div className="grid gap-3 xl:grid-cols-[14rem_minmax(0,1fr)_16rem]">
@@ -150,9 +165,20 @@ export function EditorPage() {
           <p className="mt-4 text-xs leading-5 text-fp-muted">Kredit demo: 0/1 AI Generate, 2/2 AI Edit. Nombor ini label, bukan baki sebenar.</p>
         </aside>
       </div>
-      <Modal open={publishOpen} title="Penerbitan belum dibuka" description="Tiada fail dihantar dan tiada domain dikemas kini." onClose={() => setPublishOpen(false)}>
-        <Button variant="indigo" onClick={() => setPublishOpen(false)}>Faham, kekal sebagai demo</Button>
-      </Modal>
+      {publishGenerationId ? (
+        <EditorPublishModal open={publishOpen} generationId={publishGenerationId} onClose={() => setPublishOpen(false)} />
+      ) : (
+        <Modal
+          open={publishOpen}
+          title="Penerbitan belum dibuka"
+          description="Tiada fail dihantar dan tiada domain dikemas kini. Apabila SiteSpec sedia pada projek API, butang Terbit ke URL akan muncul di sini."
+          onClose={() => setPublishOpen(false)}
+        >
+          <Button variant="indigo" onClick={() => setPublishOpen(false)}>
+            Faham
+          </Button>
+        </Modal>
+      )}
     </StudioShell>
   );
 }
