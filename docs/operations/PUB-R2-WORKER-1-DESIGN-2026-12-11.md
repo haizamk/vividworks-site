@@ -33,7 +33,9 @@ Upload is **idempotent** per `release_id` (UUID); never overwrite a different re
 | Staging pilot | `vividworks-site-releases-staging` |
 | Production | `vividworks-site-releases-production` |
 
-**Operator:** Enable **R2** on the Cloudflare account first (Dashboard → R2 → Enable). API returns error `10042` until enabled.
+**Operator:** Enable **R2** on the Cloudflare account first (Dashboard → R2 → Enable). API returns error `10042` until enabled. Agent cannot accept billing/terms via API.
+
+**KV (staging, 2026-12-11):** namespace `vividworks-gosme-publish-staging` — ID `00c24917ab1b43f987238912683a16ab` (set `SITE_PUBLISH_KV_NAMESPACE_ID` on API).
 
 ## Slug index (KV)
 
