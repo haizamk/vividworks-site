@@ -218,13 +218,13 @@ Terminal statuses treated as non-polling: `completed`, `failed`, `expired`, `rej
 |-------|---------|--------|
 | Frontend unit | `npm test` | **47/47 pass** (generation identity + `wizardProjectFlow` + creation-key mint) |
 | Typecheck | `npm run typecheck` | **PASS** |
-| Laravel feature | `cd laravel && ./vendor/bin/phpunit --filter …` (see below) | **7/7 pass** (validated at t28u; not re-run for this doc edit) |
+| Laravel feature | `./vendor/bin/phpunit --filter …` from `laravel/` (see below) | **7/7 pass** (validated at t28u; not re-run for this doc edit) |
 | Whitespace | `git diff --check` | **Exit 0** |
 
-Laravel command used for the 7/7 result (working directory: `laravel/`):
+Laravel command used for the 7/7 result. **Working directory:** `laravel/` (same effect as `cd laravel && …` when the shell starts at the repo top level).
 
 ```bash
-cd laravel && ./vendor/bin/phpunit --filter 'ShowProjectGenerationTest|ProjectCreationIdempotencyTest'
+./vendor/bin/phpunit --filter 'ShowProjectGenerationTest|ProjectCreationIdempotencyTest'
 ```
 
 Mocked frontend tests only; no staging browser run in this task (deploy not authorized).
