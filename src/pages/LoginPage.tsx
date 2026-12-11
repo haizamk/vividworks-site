@@ -6,6 +6,7 @@ import { Button } from "../components/ui/Button.tsx";
 import { Container } from "../components/layout/Container.tsx";
 import { PageHeader } from "../components/layout/PageHeader.tsx";
 import { Seo } from "../components/seo/Seo.tsx";
+import { IdentityEmailField } from "../components/auth/IdentityEmailField.tsx";
 import { TextField } from "../components/ui/Fields.tsx";
 
 type FormState =
@@ -82,14 +83,10 @@ export default function LoginPage() {
             {from ? (
               <p className="text-sm text-muted">Sila log masuk untuk meneruskan ke {from}.</p>
             ) : null}
-            <TextField
+            <IdentityEmailField
               id="login-email"
-              name="email"
-              label="E-mel"
-              type="email"
-              autoComplete="email"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onValueChange={setEmail}
               error={fieldErrors.email}
               disabled={formState.kind === "saving"}
             />

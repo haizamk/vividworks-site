@@ -1,4 +1,5 @@
 import { authRequestHeaders, getBearerToken } from "./authSession.ts";
+import { normalizeIdentityEmailInput } from "./identityEmailInput.ts";
 
 export type ResetPasswordPayload = {
   token: string;
@@ -28,7 +29,7 @@ export class IdentityApiError extends Error {
 }
 
 export function normalizeIdentityEmail(email: string): string {
-  return email.trim().toLowerCase();
+  return normalizeIdentityEmailInput(email);
 }
 
 export function laravelIdentityApiBase(): string {

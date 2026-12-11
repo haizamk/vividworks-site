@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 
 class RegisterController extends Controller
 {
@@ -19,6 +20,12 @@ class RegisterController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::defaults()],
         ]);
+
+        if (User::findByEmail($validated['email']) !== null) {
+            throw ValidationException::withMessages([
+                'email' => ['E-mel ini sudah didaftarkan.'],
+            ]);
+        }
 
         $user = User::create([
             'name' => $validated['name'],

@@ -7,6 +7,18 @@ return new class extends Migration
 {
     /**
      * Identity auth: emails are compared case-sensitively in PostgreSQL unless normalized.
+     *
+     * Read-only preflight (run on hub Postgres before migrate; do not auto-merge duplicates):
+     *
+     *   SELECT LOWER(TRIM(email)) AS normalized_email, COUNT(*)
+     *   FROM users
+     *   GROUP BY 1
+     *   HAVING COUNT(*) > 1;
+     *
+     *   SELECT LOWER(TRIM(email)) AS normalized_email, COUNT(*)
+     *   FROM password_reset_tokens
+     *   GROUP BY 1
+     *   HAVING COUNT(*) > 1;
      */
     public function up(): void
     {
