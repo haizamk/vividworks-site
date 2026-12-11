@@ -2,7 +2,20 @@
 
 **Date (UTC):** 2026-12-11  
 **Builds on:** PUB-IMMUTABLE-1 (`site_releases`, immutable files)  
+**Canonical ref:** `main` @ `5aff549ea0557c4bcad0ff2f47a8202435fabf9e`  
 **Production:** Not deployed.
+
+## Staging acceptance (2026-12-11 UTC)
+
+| Step | Result |
+|------|--------|
+| API + SPA deploy @ `5aff549` | **Done** |
+| `php artisan migrate --force` (`site_publications`) | **DONE** |
+| `POST …/publish` + `{ "slug": "spae2e-demo" }` | **201** — `site_url` `https://spae2e-demo.sites-staging.vividworks.my/` |
+| Container nginx + Laravel (direct `Host: spae2e-demo…`) | **200** HTML + CSS |
+| Public DNS `*.sites-staging` + Traefik edge | **PARTIAL** — wildcard dynamic config added; edge still **503** until DNS/cert/service wiring verified on Cloudflare |
+
+Operator: confirm Cloudflare `*.sites-staging.vividworks.my` proxied to origin and Traefik cert for wildcard (or per-host ACME).
 
 ## Summary
 
