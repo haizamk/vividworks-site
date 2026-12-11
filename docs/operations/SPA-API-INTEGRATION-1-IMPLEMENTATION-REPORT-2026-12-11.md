@@ -1,8 +1,8 @@
 # SPA-API-INTEGRATION-1 — Implementation report
 
-**Date (UTC):** 2026-12-11  
-**Task ID:** SPA-API-INTEGRATION-1  
-**Base refs:** Origin `main` `2380317`; staging deploy `3cf55c7` (pre-this work)  
+**Date (UTC):** 2026-12-11
+**Task ID:** SPA-API-INTEGRATION-1
+**Base refs:** Origin `main` `2380317`; staging deploy `3cf55c7` (pre-this work)
 **Commit / deploy:** Not performed (awaiting separate approval)
 
 ---
@@ -52,7 +52,7 @@ The SaaS SPA now calls the existing Laravel **project create** and **design-gene
 
 ## 3. API contract (SPA uses)
 
-Base URL: `VITE_LARAVEL_API_URL` (no trailing slash).  
+Base URL: `VITE_LARAVEL_API_URL` (no trailing slash).
 Auth: `Authorization: Bearer <sanctum token>` from `vividworks.auth.session`.
 
 ### `POST /api/projects` (existing)
@@ -98,7 +98,7 @@ Auth: `Authorization: Bearer <sanctum token>` from `vividworks.auth.session`.
 }
 ```
 
-`latest_generation` is `null` when no generation exists.  
+`latest_generation` is `null` when no generation exists.
 `403` when project not owned (`project_forbidden`).
 
 ### `POST /api/ai/design-generations` (existing)
@@ -147,7 +147,7 @@ Auth: `Authorization: Bearer <sanctum token>` from `vividworks.auth.session`.
 
 SPA handles `409` by loading `latest_generation` via `GET /api/projects/{id}`.
 
-Terminal statuses treated as non-polling: `completed`, `failed`, `expired`, `rejected`.  
+Terminal statuses treated as non-polling: `completed`, `failed`, `expired`, `rejected`.
 **SPA does not mark complete when `has_sitespec` is false.**
 
 ### `GET /api/generations/{generationId}` (new)
@@ -167,13 +167,14 @@ Terminal statuses treated as non-polling: `completed`, `failed`, `expired`, `rej
 
 ---
 
-## 4. Test results
+## 4. Test results (latest validation — bundled t20–t22)
 
 | Suite | Command | Result |
 |-------|---------|--------|
-| Frontend unit | `npm test` | **23/23 pass** (includes `projectApi`, `authReturnTo`, updated `authFlow`) |
+| Frontend unit | `npm test` | **42/42 pass** (includes `wizardGenerationFlow` identity suites) |
 | Typecheck | `npm run typecheck` | **Pass** |
 | Laravel feature | `./vendor/bin/phpunit --filter ShowProjectGenerationTest` | **3/3 pass** |
+| Whitespace | `git diff --check` | **Exit 0** |
 
 Mocked frontend tests only; no staging browser run in this task (deploy not authorized).
 
@@ -185,7 +186,7 @@ Mocked frontend tests only; no staging browser run in this task (deploy not auth
 2. **Editor canvas** — Still local demo blocks; no SiteSpec-driven editor until a later milestone.
 3. **No project list API** — Only one “active” project id in session; dashboard uses last wizard project.
 4. **Backend read routes** — New GET endpoints require API deploy before staging acceptance works end-to-end.
-5. **409 handling** — Relies on `latest_generation` on project show when duplicate `request_id` is reused (by design for de-duplication).
+5. **409 handling** — On `identity_conflict`, recovery uses `latest_generation` only when `latest_generation.request_id` matches the current `request_id` (see `recoverGenerationIdFromProjectConflict` in `wizardGenerationFlow.ts`).
 
 ---
 
@@ -204,7 +205,7 @@ Mocked frontend tests only; no staging browser run in this task (deploy not auth
 9. Confirm UI shows backend `status` / `attempt_status` (e.g. `invoking`) — **not** “completed” unless `has_sitespec: true`.
 10. Navigate away to `/studio`, return to `/studio/editor?project={id}`; confirm status refreshes (poll every 12s while in progress).
 
-**Pass criteria for SPA-API-INTEGRATION-1:** steps 4–10 with real API traffic.  
+**Pass criteria for SPA-API-INTEGRATION-1:** steps 4–10 with real API traffic.
 **Separate criterion for full E2E:** `has_sitespec: true` and render path (not required to pass this task).
 
 Use **one** project and **one** generation request per acceptance run.
@@ -252,16 +253,28 @@ No production configuration, deploy, or testing was performed.
 - Prior project generation intents are **not** deleted; `setActiveProjectId` still points at the last successful project.
 - Tests: `shared/projectSession.test.mjs` (retry, second project, intent recovery).
 
-### Re-validation after fixes
-
-| Suite | Result |
-|-------|--------|
-| `npm test` | **29/29 pass** |
-| `npm run typecheck` | **Pass** |
-| `phpunit --filter ShowProjectGenerationTest` | **3/3 pass** |
-
 ### Post–v2: persist generation intent before summary GET
 
 - `wizardGenerationFlow.ts` — `writeWizardGenerationIntent` runs immediately when POST returns `generation_id`, before `fetchAuthoritativeGenerationSummary`.
 - Retry after GET failure uses stored `generationId` (`startOrResumeDesignGeneration`) without a second POST.
-- Test: `shared/wizardGenerationFlow.test.mjs`.
+- Tests: `wizardGenerationFlow retry recovery` in `shared/wizardGenerationFlow.test.mjs`.
+
+### t20 — Generation identity validation (stored intent + identity_conflict)
+
+- **`resolveReusableGenerationId()`** — validate `projectId` and `requestId` before reuse; reject mismatches with HTTP 409; do not overwrite stored intent.
+- **`recoverGenerationIdFromProjectConflict()`** — on `identity_conflict`, use `getProject` → `latest_generation` only when `latest_generation.request_id` equals the current `requestId`.
+- No unverified GET, no silent attachment of another request’s generation.
+- Tests: `wizardGenerationFlow identity validation` suite.
+
+### t21 — Intent validation before empty generationId
+
+- Reordered `resolveReusableGenerationId()`: identity checks run **before** treating empty `generationId` as “no intent”.
+- Prevents mismatched stored intent with empty `generationId` from falling through to a new POST.
+- Tests: mismatched project/request + empty `generationId` → 409; matching identity + empty `generationId` → POST allowed.
+
+### t22 — POST response request_id check
+
+- **`assertPostResponseRequestId()`** in `completeDesignGenerationAfterPost()` — when `result.request_id` is present, require exact match with current `requestId` before `persistGenerationIntentIfPresent()`.
+- Mismatch → HTTP 409; no persist, no GET, no automatic POST.
+- Absent `result.request_id` → existing behavior unchanged.
+- Tests: `wizardGenerationFlow POST response request_id` suite.
