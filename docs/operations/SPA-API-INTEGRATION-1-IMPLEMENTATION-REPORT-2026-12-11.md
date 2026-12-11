@@ -2,8 +2,17 @@
 
 **Date (UTC):** 2026-12-11
 **Task ID:** SPA-API-INTEGRATION-1
-**Base refs:** Origin `main` `2380317`; staging deploy `3cf55c7` (pre-this work)
-**Commit / deploy:** Not performed (awaiting separate approval)
+**Base refs:** Origin `main` `2380317`; staging deploy `3cf55c7` (pre-this work; unchanged by this PR)
+
+**Commit / deploy**
+
+| Item | Value |
+|------|--------|
+| PR | [#64](https://cursor.com/codebase/khairul-haizam/vividworks-site/pull/64) — SPA-API-INTEGRATION-1 |
+| Branch | `cursor/spa-api-integration-1-cb10` |
+| Head commit (t20–t22 bundle) | `4e8c63d483043ae5c00538af7b7399822691f690` |
+
+**Git:** Commit **pushed** to Origin on the branch above. **Not merged** into `main`. **Not deployed** to staging or production. GitHub mirror push not performed. Merge and deploy remain **awaiting separate owner approval**.
 
 ---
 
