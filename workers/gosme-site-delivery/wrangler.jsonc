@@ -1,0 +1,53 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gosme-site-delivery",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-12-11",
+  "workers_dev": false,
+  "observability": { "enabled": true },
+  // Phase B only — enable after R2 + KV wired and staging acceptance:
+  // "routes": [{ "pattern": "*.gosme.my/*", "zone_name": "gosme.my" }],
+  "vars": {
+    "PARENT_HOST": "gosme.my",
+    "DELIVERY_MODE": "r2"
+  },
+  "r2_buckets": [
+    {
+      "binding": "RELEASES",
+      "bucket_name": "vividworks-site-releases-staging"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "SLUG_INDEX",
+      "id": "00000000000000000000000000000000",
+      "preview_id": "00000000000000000000000000000000"
+    }
+  ],
+  "env": {
+    "staging": {
+      "vars": {
+        "PARENT_HOST": "gosme.my",
+        "DELIVERY_MODE": "r2"
+      },
+      "r2_buckets": [
+        {
+          "binding": "RELEASES",
+          "bucket_name": "vividworks-site-releases-staging"
+        }
+      ]
+    },
+    "production": {
+      "vars": {
+        "PARENT_HOST": "gosme.my",
+        "DELIVERY_MODE": "r2"
+      },
+      "r2_buckets": [
+        {
+          "binding": "RELEASES",
+          "bucket_name": "vividworks-site-releases-production"
+        }
+      ]
+    }
+  }
+}

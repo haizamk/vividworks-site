@@ -100,7 +100,9 @@ API already returns `site_url` `https://{slug}.gosme.my/` after publish.
 
 ---
 
-## Phase B — Target: wildcard Worker + R2 (not implemented in repo yet)
+## Phase B — Target: wildcard Worker + R2
+
+Design + Worker scaffold: **`PUB-R2-WORKER-1-DESIGN-2026-12-11.md`**, code `workers/gosme-site-delivery/`.
 
 When R2 buckets and a publish Worker exist:
 

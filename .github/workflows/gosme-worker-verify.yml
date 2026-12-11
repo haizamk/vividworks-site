@@ -1,0 +1,31 @@
+name: Gosme worker verify
+
+on:
+  pull_request:
+    paths:
+      - "workers/gosme-site-delivery/**"
+      - ".github/workflows/gosme-worker-verify.yml"
+  push:
+    branches:
+      - main
+      - "cursor/**"
+    paths:
+      - "workers/gosme-site-delivery/**"
+      - ".github/workflows/gosme-worker-verify.yml"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest # pragma: allowlist secret
+    defaults:
+      run:
+        working-directory: workers/gosme-site-delivery
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: workers/gosme-site-delivery/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
