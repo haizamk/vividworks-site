@@ -361,28 +361,48 @@ export type SiteReleasePublishResult = {
   generation_id?: string;
   project_id?: string;
   output_sha256?: string;
+  publish_parent_host?: string;
+  publication?: {
+    slug: string;
+    parent_host: string;
+    site_url: string;
+  };
+  publication_error?: Record<string, string[]>;
   urls?: {
     entry_path: string;
     entry_url: string;
     manifest_url: string;
+    site_url?: string;
   };
 };
 
-export async function postGenerationPublish(generationId: string): Promise<SiteReleasePublishResult> {
+export async function postGenerationPublish(
+  generationId: string,
+  options: { slug?: string } = {},
+): Promise<SiteReleasePublishResult> {
   const base = apiBase();
   if (!base) throw missingApiError();
   requireToken();
 
+  const requestBody =
+    options.slug && options.slug.trim().length > 0
+      ? JSON.stringify({ slug: options.slug.trim().toLowerCase() })
+      : undefined;
+
   const response = await fetch(`${base}/api/generations/${encodeURIComponent(generationId)}/publish`, {
     method: "POST",
-    headers: authRequestHeaders({ Accept: "application/json" }),
+    headers: authRequestHeaders({
+      Accept: "application/json",
+      ...(requestBody ? { "Content-Type": "application/json" } : {}),
+    }),
+    body: requestBody,
   });
 
-  const body = await parseJsonBody(response);
-  if (response.status === 201 && body) {
-    return body as unknown as SiteReleasePublishResult;
+  const parsed = await parseJsonBody(response);
+  if (response.status === 201 && parsed) {
+    return parsed as unknown as SiteReleasePublishResult;
   }
-  throwFromResponse(response, body, "Gagal menerbitkan laman.");
+  throwFromResponse(response, parsed, "Gagal menerbitkan laman.");
 }
 
 export function openPreviewHtmlInNewTab(html: string): void {

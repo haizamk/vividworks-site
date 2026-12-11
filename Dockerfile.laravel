@@ -103,6 +103,7 @@ ENV SITE_SPEC_RENDERER_NODE=/usr/local/bin/node \
 
 COPY docker/nginx/nginx.conf /etc/nginx/nginx.conf
 COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY docker/nginx/site-publish.conf.template /etc/nginx/conf.d/site-publish.conf.template
 COPY docker/php/www.conf /usr/local/etc/php-fpm.d/www.conf
 COPY docker/php/vividworks.ini /usr/local/etc/php/conf.d/vividworks.ini
 COPY docker/entrypoint.sh /entrypoint.sh

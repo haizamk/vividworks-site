@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\SiteRelease;
 use App\Support\SiteRender\ReleaseStoragePaths;
+use App\Support\SiteRender\SiteReleaseFileResponse;
 use App\Support\SiteRender\SiteRenderException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -62,20 +63,6 @@ class SiteReleasePublicController extends Controller
             ], 404);
         }
 
-        return response()->file($absolutePath, [
-            'Content-Type' => $this->contentTypeFor($relativePath),
-            'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => 'public, max-age=31536000, immutable',
-        ]);
-    }
-
-    private function contentTypeFor(string $relativePath): string
-    {
-        return match (true) {
-            str_ends_with($relativePath, '.html') => 'text/html; charset=UTF-8',
-            str_ends_with($relativePath, '.css') => 'text/css; charset=UTF-8',
-            str_ends_with($relativePath, '.json') => 'application/json; charset=UTF-8',
-            default => 'application/octet-stream',
-        };
+        return SiteReleaseFileResponse::respond($release->storage_prefix, $relativePath);
     }
 }

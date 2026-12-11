@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Support\SitePublish;
+
+use App\Models\SitePublication;
+use App\Models\SiteRelease;
+use App\Models\User;
+use App\Support\Identity\PersonalTenantResolver;
+use App\Support\Identity\ProjectAuthorizer;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+final class SitePublicationActivator
+{
+    public function __construct(
+        private ProjectAuthorizer $projectAuthorizer,
+        private PersonalTenantResolver $tenantResolver,
+    ) {}
+
+  /**
+     * Bind a slug to a project and point it at the given immutable release.
+     *
+     * @throws ValidationException
+     */
+    public function activate(User $user, string $projectId, string $slugRaw, SiteRelease $release): SitePublication
+    {
+        $slug = SitePublishSlug::normalize($slugRaw);
+        if ($slug === null) {
+            throw ValidationException::withMessages([
+                'slug' => ['Slug tidak sah. Gunakan huruf kecil, nombor, dan sempang (contoh: kedai-demo).'],
+            ]);
+        }
+
+        if ($release->project_id !== $projectId) {
+            throw ValidationException::withMessages([
+                'release_id' => ['Release tidak sepadan dengan projek ini.'],
+            ]);
+        }
+
+        $this->projectAuthorizer->assertUserOwnsProjectId($user, $projectId);
+        $tenant = $this->tenantResolver->requireForUser($user);
+
+        $parentHost = SitePublishHost::parentHost();
+
+        $existingSlugOwner = SitePublication::query()
+            ->where('parent_host', $parentHost)
+            ->where('slug', $slug)
+            ->where('project_id', '!=', $projectId)
+            ->first();
+        if ($existingSlugOwner !== null) {
+            throw ValidationException::withMessages([
+                'slug' => ['Slug ini sudah digunakan pada host penerbitan.'],
+            ]);
+        }
+
+        $publication = SitePublication::query()->firstOrNew(['project_id' => $projectId]);
+        if (! $publication->exists) {
+            $publication->id = (string) Str::uuid();
+            $publication->tenant_id = $tenant->id;
+            $publication->created_by_user_id = $user->id;
+            $publication->parent_host = $parentHost;
+        }
+
+        $publication->slug = $slug;
+        $publication->active_release_id = $release->id;
+        $publication->save();
+
+        return $publication;
+    }
+
+    public function forProject(string $projectId): ?SitePublication
+    {
+        return SitePublication::query()->where('project_id', $projectId)->first();
+    }
+}

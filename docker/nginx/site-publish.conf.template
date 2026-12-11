@@ -1,0 +1,21 @@
+# Customer published sites: {slug}.__PUBLISH_PARENT_HOST__ → Laravel (not Vite SPA).
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ~^(?<publish_slug>[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)\.__PUBLISH_PARENT_HOST_ESCAPED__$;
+
+    index index.php;
+
+    location / {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME /var/www/html/public/index.php;
+        fastcgi_param SCRIPT_NAME /index.php;
+        fastcgi_param HTTPS $vividworks_https;
+        fastcgi_param HTTP_PROXY "";
+        fastcgi_hide_header X-Powered-By;
+        fastcgi_pass unix:/run/php/php-fpm.sock;
+        fastcgi_read_timeout 720s;
+
+        add_header X-Content-Type-Options "nosniff" always;
+    }
+}
