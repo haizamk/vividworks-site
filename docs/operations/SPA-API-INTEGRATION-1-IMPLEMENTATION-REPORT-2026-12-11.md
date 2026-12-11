@@ -10,9 +10,10 @@
 |------|--------|
 | PR | [#64](https://cursor.com/codebase/khairul-haizam/vividworks-site/pull/64) — SPA-API-INTEGRATION-1 |
 | Branch | `cursor/spa-api-integration-1-cb10` |
-| Head commit (t20–t22 bundle) | `4e8c63d483043ae5c00538af7b7399822691f690` |
+| **HEAD commit** | `07ffac6907ac37f9479dcdd26f782386ca156f5f` |
+| Notable commits | `5dcb0d2` (t26 project-create idempotency); `07ffac6` (t28 v5 review fixes) |
 
-**Git:** Commit **pushed** to Origin on the branch above. **Not merged** into `main`. **Not deployed** to staging or production. GitHub mirror push not performed. Merge and deploy remain **awaiting separate owner approval**.
+**Git:** Commits **pushed** to Origin on the branch above. **Not merged** into `main`. **Not deployed** to staging or production. **No staging or production migration** has been executed from this PR. GitHub mirror push not performed. Merge and deploy (including running `2026_12_11_120000_add_creation_request_id_to_projects_table.php` on live DBs) remain **awaiting separate owner approval**.
 
 ---
 
@@ -24,7 +25,7 @@ The SaaS SPA now calls the existing Laravel **project create** and **design-gene
 
 | Area | Before | After |
 |------|--------|-------|
-| Wizard final step | Local timeout → demo editor | `POST /api/projects` + `POST /api/ai/design-generations` |
+| Wizard final step | Local timeout → demo editor | Idempotent `POST /api/projects` (`creation_request_id`) + `POST /api/ai/design-generations` |
 | Login redirect | Lost query string | `rememberAuthReturnTo` + `resolveLoginDestination` |
 | Studio | `demoUser` only | `BackendProjectStatus` loads `GET /api/projects/{id}` |
 | Editor | Demo blocks only | Same + live generation status polling while in progress |
@@ -176,13 +177,13 @@ Terminal statuses treated as non-polling: `completed`, `failed`, `expired`, `rej
 
 ---
 
-## 4. Test results (latest validation — bundled t20–t22)
+## 4. Test results (latest validation — through t28u)
 
 | Suite | Command | Result |
 |-------|---------|--------|
-| Frontend unit | `npm test` | **42/42 pass** (includes `wizardGenerationFlow` identity suites) |
-| Typecheck | `npm run typecheck` | **Pass** |
-| Laravel feature | `./vendor/bin/phpunit --filter ShowProjectGenerationTest` | **3/3 pass** |
+| Frontend unit | `npm test` | **47/47 pass** (generation identity + `wizardProjectFlow` + creation-key mint) |
+| Typecheck | `npm run typecheck` | **PASS** |
+| Laravel feature | `./vendor/bin/phpunit --filter 'ShowProjectGenerationTest\|ProjectCreationIdempotencyTest'` | **7/7 pass** |
 | Whitespace | `git diff --check` | **Exit 0** |
 
 Mocked frontend tests only; no staging browser run in this task (deploy not authorized).
@@ -196,6 +197,7 @@ Mocked frontend tests only; no staging browser run in this task (deploy not auth
 3. **No project list API** — Only one “active” project id in session; dashboard uses last wizard project.
 4. **Backend read routes** — New GET endpoints require API deploy before staging acceptance works end-to-end.
 5. **409 handling** — On `identity_conflict`, recovery uses `latest_generation` only when `latest_generation.request_id` matches the current `request_id` (see `recoverGenerationIdFromProjectConflict` in `wizardGenerationFlow.ts`).
+6. **Project-create migration** — `creation_request_id` column and unique `(tenant_id, creation_request_id)` exist in repo migration only until owner-approved API deploy runs migrations on staging/production.
 
 ---
 
@@ -207,7 +209,7 @@ Mocked frontend tests only; no staging browser run in this task (deploy not auth
 2. Click template CTA → confirm redirect to login with message referencing wizard.
 3. Log in as approved staging identity (password via secure channel only).
 4. Confirm landing URL is `https://app-staging.vividworks.my/wizard?template=minimal-clean` (template preserved).
-5. Complete wizard once; on final step confirm API calls (network tab): `POST /api/projects` **201**, `POST /api/ai/design-generations` **200**.
+5. Complete wizard once; on final step confirm API calls (network tab): `POST /api/projects` **201** (or **200** on idempotent replay with same `creation_request_id`), `POST /api/ai/design-generations` **200**.
 6. Note `project_id` in Studio banner; verify same id via authenticated `GET /api/projects/{id}`.
 7. Confirm `selected_template_id` is `minimal-clean` in API response.
 8. Record `generation_id` and `request_id` from banner or generation response.
@@ -287,3 +289,24 @@ No production configuration, deploy, or testing was performed.
 - Mismatch → HTTP 409; no persist, no GET, no automatic POST.
 - Absent `result.request_id` → existing behavior unchanged.
 - Tests: `wizardGenerationFlow POST response request_id` suite.
+
+### t26 — Project creation idempotency (t26u)
+
+- **Problem:** `project_id` was stored on the wizard attempt only after a successful HTTP response; a lost response after server-side create could produce **duplicate projects** on retry. Generation already had stable `request_id`; project create did not.
+- **Client:** Each `WizardAttempt` carries `creationRequestId` (`wpc-<uuid>`), persisted in `sessionStorage` before `POST`. `createOrResumeWizardProject()` in `wizardProjectFlow.ts` sends `creation_request_id` on every create attempt (distinct from generation `spa-*` `request_id`).
+- **API / DB:** `POST /api/projects` accepts optional `creation_request_id`; migration adds `projects.creation_request_id` with unique `(tenant_id, creation_request_id)`; replay returns **HTTP 200** with the original project payload.
+- Tests: `shared/wizardProjectFlow.test.mjs`, `laravel/tests/Feature/ProjectCreationIdempotencyTest.php`.
+
+### t28 — v5 review fixes (t28u)
+
+**FIX A — UUID fallback compatibility (`projectSession.ts`)**
+
+- `mintWizardCreationRequestId()` always emits `wpc-` + RFC4122 UUID v4 (`crypto.randomUUID`, else `getRandomValues` / safe fallback). No timestamp/random-string keys that fail Laravel regex `^wpc-[0-9a-f]{8}-…$`.
+- `WIZARD_CREATION_REQUEST_ID_PATTERN` exported for tests; regression test simulates missing `crypto.randomUUID()`.
+
+**FIX B — Idempotent replay before template policy (`StoreProjectController.php`)**
+
+- After request validation and tenant resolution, lookup existing project by **`tenant_id` + `creation_request_id`**.
+- If found → **HTTP 200** with stored project (entitlement and `ProjectTemplatePolicy` **not** re-run on replay).
+- If not found → entitlement + template validation, then create (unique-constraint race recovery unchanged). Cross-tenant replay cannot return another tenant’s project.
+- Regression: replay with invalid `selected_template_id` still **200** and same `project_id` / template; no second DB row (`test_idempotent_replay_returns_existing_project_before_template_validation`).
