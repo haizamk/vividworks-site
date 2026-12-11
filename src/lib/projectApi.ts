@@ -405,6 +405,62 @@ export async function postGenerationPublish(
   throwFromResponse(response, parsed, "Gagal menerbitkan laman.");
 }
 
+export type ProjectReleaseRow = {
+  release_id: string;
+  generation_id: string;
+  output_sha256: string;
+  created_at: string | null;
+  is_active: boolean;
+  urls?: { entry_url: string };
+};
+
+export type ProjectReleasesList = {
+  project_id: string;
+  active_release_id: string | null;
+  releases: ProjectReleaseRow[];
+};
+
+export async function listProjectReleases(projectId: string): Promise<ProjectReleasesList> {
+  const base = apiBase();
+  if (!base) throw missingApiError();
+  requireToken();
+
+  const response = await fetch(`${base}/api/projects/${encodeURIComponent(projectId)}/releases`, {
+    headers: authRequestHeaders({ Accept: "application/json" }),
+  });
+  const parsed = await parseJsonBody(response);
+  if (response.status === 200 && parsed) {
+    return parsed as unknown as ProjectReleasesList;
+  }
+  throwFromResponse(response, parsed, "Gagal memuatkan senarai release.");
+}
+
+export async function postPublicationRollback(
+  projectId: string,
+  releaseId: string,
+): Promise<{ active_release_id: string; urls?: { site_url: string } }> {
+  const base = apiBase();
+  if (!base) throw missingApiError();
+  requireToken();
+
+  const response = await fetch(
+    `${base}/api/projects/${encodeURIComponent(projectId)}/publication/rollback`,
+    {
+      method: "POST",
+      headers: authRequestHeaders({
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      }),
+      body: JSON.stringify({ release_id: releaseId }),
+    },
+  );
+  const parsed = await parseJsonBody(response);
+  if (response.status === 200 && parsed) {
+    return parsed as unknown as { active_release_id: string; urls?: { site_url: string } };
+  }
+  throwFromResponse(response, parsed, "Gagal membuat rollback penerbitan.");
+}
+
 export function openPreviewHtmlInNewTab(html: string): void {
   const blob = new Blob([html], { type: "text/html;charset=utf-8" });
   const url = URL.createObjectURL(blob);

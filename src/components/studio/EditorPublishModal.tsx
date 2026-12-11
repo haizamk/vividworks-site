@@ -1,22 +1,46 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "../ui/Button.tsx";
 import { Modal } from "../ui/Modal.tsx";
 import { IdentityApiError } from "../../lib/identityApi.ts";
-import { postGenerationPublish } from "../../lib/projectApi.ts";
+import {
+  listProjectReleases,
+  postGenerationPublish,
+  postPublicationRollback,
+  type ProjectReleaseRow,
+} from "../../lib/projectApi.ts";
 
 type EditorPublishModalProps = {
   open: boolean;
   generationId: string;
+  projectId?: string | null;
   onClose: () => void;
 };
 
-export function EditorPublishModal({ open, generationId, onClose }: EditorPublishModalProps) {
+export function EditorPublishModal({ open, generationId, projectId, onClose }: EditorPublishModalProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [slug, setSlug] = useState("");
   const [entryUrl, setEntryUrl] = useState<string | null>(null);
   const [siteUrl, setSiteUrl] = useState<string | null>(null);
   const [releaseId, setReleaseId] = useState<string | null>(null);
+  const [releases, setReleases] = useState<ProjectReleaseRow[]>([]);
+
+  useEffect(() => {
+    if (!open || !projectId || !entryUrl) {
+      return;
+    }
+    void (async () => {
+      try {
+        const list = await listProjectReleases(projectId);
+        setReleases(list.releases);
+        if (list.active_release_id) {
+          setReleaseId(list.active_release_id);
+        }
+      } catch {
+        setReleases([]);
+      }
+    })();
+  }, [open, projectId, entryUrl]);
 
   async function onPublish() {
     setError(null);
@@ -42,13 +66,39 @@ export function EditorPublishModal({ open, generationId, onClose }: EditorPublis
     }
   }
 
+  async function onRollback(targetId: string) {
+    if (!projectId) return;
+    setError(null);
+    setBusy(true);
+    try {
+      const result = await postPublicationRollback(projectId, targetId);
+      setReleaseId(result.active_release_id);
+      const list = await listProjectReleases(projectId);
+      setReleases(list.releases);
+      if (result.urls?.site_url) {
+        setSiteUrl(result.urls.site_url);
+      }
+    } catch (caught) {
+      if (caught instanceof IdentityApiError) {
+        setError(caught.message);
+      } else {
+        setError("Rollback gagal.");
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function handleClose() {
     setEntryUrl(null);
     setSiteUrl(null);
     setReleaseId(null);
+    setReleases([]);
     setError(null);
     onClose();
   }
+
+  const inactiveReleases = releases.filter((row) => !row.is_active);
 
   return (
     <Modal
@@ -56,8 +106,8 @@ export function EditorPublishModal({ open, generationId, onClose }: EditorPublis
       title={entryUrl ? "Laman diterbitkan" : "Terbitkan versi immutable"}
       description={
         entryUrl
-          ? "URL subdomain (jika slug diisi) ialah alamat mesra pelanggan. URL API kekal sebagai sandaran capability."
-          : "Cipta salinan statik HTML/CSS daripada SiteSpec. Isi slug untuk subdomain awam (contoh: kedai-demo → kedai-demo.sites-staging…)."
+          ? "URL subdomain ialah alamat mesra. Rollback menukar release aktif tanpa memadam salinan immutable."
+          : "Cipta salinan statik HTML/CSS daripada SiteSpec. Isi slug untuk subdomain awam."
       }
       onClose={handleClose}
     >
@@ -65,7 +115,7 @@ export function EditorPublishModal({ open, generationId, onClose }: EditorPublis
         <div className="space-y-3 text-sm">
           {releaseId ? (
             <p className="text-fp-muted">
-              Release ID: <span className="font-mono text-xs">{releaseId}</span>
+              Release aktif: <span className="font-mono text-xs">{releaseId}</span>
             </p>
           ) : null}
           {siteUrl ? (
@@ -82,6 +132,26 @@ export function EditorPublishModal({ open, generationId, onClose }: EditorPublis
               {entryUrl}
             </a>
           </p>
+          {projectId && inactiveReleases.length > 0 ? (
+            <div className="rounded-xl border border-fp-line bg-fp-surface p-3">
+              <p className="font-semibold">Rollback release</p>
+              <ul className="mt-2 space-y-2">
+                {inactiveReleases.map((row) => (
+                  <li key={row.release_id} className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-xs">{row.release_id.slice(0, 8)}…</span>
+                    <Button variant="indigoSecondary" disabled={busy} onClick={() => void onRollback(row.release_id)}>
+                      Jadikan aktif
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {error ? (
+            <p className="text-sm text-[#9f1239]" role="alert">
+              {error}
+            </p>
+          ) : null}
           <Button variant="indigo" onClick={handleClose}>
             Tutup
           </Button>

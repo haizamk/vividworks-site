@@ -166,7 +166,12 @@ export function EditorPage() {
         </aside>
       </div>
       {publishGenerationId ? (
-        <EditorPublishModal open={publishOpen} generationId={publishGenerationId} onClose={() => setPublishOpen(false)} />
+        <EditorPublishModal
+          open={publishOpen}
+          generationId={publishGenerationId}
+          projectId={projectId}
+          onClose={() => setPublishOpen(false)}
+        />
       ) : (
         <Modal
           open={publishOpen}

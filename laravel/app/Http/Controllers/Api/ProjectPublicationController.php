@@ -7,6 +7,7 @@ use App\Models\SiteRelease;
 use App\Support\Identity\ProjectAuthorizer;
 use App\Support\SitePublish\SitePublicationActivator;
 use App\Support\SitePublish\SitePublishHost;
+use App\Support\SitePublish\SiteReleaseSummary;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -24,11 +25,17 @@ class ProjectPublicationController extends Controller
             ]);
         }
 
+        $activeRelease = $publication->activeRelease;
+
         return response()->json([
             'published' => $publication->active_release_id !== null,
             'slug' => $publication->slug,
             'parent_host' => $publication->parent_host,
             'active_release_id' => $publication->active_release_id,
+            'release_count' => SiteRelease::query()->where('project_id', $projectId)->count(),
+            'active_release' => $activeRelease === null
+                ? null
+                : SiteReleaseSummary::map($activeRelease, $publication->active_release_id),
             'urls' => [
                 'site_url' => $publication->publicBaseUrl().'/',
             ],

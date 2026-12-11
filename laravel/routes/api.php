@@ -14,7 +14,10 @@ use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\IndexProjectsController;
 use App\Http\Controllers\Api\InquiryController;
 use App\Http\Controllers\Api\OnboardingController;
+use App\Http\Controllers\Api\IndexProjectReleasesController;
 use App\Http\Controllers\Api\ProjectPublicationController;
+use App\Http\Controllers\Api\RollbackProjectPublicationController;
+use App\Http\Controllers\Api\UnpublishProjectController;
 use App\Http\Controllers\Api\GenerationPreviewController;
 use App\Http\Controllers\Api\PublishGenerationController;
 use App\Http\Controllers\Api\RenderGenerationController;
@@ -62,6 +65,15 @@ Route::middleware('auth:sanctum')->group(function (): void {
         ->middleware(['verified', 'throttle:60,1'])
         ->where('projectId', '[A-Za-z0-9_]+');
     Route::put('/projects/{projectId}/publication', [ProjectPublicationController::class, 'update'])
+        ->middleware(['verified', 'throttle:12,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::get('/projects/{projectId}/releases', IndexProjectReleasesController::class)
+        ->middleware(['verified', 'throttle:60,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::post('/projects/{projectId}/publication/rollback', RollbackProjectPublicationController::class)
+        ->middleware(['verified', 'throttle:12,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::post('/projects/{projectId}/publication/unpublish', UnpublishProjectController::class)
         ->middleware(['verified', 'throttle:12,1'])
         ->where('projectId', '[A-Za-z0-9_]+');
     Route::get('/generations/{generationId}', ShowGenerationController::class)

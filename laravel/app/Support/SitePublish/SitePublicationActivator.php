@@ -17,7 +17,7 @@ final class SitePublicationActivator
         private PersonalTenantResolver $tenantResolver,
     ) {}
 
-  /**
+    /**
      * Bind a slug to a project and point it at the given immutable release.
      *
      * @throws ValidationException
@@ -71,5 +71,53 @@ final class SitePublicationActivator
     public function forProject(string $projectId): ?SitePublication
     {
         return SitePublication::query()->where('project_id', $projectId)->first();
+    }
+
+    /**
+     * Point the existing publication slug at another immutable release (rollback / roll-forward).
+     *
+     * @throws ValidationException
+     */
+    public function rollbackToRelease(User $user, string $projectId, SiteRelease $release): SitePublication
+    {
+        if ($release->project_id !== $projectId) {
+            throw ValidationException::withMessages([
+                'release_id' => ['Release tidak sepadan dengan projek ini.'],
+            ]);
+        }
+
+        $this->projectAuthorizer->assertUserOwnsProjectId($user, $projectId);
+
+        $publication = $this->forProject($projectId);
+        if ($publication === null) {
+            throw ValidationException::withMessages([
+                'publication' => ['Projek ini belum mempunyai publikasi. Terbitkan dengan slug dahulu.'],
+            ]);
+        }
+
+        $publication->active_release_id = $release->id;
+        $publication->save();
+
+        return $publication;
+    }
+
+    /**
+     * Stop serving the public subdomain (slug registry remains; re-activate with rollback).
+     */
+    public function unpublish(User $user, string $projectId): SitePublication
+    {
+        $this->projectAuthorizer->assertUserOwnsProjectId($user, $projectId);
+
+        $publication = $this->forProject($projectId);
+        if ($publication === null) {
+            throw ValidationException::withMessages([
+                'publication' => ['Tiada rekod publikasi untuk projek ini.'],
+            ]);
+        }
+
+        $publication->active_release_id = null;
+        $publication->save();
+
+        return $publication;
     }
 }
