@@ -36,27 +36,39 @@ The SaaS SPA now calls the existing Laravel **project create** and **design-gene
 
 ## 2. Files changed
 
+Inventory verified against `git diff --name-only origin/main...07ffac6907ac37f9479dcdd26f782386ca156f5f` (**29 paths** at implementation HEAD). Tags **[t26–t28]** = project-creation idempotency and v5 review fixes.
+
 | File | Reason |
 |------|--------|
-| `laravel/app/Http/Controllers/Api/ShowProjectController.php` | Return project + latest generation summary |
-| `laravel/app/Http/Controllers/Api/ShowGenerationController.php` | Return generation status for polling |
-| `laravel/routes/api.php` | Register GET routes (auth + verified) |
-| `laravel/tests/Feature/ShowProjectGenerationTest.php` | PHPUnit coverage for new routes |
-| `src/lib/projectApi.ts` | API client for projects & generations |
-| `src/lib/projectSession.ts` | Active project + generation request de-duplication |
+| `docs/operations/SPA-API-INTEGRATION-1-IMPLEMENTATION-REPORT-2026-12-11.md` | Implementation and acceptance record |
+| `laravel/app/Http/Controllers/Api/ShowProjectController.php` | GET project + latest generation summary |
+| `laravel/app/Http/Controllers/Api/ShowGenerationController.php` | GET generation status for polling |
+| `laravel/app/Http/Controllers/Api/StoreProjectController.php` | **[t26–t28]** `creation_request_id` idempotent create / replay |
+| `laravel/app/Models/Project.php` | **[t26]** `creation_request_id` fillable |
+| `laravel/database/migrations/2026_12_11_120000_add_creation_request_id_to_projects_table.php` | **[t26]** unique `(tenant_id, creation_request_id)` |
+| `laravel/routes/api.php` | Register GET project/generation routes (auth + verified) |
+| `laravel/tests/Feature/ShowProjectGenerationTest.php` | GET route feature tests |
+| `laravel/tests/Feature/ProjectCreationIdempotencyTest.php` | **[t26–t28]** idempotent POST / replay-before-template tests |
+| `src/lib/projectApi.ts` | API client; **[t26]** `creation_request_id`, accept 200/201 on create |
+| `src/lib/projectSession.ts` | Wizard attempt + generation intent; **[t26–t28]** `creationRequestId` / `wpc-` UUID mint |
+| `src/lib/wizardProjectFlow.ts` | **[t26]** `createOrResumeWizardProject()` |
+| `src/lib/wizardGenerationFlow.ts` | Generation retry + t20–t22 identity validation |
 | `src/lib/authReturnTo.ts` | Safe return paths after login |
 | `src/lib/authFlow.ts` | Post-login navigation to intended URL |
 | `src/components/auth/RequireAuth.tsx` | Store full path+search before login |
 | `src/pages/LoginPage.tsx` | Pass `from` into `completeLoginNavigation` |
-| `src/pages/WizardPage.tsx` | Real project + generation flow |
+| `src/pages/WizardPage.tsx` | Wizard API flow; **[t26]** uses `createOrResumeWizardProject` |
 | `src/hooks/useBackendProject.ts` | Load/refresh/poll backend project |
-| `src/components/studio/BackendProjectStatus.tsx` | UI for API project + status |
-| `src/stitch/studio/EditorPage.tsx` | Show backend status; `?project=` |
-| `src/stitch/studio/DashboardPage.tsx` | Show backend status for active project |
-| `shared/projectApi.test.mjs` | Mocked API client tests |
+| `src/components/studio/BackendProjectStatus.tsx` | Studio banner: API project + status |
+| `src/stitch/studio/EditorPage.tsx` | Backend status; `?project=` |
+| `src/stitch/studio/DashboardPage.tsx` | Backend status for active project |
+| `shared/projectApi.test.mjs` | Mocked API client; **[t26]** `creation_request_id` |
+| `shared/projectSession.test.mjs` | Wizard lifecycle; **[t26–t28]** creation key / UUID mint test |
+| `shared/wizardProjectFlow.test.mjs` | **[t26]** project-create idempotency suites |
+| `shared/wizardGenerationFlow.test.mjs` | Generation retry + identity suites (t20–t22) |
 | `shared/authReturnTo.test.mjs` | Template preservation helpers |
 | `shared/authFlow.test.mjs` | Return-path navigation |
-| `package.json` | Include new tests in `npm test` |
+| `package.json` | `npm test` includes wizard/project test modules |
 
 ---
 
@@ -65,22 +77,45 @@ The SaaS SPA now calls the existing Laravel **project create** and **design-gene
 Base URL: `VITE_LARAVEL_API_URL` (no trailing slash).
 Auth: `Authorization: Bearer <sanctum token>` from `vividworks.auth.session`.
 
-### `POST /api/projects` (existing)
+### `POST /api/projects` (extended — idempotent when keyed)
 
 **Request**
 
 ```json
 {
   "display_name": "string, required, max 255",
-  "selected_template_id": "string, required for starter; official catalogue id"
+  "selected_template_id": "string, required for starter on *new* create; official catalogue id",
+  "creation_request_id": "optional; SPA wizard sends on every create attempt"
 }
 ```
 
-**Success `201`**
+**`creation_request_id` (optional)**
+
+- Format: `wpc-` + RFC4122 UUID, matching `^wpc-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$` (case-insensitive).
+- Example: `wpc-550e8400-e29b-41d4-a716-446655440000`.
+- Distinct from design-generation `request_id` (`spa-…` per project generation intent).
+
+**Idempotency scope:** replay is resolved only for the **authenticated user’s tenant**: lookup `(tenant_id, creation_request_id)`. Another tenant cannot retrieve a project by reusing the same key.
+
+**Success `201` — new project created**
 
 ```json
 {
   "message": "Projek dicipta.",
+  "project_id": "vw_…",
+  "public_id": "uuid",
+  "display_name": "…",
+  "selected_template_id": "minimal-clean"
+}
+```
+
+**Success `200` — idempotent replay (same tenant + same `creation_request_id`)**
+
+Returns the **original** stored project (first successful create wins for `display_name` / `selected_template_id`). Entitlement and template policy are not re-evaluated on replay.
+
+```json
+{
+  "message": "Projek sedia wujud untuk kunci penciptaan ini.",
   "project_id": "vw_…",
   "public_id": "uuid",
   "display_name": "…",
@@ -183,8 +218,14 @@ Terminal statuses treated as non-polling: `completed`, `failed`, `expired`, `rej
 |-------|---------|--------|
 | Frontend unit | `npm test` | **47/47 pass** (generation identity + `wizardProjectFlow` + creation-key mint) |
 | Typecheck | `npm run typecheck` | **PASS** |
-| Laravel feature | `./vendor/bin/phpunit --filter 'ShowProjectGenerationTest\|ProjectCreationIdempotencyTest'` | **7/7 pass** |
+| Laravel feature | `cd laravel && ./vendor/bin/phpunit --filter …` (see below) | **7/7 pass** (validated at t28u; not re-run for this doc edit) |
 | Whitespace | `git diff --check` | **Exit 0** |
+
+Laravel command used for the 7/7 result (working directory: `laravel/`):
+
+```bash
+cd laravel && ./vendor/bin/phpunit --filter 'ShowProjectGenerationTest|ProjectCreationIdempotencyTest'
+```
 
 Mocked frontend tests only; no staging browser run in this task (deploy not authorized).
 
