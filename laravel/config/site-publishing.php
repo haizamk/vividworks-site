@@ -47,10 +47,14 @@ return [
     'r2' => [
         'enabled' => (bool) env('SITE_PUBLISH_R2_ENABLED', false),
         'bucket' => env('SITE_PUBLISH_R2_BUCKET', 'vividworks-site-releases-staging'),
+        'account_id' => env('CLOUDFLARE_ACCOUNT_ID'),
+        'api_token' => env('CLOUDFLARE_API_TOKEN'),
+        'strict' => (bool) env('SITE_PUBLISH_R2_STRICT', false),
     ],
 
     'kv' => [
         'namespace_id' => env('SITE_PUBLISH_KV_NAMESPACE_ID'),
+        'strict' => (bool) env('SITE_PUBLISH_KV_STRICT', false),
     ],
 
 ];
