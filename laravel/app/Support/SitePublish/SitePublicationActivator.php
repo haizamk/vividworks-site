@@ -27,6 +27,9 @@ final class SitePublicationActivator
     public function activate(User $user, string $projectId, string $slugRaw, SiteRelease $release): SitePublication
     {
         $slug = SitePublishSlug::normalize($slugRaw);
+        if ($slug !== null) {
+            $slug = SitePublishSlug::withPublicationPrefix($slug);
+        }
         if ($slug === null) {
             throw ValidationException::withMessages([
                 'slug' => ['Slug tidak sah. Gunakan huruf kecil, nombor, dan sempang (contoh: kedai-demo).'],

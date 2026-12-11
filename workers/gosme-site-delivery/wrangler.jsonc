@@ -7,11 +7,16 @@
   "observability": { "enabled": true },
   "vars": {
     "PARENT_HOST": "gosme.my",
-    "DELIVERY_MODE": "r2"
+    "DELIVERY_MODE": "r2",
+    "STAGING_SLUG_PREFIX": "demo-"
   },
   "r2_buckets": [
     {
       "binding": "RELEASES",
+      "bucket_name": "vividworks-site-releases-staging"
+    },
+    {
+      "binding": "RELEASES_STAGING",
       "bucket_name": "vividworks-site-releases-staging"
     }
   ],
@@ -20,25 +25,37 @@
       "binding": "SLUG_INDEX",
       "id": "00000000000000000000000000000000",
       "preview_id": "00000000000000000000000000000000"
+    },
+    {
+      "binding": "SLUG_INDEX_STAGING",
+      "id": "00000000000000000000000000000000"
     }
   ],
   "env": {
     "staging": {
       "workers_dev": false,
-      "routes": [{ "pattern": "*.staging.gosme.my/*", "zone_name": "gosme.my" }],
       "vars": {
-        "PARENT_HOST": "staging.gosme.my",
-        "DELIVERY_MODE": "r2"
+        "PARENT_HOST": "gosme.my",
+        "DELIVERY_MODE": "r2",
+        "STAGING_SLUG_PREFIX": "demo-"
       },
       "r2_buckets": [
         {
           "binding": "RELEASES",
+          "bucket_name": "vividworks-site-releases-production"
+        },
+        {
+          "binding": "RELEASES_STAGING",
           "bucket_name": "vividworks-site-releases-staging"
         }
       ],
       "kv_namespaces": [
         {
           "binding": "SLUG_INDEX",
+          "id": "7b71affcbee8403d8fb2bcd7f6ff9985"
+        },
+        {
+          "binding": "SLUG_INDEX_STAGING",
           "id": "00c24917ab1b43f987238912683a16ab"
         }
       ]
@@ -48,18 +65,27 @@
       "routes": [{ "pattern": "*.gosme.my/*", "zone_name": "gosme.my" }],
       "vars": {
         "PARENT_HOST": "gosme.my",
-        "DELIVERY_MODE": "r2"
+        "DELIVERY_MODE": "r2",
+        "STAGING_SLUG_PREFIX": "demo-"
       },
       "r2_buckets": [
         {
           "binding": "RELEASES",
           "bucket_name": "vividworks-site-releases-production"
+        },
+        {
+          "binding": "RELEASES_STAGING",
+          "bucket_name": "vividworks-site-releases-staging"
         }
       ],
       "kv_namespaces": [
         {
           "binding": "SLUG_INDEX",
           "id": "7b71affcbee8403d8fb2bcd7f6ff9985"
+        },
+        {
+          "binding": "SLUG_INDEX_STAGING",
+          "id": "00c24917ab1b43f987238912683a16ab"
         }
       ]
     }

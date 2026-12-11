@@ -1,7 +1,12 @@
 <?php
 
-$stagingParent = env('SITE_PUBLISH_PARENT_HOST_STAGING', 'staging.gosme.my');
+$stagingParent = env('SITE_PUBLISH_PARENT_HOST_STAGING', 'gosme.my');
 $productionParent = env('SITE_PUBLISH_PARENT_HOST_PRODUCTION', 'gosme.my');
+
+$defaultSlugPrefix = match (env('APP_ENV', 'production')) {
+    'staging', 'local', 'testing' => 'demo-',
+    default => '',
+};
 
 $defaultParent = match (env('APP_ENV', 'production')) {
     'staging', 'local', 'testing' => $stagingParent,
@@ -40,6 +45,12 @@ return [
     ],
 
     'slug_max_length' => 63,
+
+    /**
+     * Prepended to normalized slugs on staging (public URL demo-{slug}.gosme.my).
+     * Override with SITE_PUBLISH_SLUG_PREFIX (empty string disables on staging).
+     */
+    'slug_prefix' => env('SITE_PUBLISH_SLUG_PREFIX', $defaultSlugPrefix),
 
     /**
      * Phase B — Cloudflare R2 object mirror + Worker delivery (see PUB-R2-WORKER-1).

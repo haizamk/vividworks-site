@@ -25,4 +25,11 @@ class SitePublishSlugTest extends TestCase
         $this->assertNull(SitePublishSlug::normalize('API'));
         $this->assertSame('kedai-demo', SitePublishSlug::normalize('Kedai Demo'));
     }
+
+    public function test_publication_prefix_applies_on_staging_config(): void
+    {
+        config(['site-publishing.slug_prefix' => 'demo-']);
+        $this->assertSame('demo-kedai-demo', SitePublishSlug::withPublicationPrefix('kedai-demo'));
+        $this->assertSame('demo-kedai', SitePublishSlug::withPublicationPrefix('demo-kedai'));
+    }
 }

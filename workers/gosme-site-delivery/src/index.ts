@@ -22,13 +22,17 @@ export default {
       return jsonError("Laluan tidak sah.", 404);
     }
 
-    const index = await resolveSlugIndex(env, parentHost, slug);
+    const staging = isStagingSlug(slug, env);
+    const releases = staging ? env.RELEASES_STAGING : env.RELEASES;
+    const slugIndex = staging ? env.SLUG_INDEX_STAGING : env.SLUG_INDEX;
+
+    const index = await resolveSlugIndex(slugIndex, parentHost, slug);
     if (index === null) {
       return jsonError("Laman belum diterbitkan.", 404);
     }
 
     const objectKey = r2KeyForRelease(index.release_id, relative);
-    const object = await env.RELEASES.get(objectKey);
+    const object = await releases.get(objectKey);
     if (object === null) {
       return jsonError("Fail tidak dijumpai.", 404);
     }
@@ -38,6 +42,7 @@ export default {
     headers.set("X-Content-Type-Options", "nosniff");
     headers.set("Cache-Control", "public, max-age=31536000, immutable");
     headers.set("X-Vividworks-Release-Id", index.release_id);
+    headers.set("X-Vividworks-Delivery-Env", staging ? "staging" : "production");
     if (index.output_sha256) {
       headers.set("X-Vividworks-Output-Sha256", index.output_sha256);
     }
@@ -50,8 +55,17 @@ export default {
   },
 };
 
-async function resolveSlugIndex(env: Env, parentHost: string, slug: string): Promise<SlugIndexEntry | null> {
-  const raw = await env.SLUG_INDEX.get(kvSlugKey(parentHost, slug), "json");
+function isStagingSlug(slug: string, env: Env): boolean {
+  const prefix = env.STAGING_SLUG_PREFIX ?? "demo-";
+  return prefix.length > 0 && slug.startsWith(prefix);
+}
+
+async function resolveSlugIndex(
+  slugIndex: KVNamespace,
+  parentHost: string,
+  slug: string,
+): Promise<SlugIndexEntry | null> {
+  const raw = await slugIndex.get(kvSlugKey(parentHost, slug), "json");
   if (raw === null || typeof raw !== "object") {
     return null;
   }
