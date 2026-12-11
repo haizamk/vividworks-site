@@ -16,11 +16,34 @@ export type WizardAttempt = {
   submitted: boolean;
 };
 
-export function mintWizardCreationRequestId(): string {
-  if (typeof crypto !== "undefined" && crypto.randomUUID) {
-    return `wpc-${crypto.randomUUID()}`;
+/** Matches Laravel StoreProjectController creation_request_id validation. */
+export const WIZARD_CREATION_REQUEST_ID_PATTERN =
+  /^wpc-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function generateUuidV4(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
   }
-  return `wpc-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+  const bytes = new Uint8Array(16);
+  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let index = 0; index < bytes.length; index += 1) {
+      bytes[index] = Math.floor(Math.random() * 256);
+    }
+  }
+
+  bytes[6] = (bytes[6]! & 0x0f) | 0x40;
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80;
+
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+export function mintWizardCreationRequestId(): string {
+  return `wpc-${generateUuidV4()}`;
 }
 
 function wizardGenerationKey(projectId: string): string {

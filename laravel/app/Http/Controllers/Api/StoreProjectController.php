@@ -32,6 +32,17 @@ class StoreProjectController extends Controller
         $user = $request->user();
         $tenant = $tenantResolver->requireForUser($user);
 
+        $creationRequestId = $validated['creation_request_id'] ?? null;
+        if ($creationRequestId !== null) {
+            $existing = Project::query()
+                ->where('tenant_id', $tenant->id)
+                ->where('creation_request_id', $creationRequestId)
+                ->first();
+            if ($existing !== null) {
+                return $this->projectJson($existing, 200, 'Projek sedia wujud untuk kunci penciptaan ini.');
+            }
+        }
+
         $entitlement = $entitlementResolver->resolveForProjectCreate($tenant->id);
         if (isset($entitlement['errors'])) {
             throw ValidationException::withMessages($entitlement['errors']);
@@ -42,17 +53,6 @@ class StoreProjectController extends Controller
         );
         if ($templateErrors !== []) {
             throw ValidationException::withMessages($templateErrors);
-        }
-
-        $creationRequestId = $validated['creation_request_id'] ?? null;
-        if ($creationRequestId !== null) {
-            $existing = Project::query()
-                ->where('tenant_id', $tenant->id)
-                ->where('creation_request_id', $creationRequestId)
-                ->first();
-            if ($existing !== null) {
-                return $this->projectJson($existing, 200, 'Projek sedia wujud untuk kunci penciptaan ini.');
-            }
         }
 
         $projectId = $projectIdGenerator->generate($tenant);

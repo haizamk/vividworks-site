@@ -75,4 +75,30 @@ class ProjectCreationIdempotencyTest extends TestCase
         $this->assertSame(1, Project::query()->count());
         $this->assertNull(Project::query()->first()->creation_request_id);
     }
+
+    public function test_idempotent_replay_returns_existing_project_before_template_validation(): void
+    {
+        $this->createReadyUser();
+        $key = 'wpc-'.(string) Str::uuid();
+
+        $first = $this->postJson('/api/projects', [
+            'display_name' => 'Projek asal',
+            'selected_template_id' => 'minimal-clean',
+            'creation_request_id' => $key,
+        ])->assertCreated();
+
+        $projectId = $first->json('project_id');
+        $this->assertSame('minimal-clean', $first->json('selected_template_id'));
+
+        $replay = $this->postJson('/api/projects', [
+            'display_name' => 'Nama baharu',
+            'selected_template_id' => 'not-a-template',
+            'creation_request_id' => $key,
+        ])->assertOk();
+
+        $this->assertSame($projectId, $replay->json('project_id'));
+        $this->assertSame('minimal-clean', $replay->json('selected_template_id'));
+        $this->assertSame('Projek asal', $replay->json('display_name'));
+        $this->assertSame(1, Project::query()->count());
+    }
 }

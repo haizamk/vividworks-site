@@ -18,10 +18,12 @@ const {
   createGenerationRequestId,
   ensureWizardAttempt,
   markWizardAttemptSubmitted,
+  mintWizardCreationRequestId,
   readWizardAttempt,
   readWizardGenerationIntent,
   setWizardAttemptProjectId,
   startNewWizardAttempt,
+  WIZARD_CREATION_REQUEST_ID_PATTERN,
   writeWizardGenerationIntent,
 } = await import("../src/lib/projectSession.ts");
 
@@ -70,6 +72,28 @@ describe("wizard attempt lifecycle", () => {
       projectId: "vw_gen",
       requestId: "spa-req-1",
       generationId: "gen-abc",
+    });
+  });
+
+  it("mintWizardCreationRequestId matches backend wpc-uuid format without crypto.randomUUID", () => {
+    Object.defineProperty(globalThis, "crypto", {
+      configurable: true,
+      value: {
+        getRandomValues: (buffer) => {
+          for (let index = 0; index < buffer.length; index += 1) {
+            buffer[index] = (index * 19 + 7) % 256;
+          }
+          return buffer;
+        },
+      },
+    });
+    const id = mintWizardCreationRequestId();
+    assert.match(id, WIZARD_CREATION_REQUEST_ID_PATTERN);
+    Object.defineProperty(globalThis, "crypto", {
+      configurable: true,
+      value: {
+        randomUUID: () => `uuid-${++uuidCounter}`,
+      },
     });
   });
 
