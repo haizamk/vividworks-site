@@ -16,8 +16,15 @@ final class DesignAgentSyncSemanticGate
     /**
      * @return array<string, string>
      */
-    public static function errors(Generation $generation, stdClass $sitespec, array $mediaAllowlist): array
-    {
+    /**
+     * @param  list<string>|null  $invokeActiveTemplates  Surface-2 list sent to W1 on this invoke (outbox body). When set, semantic checks must match what the agent was allowed to choose from, not only the narrower Surface-3 row persisted on {@see GenerationContext}.
+     */
+    public static function errors(
+        Generation $generation,
+        stdClass $sitespec,
+        array $mediaAllowlist,
+        ?array $invokeActiveTemplates = null,
+    ): array {
         $stored = GenerationContext::query()
             ->where('generation_id', $generation->id)
             ->where('project_id', $generation->project_id)
@@ -30,11 +37,15 @@ final class DesignAgentSyncSemanticGate
             ];
         }
 
+        $activeTemplates = is_array($invokeActiveTemplates) && $invokeActiveTemplates !== []
+            ? $invokeActiveTemplates
+            : (is_array($stored->active_templates) ? $stored->active_templates : null);
+
         $result = (new SiteSpecSemanticValidator)->validate(
             $sitespec,
             new SiteSpecRequestContext(
                 $stored->page_count,
-                is_array($stored->active_templates) ? $stored->active_templates : null,
+                $activeTemplates,
                 $mediaAllowlist,
             ),
         );
