@@ -40,6 +40,15 @@ curl -sS -X POST "https://api-staging.vividworks.my/api/projects/{project_id}/pu
 
 Verify public host serves HTML from rolled-back release (container `Host:` test or live subdomain when DNS ready).
 
+## Staging acceptance (2026-12-11 UTC)
+
+| Step | Result |
+|------|--------|
+| API deploy `SOURCE_COMMIT` `ddf0255…` | **Done** |
+| `GET …/releases` (E2E project) | **200** — 2+ releases |
+| `POST …/publication/rollback` | **200** — `active_release_id` swapped |
+| Republish + slug → `site_url` | **201** — `https://spae2e-demo.gosme.my/` |
+
 ## Out of scope
 
 - Deleting immutable release files from disk
