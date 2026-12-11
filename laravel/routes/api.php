@@ -21,10 +21,10 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthController::class);
 
-Route::post('/register', RegisterController::class)->middleware('throttle:6,1');
-Route::post('/login', LoginController::class)->middleware('throttle:6,1');
-Route::post('/forgot-password', ForgotPasswordController::class)->middleware('throttle:6,1');
-Route::post('/reset-password', ResetPasswordController::class)->middleware('throttle:6,1');
+Route::post('/register', RegisterController::class)->middleware(['identity.email', 'throttle:6,1']);
+Route::post('/login', LoginController::class)->middleware(['identity.email', 'throttle:6,1']);
+Route::post('/forgot-password', ForgotPasswordController::class)->middleware(['identity.email', 'throttle:6,1']);
+Route::post('/reset-password', ResetPasswordController::class)->middleware(['identity.email', 'throttle:6,1']);
 Route::get('/email/verify/{id}/{hash}', VerifyEmailController::class)
     ->middleware(['signed', 'throttle:6,1'])
     ->name('verification.verify');

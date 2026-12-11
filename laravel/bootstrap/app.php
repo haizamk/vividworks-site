@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\NormalizeIdentityEmail;
 use App\Http\Middleware\RejectOversizedJson;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -23,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(static fn (): ?string => null);
         $middleware->alias([
             'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
+            'identity.email' => NormalizeIdentityEmail::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

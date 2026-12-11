@@ -19,8 +19,7 @@ class LoginController extends Controller
             'device_name' => ['sometimes', 'string', 'max:255'],
         ]);
 
-        /** @var User|null $user */
-        $user = User::query()->where('email', $validated['email'])->first();
+        $user = User::findByEmail($validated['email']);
 
         if ($user === null || ! Hash::check($validated['password'], $user->password)) {
             throw ValidationException::withMessages([
