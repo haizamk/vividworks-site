@@ -232,3 +232,30 @@ Use **one** project and **one** generation request per acceptance run.
 ## 9. Production
 
 No production configuration, deploy, or testing was performed.
+
+---
+
+## 10. Guru review corrections (PR #64)
+
+### FIX 1 — SiteSpec source of truth
+
+- Removed inference `has_sitespec: Boolean(applied) && status === "completed"` from `WizardPage.tsx`.
+- Added `fetchAuthoritativeGenerationSummary()` in `projectApi.ts`: uses POST `has_sitespec` only when the backend sends a boolean; otherwise **GET** `/api/generations/{id}` or project `latest_generation`.
+- `generationStatusLabel` treats SiteSpec as available only when `has_sitespec === true`.
+- Test: `applied=true` on POST with GET `has_sitespec: false` must not produce a “SiteSpec tersedia” label (`shared/projectApi.test.mjs`).
+
+### FIX 2 — Wizard project lifecycle
+
+- Replaced global `vividworks.wizard.projectId` with **`WizardAttempt`** (`attemptId`, optional `projectId`, `submitted` flag) in `projectSession.ts`.
+- **Resume / retry:** in-progress attempt (`submitted: false`) reuses the same `projectId` and stable `request_id` via generation intent.
+- **New project:** after `submitted: true`, next wizard entry (or `?new=1` / “Projek baharu”) starts a new attempt and creates a new API project on submit.
+- Prior project generation intents are **not** deleted; `setActiveProjectId` still points at the last successful project.
+- Tests: `shared/projectSession.test.mjs` (retry, second project, intent recovery).
+
+### Re-validation after fixes
+
+| Suite | Result |
+|-------|--------|
+| `npm test` | **29/29 pass** |
+| `npm run typecheck` | **Pass** |
+| `phpunit --filter ShowProjectGenerationTest` | **3/3 pass** |

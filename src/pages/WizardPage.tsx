@@ -5,24 +5,26 @@ import { templates } from "../data/templates.ts";
 import { cx } from "../lib/cx.ts";
 import { IdentityApiError, laravelIdentityApiBase } from "../lib/identityApi.ts";
 import {
+  fetchAuthoritativeGenerationSummary,
   generationStatusLabel,
-  getGeneration,
-  getProject,
   isGenerationInProgress,
   postDesignGeneration,
   postProject,
 } from "../lib/projectApi.ts";
 import {
   createGenerationRequestId,
+  ensureWizardAttempt,
+  markWizardAttemptSubmitted,
   readWizardGenerationIntent,
   setActiveProjectId,
+  setWizardAttemptProjectId,
+  startNewWizardAttempt,
+  type WizardAttempt,
   writeWizardGenerationIntent,
 } from "../lib/projectSession.ts";
 import { Seo } from "../components/seo/Seo.tsx";
 import { DemoBanner } from "../stitch/DemoBanner.tsx";
 import { demoUser } from "../stitch/demo.ts";
-
-const WIZARD_PROJECT_KEY = "vividworks.wizard.projectId";
 
 const steps = ["Maklumat asas", "Templat & palet", "Struktur seksyen", "WhatsApp"] as const;
 
@@ -67,7 +69,16 @@ export default function WizardPage() {
   const [flowError, setFlowError] = useState<string | null>(null);
   const [generationNote, setGenerationNote] = useState<string | null>(null);
   const generationInFlight = useRef(false);
+  const [wizardAttempt, setWizardAttempt] = useState<WizardAttempt>(() =>
+    typeof window === "undefined" ? { attemptId: "ssr", submitted: false } : ensureWizardAttempt(),
+  );
   const apiConfigured = laravelIdentityApiBase().length > 0;
+  const forceNew = params.get("new") === "1";
+  const resumeAttempt = params.get("resume") === "1";
+
+  useEffect(() => {
+    setWizardAttempt(ensureWizardAttempt({ forceNew, resume: resumeAttempt }));
+  }, [forceNew, resumeAttempt]);
 
   useEffect(() => {
     if (templates.some((item) => item.id === templateParam)) {
@@ -86,14 +97,13 @@ export default function WizardPage() {
     );
   }
 
-  function readWizardProjectId(): string | null {
-    if (typeof window === "undefined") return null;
-    return window.sessionStorage.getItem(WIZARD_PROJECT_KEY);
-  }
-
-  function writeWizardProjectId(projectId: string): void {
-    if (typeof window === "undefined") return;
-    window.sessionStorage.setItem(WIZARD_PROJECT_KEY, projectId);
+  function beginNewProjectSession() {
+    const next = startNewWizardAttempt();
+    setWizardAttempt(next);
+    generationInFlight.current = false;
+    setGenerating(false);
+    setFlowError(null);
+    setGenerationNote(null);
   }
 
   async function onGenerate(event: FormEvent<HTMLFormElement>) {
@@ -114,25 +124,26 @@ export default function WizardPage() {
     setGenerating(true);
 
     try {
-      let projectId = readWizardProjectId();
+      let attempt = wizardAttempt;
+      let projectId = attempt.projectId;
       if (!projectId) {
         const created = await postProject({
           display_name: business.trim() || "Projek VividWorks",
           selected_template_id: templateId,
         });
         projectId = created.project_id;
-        writeWizardProjectId(projectId);
+        attempt = setWizardAttemptProjectId(attempt, projectId);
+        setWizardAttempt(attempt);
         setActiveProjectId(projectId);
       }
 
       const requestId = createGenerationRequestId(projectId);
       const existingIntent = readWizardGenerationIntent(projectId);
       let generationId = existingIntent?.generationId;
-      let statusText = "";
+      let authoritative = null as Awaited<ReturnType<typeof fetchAuthoritativeGenerationSummary>> | null;
 
       if (generationId) {
-        const current = await getGeneration(generationId);
-        statusText = generationStatusLabel(current);
+        authoritative = await fetchAuthoritativeGenerationSummary(projectId, { generationId });
       } else {
         const result = await postDesignGeneration({
           project_id: projectId,
@@ -152,26 +163,25 @@ export default function WizardPage() {
           throw new IdentityApiError(result.message ?? "Penjanaan tidak diterima.", result.errors ?? {}, 422);
         }
 
-        if (!generationId && result.error_code === "identity_conflict") {
-          const project = await getProject(projectId);
-          generationId = project.latest_generation?.generation_id;
-        }
-
-        generationId = generationId ?? result.generation_id;
+        generationId = result.generation_id;
+        authoritative = await fetchAuthoritativeGenerationSummary(projectId, {
+          generationId,
+          postResult: result,
+        });
+        generationId = authoritative.generation_id || generationId;
         if (generationId) {
           writeWizardGenerationIntent({ projectId, requestId, generationId });
         }
-        statusText = generationStatusLabel({
-          status: result.status,
-          attempt_status: result.attempt_status,
-          has_sitespec: Boolean(result.applied) && result.status === "completed",
-        });
-        if (result.status && isGenerationInProgress(result.status)) {
-          statusText += " Status ini datang terus daripada API; penjanaan mungkin masih berjalan.";
-        }
+      }
+
+      let statusText = generationStatusLabel(authoritative);
+      if (authoritative && isGenerationInProgress(authoritative.status)) {
+        statusText += " Status ini datang terus daripada API; penjanaan mungkin masih berjalan.";
       }
 
       setGenerationNote(statusText);
+      markWizardAttemptSubmitted(attempt, projectId);
+      setWizardAttempt({ ...attempt, projectId, submitted: true });
       navigate(`/studio/editor?project=${encodeURIComponent(projectId)}`, {
         state: { insert: `${business}: ${tagline}` },
       });
@@ -198,7 +208,14 @@ export default function WizardPage() {
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4">
           <Link to="/" className="font-bold">VividWorks</Link>
           <p className="hidden text-sm text-fp-muted sm:block">Langkah {step + 1} daripada {steps.length}</p>
-          <button type="button" className="text-sm font-semibold text-fp-indigo" onClick={saveDraft}>Simpan draf</button>
+          <div className="flex items-center gap-3">
+            <button type="button" className="text-sm font-semibold text-fp-indigo" onClick={saveDraft}>
+              Simpan draf
+            </button>
+            <button type="button" className="text-sm font-semibold text-fp-muted underline-offset-4 hover:underline" onClick={beginNewProjectSession}>
+              Projek baharu
+            </button>
+          </div>
         </div>
       </header>
       <form className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_22rem]" onSubmit={onGenerate}>

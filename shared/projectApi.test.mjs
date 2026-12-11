@@ -13,6 +13,7 @@ process.env.VITE_LARAVEL_API_URL = "https://api.test.local";
 
 const { clearAuthSession, setAuthSession } = await import("../src/lib/authSession.ts");
 const {
+  fetchAuthoritativeGenerationSummary,
   generationStatusLabel,
   getProject,
   isGenerationInProgress,
@@ -86,7 +87,54 @@ describe("projectApi", () => {
     assert.equal(result.status, "invoking");
     assert.equal(result.applied, false);
     assert.ok(isGenerationInProgress(result.status));
-    assert.match(generationStatusLabel(result), /sedang diproses/);
+    assert.match(generationStatusLabel({ status: result.status, has_sitespec: false }), /sedang diproses/);
+  });
+
+  it("applied=true on POST cannot imply SiteSpec without GET has_sitespec", async () => {
+    globalThis.fetch = async (url) => {
+      if (String(url).includes("/api/ai/design-generations")) {
+        return new Response(
+          JSON.stringify({
+            received: true,
+            applied: true,
+            status: "completed",
+            generation_id: "gen-post",
+            request_id: "req-post",
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          generation_id: "gen-post",
+          request_id: "req-post",
+          status: "completed",
+          attempt_status: null,
+          has_sitespec: false,
+          project_id: "vw_test",
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    };
+
+    const post = await postDesignGeneration({
+      project_id: "vw_test",
+      request_id: "req-post",
+      page_count: 1,
+      package: "free",
+      design_mode: "from_scratch",
+      language: "ms",
+      business: { name: "Kedai", category: "retail", description: "Ujian." },
+    });
+    assert.equal(post.applied, true);
+
+    const summary = await fetchAuthoritativeGenerationSummary("vw_test", {
+      generationId: post.generation_id,
+      postResult: post,
+    });
+    assert.equal(summary.has_sitespec, false);
+    const label = generationStatusLabel(summary);
+    assert.doesNotMatch(label, /SiteSpec tersedia/);
   });
 
   it("getProject clears session on 401", async () => {

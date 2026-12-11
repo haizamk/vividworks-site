@@ -39,8 +39,8 @@ export function DashboardPage() {
           <Link to="/studio/langganan" className="inline-flex h-11 items-center justify-center rounded-xl border border-fp-line px-4 text-sm font-semibold">
             Harga belum diumumkan
           </Link>
-          <Link to="/wizard" className="inline-flex h-11 items-center justify-center rounded-xl bg-fp-indigo px-4 text-sm font-semibold text-white">
-            Terbitkan? Belum dibuka
+          <Link to="/wizard?new=1" className="inline-flex h-11 items-center justify-center rounded-xl bg-fp-indigo px-4 text-sm font-semibold text-white">
+            Projek baharu (wizard)
           </Link>
         </div>
       </section>
