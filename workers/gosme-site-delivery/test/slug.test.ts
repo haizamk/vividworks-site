@@ -8,8 +8,8 @@ test("slugFromHost extracts publish slug", () => {
   assert.equal(slugFromHost("Kedai-Demo.GOSME.MY:443", "gosme.my"), "kedai-demo");
   assert.equal(slugFromHost("api.gosme.my", "gosme.my"), "api");
   assert.equal(slugFromHost("evil.slug.gosme.my", "gosme.my"), null);
-  assert.equal(slugFromHost("kedai-demo.staging.gosme.my", "staging.gosme.my"), "kedai-demo");
-  assert.equal(slugFromHost("kedai-demo.gosme.my", "staging.gosme.my"), null);
+  assert.equal(slugFromHost("demo-kedai-demo.gosme.my", "gosme.my"), "demo-kedai-demo");
+  assert.equal(slugFromHost("kedai-demo.gosme.my", "gosme.my"), "kedai-demo");
 });
 
 test("isValidSlug matches Laravel rules", () => {

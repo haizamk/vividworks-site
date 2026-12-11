@@ -46,4 +46,28 @@ final class SitePublishSlug
 
         return ! in_array($slug, $reserved, true);
     }
+
+    /**
+     * Apply environment slug prefix (e.g. demo- on staging API).
+     */
+    public static function withPublicationPrefix(string $slug): string
+    {
+        $prefix = (string) config('site-publishing.slug_prefix', '');
+        if ($prefix === '' || str_starts_with($slug, $prefix)) {
+            return $slug;
+        }
+
+        $combined = $prefix.$slug;
+        $max = (int) config('site-publishing.slug_max_length', 63);
+        if (strlen($combined) > $max) {
+            $combined = substr($combined, 0, $max);
+            $combined = rtrim($combined, '-');
+        }
+
+        if ($combined === '' || ! self::isValid($combined)) {
+            return $slug;
+        }
+
+        return $combined;
+    }
 }
