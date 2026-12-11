@@ -4,7 +4,9 @@ import { Button } from "../components/ui/Button.tsx";
 import { Container } from "../components/layout/Container.tsx";
 import { PageHeader } from "../components/layout/PageHeader.tsx";
 import { Seo } from "../components/seo/Seo.tsx";
+import { IdentityEmailField } from "../components/auth/IdentityEmailField.tsx";
 import { TextField } from "../components/ui/Fields.tsx";
+import { normalizeIdentityEmailInput } from "../lib/identityEmailInput.ts";
 import { IdentityApiError, laravelIdentityApiBase, postResetPassword } from "../lib/identityApi.ts";
 
 type FormState =
@@ -16,7 +18,7 @@ type FormState =
 export default function ResetPasswordPage() {
   const [params] = useSearchParams();
   const token = params.get("token")?.trim() ?? "";
-  const email = params.get("email")?.trim() ?? "";
+  const email = useMemo(() => normalizeIdentityEmailInput(params.get("email") ?? ""), [params]);
 
   const linkInvalid = token.length === 0 || email.length === 0;
   const apiConfigured = laravelIdentityApiBase().length > 0;
@@ -111,14 +113,11 @@ export default function ResetPasswordPage() {
 
         {!linkInvalid && apiConfigured ? (
           <form onSubmit={onSubmit} className="mt-8 max-w-xl space-y-6" noValidate>
-            <TextField
+            <IdentityEmailField
               id="reset-email"
-              name="email"
-              label="E-mel"
-              type="email"
-              autoComplete="email"
-              readOnly
               value={email}
+              onValueChange={() => {}}
+              readOnly
               className="bg-surface text-muted"
             />
 

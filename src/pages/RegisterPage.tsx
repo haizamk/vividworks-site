@@ -5,6 +5,7 @@ import { Button } from "../components/ui/Button.tsx";
 import { Container } from "../components/layout/Container.tsx";
 import { PageHeader } from "../components/layout/PageHeader.tsx";
 import { Seo } from "../components/seo/Seo.tsx";
+import { IdentityEmailField } from "../components/auth/IdentityEmailField.tsx";
 import { TextField } from "../components/ui/Fields.tsx";
 
 type FormState =
@@ -121,14 +122,10 @@ export default function RegisterPage() {
               error={fieldErrors.name}
               disabled={formState.kind === "saving"}
             />
-            <TextField
+            <IdentityEmailField
               id="register-email"
-              name="email"
-              label="E-mel"
-              type="email"
-              autoComplete="email"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onValueChange={setEmail}
               error={fieldErrors.email}
               disabled={formState.kind === "saving"}
             />

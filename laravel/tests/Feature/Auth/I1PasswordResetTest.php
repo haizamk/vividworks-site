@@ -170,6 +170,61 @@ class I1PasswordResetTest extends TestCase
             ->assertJsonStructure(['token']);
     }
 
+    public function test_login_accepts_lowercase_email_when_user_was_registered_with_mixed_case(): void
+    {
+        $this->postJson('/api/register', [
+            'name' => 'Case Test',
+            'email' => 'MixedCase@Example.com',
+            'password' => 'password-12',
+            'password_confirmation' => 'password-12',
+        ])->assertCreated();
+
+        $this->postJson('/api/login', [
+            'email' => 'mixedcase@example.com',
+            'password' => 'password-12',
+        ])
+            ->assertOk()
+            ->assertJsonStructure(['token']);
+    }
+
+    public function test_login_accepts_lowercase_email_for_legacy_mixed_case_row(): void
+    {
+        $user = User::factory()->create([
+            'password' => \Illuminate\Support\Facades\Hash::make('password-12'),
+        ]);
+
+        \Illuminate\Support\Facades\DB::table('users')
+            ->where('id', $user->id)
+            ->update(['email' => 'LegacyMixed@Example.com']);
+
+        $this->postJson('/api/login', [
+            'email' => 'legacymixed@example.com',
+            'password' => 'password-12',
+        ])
+            ->assertOk()
+            ->assertJsonStructure(['token']);
+    }
+
+    public function test_forgot_password_finds_user_with_lowercase_input_when_row_is_mixed_case(): void
+    {
+        Notification::fake();
+
+        $user = User::factory()->create();
+
+        \Illuminate\Support\Facades\DB::table('users')
+            ->where('id', $user->id)
+            ->update(['email' => 'ForgotMixed@Example.com']);
+
+        $this->postJson('/api/forgot-password', [
+            'email' => 'forgotmixed@example.com',
+        ])->assertOk();
+
+        Notification::assertSentTo(
+            User::query()->where('id', $user->id)->firstOrFail(),
+            ResetPassword::class,
+        );
+    }
+
     public function test_login_fails_with_old_password_after_reset(): void
     {
         $user = User::factory()->create([

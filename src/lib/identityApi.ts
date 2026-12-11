@@ -1,4 +1,5 @@
 import { authRequestHeaders, getBearerToken } from "./authSession.ts";
+import { normalizeIdentityEmailInput } from "./identityEmailInput.ts";
 
 export type ResetPasswordPayload = {
   token: string;
@@ -25,6 +26,10 @@ export class IdentityApiError extends Error {
     this.fieldErrors = fieldErrors;
     this.httpStatus = httpStatus;
   }
+}
+
+export function normalizeIdentityEmail(email: string): string {
+  return normalizeIdentityEmailInput(email);
 }
 
 export function laravelIdentityApiBase(): string {
@@ -90,7 +95,10 @@ export async function postRegister(payload: RegisterPayload): Promise<{ message:
       "Content-Type": "application/json",
       Accept: "application/json",
     },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({
+      ...payload,
+      email: normalizeIdentityEmail(payload.email),
+    }),
   });
 
   const body = await parseJsonBody(response);
@@ -130,7 +138,7 @@ export async function postLogin(payload: LoginPayload): Promise<LoginResult> {
       Accept: "application/json",
     },
     body: JSON.stringify({
-      email: payload.email,
+      email: normalizeIdentityEmail(payload.email),
       password: payload.password,
       device_name: payload.device_name ?? "app-staging",
     }),
@@ -237,7 +245,7 @@ export async function postForgotPassword(email: string): Promise<{ message: stri
       "Content-Type": "application/json",
       Accept: "application/json",
     },
-    body: JSON.stringify({ email }),
+    body: JSON.stringify({ email: normalizeIdentityEmail(email) }),
   });
 
   const body = await parseJsonBody(response);
@@ -264,7 +272,10 @@ export async function postResetPassword(payload: ResetPasswordPayload): Promise<
       "Content-Type": "application/json",
       Accept: "application/json",
     },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({
+      ...payload,
+      email: normalizeIdentityEmail(payload.email),
+    }),
   });
 
   const body = await parseJsonBody(response);

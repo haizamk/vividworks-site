@@ -4,7 +4,7 @@ import { Button } from "../components/ui/Button.tsx";
 import { Container } from "../components/layout/Container.tsx";
 import { PageHeader } from "../components/layout/PageHeader.tsx";
 import { Seo } from "../components/seo/Seo.tsx";
-import { TextField } from "../components/ui/Fields.tsx";
+import { IdentityEmailField } from "../components/auth/IdentityEmailField.tsx";
 import { IdentityApiError, laravelIdentityApiBase, postForgotPassword } from "../lib/identityApi.ts";
 
 type FormState =
@@ -73,15 +73,11 @@ export default function ForgotPasswordPage() {
           </div>
         ) : (
           <form onSubmit={onSubmit} className="mt-8 max-w-xl space-y-6" noValidate>
-            <TextField
+            <IdentityEmailField
               id="forgot-email"
-              name="email"
-              label="E-mel"
-              type="email"
-              autoComplete="email"
               value={email}
-              onChange={(event) => {
-                setEmail(event.target.value);
+              onValueChange={(next) => {
+                setEmail(next);
                 if (formState.kind === "error") setFormState({ kind: "idle" });
               }}
               error={fieldErrors.email}

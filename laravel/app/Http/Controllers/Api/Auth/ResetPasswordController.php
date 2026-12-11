@@ -20,6 +20,15 @@ class ResetPasswordController extends Controller
             'password' => ['required', 'confirmed', PasswordRule::defaults()],
         ]);
 
+        $user = User::findByEmail($validated['email']);
+        if ($user === null) {
+            throw ValidationException::withMessages([
+                'email' => [__(Password::INVALID_USER)],
+            ]);
+        }
+
+        $validated['email'] = (string) $user->getAttributes()['email'];
+
         $status = Password::reset(
             $validated,
             function (User $user, string $password): void {
