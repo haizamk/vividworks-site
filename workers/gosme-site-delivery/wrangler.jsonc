@@ -26,6 +26,8 @@
   ],
   "env": {
     "staging": {
+      // No workers.dev until the account registers a subdomain; no *.gosme.my route until Phase B gate
+      "workers_dev": false,
       "vars": {
         "PARENT_HOST": "gosme.my",
         "DELIVERY_MODE": "r2"
@@ -34,6 +36,12 @@
         {
           "binding": "RELEASES",
           "bucket_name": "vividworks-site-releases-staging"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "SLUG_INDEX",
+          "id": "00c24917ab1b43f987238912683a16ab"
         }
       ]
     },

@@ -5,10 +5,10 @@
 
 **Account ID (Soyahosting):** `c94c29ad05e4f2515ebfe1163b150478`
 
-## 1. Bucket (dashboard)
+## 1. Bucket (Soyahosting, created 2026-12-11)
 
 - Name: **`vividworks-site-releases-staging`**
-- Location: APAC (if prompted)
+- Location: **APAC**, storage class Standard, jurisdiction default
 
 ## 2. KV (already created via API)
 
@@ -28,6 +28,8 @@ Create token with:
 Store as **`CLOUDFLARE_API_TOKEN`** in Cursor Cloud environment secrets (`khairul-haizam/vividworks-site`) and in Coolify **vividworks-laravel-staging-api** env (never commit).
 
 **Account ID:** `c94c29ad05e4f2515ebfe1163b150478` → `CLOUDFLARE_ACCOUNT_ID`
+
+Coolify **vividworks-laravel-staging-api** (2026-12-11): env keys above are set in Coolify DB + on-disk `.env` (token not committed). `SITE_PUBLISH_R2_ENABLED=true`. Redeploy after Coolify UI edits so the container keeps them.
 
 ## 4. Coolify API container env
 
@@ -51,4 +53,4 @@ After publish with slug on staging API:
 
 ## Note on agent MCP
 
-The Cursor Cloudflare MCP connection may still return `10042` for R2 until its token includes R2 scopes. Owner API token above is what **Laravel** uses on the VPS.
+MCP on Soyahosting can list R2/KV. Laravel on the VPS uses `CLOUDFLARE_API_TOKEN` (R2 + KV write). First smoke (2026-12-11): R2 `releases/fe55a256-…/{manifest.json,pages/index.html,assets/site.css}` and KV `pub:gosme.my:spae2e-demo`.
