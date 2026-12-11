@@ -1,0 +1,52 @@
+# gosme.my + R2 staging — operator secrets checklist
+
+**Date (UTC):** 2026-12-11  
+**After:** R2 enabled in Cloudflare Dashboard (owner-confirmed)
+
+## 1. Bucket (dashboard)
+
+- Name: **`vividworks-site-releases-staging`**
+- Location: APAC (if prompted)
+
+## 2. KV (already created via API)
+
+| Field | Value |
+|-------|--------|
+| Title | `vividworks-gosme-publish-staging` |
+| ID | `00c24917ab1b43f987238912683a16ab` |
+
+## 3. API token (dashboard → My Profile → API Tokens)
+
+Create token with:
+
+- **Account** → R2 → Edit
+- **Account** → Workers KV Storage → Edit
+- **Zone** → `gosme.my` → Read (optional, for future automation)
+
+Store as **`CLOUDFLARE_API_TOKEN`** in Cursor Cloud environment secrets (`khairul-haizam/vividworks-site`) and in Coolify **vividworks-laravel-staging-api** env (never commit).
+
+**Account ID:** `c94c29ad05e4f2515ebfe1163b150478` → `CLOUDFLARE_ACCOUNT_ID`
+
+## 4. Coolify API container env
+
+```bash
+SITE_PUBLISH_R2_ENABLED=true
+SITE_PUBLISH_R2_BUCKET=vividworks-site-releases-staging
+SITE_PUBLISH_KV_NAMESPACE_ID=00c24917ab1b43f987238912683a16ab
+CLOUDFLARE_ACCOUNT_ID=c94c29ad05e4f2515ebfe1163b150478
+CLOUDFLARE_API_TOKEN=<from step 3>
+SITE_PUBLISH_PARENT_HOST=gosme.my
+```
+
+Redeploy API after env change.
+
+## 5. Smoke test
+
+After publish with slug on staging API:
+
+- R2 bucket contains `releases/{uuid}/manifest.json`
+- KV key `pub:gosme.my:{slug}` exists (Cloudflare dashboard → KV → browse)
+
+## Note on agent MCP
+
+The Cursor Cloudflare MCP connection may still return `10042` for R2 until its token includes R2 scopes. Owner API token above is what **Laravel** uses on the VPS.
