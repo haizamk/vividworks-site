@@ -19,7 +19,7 @@ import { Seo } from "../../components/seo/Seo.tsx";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock.ts";
 import { cx } from "../../lib/cx.ts";
 import { clearAuthSession, getAuthSession } from "../../lib/authSession.ts";
-import { postLogout } from "../../lib/identityApi.ts";
+import { laravelIdentityApiBase, postLogout } from "../../lib/identityApi.ts";
 import { DemoBanner } from "../DemoBanner.tsx";
 import { demoUser } from "../demo.ts";
 
@@ -34,9 +34,20 @@ const links = [
   { to: "/studio/tetapan", label: "Tetapan", icon: Settings, end: false },
 ] as const;
 
-export function StudioShell({ title, children }: { title: string; children: ReactNode }) {
+export function StudioShell({
+  title,
+  children,
+  hideDemoBanner = false,
+}: {
+  title: string;
+  children: ReactNode;
+  hideDemoBanner?: boolean;
+}) {
   const { pathname } = useLocation();
   const session = getAuthSession();
+  const apiConfigured = laravelIdentityApiBase().length > 0;
+  const authenticatedApiStudio = Boolean(session) && apiConfigured;
+  const showDemoBanner = !hideDemoBanner && !authenticatedApiStudio;
   const displayName = session?.email?.split("@")[0] ?? demoUser.name;
   const displayInitial = (session?.email?.[0] ?? "F").toUpperCase();
   const [open, setOpen] = useState(false);
@@ -86,7 +97,11 @@ export function StudioShell({ title, children }: { title: string; children: Reac
     <div className="min-h-screen bg-fp-surface text-fp-ink lg:grid lg:grid-cols-[17.5rem_minmax(0,1fr)]">
       <Seo
         title={title}
-        description="Paparan demo studio. Tiada akaun, bayaran, penerbitan, atau mesej WhatsApp."
+        description={
+          authenticatedApiStudio
+            ? "Studio SaaS staging: status projek dan penjanaan datang daripada API. Kanvas editor dan sesetengah menu masih pratonton tempatan."
+            : "Paparan demo studio. Tiada akaun, bayaran, penerbitan, atau mesej WhatsApp."
+        }
         path={pathname}
         noIndex
       />
@@ -101,7 +116,9 @@ export function StudioShell({ title, children }: { title: string; children: Reac
           <div className="flex items-center justify-between px-4 py-4">
             <NavLink to="/" className="rounded-lg text-sm font-bold">
               VividWorks
-              <span className="mt-0.5 block text-[11px] font-medium text-fp-muted">Studio demo</span>
+              <span className="mt-0.5 block text-[11px] font-medium text-fp-muted">
+                {authenticatedApiStudio ? "Studio staging" : "Studio demo"}
+              </span>
             </NavLink>
             <button type="button" className="grid size-10 place-items-center rounded-xl lg:hidden" onClick={() => setOpen(false)} aria-label="Tutup">
               <X size={18} />
@@ -203,7 +220,7 @@ export function StudioShell({ title, children }: { title: string; children: Reac
         <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
           <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-            <DemoBanner compact />
+            {showDemoBanner ? <DemoBanner compact /> : null}
           </div>
           {children}
         </div>

@@ -168,7 +168,11 @@ export default function WizardPage() {
     <div className="fp-shell min-h-screen bg-fp-surface text-fp-ink">
       <Seo
         title="Wizard konfigurasi"
-        description="Empat langkah demo untuk templat, palet, seksyen dan WhatsApp. Tiada laman dijana pada pelayan."
+        description={
+          apiConfigured
+            ? "Wizard empat langkah: templat, palet, seksyen dan WhatsApp. Langkah terakhir mencipta projek dan memulakan penjanaan melalui API staging."
+            : "Empat langkah untuk templat, palet, seksyen dan WhatsApp. Konfigurasi API diperlukan untuk penjanaan pada pelayan."
+        }
         path="/wizard"
         noIndex
       />
@@ -195,7 +199,16 @@ export default function WizardPage() {
               : "Langkah demo. Konfigurasi API diperlukan untuk aliran sebenar."}
           </p>
           <div className="mt-4">
-            <DemoBanner />
+            {apiConfigured ? (
+              <p className="flex items-start gap-2 rounded-2xl border border-fp-indigo/20 bg-fp-indigo-soft px-4 py-3 text-sm leading-6 text-fp-ink">
+                <span>
+                  <span className="font-semibold">API staging.</span> Langkah terakhir mencipta projek dan memulakan
+                  penjanaan reka bentuk pada pelayan. Pratonton di sebelah kanan kekal pada pelayar anda.
+                </span>
+              </p>
+            ) : (
+              <DemoBanner />
+            )}
           </div>
           <div className="mt-4">
             <div className="h-2 overflow-hidden rounded-full bg-white">
@@ -283,7 +296,9 @@ export default function WizardPage() {
                 <input id="wizard-butang" value={buttonText} onChange={(event) => setButtonText(event.target.value)} className="mt-2 h-12 w-full rounded-xl border border-fp-line px-3 font-normal" />
               </label>
               <p className="mt-4 rounded-2xl bg-fp-indigo-soft px-4 py-3 text-sm leading-6">
-                Kuota Starter yang dirancang: 1 AI Generate dan 2 AI Edit. Kredit tidak digunakan pada demo ini.
+                {apiConfigured
+                  ? "Penjanaan AI mematuhi kuota pelan langganan anda pada API. Nombor WhatsApp di sini untuk paparan pratonton wizard."
+                  : "Kuota Starter yang dirancang: 1 AI Generate dan 2 AI Edit. Kredit tidak digunakan pada demo tempatan."}
               </p>
             </fieldset>
           ) : null}
@@ -325,7 +340,10 @@ export default function WizardPage() {
           <p className="mt-3 text-sm text-fp-muted">{location}</p>
           <p className="mt-1 text-sm">Palet: {palettes.find((item) => item.id === palette)?.name}</p>
           <p className="mt-3 inline-flex rounded-full bg-[#16a34a] px-3 py-2 text-xs font-semibold text-white">{buttonText}</p>
-          <p className="mt-2 text-xs text-fp-muted">{phone} · tidak dihantar</p>
+          <p className="mt-2 text-xs text-fp-muted">
+            {phone}
+            {apiConfigured ? " · paparan pratonton" : " · tidak dihantar"}
+          </p>
         </aside>
       </form>
       {generating ? (
