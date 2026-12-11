@@ -43,6 +43,7 @@ describe("projectApi", () => {
       const body = JSON.parse(init.body);
       assert.equal(body.display_name, "Kedai");
       assert.equal(body.selected_template_id, "minimal-clean");
+      assert.equal(body.creation_request_id, "wpc-00000000-0000-4000-8000-000000000001");
       return new Response(
         JSON.stringify({
           message: "Projek dicipta.",
@@ -55,7 +56,11 @@ describe("projectApi", () => {
       );
     };
 
-    const result = await postProject({ display_name: "Kedai", selected_template_id: "minimal-clean" });
+    const result = await postProject({
+      display_name: "Kedai",
+      selected_template_id: "minimal-clean",
+      creation_request_id: "wpc-00000000-0000-4000-8000-000000000001",
+    });
     assert.equal(result.project_id, "vw_test");
   });
 

@@ -4,6 +4,7 @@ import { IdentityApiError, laravelIdentityApiBase, type IdentityFieldErrors } fr
 export type ProjectCreatePayload = {
   display_name: string;
   selected_template_id: string;
+  creation_request_id: string;
 };
 
 export type ProjectCreateResult = {
@@ -111,7 +112,7 @@ export async function postProject(payload: ProjectCreatePayload): Promise<Projec
   });
 
   const body = await parseJsonBody(response);
-  if (response.status === 201 && body) {
+  if ((response.status === 201 || response.status === 200) && body) {
     return body as unknown as ProjectCreateResult;
   }
   throwFromResponse(response, body, "Gagal mencipta projek.");

@@ -9,10 +9,19 @@ export type WizardGenerationIntent = {
 
 export type WizardAttempt = {
   attemptId: string;
+  /** Stable idempotency key for POST /api/projects (distinct from generation request_id). */
+  creationRequestId: string;
   projectId?: string;
   /** True after a successful submit navigated to editor; next wizard entry starts a new attempt unless ?resume=1 */
   submitted: boolean;
 };
+
+export function mintWizardCreationRequestId(): string {
+  if (typeof crypto !== "undefined" && crypto.randomUUID) {
+    return `wpc-${crypto.randomUUID()}`;
+  }
+  return `wpc-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
 
 function wizardGenerationKey(projectId: string): string {
   return `vividworks.project.${projectId}.generationIntent`;
@@ -35,6 +44,14 @@ export function readWizardAttempt(): WizardAttempt | null {
   try {
     const parsed = JSON.parse(raw) as WizardAttempt;
     if (typeof parsed.attemptId !== "string" || typeof parsed.submitted !== "boolean") return null;
+    if (typeof parsed.creationRequestId !== "string" || parsed.creationRequestId.length === 0) {
+      if (parsed.submitted) {
+        return { ...parsed, creationRequestId: `wpc-legacy-${parsed.attemptId}` };
+      }
+      const backfilled = { ...parsed, creationRequestId: mintWizardCreationRequestId() };
+      writeWizardAttempt(backfilled);
+      return backfilled;
+    }
     return parsed;
   } catch {
     return null;
@@ -51,7 +68,11 @@ export function startNewWizardAttempt(): WizardAttempt {
     typeof crypto !== "undefined" && crypto.randomUUID
       ? crypto.randomUUID()
       : `attempt-${Date.now()}`;
-  const attempt: WizardAttempt = { attemptId, submitted: false };
+  const attempt: WizardAttempt = {
+    attemptId,
+    creationRequestId: mintWizardCreationRequestId(),
+    submitted: false,
+  };
   writeWizardAttempt(attempt);
   return attempt;
 }

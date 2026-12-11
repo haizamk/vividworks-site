@@ -24,6 +24,7 @@ class Project extends Model
         'public_id',
         'display_name',
         'selected_template_id',
+        'creation_request_id',
         'created_by_user_id',
     ];
 

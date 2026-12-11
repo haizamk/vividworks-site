@@ -44,6 +44,7 @@ describe("wizard attempt lifecycle", () => {
     markWizardAttemptSubmitted(withProject, "vw_one");
     const second = ensureWizardAttempt();
     assert.notEqual(second.attemptId, first.attemptId);
+    assert.notEqual(second.creationRequestId, first.creationRequestId);
     assert.equal(second.projectId, undefined);
     assert.equal(second.submitted, false);
   });

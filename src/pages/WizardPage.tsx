@@ -4,16 +4,15 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { templates } from "../data/templates.ts";
 import { cx } from "../lib/cx.ts";
 import { IdentityApiError, laravelIdentityApiBase } from "../lib/identityApi.ts";
-import { generationStatusLabel, isGenerationInProgress, postProject } from "../lib/projectApi.ts";
+import { generationStatusLabel, isGenerationInProgress } from "../lib/projectApi.ts";
 import {
   createGenerationRequestId,
   ensureWizardAttempt,
   markWizardAttemptSubmitted,
-  setActiveProjectId,
-  setWizardAttemptProjectId,
   startNewWizardAttempt,
   type WizardAttempt,
 } from "../lib/projectSession.ts";
+import { createOrResumeWizardProject } from "../lib/wizardProjectFlow.ts";
 import { startOrResumeDesignGeneration } from "../lib/wizardGenerationFlow.ts";
 import { Seo } from "../components/seo/Seo.tsx";
 import { DemoBanner } from "../stitch/DemoBanner.tsx";
@@ -63,7 +62,9 @@ export default function WizardPage() {
   const [generationNote, setGenerationNote] = useState<string | null>(null);
   const generationInFlight = useRef(false);
   const [wizardAttempt, setWizardAttempt] = useState<WizardAttempt>(() =>
-    typeof window === "undefined" ? { attemptId: "ssr", submitted: false } : ensureWizardAttempt(),
+    typeof window === "undefined"
+      ? { attemptId: "ssr", creationRequestId: "wpc-ssr", submitted: false }
+      : ensureWizardAttempt(),
   );
   const apiConfigured = laravelIdentityApiBase().length > 0;
   const forceNew = params.get("new") === "1";
@@ -118,17 +119,13 @@ export default function WizardPage() {
 
     try {
       let attempt = wizardAttempt;
-      let projectId = attempt.projectId;
-      if (!projectId) {
-        const created = await postProject({
-          display_name: business.trim() || "Projek VividWorks",
-          selected_template_id: templateId,
-        });
-        projectId = created.project_id;
-        attempt = setWizardAttemptProjectId(attempt, projectId);
-        setWizardAttempt(attempt);
-        setActiveProjectId(projectId);
-      }
+      const projectResult = await createOrResumeWizardProject(attempt, {
+        display_name: business.trim() || "Projek VividWorks",
+        selected_template_id: templateId,
+      });
+      attempt = projectResult.attempt;
+      const projectId = projectResult.projectId;
+      setWizardAttempt(attempt);
 
       const requestId = createGenerationRequestId(projectId);
       const authoritative = await startOrResumeDesignGeneration(projectId, requestId, {
