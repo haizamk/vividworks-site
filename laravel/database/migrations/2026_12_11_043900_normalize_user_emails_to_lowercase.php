@@ -33,7 +33,7 @@ return new class extends Migration
             return;
         }
 
-        foreach (DB::table('password_reset_tokens')->select(['email'])->lazy() as $row) {
+        foreach (DB::table('password_reset_tokens')->select(['email'])->orderBy('email')->lazy() as $row) {
             $normalized = strtolower(trim((string) $row->email));
             if ($normalized !== $row->email) {
                 DB::table('password_reset_tokens')->where('email', $row->email)->update(['email' => $normalized]);

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class I1EmailNormalizationTest extends TestCase
@@ -52,9 +53,7 @@ class I1EmailNormalizationTest extends TestCase
             ->assertJsonValidationErrors(['email']);
     }
 
-    /**
-     * @dataProvider loginEmailCaseProvider
-     */
+    #[DataProvider('loginEmailCaseProvider')]
     public function test_login_accepts_various_email_casing(string $loginEmail): void
     {
         $this->postJson('/api/register', [
