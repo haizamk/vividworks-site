@@ -1,7 +1,9 @@
 # gosme.my + R2 staging — operator secrets checklist
 
 **Date (UTC):** 2026-12-11  
-**After:** R2 enabled in Cloudflare Dashboard (owner-confirmed)
+**After:** R2 enabled on **Soyahosting** Cloudflare account (`soyahosting@gmail.com`) — not another login.
+
+**Account ID (Soyahosting):** `c94c29ad05e4f2515ebfe1163b150478`
 
 ## 1. Bucket (dashboard)
 
