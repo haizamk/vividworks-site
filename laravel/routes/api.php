@@ -13,6 +13,8 @@ use App\Http\Controllers\Api\DesignGenerationController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\InquiryController;
 use App\Http\Controllers\Api\OnboardingController;
+use App\Http\Controllers\Api\ShowGenerationController;
+use App\Http\Controllers\Api\ShowProjectController;
 use App\Http\Controllers\Api\StoreProjectController;
 use App\Http\Middleware\AuthenticateDesignCallback;
 use App\Http\Middleware\LimitContactRequests;
@@ -37,6 +39,12 @@ Route::middleware('auth:sanctum')->group(function (): void {
         ->middleware(['verified', 'throttle:12,1']);
     Route::post('/projects', StoreProjectController::class)
         ->middleware(['verified', 'throttle:12,1']);
+    Route::get('/projects/{projectId}', ShowProjectController::class)
+        ->middleware(['verified', 'throttle:60,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::get('/generations/{generationId}', ShowGenerationController::class)
+        ->middleware(['verified', 'throttle:60,1'])
+        ->where('generationId', '[0-9a-f-]{36}');
     Route::post('/ai/design-generations', DesignGenerationController::class)
         ->middleware(['verified', 'throttle:12,1']);
 });

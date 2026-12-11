@@ -80,6 +80,25 @@ describe("completeLoginNavigation", () => {
     assert.deepEqual(calls, [{ to: "/studio", options: { replace: true } }]);
   });
 
+  it("navigates to sanitized return path after onboarding", async () => {
+    globalThis.fetch = async () =>
+      new Response(JSON.stringify({ message: "Onboarding berjaya." }), {
+        status: 201,
+        headers: { "Content-Type": "application/json" },
+      });
+
+    const { navigate, calls } = mockNavigate();
+    await completeLoginNavigation(
+      navigate,
+      "verified@example.com",
+      "token-verified",
+      true,
+      "/wizard?template=minimal-clean",
+    );
+
+    assert.deepEqual(calls, [{ to: "/wizard?template=minimal-clean", options: { replace: true } }]);
+  });
+
   it("does not persist session when onboarding fails with server error", async () => {
     globalThis.fetch = async () =>
       new Response(JSON.stringify({ message: "Ralat pelayan." }), {

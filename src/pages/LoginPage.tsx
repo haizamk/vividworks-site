@@ -45,7 +45,13 @@ export default function LoginPage() {
     setFormState({ kind: "saving" });
     try {
       const result = await postLogin({ email: trimmedEmail, password });
-      await completeLoginNavigation(navigate, trimmedEmail, result.token, result.email_verified);
+      await completeLoginNavigation(
+        navigate,
+        trimmedEmail,
+        result.token,
+        result.email_verified,
+        from,
+      );
     } catch (error) {
       if (error instanceof IdentityApiError) {
         const mapped: Record<string, string> = {};

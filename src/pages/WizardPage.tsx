@@ -3,6 +3,17 @@ import type { FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { templates } from "../data/templates.ts";
 import { cx } from "../lib/cx.ts";
+import { IdentityApiError, laravelIdentityApiBase } from "../lib/identityApi.ts";
+import { generationStatusLabel, isGenerationInProgress } from "../lib/projectApi.ts";
+import {
+  createGenerationRequestId,
+  ensureWizardAttempt,
+  markWizardAttemptSubmitted,
+  startNewWizardAttempt,
+  type WizardAttempt,
+} from "../lib/projectSession.ts";
+import { createOrResumeWizardProject } from "../lib/wizardProjectFlow.ts";
+import { startOrResumeDesignGeneration } from "../lib/wizardGenerationFlow.ts";
 import { Seo } from "../components/seo/Seo.tsx";
 import { DemoBanner } from "../stitch/DemoBanner.tsx";
 import { demoUser } from "../stitch/demo.ts";
@@ -47,29 +58,110 @@ export default function WizardPage() {
   const [buttonText, setButtonText] = useState("Tanya / tempah meja");
   const [draftNote, setDraftNote] = useState("");
   const [generating, setGenerating] = useState(false);
-  const timer = useRef<number | null>(null);
-  useEffect(() => () => {
-    if (timer.current !== null) window.clearTimeout(timer.current);
-  }, []);
+  const [flowError, setFlowError] = useState<string | null>(null);
+  const [generationNote, setGenerationNote] = useState<string | null>(null);
+  const generationInFlight = useRef(false);
+  const [wizardAttempt, setWizardAttempt] = useState<WizardAttempt>(() =>
+    typeof window === "undefined"
+      ? { attemptId: "ssr", creationRequestId: "wpc-ssr", submitted: false }
+      : ensureWizardAttempt(),
+  );
+  const apiConfigured = laravelIdentityApiBase().length > 0;
+  const forceNew = params.get("new") === "1";
+  const resumeAttempt = params.get("resume") === "1";
+
+  useEffect(() => {
+    setWizardAttempt(ensureWizardAttempt({ forceNew, resume: resumeAttempt }));
+  }, [forceNew, resumeAttempt]);
+
+  useEffect(() => {
+    if (templates.some((item) => item.id === templateParam)) {
+      setTemplateId(templateParam!);
+    }
+  }, [templateParam]);
+
   const progress = Math.round(((step + 1) / steps.length) * 100);
   const chosen = useMemo(() => templates.find((item) => item.id === templateId) ?? templates[0], [templateId]);
 
   function saveDraft() {
-    setDraftNote("Draf kekal pada pelayar ini sehingga anda tutup tab. Tiada simpanan pelayan.");
+    setDraftNote(
+      apiConfigured
+        ? "Draf borang kekal pada pelayar ini. Projek dan penjanaan disimpan melalui API apabila anda selesaikan wizard."
+        : "Draf kekal pada pelayar ini sehingga anda tutup tab. API belum dikonfigurasi.",
+    );
   }
 
-  function onGenerate(event: FormEvent<HTMLFormElement>) {
+  function beginNewProjectSession() {
+    const next = startNewWizardAttempt();
+    setWizardAttempt(next);
+    generationInFlight.current = false;
+    setGenerating(false);
+    setFlowError(null);
+    setGenerationNote(null);
+  }
+
+  async function onGenerate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setFlowError(null);
     if (step < steps.length - 1) {
       setStep((value) => value + 1);
       return;
     }
+
+    if (!apiConfigured) {
+      setFlowError("API Laravel belum dikonfigurasi pada build ini. Penjanaan sebenar tidak tersedia.");
+      return;
+    }
+
+    if (generationInFlight.current) return;
+    generationInFlight.current = true;
     setGenerating(true);
-    timer.current = window.setTimeout(() => {
-      navigate("/studio/editor", {
+
+    try {
+      let attempt = wizardAttempt;
+      const projectResult = await createOrResumeWizardProject(attempt, {
+        display_name: business.trim() || "Projek VividWorks",
+        selected_template_id: templateId,
+      });
+      attempt = projectResult.attempt;
+      const projectId = projectResult.projectId;
+      setWizardAttempt(attempt);
+
+      const requestId = createGenerationRequestId(projectId);
+      const authoritative = await startOrResumeDesignGeneration(projectId, requestId, {
+        project_id: projectId,
+        request_id: requestId,
+        page_count: 1,
+        package: "free",
+        design_mode: "from_scratch",
+        language: "ms",
+        business: {
+          name: business.trim() || "Perniagaan",
+          category: "retail",
+          description: `${tagline.trim() || business}. ${location.trim()}`.slice(0, 4000),
+        },
+      });
+
+      let statusText = generationStatusLabel(authoritative);
+      if (authoritative && isGenerationInProgress(authoritative.status)) {
+        statusText += " Status ini datang terus daripada API; penjanaan mungkin masih berjalan.";
+      }
+
+      setGenerationNote(statusText);
+      markWizardAttemptSubmitted(attempt, projectId);
+      setWizardAttempt({ ...attempt, projectId, submitted: true });
+      navigate(`/studio/editor?project=${encodeURIComponent(projectId)}`, {
         state: { insert: `${business}: ${tagline}` },
       });
-    }, 900);
+    } catch (error) {
+      generationInFlight.current = false;
+      setGenerating(false);
+      if (error instanceof IdentityApiError) {
+        setFlowError(error.message);
+        return;
+      }
+      setFlowError("Ralat rangkaian semasa mencipta projek atau memulakan penjanaan.");
+    }
   }
 
   return (
@@ -84,13 +176,24 @@ export default function WizardPage() {
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4">
           <Link to="/" className="font-bold">VividWorks</Link>
           <p className="hidden text-sm text-fp-muted sm:block">Langkah {step + 1} daripada {steps.length}</p>
-          <button type="button" className="text-sm font-semibold text-fp-indigo" onClick={saveDraft}>Simpan draf</button>
+          <div className="flex items-center gap-3">
+            <button type="button" className="text-sm font-semibold text-fp-indigo" onClick={saveDraft}>
+              Simpan draf
+            </button>
+            <button type="button" className="text-sm font-semibold text-fp-muted underline-offset-4 hover:underline" onClick={beginNewProjectSession}>
+              Projek baharu
+            </button>
+          </div>
         </div>
       </header>
       <form className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_22rem]" onSubmit={onGenerate}>
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Konfigurasi templat dan bisnes</h1>
-          <p className="mt-2 text-sm text-fp-muted">Langkah demo. AI pada skrin ini tidak memanggil model.</p>
+          <p className="mt-2 text-sm text-fp-muted">
+            {apiConfigured
+              ? "Langkah terakhir mencipta projek melalui API dan memulakan penjanaan reka bentuk pada pelayan staging."
+              : "Langkah demo. Konfigurasi API diperlukan untuk aliran sebenar."}
+          </p>
           <div className="mt-4">
             <DemoBanner />
           </div>
@@ -186,6 +289,12 @@ export default function WizardPage() {
           ) : null}
 
           {draftNote ? <p role="status" className="mt-3 text-sm text-fp-muted">{draftNote}</p> : null}
+          {flowError ? (
+            <p role="alert" className="mt-3 text-sm text-[#9f1239]">
+              {flowError}
+            </p>
+          ) : null}
+          {generationNote ? <p className="mt-2 text-sm text-fp-muted">{generationNote}</p> : null}
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
             <button type="button" className="h-12 rounded-xl border border-fp-line bg-white px-4 text-sm font-semibold disabled:opacity-40" disabled={step === 0} onClick={() => setStep((value) => value - 1)}>
               Kembali
@@ -193,8 +302,18 @@ export default function WizardPage() {
             <button type="button" className="h-12 rounded-xl border border-fp-line bg-white px-4 text-sm font-semibold" onClick={saveDraft}>
               Simpan draf
             </button>
-            <button type="submit" className="h-12 rounded-xl bg-fp-indigo px-4 text-sm font-semibold text-white">
-              {step === steps.length - 1 ? "Jana laman demo" : "Seterusnya"}
+            <button
+              type="submit"
+              className="h-12 rounded-xl bg-fp-indigo px-4 text-sm font-semibold text-white disabled:opacity-60"
+              disabled={generating}
+            >
+              {step === steps.length - 1
+                ? generating
+                  ? "Memproses API…"
+                  : apiConfigured
+                    ? "Cipta projek & jana"
+                    : "Jana (API tidak dikonfigurasi)"
+                : "Seterusnya"}
             </button>
           </div>
         </div>
@@ -211,7 +330,9 @@ export default function WizardPage() {
       </form>
       {generating ? (
         <div className="fixed inset-0 z-50 grid place-items-center bg-fp-ink/45 px-4" role="status">
-          <p className="max-w-sm rounded-3xl bg-white px-6 py-5 text-center text-sm font-semibold">AI sedang menjana… pada skrin ini sahaja. Tiada model dipanggil.</p>
+          <p className="max-w-sm rounded-3xl bg-white px-6 py-5 text-center text-sm font-semibold">
+            Memanggil API projek dan penjanaan…
+          </p>
         </div>
       ) : null}
     </div>

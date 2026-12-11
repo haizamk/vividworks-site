@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
+import { rememberAuthReturnTo } from "../../lib/authReturnTo.ts";
 import { getAuthSession } from "../../lib/authSession.ts";
 
 type RequireAuthProps = {
@@ -12,7 +13,9 @@ export function RequireAuth({ children, requireVerified = true }: RequireAuthPro
   const session = getAuthSession();
 
   if (!session?.token) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+    const from = `${location.pathname}${location.search}`;
+    rememberAuthReturnTo(from);
+    return <Navigate to="/login" replace state={{ from }} />;
   }
 
   if (requireVerified && !session.emailVerified) {

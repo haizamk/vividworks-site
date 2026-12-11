@@ -11,7 +11,7 @@
     "start": "node server/index.js",
     "previews": "node scripts/generate-template-previews.mjs",
     "typecheck": "tsc -b --pretty false",
-    "test": "node --test shared/contact.test.mjs shared/authSession.test.mjs shared/authFlow.test.mjs shared/identityEmailInput.test.mjs",
+    "test": "node --test shared/contact.test.mjs shared/authSession.test.mjs shared/authFlow.test.mjs shared/authReturnTo.test.mjs shared/projectApi.test.mjs shared/projectSession.test.mjs shared/wizardProjectFlow.test.mjs shared/wizardGenerationFlow.test.mjs shared/identityEmailInput.test.mjs",
     "build": "node scripts/check-tokens.mjs && node scripts/generate-template-previews.mjs && tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview"

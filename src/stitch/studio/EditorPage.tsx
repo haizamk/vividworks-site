@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
+import { BackendProjectStatus } from "../../components/studio/BackendProjectStatus.tsx";
 import { Monitor, Redo2, Smartphone, Tablet, Undo2 } from "lucide-react";
 import { Button } from "../../components/ui/Button.tsx";
 import { Modal } from "../../components/ui/Modal.tsx";
@@ -30,6 +31,8 @@ const widths: Record<Device, string> = {
 
 export function EditorPage() {
   const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const projectId = searchParams.get("project");
   const inserted = (location.state as { insert?: string } | null)?.insert;
   const initial = useMemo<Block[]>(() => {
     const blocks: Block[] = [{ id: 1, kind: "Tajuk", text: "Nikmati selera warisan, dengan sentuhan baharu." }];
@@ -61,8 +64,11 @@ export function EditorPage() {
 
   return (
     <StudioShell title="Editor visual demo">
+      <div className="mb-4 space-y-3">
+        <BackendProjectStatus projectId={projectId} />
+      </div>
       <p className="mb-4 rounded-2xl border border-dashed border-fp-indigo bg-white px-4 py-3 text-sm leading-6">
-        GrapesJS tidak dipasang. Kanvas ini susunan React tempatan. Butang terbit tidak menerbitkan laman.
+        Kanvas editor kekal demo tempatan sehingga SiteSpec disunting melalui aliran GrapesJS. Status projek dan penjanaan di atas datang daripada API Laravel.
       </p>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         {(["desktop", "tablet", "phone"] as const).map((item) => (
