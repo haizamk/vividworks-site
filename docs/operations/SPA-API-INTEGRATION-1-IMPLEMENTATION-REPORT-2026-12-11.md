@@ -241,7 +241,7 @@ Mocked frontend tests at implementation time; **staging browser E2E pass** recor
 
 1. **AI delivery** — Staging can still return `status: invoking` without `has_sitespec` (STG-E2E-1). SPA now shows that honestly; it does not fix W1/n8n.
 2. **Editor canvas** — Still local demo blocks; no SiteSpec-driven editor until a later milestone.
-3. **No project list API** — Only one “active” project id in session; dashboard uses last wizard project.
+3. **Project list** — `GET /api/projects` added in `dde44f3`; Studio **Laman Web Saya** (`/studio/laman`) lists tenant projects when API is configured.
 4. **Backend read routes** — Deployed on staging and production API @ `f0bf9af`.
 5. **409 handling** — On `identity_conflict`, recovery uses `latest_generation` only when `latest_generation.request_id` matches the current `request_id` (see `recoverGenerationIdFromProjectConflict` in `wizardGenerationFlow.ts`).
 6. **Misleading demo copy** — Wizard and studio shell still showed global “data tidak dihantar” banners after API went live; **UI-COPY-CLEANUP** adjusts copy when `VITE_LARAVEL_API_URL` is set (editor canvas remains local-demo until SiteSpec/GrapesJS).
@@ -285,7 +285,7 @@ Use **one** project and **one** generation request per acceptance run.
 ## 8. Recommended next task
 
 1. **W1-STG-DIAGNOSE** if generation stays `invoking` without SiteSpec (async pipeline).
-2. **SPA-PROJECT-LIST** or `GET /api/projects` index when multi-project UX is required.
+2. **Pagination UX** on `/studio/laman` when `meta.total` > `per_page` (API supports pages; UI shows first page only).
 3. **APP-PROD-SAAS** / Gate 2 only with explicit owner approval (no `app.vividworks.my` today).
 
 ---
