@@ -1,7 +1,7 @@
 <?php
 
-$stagingParent = env('SITE_PUBLISH_PARENT_HOST_STAGING', 'gosme.my');
-$productionParent = env('SITE_PUBLISH_PARENT_HOST_PRODUCTION', 'sites.vividworks.my');
+$stagingParent = env('SITE_PUBLISH_PARENT_HOST_STAGING', 'staging.gosme.my');
+$productionParent = env('SITE_PUBLISH_PARENT_HOST_PRODUCTION', 'gosme.my');
 
 $defaultParent = match (env('APP_ENV', 'production')) {
     'staging', 'local', 'testing' => $stagingParent,
