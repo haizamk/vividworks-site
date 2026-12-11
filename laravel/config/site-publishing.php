@@ -41,4 +41,16 @@ return [
 
     'slug_max_length' => 63,
 
+    /**
+     * Phase B — Cloudflare R2 object mirror + Worker delivery (see PUB-R2-WORKER-1).
+     */
+    'r2' => [
+        'enabled' => (bool) env('SITE_PUBLISH_R2_ENABLED', false),
+        'bucket' => env('SITE_PUBLISH_R2_BUCKET', 'vividworks-site-releases-staging'),
+    ],
+
+    'kv' => [
+        'namespace_id' => env('SITE_PUBLISH_KV_NAMESPACE_ID'),
+    ],
+
 ];
