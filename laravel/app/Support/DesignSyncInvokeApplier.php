@@ -36,7 +36,20 @@ class DesignSyncInvokeApplier
             return null;
         }
 
-        $semantic = DesignAgentSyncSemanticGate::errors($generation, $success->sitespec, $success->mediaAllowlist);
+        $invokeActiveTemplates = null;
+        if (is_array($outbox->body)) {
+            $candidate = $outbox->body['active_templates'] ?? null;
+            if (is_array($candidate)) {
+                $invokeActiveTemplates = $candidate;
+            }
+        }
+
+        $semantic = DesignAgentSyncSemanticGate::errors(
+            $generation,
+            $success->sitespec,
+            $success->mediaAllowlist,
+            $invokeActiveTemplates,
+        );
         if ($semantic !== []) {
             DesignAudit::record('sync_invoke_rejected_semantic', [
                 'project_id' => $generation->project_id,

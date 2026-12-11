@@ -56,6 +56,29 @@ class DesignAgentSyncInvokeTest extends TestCase
         $this->assertInstanceOf(HttpDesignInvokeStub::class, $this->app->make(DesignInvokeStub::class));
     }
 
+    public function test_w1_template_from_surface2_catalogue_completes_when_context_is_surface3_subset(): void
+    {
+        $this->configureDesignAgentForwarding();
+        $body = $this->w1SuccessBody('project-sync', 'request-surface2-catalogue');
+        $body['sitespec']['design']['recommended_template_id'] = 'food-restaurant';
+        $body['sitespec']['design']['selected_template_id'] = 'food-restaurant';
+        $this->fakeDesignAgent([
+            Http::response($body, 200),
+        ]);
+
+        $this->authenticateForProject('project-sync');
+        $this->postJson('/api/ai/design-generations', $this->generationRequest('project-sync', 'request-surface2-catalogue'))
+            ->assertOk()
+            ->assertJsonPath('applied', true)
+            ->assertJsonPath('delivery_classification', InvokeClassification::SYNC_COMPLETED)
+            ->assertJsonPath('status', 'completed');
+
+        $generation = Generation::query()->where('request_id', 'request-surface2-catalogue')->firstOrFail();
+        $this->assertNotNull($generation->sitespec);
+        $context = \App\Models\GenerationContext::query()->where('generation_id', $generation->id)->firstOrFail();
+        $this->assertSame(['minimal-clean'], $context->active_templates);
+    }
+
     public function test_valid_w1_success_persists_sitespec_and_completes_generation(): void
     {
         $this->configureDesignAgentForwarding();
