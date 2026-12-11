@@ -4,7 +4,7 @@
 **PR:** #63 (Origin — `vividworks-site`)  
 **Branch:** `cursor/email-lowercase-normalize-cb10`  
 **Validation HEAD (start):** `d9985a2244f066d85993652ebeadbbfb2783ce4f`  
-**Validation HEAD (after fixes uncovered here):** _(see commit pushed with validation fixes)_
+**Validation HEAD (after fixes uncovered here):** `779948ce43d3a31fd3301e018de513ae88eff5c6`
 
 **Final verdict:** **PASS WITH CONDITIONS**
 
