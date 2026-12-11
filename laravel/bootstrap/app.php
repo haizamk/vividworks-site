@@ -23,7 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // API-first app: never redirect unauthenticated clients to a web login route.
         $middleware->redirectGuestsTo(static fn (): ?string => null);
         $middleware->alias([
-            'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
+            'verified' => \App\Http\Middleware\EnsureApiEmailIsVerified::class,
             'identity.email' => NormalizeIdentityEmail::class,
         ]);
     })

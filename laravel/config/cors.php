@@ -21,6 +21,11 @@ return [
         'api/email/verify/*',
         'api/forgot-password',
         'api/reset-password',
+        // SPA-API-INTEGRATION-1: wizard, studio reload, design invoke
+        'api/projects',
+        'api/projects/*',
+        'api/generations/*',
+        'api/ai/design-generations',
     ],
 
     'allowed_methods' => ['GET', 'POST', 'OPTIONS'],
