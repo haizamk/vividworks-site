@@ -136,7 +136,7 @@ Laravel continues to: render SiteSpec, write immutable release artifacts, update
 | Spaceship NS → Cloudflare | Khairul | **Done** — NS `joan` / `tim`, Spaceship cutover complete |
 | Traefik `*.gosme.my` on staging API | ops | **Done** — Traefik v3 rule `HostRegexp(\`^[a-z0-9-]+\\.gosme\\.my$\`)` → container `cuasxybecmgbxocno5unto0x-20261211T163716:80`. Restate the backend after a Coolify recreate (name/IP change). Staging API has **no persistent volume** for `storage/app`; a force-recreate wipes on-disk releases until republish. |
 | Staging HTTPS smoke `https://{slug}.gosme.my/` | ops | **Done** (2026-12-11) — `https://spae2e-demo.gosme.my/` → **200** HTML via Cloudflare Phase A |
-| Phase B: Worker + R2 + `192.0.2.1` | future milestone | ☐ |
+| Phase B: Worker + R2 + `192.0.2.1` | ops | **Done** (2026-12-11) — see **`GOSME-PHASE-B-CUTOVER-2026-12-11.md`** |
 
 ---
 

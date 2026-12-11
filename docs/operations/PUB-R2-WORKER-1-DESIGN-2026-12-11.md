@@ -69,7 +69,7 @@ See `laravel/config/site-publishing.php` → `r2` / `kv` keys (placeholders).
 3. `RELEASES.get("releases/{release_id}/{path}")` with path mapping aligned to `SiteReleaseFileResponse::mapPublicPath`.
 4. Response headers: `Cache-Control: immutable`, diagnostic `X-Vividworks-Release-Id`.
 
-`wrangler.jsonc` — **`routes` commented out** until Phase B gate below.
+`wrangler.jsonc` — staging env enables **`routes`** `*.gosme.my/*` after Phase B gate (2026-12-11 cutover — **`GOSME-PHASE-B-CUTOVER-2026-12-11.md`**).
 
 ## DNS phases (recap)
 
