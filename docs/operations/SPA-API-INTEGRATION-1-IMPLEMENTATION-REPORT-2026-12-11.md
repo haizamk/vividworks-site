@@ -1,19 +1,25 @@
 # SPA-API-INTEGRATION-1 — Implementation report
 
 **Date (UTC):** 2026-12-11
-**Task ID:** SPA-API-INTEGRATION-1
-**Base refs:** Origin `main` `2380317`; staging deploy `3cf55c7` (pre-this work; unchanged by this PR)
+**Task ID:** SPA-API-INTEGRATION-1 (+ UI-COPY-CLEANUP closeout)
+**Canonical deploy ref:** Origin `main` **`95a6765`** (CORS + verified-email middleware on top of integration merge `f0bf9af`)
 
 **Commit / deploy**
 
 | Item | Value |
 |------|--------|
-| PR | [#64](https://cursor.com/codebase/khairul-haizam/vividworks-site/pull/64) — SPA-API-INTEGRATION-1 |
-| Branch | `cursor/spa-api-integration-1-cb10` |
-| **HEAD commit** | `07ffac6907ac37f9479dcdd26f782386ca156f5f` |
-| Notable commits | `5dcb0d2` (t26 project-create idempotency); `07ffac6` (t28 v5 review fixes) |
+| Integration PR | [#64](https://cursor.com/codebase/khairul-haizam/vividworks-site/pull/64) — merged to `main` |
+| Staging CORS / register hardening | [#65](https://cursor.com/codebase/khairul-haizam/vividworks-site/pull/65) — merged @ `95a6765` |
+| UI copy (wizard / editor shell) | branch `cursor/ui-copy-spa-api-closeout-cb10` (post-`95a6765`) |
+| Staging API + SPA | Coolify @ `f0bf9af` then redeploy @ `95a6765`; migration `2026_12_11_120000_add_creation_request_id_to_projects_table` applied |
+| Production API | vm100 @ `f0bf9af` then code refresh @ `95a6765` (4 migrations on first deploy; no new migrations on CORS-only refresh) |
 
-**Git:** Commits **pushed** to Origin on the branch above. **Not merged** into `main`. **Not deployed** to staging or production. **No staging or production migration** has been executed from this PR. GitHub mirror push not performed. Merge and deploy (including running `2026_12_11_120000_add_creation_request_id_to_projects_table.php` on live DBs) remain **awaiting separate owner approval**.
+**Acceptance artifacts (staging E2E, steps 4–10):**
+
+- `/opt/cursor/artifacts/SPA-API-INTEGRATION-1-STAGING-E2E-ACCEPTANCE-2026-12-11.md`
+- `/opt/cursor/artifacts/spa-api-1-wizard-studio-e2e-pass.webm`
+- `/opt/cursor/artifacts/spa-api-1-studio-banner-with-ids.png`
+- Deploy reports: `SPA-API-INTEGRATION-1-STAGING-DEPLOY-REPORT-2026-12-11.md`, `SPA-API-INTEGRATION-1-PRODUCTION-DEPLOY-REPORT-2026-12-11.md`
 
 ---
 
@@ -227,7 +233,7 @@ Laravel command used for the 7/7 result. **Working directory:** `laravel/` (same
 ./vendor/bin/phpunit --filter 'ShowProjectGenerationTest|ProjectCreationIdempotencyTest'
 ```
 
-Mocked frontend tests only; no staging browser run in this task (deploy not authorized).
+Mocked frontend tests at implementation time; **staging browser E2E pass** recorded 2026-12-11 @ `95a6765` (see acceptance artifacts above). UI copy closeout re-validates wizard/editor messaging when API is configured.
 
 ---
 
@@ -236,15 +242,16 @@ Mocked frontend tests only; no staging browser run in this task (deploy not auth
 1. **AI delivery** — Staging can still return `status: invoking` without `has_sitespec` (STG-E2E-1). SPA now shows that honestly; it does not fix W1/n8n.
 2. **Editor canvas** — Still local demo blocks; no SiteSpec-driven editor until a later milestone.
 3. **No project list API** — Only one “active” project id in session; dashboard uses last wizard project.
-4. **Backend read routes** — New GET endpoints require API deploy before staging acceptance works end-to-end.
+4. **Backend read routes** — Deployed on staging and production API @ `f0bf9af`.
 5. **409 handling** — On `identity_conflict`, recovery uses `latest_generation` only when `latest_generation.request_id` matches the current `request_id` (see `recoverGenerationIdFromProjectConflict` in `wizardGenerationFlow.ts`).
-6. **Project-create migration** — `creation_request_id` column and unique `(tenant_id, creation_request_id)` exist in repo migration only until owner-approved API deploy runs migrations on staging/production.
+6. **Misleading demo copy** — Wizard and studio shell still showed global “data tidak dihantar” banners after API went live; **UI-COPY-CLEANUP** adjusts copy when `VITE_LARAVEL_API_URL` is set (editor canvas remains local-demo until SiteSpec/GrapesJS).
+7. **Production SaaS UI** — `app.vividworks.my` not live; production validation is API-only.
 
 ---
 
-## 6. Staging acceptance procedure (manual — do not auto-deploy)
+## 6. Staging acceptance procedure (manual)
 
-**Prerequisites:** Deploy API + SaaS UI builds containing this implementation to staging (`app-staging`, `api-staging`).
+**Prerequisites:** Deploy API + SaaS UI builds containing this implementation to staging (`app-staging`, `api-staging`). **Done** @ `95a6765`; E2E **PASS** for steps 4–10 (SiteSpec completion not required for SPA-API-INTEGRATION-1).
 
 1. Log out; open `https://preview.vividworks.my/templates/` while logged out.
 2. Click template CTA → confirm redirect to login with message referencing wizard.
@@ -266,25 +273,28 @@ Use **one** project and **one** generation request per acceptance run.
 
 ## 7. Status separation
 
-| Dimension | Status after this implementation |
+| Dimension | Status after deploy + acceptance |
 |-----------|-----------------------------------|
-| **SPA integration** | **Implementation-complete** (pending deploy + manual acceptance) |
-| **AI async delivery** | **Unchanged** — may remain `invoking` on staging |
+| **SPA integration** | **Merged, deployed staging + prod API; staging E2E accepted** @ `95a6765` |
+| **UI copy honesty** | **Closeout in progress** — wizard/editor/shell when API configured |
+| **AI async delivery** | **Unchanged** — staging generations can remain `invoking` without SiteSpec |
 | **SiteSpec availability** | **Independent** — shown only when `has_sitespec: true` |
 
 ---
 
 ## 8. Recommended next task
 
-1. **Owner-approved deploy** of API + SaaS UI to staging, then re-run **STG-E2E-1** sections D–H through the SPA (not curl-only).
-2. **W1-STG-DIAGNOSE** (separate authorization) if generation stays `invoking` without SiteSpec.
-3. **SPA-PROJECT-LIST** or **GET /api/projects** index when multi-project UX is required.
+1. **W1-STG-DIAGNOSE** if generation stays `invoking` without SiteSpec (async pipeline).
+2. **SPA-PROJECT-LIST** or `GET /api/projects` index when multi-project UX is required.
+3. **APP-PROD-SAAS** / Gate 2 only with explicit owner approval (no `app.vividworks.my` today).
 
 ---
 
 ## 9. Production
 
-No production configuration, deploy, or testing was performed.
+**API** (`api.vividworks.my` on vm100): deployed @ `f0bf9af` with hub Postgres migrations; refreshed to `95a6765` (CORS config; no new migration). Smoke: health **200**, anonymous design-generations **401**.
+
+**SaaS UI:** production app host not live; staging remains the acceptance surface for wizard/studio.
 
 ---
 
@@ -351,3 +361,9 @@ No production configuration, deploy, or testing was performed.
 - If found → **HTTP 200** with stored project (entitlement and `ProjectTemplatePolicy` **not** re-run on replay).
 - If not found → entitlement + template validation, then create (unique-constraint race recovery unchanged). Cross-tenant replay cannot return another tenant’s project.
 - Regression: replay with invalid `selected_template_id` still **200** and same `project_id` / template; no second DB row (`test_idempotent_replay_returns_existing_project_before_template_validation`).
+
+### UI-COPY-CLEANUP (Task A closeout)
+
+- **`WizardPage.tsx`** — When Laravel API base URL is configured, replace global `DemoBanner` with staging API notice; SEO and quota copy no longer claim “tiada laman dijana pada pelayan” / “kredit tidak digunakan pada demo”.
+- **`Shell.tsx` (`StudioShell`)** — Hide compact `DemoBanner` for authenticated sessions with API configured; subtitle “Studio staging”; SEO describes API-backed status with local canvas caveat.
+- **`EditorPage.tsx`** — Title “Editor visual” when opened with `?project=` and API configured; dashed note distinguishes API status vs local canvas demo.

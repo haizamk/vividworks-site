@@ -5,6 +5,7 @@ import { Monitor, Redo2, Smartphone, Tablet, Undo2 } from "lucide-react";
 import { Button } from "../../components/ui/Button.tsx";
 import { Modal } from "../../components/ui/Modal.tsx";
 import { cx } from "../../lib/cx.ts";
+import { laravelIdentityApiBase } from "../../lib/identityApi.ts";
 import { demoUser } from "../demo.ts";
 import { StudioShell } from "./Shell.tsx";
 
@@ -61,14 +62,17 @@ export function EditorPage() {
   }
 
   const active = blocks.find((block) => block.id === selected) ?? blocks[0];
+  const apiProject = Boolean(projectId) && laravelIdentityApiBase().length > 0;
 
   return (
-    <StudioShell title="Editor visual demo">
+    <StudioShell title={apiProject ? "Editor visual" : "Editor visual demo"} hideDemoBanner={apiProject}>
       <div className="mb-4 space-y-3">
         <BackendProjectStatus projectId={projectId} />
       </div>
       <p className="mb-4 rounded-2xl border border-dashed border-fp-indigo bg-white px-4 py-3 text-sm leading-6">
-        Kanvas editor kekal demo tempatan sehingga SiteSpec disunting melalui aliran GrapesJS. Status projek dan penjanaan di atas datang daripada API Laravel.
+        {apiProject
+          ? "Status projek dan penjanaan di atas datang daripada API Laravel. Kanvas di bawah masih pratonton tempatan sehingga penyuntingan SiteSpec/GrapesJS tersedia."
+          : "Kanvas editor demo tempatan. Sambungkan API dan buka editor daripada wizard untuk melihat status projek sebenar."}
       </p>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         {(["desktop", "tablet", "phone"] as const).map((item) => (
