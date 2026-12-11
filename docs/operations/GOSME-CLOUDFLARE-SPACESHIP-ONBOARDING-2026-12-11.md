@@ -130,8 +130,9 @@ Laravel continues to: render SiteSpec, write immutable release artifacts, update
 | Recreate MX/TXT/other in Cloudflare | Khairul | ☐ |
 | Custom NS at Spaceship → Cloudflare | Khairul | ☐ |
 | Zone **Active** in Cloudflare | — | ☐ |
-| Phase A: `*` → VPS proxied | Khairul / agent | ☐ |
-| Traefik `*.gosme.my` on staging API | ops | ☐ |
+| Phase A: `*` → VPS proxied | Khairul / agent | **Done** (CF DNS) |
+| Spaceship NS → Cloudflare | Khairul | **In propagation** (2026-12-11) |
+| Traefik `*.gosme.my` on staging API | ops | **Done** — `/data/coolify/proxy/dynamic/vividworks-gosme-publish.yaml` → API `10.0.1.16:80` |
 | Staging HTTPS smoke `https://{slug}.gosme.my/` | ops | ☐ |
 | Phase B: Worker + R2 + `192.0.2.1` | future milestone | ☐ |
 
