@@ -259,3 +259,9 @@ No production configuration, deploy, or testing was performed.
 | `npm test` | **29/29 pass** |
 | `npm run typecheck` | **Pass** |
 | `phpunit --filter ShowProjectGenerationTest` | **3/3 pass** |
+
+### Post–v2: persist generation intent before summary GET
+
+- `wizardGenerationFlow.ts` — `writeWizardGenerationIntent` runs immediately when POST returns `generation_id`, before `fetchAuthoritativeGenerationSummary`.
+- Retry after GET failure uses stored `generationId` (`startOrResumeDesignGeneration`) without a second POST.
+- Test: `shared/wizardGenerationFlow.test.mjs`.

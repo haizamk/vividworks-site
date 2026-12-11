@@ -4,24 +4,17 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { templates } from "../data/templates.ts";
 import { cx } from "../lib/cx.ts";
 import { IdentityApiError, laravelIdentityApiBase } from "../lib/identityApi.ts";
-import {
-  fetchAuthoritativeGenerationSummary,
-  generationStatusLabel,
-  isGenerationInProgress,
-  postDesignGeneration,
-  postProject,
-} from "../lib/projectApi.ts";
+import { generationStatusLabel, isGenerationInProgress, postProject } from "../lib/projectApi.ts";
 import {
   createGenerationRequestId,
   ensureWizardAttempt,
   markWizardAttemptSubmitted,
-  readWizardGenerationIntent,
   setActiveProjectId,
   setWizardAttemptProjectId,
   startNewWizardAttempt,
   type WizardAttempt,
-  writeWizardGenerationIntent,
 } from "../lib/projectSession.ts";
+import { startOrResumeDesignGeneration } from "../lib/wizardGenerationFlow.ts";
 import { Seo } from "../components/seo/Seo.tsx";
 import { DemoBanner } from "../stitch/DemoBanner.tsx";
 import { demoUser } from "../stitch/demo.ts";
@@ -138,41 +131,19 @@ export default function WizardPage() {
       }
 
       const requestId = createGenerationRequestId(projectId);
-      const existingIntent = readWizardGenerationIntent(projectId);
-      let generationId = existingIntent?.generationId;
-      let authoritative = null as Awaited<ReturnType<typeof fetchAuthoritativeGenerationSummary>> | null;
-
-      if (generationId) {
-        authoritative = await fetchAuthoritativeGenerationSummary(projectId, { generationId });
-      } else {
-        const result = await postDesignGeneration({
-          project_id: projectId,
-          request_id: requestId,
-          page_count: 1,
-          package: "free",
-          design_mode: "from_scratch",
-          language: "ms",
-          business: {
-            name: business.trim() || "Perniagaan",
-            category: "retail",
-            description: `${tagline.trim() || business}. ${location.trim()}`.slice(0, 4000),
-          },
-        });
-
-        if (!result.received && result.error_code !== "identity_conflict") {
-          throw new IdentityApiError(result.message ?? "Penjanaan tidak diterima.", result.errors ?? {}, 422);
-        }
-
-        generationId = result.generation_id;
-        authoritative = await fetchAuthoritativeGenerationSummary(projectId, {
-          generationId,
-          postResult: result,
-        });
-        generationId = authoritative.generation_id || generationId;
-        if (generationId) {
-          writeWizardGenerationIntent({ projectId, requestId, generationId });
-        }
-      }
+      const authoritative = await startOrResumeDesignGeneration(projectId, requestId, {
+        project_id: projectId,
+        request_id: requestId,
+        page_count: 1,
+        package: "free",
+        design_mode: "from_scratch",
+        language: "ms",
+        business: {
+          name: business.trim() || "Perniagaan",
+          category: "retail",
+          description: `${tagline.trim() || business}. ${location.trim()}`.slice(0, 4000),
+        },
+      });
 
       let statusText = generationStatusLabel(authoritative);
       if (authoritative && isGenerationInProgress(authoritative.status)) {
