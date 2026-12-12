@@ -108,6 +108,8 @@ Dual bindings: production + staging R2/KV; `STAGING_SLUG_PREFIX=demo-`.
 | Access log | `172.18.0.1` proxied hits on `/api/health` |
 | `laravel-app-private` volume | Releases under container `storage/app/private/releases/` (smoke + seeded from host tarball tree) |
 | Canonical prod deploy | `./docs/infrastructure/scripts/deploy-prod-api-docker-image.sh "$(git rev-parse HEAD)"` |
+| Image @ `00352a9` | Deployed **2026-12-12** via Phase C script; health cron `~/bin/prod-api-health-watch.sh` every 5m |
+| Hub dump gate | `hub-production-db-dump-gate.sh` — checklist `GOSME-PUBLISH-OPS-CHECKLIST-2026-12-12.md` |
 
 Host PHP-FPM for `/api/` remains **cold standby** (rollback via nginx backup only).
 

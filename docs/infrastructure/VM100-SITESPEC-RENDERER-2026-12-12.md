@@ -1,6 +1,8 @@
 # vm100 — SiteSpec renderer for GOSME publish
 
-**Context:** Production API on vm100 is a **tarball + composer** tree at `/var/www/vividworks-api`, not the `Dockerfile.laravel` image. GOSME publish (`SiteReleasePublisher`) shells out to **Node** and `packages/sitespec-renderer/dist/cli.js`. Coolify staging bundles both under `/opt/sitespec-renderer`.
+**Context (2026-12-12):** Live `/api/*` runs in **`Dockerfile.laravel`** container `vividworks-laravel-production`. Renderer paths in compose `.env` must be **container** paths (`/usr/local/bin/node`, `/opt/sitespec-renderer/dist/cli.js`) — see `deploy/prod-api-laravel-docker/patch-compose-env-container-paths.sh`.
+
+Legacy host tree `/var/www/vividworks-api` (tarball era) and `~/vw-laravel-parity` are **rollback / reference only**, not the request path for production API.
 
 ## Installed layout (2026-12-12)
 

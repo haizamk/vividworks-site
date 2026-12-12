@@ -1,5 +1,7 @@
 # GOSME Publish Phase B — Production readiness audit
 
+> **Post-cutover update (2026-12-12 UTC):** Production GOSME is **LIVE** — Docker API on vm100, R2/KV enabled, Worker dual-env, E2E in `GOSME-POST-PR83-DEPLOY-2026-12-12.md`. Body below is the **pre-cutover** audit; current ops: `GOSME-PUBLISH-OPS-CHECKLIST-2026-12-12.md`.
+
 **Date (UTC):** 2026-12-11 (audit run); filename date **2026-12-12** per task spec  
 **Project:** VividWorks `vividworks-site`  
 **Baseline reference:** `docs/operations/AGENT-AUDIT-GOSME-PUBLISH-12H-2026-12-11.md`  

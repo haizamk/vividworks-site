@@ -61,6 +61,12 @@ Marketing preview deploys (`preview-deploy.yml`) and docs-only changes are fine 
 - `.github/workflows/marketing-verify.yml` — lint/typecheck/tests on push
 - `preview-deploy.yml` / `production-deploy.yml` — deploy host `51.79.159.241` as `VIVIDPREVIEW_SSH_USER`
 
+## Production API (vm100, GOSME)
+
+- **Canonical deploy:** `./docs/infrastructure/scripts/deploy-prod-api-docker-image.sh <commit>` — not `git archive` on `/var/www/vividworks-api` for live `/api/*`.
+- Pre-migrate / pre-publish: `./docs/infrastructure/scripts/hub-production-db-dump-gate.sh <reason>`.
+- Checklist: `docs/operations/GOSME-PUBLISH-OPS-CHECKLIST-2026-12-12.md`.
+
 ## Cursor Cloud specific instructions
 
 - Prefer **read-only** infrastructure scripts under `docs/infrastructure/scripts/` unless the user requests a change or deploy.

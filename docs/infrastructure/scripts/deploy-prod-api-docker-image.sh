@@ -84,8 +84,14 @@ fi
 export VIVIDWORKS_LARAVEL_IMAGE="\$IMAGE_TAG"
 cd "\$HOME/vividworks-api-docker"
 docker compose up -d
-curl -fsS "http://127.0.0.1:18080/api/health"
-echo
+for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+  if curl -fsS "http://127.0.0.1:18080/api/health" >/dev/null; then
+  curl -fsS "http://127.0.0.1:18080/api/health"
+  echo
+  break
+  fi
+  sleep 3
+done
 docker ps --filter name=vividworks-laravel-production --format '{{.Status}}'
 REMOTE
 
