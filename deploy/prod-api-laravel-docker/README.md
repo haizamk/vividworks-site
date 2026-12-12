@@ -13,6 +13,16 @@
 
 Legacy tarball tree at `/var/www/vividworks-api` remains on disk for rollback reference; it is **not** used for `/api/*` after cutover.
 
+### Production API deploy (one command)
+
+From repo checkout with `CURSOR_VM100_SSH_*` + `VIVIDPREVIEW_SSH_*`:
+
+```bash
+./docs/infrastructure/scripts/deploy-prod-api-docker-image.sh "$(git rev-parse HEAD)"
+```
+
+Then verify: `curl -fsS https://api.vividworks.my/api/health`
+
 ---
 
 ## Phase A — Image parity without full cutover (optional / superseded)

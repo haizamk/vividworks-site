@@ -99,7 +99,19 @@ Dual bindings: production + staging R2/KV; `STAGING_SLUG_PREFIX=demo-`.
 | `https://spae2e-demo.gosme.my/` | **404** / unpublished (prod KV; expected) |
 | `https://gosme-prod-smoke-dec12.gosme.my/` | **404** after unpublish (was **200** during smoke) |
 
-## 9. Post–Phase B E2E (Docker container, 2026-12-12 UTC)
+## 9. Post–Phase B cutover watch (2026-12-12 UTC)
+
+| Check | Result |
+|------|--------|
+| Public `/api/health` | **200** (nginx → `127.0.0.1:18080`) |
+| Container | `vividworks-laravel-production` **healthy** |
+| Access log | `172.18.0.1` proxied hits on `/api/health` |
+| `laravel-app-private` volume | Releases under container `storage/app/private/releases/` (smoke + seeded from host tarball tree) |
+| Canonical prod deploy | `./docs/infrastructure/scripts/deploy-prod-api-docker-image.sh "$(git rev-parse HEAD)"` |
+
+Host PHP-FPM for `/api/` remains **cold standby** (rollback via nginx backup only).
+
+## 10. Post–Phase B E2E (Docker container, 2026-12-12 UTC)
 
 | Step | Result |
 |------|--------|
