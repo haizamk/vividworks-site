@@ -122,3 +122,4 @@ Host PHP-FPM for `/api/` remains **cold standby** (rollback via nginx backup onl
 | Edge | `https://gosme-docker-e2e-20261212.gosme.my/` **200**, `X-Vividworks-Delivery-Env: production` |
 | Unpublish | DB `active_release_id` null; edge **404** after KV propagation (~45s) |
 | Phase C deploy script | `docs/infrastructure/scripts/deploy-prod-api-docker-image.sh` |
+| Smoke ulangan @ `00352a9` | Release `b474408e-fedb-4b7f-9af1-bd2802e8d739` — edge **200** prod, unpublish **404** (~55s KV) |
