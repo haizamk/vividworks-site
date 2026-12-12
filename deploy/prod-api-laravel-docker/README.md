@@ -1,12 +1,23 @@
 # vm100 production API — `Dockerfile.laravel` cutover
 
-**Today:** `api.vividworks.my` is **host nginx + PHP 8.4-FPM** with a tarball tree at `/var/www/vividworks-api` (see I4.10B). **Docker is not installed** on vm100; deploy user has **sudo** but not passwordless.
+**Status (2026-12-12):** **Phase B cutover complete.**  
+`https://api.vividworks.my/api/*` is served by container **`vividworks-laravel-production`** (`127.0.0.1:18080`). Host nginx terminates TLS and `proxy_pass`es `/api/` to the container.
 
-**Target:** Same runtime as Coolify staging — image built from `Dockerfile.laravel` (nginx + FPM + `/opt/sitespec-renderer` + Node 22).
+| Item | Value |
+|------|--------|
+| Host | `vividworks-vm100` (production API VM) |
+| Compose | `~/vividworks-api-docker/docker-compose.yml` |
+| Image | `vividworks-laravel-production:d73deba243c156cd821086804a9d252350bd5431` (update on deploy) |
+| Nginx site | `/etc/nginx/sites-available/vividworks-api` (`location ^~ /api/` → `18080`) |
+| Ops log | `docs/operations/GOSME-POST-PR83-DEPLOY-2026-12-12.md` §7 |
 
-## Phase A — Image parity without Docker on vm100 (automated)
+Legacy tarball tree at `/var/www/vividworks-api` remains on disk for rollback reference; it is **not** used for `/api/*` after cutover.
 
-Sync renderer + Node **from a built image** (preview VPS) into `~/vw-laravel-parity/` on vm100:
+---
+
+## Phase A — Image parity without full cutover (optional / superseded)
+
+If not running Phase B, sync renderer + Node from a built image into `~/vw-laravel-parity/`:
 
 ```bash
 COMMIT="$(git rev-parse HEAD)"
@@ -16,47 +27,82 @@ export VW_PROD_API_NODE_SUBDIR=node-from-image
 ./docs/infrastructure/scripts/sync-prod-api-sitespec-from-laravel-image.sh "$COMMIT"
 ```
 
-Updates `SITE_SPEC_RENDERER_*` in `/var/www/vividworks-api/.env` to match container paths under `VW_PROD_API_PARITY_DIR`.
+See `docs/infrastructure/VM100-SITESPEC-RENDERER-2026-12-12.md`.
 
-See also `docs/infrastructure/VM100-SITESPEC-RENDERER-2026-12-12.md`.
+---
 
-## Phase B — Full container on vm100 (one-time host prep)
+## Phase B — Full container (executed 2026-12-12)
 
-Requires operator with **sudo password** on vm100.
-
-**Sudo helper scripts** (interactive `ssh -t`; prompts for password on the host):
+### B.1 Sudo host prep
 
 ```bash
-# Full Phase B sudo block: Docker install, docker group, nginx backup, snippet install
-./docs/infrastructure/scripts/prod-api-sudo.sh
-
-# Ad hoc single remote sudo (examples)
-./docs/infrastructure/scripts/prod-api-sudo.sh -- nginx -t
-./docs/infrastructure/scripts/prod-api-sudo.sh -- systemctl reload nginx
+cd ~/phase-b   # or repo deploy/prod-api-laravel-docker/
+bash ./phase-b-sudo-host-prep.sh
 ```
 
-Or on the VM directly: `bash deploy/prod-api-laravel-docker/phase-b-sudo-host-prep.sh`
+Installs `docker.io` + compose (plugin / v2 / legacy per apt), docker group, nginx backup, snippet under `/etc/nginx/snippets/`.
 
-Manual checklist:
+Remote helper (interactive sudo): `./docs/infrastructure/scripts/prod-api-sudo.sh`
 
-1. Install Docker Engine (`docker.io`) and a compose package (`docker-compose-plugin`, `docker-compose-v2`, or `docker-compose` — script picks what apt has).
-2. Copy `docker-compose.production.yml` + production `.env` to e.g. `/home/<deploy>/vividworks-api-docker/`.
-3. Build or pull image `vividworks-laravel-production:<commit>` (same build as preview VPS).
-4. `docker compose up -d` — container binds **`127.0.0.1:18080:80`**.
-5. Point host nginx at the container (see `nginx-host-proxy.snippet`).
-6. Mount persistent volume for `storage/app/private` (GOSME release artifacts) before cutover.
+### B.2 Load image, compose up
 
-Rollback: restore host nginx `fastcgi_pass` to php-fpm and stop the compose stack.
+```bash
+# image tarball from preview build: docker save | load
+bash ~/phase-b/phase-b-compose-bootstrap.sh <commit-sha>
+```
 
-## Phase C — Code deploy via image (optional)
+Creates `~/vividworks-api-docker/`, copies production `.env`, starts container on **`127.0.0.1:18080`**.
 
-Instead of `git archive` overlay on `/var/www/vividworks-api`, export `/var/www/html` from the image (`docker cp`) or run only the container (Phase B). Coolify already does this for staging.
+### B.3 Nginx cutover (sudo)
+
+```bash
+bash ~/phase-b/apply-nginx-docker-proxy.sh
+```
+
+Patches `vividworks-api`, `nginx -t`, reload, curls public health.
+
+### B.4 Verify
+
+```bash
+curl -fsS https://api.vividworks.my/api/health
+curl -fsS http://127.0.0.1:18080/api/health
+docker ps --filter name=vividworks-laravel-production
+docker logs --tail 20 vividworks-laravel-production
+```
+
+### Rollback
+
+1. `sudo cp /etc/nginx/sites-available/vividworks-api.pre-proxy-<stamp> /etc/nginx/sites-available/vividworks-api`
+2. `sudo nginx -t && sudo systemctl reload nginx`
+3. `cd ~/vividworks-api-docker && docker compose down`
+
+---
+
+## Phase C — Future deploys (image-only)
+
+1. Build `vividworks-laravel-production:<commit>` (preview VPS or CI).
+2. `docker load` on vm100 (or registry pull when configured).
+3. `export VIVIDWORKS_LARAVEL_IMAGE=vividworks-laravel-production:<commit>` in compose dir.
+4. `docker compose up -d` + smoke `/api/health`.
+
+Optional: seed GOSME private storage into volume:
+
+```bash
+docker run --rm \
+  -v vividworks-api-docker_laravel-app-private:/data \
+  -v /var/www/vividworks-api/storage/app/private:/src:ro \
+  alpine sh -c 'cp -a /src/. /data/'
+```
+
+---
 
 ## Files
 
 | File | Purpose |
 |------|---------|
 | `docker-compose.production.yml` | Production compose (localhost port, env file, private storage volume) |
-| `nginx-host-proxy.snippet` | Replace PHP-FPM `location ^~ /api/` with `proxy_pass` to container |
-| `phase-b-sudo-host-prep.sh` | Sudo: Docker install, nginx backup, install snippet under `/etc/nginx/snippets/` |
-| `../../docs/infrastructure/scripts/prod-api-sudo.sh` | From laptop/agent: `ssh -t` + remote `sudo` |
+| `nginx-host-proxy.snippet` | Reference for `location ^~ /api/` proxy block |
+| `phase-b-sudo-host-prep.sh` | Sudo: Docker install, nginx backup, snippet install |
+| `phase-b-compose-bootstrap.sh` | Non-sudo: compose dir, `.env`, `docker compose up` |
+| `apply-nginx-docker-proxy.sh` | Sudo: patch nginx + reload + curl health |
+| `../../docs/infrastructure/scripts/prod-api-sudo.sh` | From laptop: `ssh -t` + remote `sudo` |

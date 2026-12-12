@@ -27,10 +27,15 @@ Build: `docker build -f Dockerfile.laravel` on preview VPS from `main` tarball; 
 
 | Item | Value |
 |------|--------|
-| Deploy method | `git archive laravel` → extract `--strip-components=1` under `/var/www/vividworks-api` |
-| Code backup | `$HOME/backups/pre-gosme-publish-20261211T231320Z/` (tree + `.env`) |
+| **Phase B cutover** | **COMPLETE** 2026-12-12 — `/api/*` proxied to Docker (`deploy/prod-api-laravel-docker/README.md`) |
+| Live API runtime | Container `vividworks-laravel-production` on `127.0.0.1:18080` (image `Dockerfile.laravel`) |
+| Compose dir | `~/vividworks-api-docker/` (`.env` copied from `/var/www/vividworks-api/.env`) |
+| Image tag | `vividworks-laravel-production:d73deba243c156cd821086804a9d252350bd5431` |
+| Nginx | `location ^~ /api/` → `proxy_pass http://127.0.0.1:18080` (`apply-nginx-docker-proxy.sh`) |
+| Legacy host tree | `/var/www/vividworks-api` tarball deploy retained; not in request path for `/api/*` after cutover |
+| Code backup (tar era) | `$HOME/backups/pre-gosme-publish-20261211T231320Z/` (tree + `.env`) |
 | Migrations run | `2026_12_11_160000_create_site_releases_table`, `2026_12_11_170000_create_site_publications_table` |
-| `DEPLOYED_COMMIT.txt` | `0d74e6b…` / `gate=gosme-publish-code` |
+| `DEPLOYED_COMMIT.txt` | `0d74e6b…` / `gate=gosme-publish-code` (host tree; container image at `d73deba…`) |
 
 **Publish env added (names only):**
 
@@ -61,23 +66,34 @@ Dual bindings: production + staging R2/KV; `STAGING_SLUG_PREFIX=demo-`.
 |------|--------|
 | Hub backup | `vividworks_production_db_pre-gosme-publish-20261211T235308Z.dump` on Central PG hub (`sha256` `09b8de38…`) |
 | R2 + Cloudflare on vm100 | `SITE_PUBLISH_R2_ENABLED=true`; `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_API_TOKEN` set (values in host `.env` only) |
-| SiteSpec renderer on vm100 | Portable Node **22.12** under deploy user `~/opt/`; `SITE_SPEC_RENDERER_*` → `~/packages/sitespec-renderer/dist/cli.js` (vm100 is **not** the Docker image layout) |
+| SiteSpec renderer on vm100 | **Phase A:** `~/vw-laravel-parity/`; **Phase B:** `/opt/sitespec-renderer` inside container (canonical) |
 | Prod E2E publish | Generation `249469d8-635e-45bb-9dc1-ea611d0b7bcf` / project `vw_i2prode2_01m9a90d3kyj4kzvhtrka6gt6j` → slug **`gosme-prod-smoke-dec12`** release `22ac6b78-5959-4d8e-8153-01668cb77167` |
 
 ## 5. Optional follow-up (completed 2026-12-12 UTC)
 
 | Step | Result |
 |------|--------|
-| Renderer ops | Image parity: `sync-prod-api-sitespec-from-laravel-image.sh` → `~/vw-laravel-parity/` (Node **22.24** from image). Phase B: `deploy/prod-api-laravel-docker/` |
+| Renderer ops | Phase A parity script; **Phase B cutover complete** (see §7) |
 | Traefik interim | Removed `vividworks-gosme-staging-publish.yaml` (backup `*.removed-20261211T235929Z` on preview VPS) |
 | DNS interim | Deleted Cloudflare `*.staging.gosme.my` → `51.79.159.241` (DNS-only); staging browse uses **`demo-{slug}.gosme.my`** only |
 | Smoke slug cleanup | Unpublished `gosme-prod-smoke-dec12` (`active_release_id` null); `https://gosme-prod-smoke-dec12.gosme.my/` → **404** JSON |
 
-## 6. Smoke summary (2026-12-12 UTC)
+## 7. Phase B — Docker API cutover (complete)
+
+| Step | When (UTC) | Evidence |
+|------|------------|----------|
+| `phase-b-sudo-host-prep.sh` | 2026-12-12 ~05:15 | Docker **26.1.5**, Compose **2.26.1**; nginx backup `.pre-docker-api-20261212T051539Z` |
+| Image load + `docker compose up` | ~05:18 | `curl http://127.0.0.1:18080/api/health` → **200** |
+| `apply-nginx-docker-proxy.sh` | ~05:50 | `patched`; `nginx -t` ok; public `curl https://api.vividworks.my/api/health` → **200** |
+| Traffic path | — | Host nginx `172.18.0.1` → container access log on `/api/health` |
+
+**Rollback:** restore `vividworks-api` from `.pre-proxy-*` or `.pre-docker-api-*`; `cd ~/vividworks-api-docker && docker compose down`.
+
+## 8. Smoke summary (2026-12-12 UTC)
 
 | URL | Result |
 |-----|--------|
-| `https://api.vividworks.my/api/health` | **200** |
+| `https://api.vividworks.my/api/health` | **200** (via **Docker** after §7) |
 | `https://api-staging.vividworks.my/api/health` | **200** |
 | `https://demo-spae2e-demo.gosme.my/` | **200** staging delivery |
 | `https://spae2e-demo.gosme.my/` | **404** / unpublished (prod KV; expected) |
