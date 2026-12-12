@@ -1,0 +1,26 @@
+# vm100 production API — run after Docker Engine is installed on the host.
+# Bind to localhost; front with host nginx (see nginx-host-proxy.snippet).
+services:
+  vividworks-laravel-production:
+    image: ${VIVIDWORKS_LARAVEL_IMAGE:?set VIVIDWORKS_LARAVEL_IMAGE e.g. vividworks-laravel-production:0d74e6b38fc0}
+    container_name: vividworks-laravel-production
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:18080:80"
+    volumes:
+      - laravel-app-private:/var/www/html/storage/app/private
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -s -f http://127.0.0.1/api/health > /dev/null || exit 1",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+
+volumes:
+  laravel-app-private:
