@@ -198,7 +198,8 @@ Jangan minta secret; jangan cadang rollback Supabase atau migrate prod tanpa hub
 - [x] Open PR queue cleared
 - [ ] External alerting on health fail
 - [ ] Container registry / image retention policy
-- [ ] Customer pilot (non-smoke slug) on prod
+- [x] Technical customer pilot on prod (`gosme-pilot-khairul-dec12` — Day 4 report)
+- [ ] External customer **PILOT-SIGNOFF**
 - [x] **OD-8 = N** recorded (Grapes **not** MVP blocker; spike only)
 - [ ] GrapesJS isolated spike (optional, non-blocking)
 - [ ] Formal GOSME G-ALERT / G-RTO runbook
