@@ -20,7 +20,7 @@ A verified test tenant can: register → wizard project → SiteSpec generation 
 | G-PUB-4 | Rollback API `POST …/publication/rollback` | **Implemented** (PUB-ROLLBACK-1) |
 | G-BACKUP | Hub Restic snapshot before schema publish migrations | **Required** — reuse Phase F / SPA-API deploy runbook |
 | G-RTO | RTO / who may invoke rollback | **OWNER DECISION REQUIRED** — not in repo I0 register |
-| G-ALERT | Pager on publish pipeline failure | **NOT STARTED** — vm100 cron `prod-api-health-watch.sh` only; external alert **BLOCKED** pending Day 3 |
+| G-ALERT | Pager on publish pipeline failure | **PARTIAL** — n8n [API Health Monitor](https://n8n.vividai.my/workflow/hVb9F1OnXtmcyU57) (prod+staging `/api/health`, 5m) + vm100 cron; publish-path pager **NOT STARTED** — see `GOSME-DAY3-MONITORING-DEPLOY-REPORT-2026-12-12.md` |
 
 ## Pre-pilot verification script (API)
 
