@@ -64,12 +64,14 @@ Dual bindings: production + staging R2/KV; `STAGING_SLUG_PREFIX=demo-`.
 | SiteSpec renderer on vm100 | Portable Node **22.12** under deploy user `~/opt/`; `SITE_SPEC_RENDERER_*` → `~/packages/sitespec-renderer/dist/cli.js` (vm100 is **not** the Docker image layout) |
 | Prod E2E publish | Generation `249469d8-635e-45bb-9dc1-ea611d0b7bcf` / project `vw_i2prode2_01m9a90d3kyj4kzvhtrka6gt6j` → slug **`gosme-prod-smoke-dec12`** release `22ac6b78-5959-4d8e-8153-01668cb77167` |
 
-## 5. Optional follow-up
+## 5. Optional follow-up (completed 2026-12-12 UTC)
 
-| Step | Action |
+| Step | Result |
 |------|--------|
-| Renderer ops | Document or automate Node + renderer path on vm100 (or migrate prod API to `Dockerfile.laravel` like Coolify) |
-| Cleanup | Decommission interim `*.staging.gosme.my` grey-cloud + Traefik publish file |
+| Renderer ops | `docs/infrastructure/VM100-SITESPEC-RENDERER-2026-12-12.md` + `install-vm100-sitespec-renderer.sh` |
+| Traefik interim | Removed `vividworks-gosme-staging-publish.yaml` (backup `*.removed-20261211T235929Z` on preview VPS) |
+| DNS interim | Deleted Cloudflare `*.staging.gosme.my` → `51.79.159.241` (DNS-only); staging browse uses **`demo-{slug}.gosme.my`** only |
+| Smoke slug cleanup | Unpublished `gosme-prod-smoke-dec12` (`active_release_id` null); `https://gosme-prod-smoke-dec12.gosme.my/` → **404** JSON |
 
 ## 6. Smoke summary (2026-12-12 UTC)
 
@@ -79,4 +81,4 @@ Dual bindings: production + staging R2/KV; `STAGING_SLUG_PREFIX=demo-`.
 | `https://api-staging.vividworks.my/api/health` | **200** |
 | `https://demo-spae2e-demo.gosme.my/` | **200** staging delivery |
 | `https://spae2e-demo.gosme.my/` | **404** / unpublished (prod KV; expected) |
-| `https://gosme-prod-smoke-dec12.gosme.my/` | **200** HTML; `X-Vividworks-Delivery-Env: production` |
+| `https://gosme-prod-smoke-dec12.gosme.my/` | **404** after unpublish (was **200** during smoke) |

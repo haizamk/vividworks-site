@@ -114,7 +114,7 @@ Removed orphan Worker route `*.staging.gosme.my/*`.
 2. ~~**Coolify deploy** staging API with `SitePublishSlug::withPublicationPrefix`~~ — **done** 2026-12-12 (`0d74e6b` image).
 3. ~~**Production Laravel:** deploy + migrate + env + hub backup + R2 enable~~ — **done** 2026-12-12.
 4. ~~**Production E2E**~~ — **done** 2026-12-12: `https://gosme-prod-smoke-dec12.gosme.my/` **200** (`X-Vividworks-Delivery-Env: production`).
-5. **Docs / ops:** Renderer on vm100 (portable Node); optional migrate prod API to `Dockerfile.laravel`; decommission `*.staging.gosme.my` interim path.
+5. ~~**Interim `*.staging.gosme.my`**~~ — Traefik dynamic config removed + DNS deleted (2026-12-12). Staging edge: **`demo-{slug}.gosme.my`** only. Renderer runbook: `VM100-SITESPEC-RENDERER-2026-12-12.md`.
 
 ---
 
