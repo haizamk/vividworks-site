@@ -47,8 +47,8 @@ Legend: ✅ Confirmed | ⚠️ Gap / action required | ❌ Blocker | ➖ Not req
 | Item | Status | Notes |
 |------|--------|-------|
 | API health + Postgres | ✅ | A4.40 — `GET /api/health` 200 |
-| Staging `.env` / mail presence | 🔍 | Not available without staging host access; **verify before I1 migration** |
-| Staging SMTP / mailer can send verification email | 🔍 | **Required to test D-EMAIL-V** |
+| Staging `.env` / mail presence | ✅ | A4.55B — Coolify: `MAIL_MAILER=resend`, `RESEND_API_KEY`, `MAIL_FROM_*`, `APP_URL` staging |
+| Staging mail transport can deliver (smoke) | ✅ | A4.57 / A4.55E — Resend **delivered** via Laravel on staging (not I1 verify template yet) |
 | Staging PHP / Laravel versions | 🔍 | Host not inspected in A4.40 |
 | `artisan migrate:status` on staging host | 🔍 | Use Supabase + host verify before migrate |
 | Staging DB backup or snapshot | ⚠️ | **Confirm in Supabase dashboard / snapshot policy before I1 staging migrate** |
@@ -69,7 +69,7 @@ Legend: ✅ Confirmed | ⚠️ Gap / action required | ❌ Blocker | ➖ Not req
 
 | Item | Status | Notes |
 |------|--------|-------|
-| Production SMTP complete | ➖ | Not required to **start I1 on staging** |
+| Production SMTP complete | ➖ | **On hold** [A4.61](./A4.61-PRODUCTION-MAIL-ON-HOLD-2026-11-27.md) — not required to **start I1 on staging** |
 | Production `VIVIDAI_*` / `ADMIN_TOKEN` | ➖ | A4.39 empty; separate from I1 |
 | Production health-only exposure | ✅ | A4.31–A4.34 handoff |
 
@@ -112,7 +112,7 @@ Documentation existing **does not** authorize I1 implementation (requires **Gate
 ## 9. Recommended actions before I1 implementation checkpoint
 
 1. **Owner:** Approve [`I0-CLOSURE-REPORT-2026-11-27.md`](./I0-CLOSURE-REPORT-2026-11-27.md).
-2. **Ops (read-only then approved):** Verify the required staging mail variables are **present**, then perform a verification-email **delivery test**.
+2. ~~**Ops:** Staging mail vars + smoke delivery~~ — **Done** (A4.55B, A4.57). **Remaining:** I1-specific verification notification test after Gate 5 code exists.
 3. **Ops:** Staging DB backup/snapshot immediately before first I1 migration on staging.
 4. **Ops:** Record staging Laravel DB username and whether role bypasses RLS (compare to A4.40 `postgres` session note).
 5. **Engineering:** Open **I1 implementation** branch only after steps 1–3 are acceptable.
