@@ -1,7 +1,7 @@
 # GOSME — G-RTO runbook (recovery time objectives)
 
 **Date (UTC):** 2026-12-12  
-**Status:** **DOCUMENTED** — numeric RTO **PROPOSED** (owner sign-off **REQUIRED** for PILOT-SIGNOFF)  
+**Status:** **APPROVED** (2026-12-12) — numeric RTO recorded in `GOSME-OWNER-DECISIONS-2026-12-12.md`  
 **Scope:** Production GOSME publish stack (vm100 API Docker, nginx, R2/KV, Worker)  
 **Related:** OPS-PILOT-1 `G-RTO`, `PUB-ROLLBACK-1-IMPLEMENTATION-REPORT-2026-12-11.md`
 
@@ -20,19 +20,17 @@
 
 ---
 
-## 2. Proposed RTO targets (not owner-approved until recorded in I0/governance)
+## 2. Approved RTO targets (owner 2026-12-12)
 
 Evidence basis: Day 4 pilot (KV unpublish **~56 s**), Phase B/C deploy logs, staging rollback API tests.
 
-| Scenario | Proposed RTO | Measurement |
+| Scenario | Approved RTO | Measurement |
 |----------|--------------|-------------|
 | **A** — Public API `/api/health` down (Docker/nginx) | **30 minutes** | `https://api.vividworks.my/api/health` → **200** |
 | **B** — Wrong active release on slug (data intact) | **15 minutes** + **≤60 s** edge | API rollback **200**; edge HTML matches prior release |
 | **C** — Unpublish must hide site urgently | **5 minutes** API + **≤60 s** edge | `active_release_id` null; edge **404** |
 | **D** — Bad API container image deploy | **45 minutes** | Prior image `docker compose up` + health **200** |
 | **E** — Central PG corruption / bad migrate | **4 hours** (maintenance) | Restored DB + health; owner-only |
-
-**Owner:** Replace this table with approved numbers in governance when ready for **PUB-ROLLBACK-1** acceptance.
 
 ---
 

@@ -19,8 +19,8 @@ A verified test tenant can: register → wizard project → SiteSpec generation 
 | G-PUB-3 | Subdomain `https://{slug}.gosme.my` (Cloudflare + Worker) | **VERIFIED** production + staging (`demo-` prefix) — `GOSME-POST-PR83-DEPLOY-2026-12-12.md` |
 | G-PUB-4 | Rollback API `POST …/publication/rollback` | **Implemented** (PUB-ROLLBACK-1) |
 | G-BACKUP | Hub Restic snapshot before schema publish migrations | **Required** — reuse Phase F / SPA-API deploy runbook |
-| G-RTO | RTO / who may invoke rollback | **DOCUMENTED** — proposed RTO table + procedures `GOSME-G-RTO-RUNBOOK-2026-12-12.md`; **owner numeric sign-off REQUIRED** |
-| G-ALERT | Pager on publish pipeline failure | **PARTIAL** — runbook `GOSME-G-ALERT-RUNBOOK-2026-12-12.md`; n8n [API Health Monitor](https://n8n.vividai.my/workflow/hVb9F1OnXtmcyU57) + vm100 cron; publish-path pager **NOT STARTED** |
+| G-RTO | RTO / who may invoke rollback | **APPROVED** — `GOSME-G-RTO-RUNBOOK-2026-12-12.md` §2 (2026-12-12) |
+| G-ALERT | Pager on publish pipeline failure | **PARTIAL** — health + webhook + daily edge watch; on-demand publish scripts; see `GOSME-FOLLOWUP-COMPLETION-REPORT-2026-12-12.md` |
 
 ## Pre-pilot verification script (API)
 

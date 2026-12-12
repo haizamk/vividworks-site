@@ -1,7 +1,7 @@
 # GOSME — G-ALERT runbook (operations)
 
 **Date (UTC):** 2026-12-12  
-**Status:** **PARTIAL — OPERATIONAL** (API health); publish-pipeline slice **NOT STARTED**  
+**Status:** **PARTIAL — OPERATIONAL** (API health + webhook + edge daily watch); on-demand publish smoke only  
 **Scope:** Production + staging **control plane** and **edge delivery** for `*.gosme.my`  
 **Related:** OPS-PILOT-1 `G-ALERT`, Day 3 report `GOSME-DAY3-MONITORING-DEPLOY-REPORT-2026-12-12.md`
 
@@ -11,10 +11,11 @@
 
 | Signal | Mechanism | Interval | On failure |
 |--------|-----------|----------|------------|
-| Prod API `https://api.vividworks.my/api/health` | n8n [GOSME - API Health Monitor](https://n8n.vividai.my/workflow/hVb9F1OnXtmcyU57) | 5 min | Workflow **error** (Stop and Error) |
+| Prod API `https://api.vividworks.my/api/health` | n8n [GOSME - API Health Monitor](https://n8n.vividai.my/workflow/hVb9F1OnXtmcyU57) | 5 min | Workflow **error** → [Error Handler](https://n8n.vividai.my/workflow/os46ZHIchdv4uxzJ) |
 | Staging API `https://api-staging.vividworks.my/api/health` | Same n8n workflow | 5 min | Same |
-| Prod API (duplicate) | vm100 cron → `~/bin/prod-api-health-watch.sh` | 5 min | Exit **1**, log `health_fail` in `~/logs/api-health-watch.log` |
-| Edge sample slug | **Manual / pilot scripts only** | On demand | Not automated |
+| Prod API (duplicate) | vm100 cron → `~/bin/prod-api-health-watch-with-alert.sh` | 5 min | Exit **1** + POST to ops webhook on failure |
+| Edge delivery `demo-spae2e-demo.gosme.my` | n8n [Edge Delivery Watch](https://n8n.vividai.my/workflow/4leorw9srUYJi5fN) | Daily 08:00 UTC | Workflow **error** if non-2xx |
+| Publish/unpublish E2E | **Manual scripts** | On demand | `prod-gosme-docker-publish-smoke.sh`, `prod-gosme-pilot-e2e.sh` |
 
 **Success criteria:** HTTP **200** and JSON `"ok":true` (API); edge pilot scripts expect **200** after publish, **404** after unpublish (allow **≤60 s** KV propagation — see Day 4).
 
@@ -24,11 +25,11 @@
 
 | Channel | Status | Action |
 |---------|--------|--------|
-| n8n failed execution | **LIVE** | Owner checks n8n UI → Executions (filter **GOSME - API Health Monitor**) |
-| n8n → email / Telegram | **NOT STARTED** | Add **Error Trigger** child workflow when Gmail/Telegram credential exists |
-| vm100 cron log | **LIVE** | SSH vm100 → `tail -f ~/logs/api-health-watch.log` |
-| `PROD_API_ALERT_WEBHOOK_URL` | **NOT DEPLOYED** | Optional POST from `prod-api-health-watch.sh` (repo supports; set on vm100 in maintenance) |
-| Uptime Kuma | **NOT STARTED** | Recommended: duplicate HTTP monitors for both health URLs |
+| n8n failed execution | **LIVE** | Health monitor + Error Handler + Webhook alert workflows |
+| Ops webhook | **LIVE** | `POST https://n8n.vividai.my/webhook/gosme-ops-alert` JSON `{"text":"..."}` |
+| n8n → email / Telegram | **NOT STARTED** | Add Gmail/Telegram node after Error Handler when credential exists |
+| vm100 cron log | **LIVE** | `~/logs/api-health-watch.log` |
+| Uptime Kuma | **NOT STARTED** | Optional duplicate HTTP monitors |
 | Pager / on-call roster | **NOT STARTED** | Owner decision |
 
 **Repo source (n8n):** `docs/infrastructure/n8n/gosme-api-health-monitor.workflow.ts`

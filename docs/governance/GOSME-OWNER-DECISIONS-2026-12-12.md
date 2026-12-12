@@ -37,8 +37,8 @@ These decisions **do not** authorize production mutations by themselves; they gu
 
 | ID | Status | Note |
 |----|--------|------|
-| **G-RTO** | **PROPOSED** | Numeric RTO table in `GOSME-G-RTO-RUNBOOK-2026-12-12.md` §2 — **owner sign-off required** |
-| **G-ALERT** | **PARTIAL** | `GOSME-G-ALERT-RUNBOOK-2026-12-12.md` — API health monitored; publish pager open |
+| **G-RTO** | **APPROVED** (2026-12-12) | Scenarios A–E in `GOSME-G-RTO-RUNBOOK-2026-12-12.md` §2 |
+| **G-ALERT** | **PARTIAL** | n8n health + error handler + webhook + vm100 cron; publish smoke schedule **not** automated — `GOSME-G-ALERT-RUNBOOK-2026-12-12.md` |
 
 ## Explicit non-decisions (unchanged)
 

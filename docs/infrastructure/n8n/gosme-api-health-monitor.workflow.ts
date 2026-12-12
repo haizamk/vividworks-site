@@ -6,7 +6,6 @@ import {
   expr,
 } from '@n8n/workflow-sdk';
 
-/** Canonical source for n8n workflow id `hVb9F1OnXtmcyU57` (published on n8n.vividai.my). */
 const schedule = trigger({
   type: 'n8n-nodes-base.scheduleTrigger',
   version: 1.4,
@@ -54,6 +53,12 @@ const tagProd = node({
             name: 'prodOk',
             value: expr('{{ $json.ok === true }}'),
             type: 'boolean',
+          },
+          {
+            id: 'prodStorage',
+            name: 'prodStorage',
+            value: expr('{{ $json.storage }}'),
+            type: 'string',
           },
         ],
       },
