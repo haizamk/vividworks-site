@@ -1,0 +1,89 @@
+# GOSME — G-ALERT runbook (operations)
+
+**Date (UTC):** 2026-12-12  
+**Status:** **PARTIAL — OPERATIONAL** (API health); publish-pipeline slice **NOT STARTED**  
+**Scope:** Production + staging **control plane** and **edge delivery** for `*.gosme.my`  
+**Related:** OPS-PILOT-1 `G-ALERT`, Day 3 report `GOSME-DAY3-MONITORING-DEPLOY-REPORT-2026-12-12.md`
+
+---
+
+## 1. What is monitored today
+
+| Signal | Mechanism | Interval | On failure |
+|--------|-----------|----------|------------|
+| Prod API `https://api.vividworks.my/api/health` | n8n [GOSME - API Health Monitor](https://n8n.vividai.my/workflow/hVb9F1OnXtmcyU57) | 5 min | Workflow **error** (Stop and Error) |
+| Staging API `https://api-staging.vividworks.my/api/health` | Same n8n workflow | 5 min | Same |
+| Prod API (duplicate) | vm100 cron → `~/bin/prod-api-health-watch.sh` | 5 min | Exit **1**, log `health_fail` in `~/logs/api-health-watch.log` |
+| Edge sample slug | **Manual / pilot scripts only** | On demand | Not automated |
+
+**Success criteria:** HTTP **200** and JSON `"ok":true` (API); edge pilot scripts expect **200** after publish, **404** after unpublish (allow **≤60 s** KV propagation — see Day 4).
+
+---
+
+## 2. Alert routing (current vs target)
+
+| Channel | Status | Action |
+|---------|--------|--------|
+| n8n failed execution | **LIVE** | Owner checks n8n UI → Executions (filter **GOSME - API Health Monitor**) |
+| n8n → email / Telegram | **NOT STARTED** | Add **Error Trigger** child workflow when Gmail/Telegram credential exists |
+| vm100 cron log | **LIVE** | SSH vm100 → `tail -f ~/logs/api-health-watch.log` |
+| `PROD_API_ALERT_WEBHOOK_URL` | **NOT DEPLOYED** | Optional POST from `prod-api-health-watch.sh` (repo supports; set on vm100 in maintenance) |
+| Uptime Kuma | **NOT STARTED** | Recommended: duplicate HTTP monitors for both health URLs |
+| Pager / on-call roster | **NOT STARTED** | Owner decision |
+
+**Repo source (n8n):** `docs/infrastructure/n8n/gosme-api-health-monitor.workflow.ts`
+
+---
+
+## 3. Response playbook — API health down
+
+1. **Confirm** from external network:  
+   `curl -fsS https://api.vividworks.my/api/health`  
+   `curl -fsS https://api-staging.vividworks.my/api/health`
+2. **vm100 container:**  
+   `docker ps --filter name=vividworks-laravel-production`  
+   `curl -fsS http://127.0.0.1:18080/api/health`
+3. **Logs:**  
+   `docker logs --tail 100 vividworks-laravel-production`  
+   (Host nginx error log requires sudo — see Day 2 stability report.)
+4. **If container unhealthy:** follow **G-RTO** §3 (API stack) — do **not** migrate DB or change KV bindings without hub dump gate.
+5. **Record** incident start/end in ops log; link hub dump if DB touched.
+
+---
+
+## 4. Response playbook — publish / edge failure (manual)
+
+*No automated alert yet.* Triggered by customer report, failed pilot script, or failed smoke:
+
+| Symptom | First checks |
+|---------|----------------|
+| Publish API 5xx | Container logs; Central PG connectivity; `SITE_PUBLISH_R2_ENABLED`; R2 token in `.env` (names only in docs) |
+| Publish OK, edge **404** | Wait **up to 60 s** (KV); verify Worker route `*.gosme.my/*`; KV key `pub:gosme.my:{slug}` |
+| Edge **200** after unpublish | KV propagation — wait **≤60 s**; re-check publication row `active_release_id` |
+| Wrong content on slug | `POST …/publication/rollback` — see **G-RTO** §4 |
+
+**Synthetic check (maintenance window):**
+
+```bash
+./docs/infrastructure/scripts/prod-gosme-docker-publish-smoke.sh
+# or Day 4 pilot:
+GOSME_PILOT_SLUG=gosme-pilot-<label> ./docs/infrastructure/scripts/prod-gosme-pilot-e2e.sh
+```
+
+---
+
+## 5. Gaps (OPS-PILOT-1 full acceptance)
+
+| Gap | Owner action |
+|-----|----------------|
+| Publish-failure paging | Implement n8n schedule + synthetic smoke **or** OD-13 partial acceptance with written risk |
+| Uptime Kuma redundancy | Optional |
+| Worker/R2/KV metrics in CF dashboard | Manual watch until automated |
+
+---
+
+## 6. References
+
+- `docs/infrastructure/scripts/prod-api-health-watch.sh`
+- `docs/operations/GOSME-PUBLISH-OPS-CHECKLIST-2026-12-12.md`
+- `docs/operations/GOSME-G-RTO-RUNBOOK-2026-12-12.md`

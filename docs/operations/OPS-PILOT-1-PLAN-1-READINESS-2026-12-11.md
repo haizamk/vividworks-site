@@ -4,7 +4,7 @@
 **Scope:** Staging pilot of free-website-builder path (no production cutover)  
 **Canonical repo:** `khairul-haizam/vividworks-site`
 
-**GOSME addendum (12 December 2026):** Production GOSME publish + Worker delivery are **LIVE** (see `GOSME-POST-PR83-DEPLOY-2026-12-12.md`). This checklist remains the **OPS-PILOT-1** template; gates below are updated where evidence exists. **G-ALERT** / **G-RTO** remain **NOT STARTED** unless marked otherwise.
+**GOSME addendum (12 December 2026):** Production GOSME publish + Worker delivery are **LIVE** (see `GOSME-POST-PR83-DEPLOY-2026-12-12.md`). **Day 5:** formal runbooks `GOSME-G-ALERT-RUNBOOK-2026-12-12.md`, `GOSME-G-RTO-RUNBOOK-2026-12-12.md`; summary `GOSME-5DAY-PRODUCTION-READINESS-REPORT-2026-12-12.md`.
 
 ## Pilot outcome
 
