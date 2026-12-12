@@ -108,6 +108,10 @@ ACM declined (paid). Staging pilot moved to **`https://demo-{slug}.gosme.my/`** 
 
 Removed orphan Worker route `*.staging.gosme.my/*`.
 
+## 5c. Owner decisions recorded (12 December 2026)
+
+Canonical register: [`GOSME-OWNER-DECISIONS-2026-12-12.md`](../governance/GOSME-OWNER-DECISIONS-2026-12-12.md) — **`demo-{slug}.gosme.my`**, no **`*.staging.gosme.my`**, **OD-8 = N**, Grapes spike-only.
+
 ## 6. Follow-up sequence (owner-approved next steps)
 
 1. ~~ACM / `*.staging.gosme.my`~~ — superseded by **`demo-` prefix** (see §5b).

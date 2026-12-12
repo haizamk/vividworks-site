@@ -2,6 +2,8 @@
 
 Short gates before **schema change**, **bulk publish**, or **Phase C image deploy** on vm100.
 
+**Owner decisions (12 Dec 2026):** [`GOSME-OWNER-DECISIONS-2026-12-12.md`](../governance/GOSME-OWNER-DECISIONS-2026-12-12.md).
+
 ## Before production `migrate` or publish stack change
 
 1. Hub dump: `./docs/infrastructure/scripts/hub-production-db-dump-gate.sh gosme-publish` (or task-specific reason tag).

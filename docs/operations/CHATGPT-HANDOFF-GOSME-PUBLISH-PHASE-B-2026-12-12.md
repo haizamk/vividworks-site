@@ -2,7 +2,8 @@
 
 **Tarikh:** 12 December 2026 (UTC)  
 **Untuk:** Khairul — salin blok **「Arahan untuk ChatGPT」** di §8 ke chat Guru.  
-**Repo:** Origin `khairul-haizam/vividworks-site` · mirror GitHub `haizamk/vividworks-site` (`main` @ **`808aa15`** setakat penulisan; semak `git rev-parse HEAD` terkini)  
+**Repo:** Origin `khairul-haizam/vividworks-site` · mirror GitHub `haizamk/vividworks-site` (semak `git rev-parse HEAD` terkini)  
+**Governance (Day 1 — 5-day plan):** [`GOSME-OWNER-DECISIONS-2026-12-12.md`](../governance/GOSME-OWNER-DECISIONS-2026-12-12.md) — **OD-8 = N**, `demo-{slug}` staging, no `*.staging.gosme.my`, Grapes spike-only.  
 **Jangan tampal nilai secret** — hanya nama env, host, URL, ID projek ujian, dan hasil HTTP.
 
 **Dokumen rujukan utama (repo):**

@@ -1,0 +1,40 @@
+# GOSME — owner decisions (5-day execution cycle)
+
+**Date:** 12 December 2026 (UTC)  
+**Owner:** Khairul  
+**Status:** **RECORDED** — authoritative for this execution cycle  
+**Repository:** `khairul-haizam/vividworks-site`  
+**Evidence base:** `docs/operations/GOSME-POST-PR83-DEPLOY-2026-12-12.md`, `CHATGPT-HANDOFF-GOSME-PUBLISH-PHASE-B-2026-12-12.md` (audit 2026-12-12)
+
+These decisions **do not** authorize production mutations by themselves; they guide documentation, pilot planning, and scope boundaries (including **OD-8** and staging browse).
+
+---
+
+## Decision register
+
+| ID | Decision | Status |
+|----|----------|--------|
+| **GOSME-STAGING-BROWSE** | Staging **customer browse** URL remains **`https://demo-{slug}.gosme.my/`** (prefix `demo-` on production parent host `gosme.my`). Worker routes `demo-*` slugs to **staging** R2/KV. | **APPROVED** |
+| **GOSME-NO-STAGING-SUBDOMAIN** | Do **not** restore or use **`*.staging.gosme.my`** for customer browse (ACM path declined). Interim Traefik/DNS removed 2026-12-12. | **APPROVED** |
+| **OD-8** | **GrapesJS before first publish?** → **N**. First publish capability does **not** require a visual editor. | **APPROVED** |
+| **GRAPES-SPIKE-ONLY** | Any GrapesJS work is an **isolated technical spike** only (e.g. branch `grapes-spike`). **Must not** ship on production API, customer staging edge, or `*.gosme.my` delivery path. | **APPROVED** |
+| **GRAPES-NOT-MVP-BLOCKER** | GrapesJS is **not** a blocker for **GOSME MVP publish readiness** (render → publish → Worker delivery). | **APPROVED** |
+
+---
+
+## Cross-references
+
+| Document | Update |
+|----------|--------|
+| `docs/foundation-identity/I0-DECISION-RECORD-2026-11-27.md` | §GOSME / publishing extensions |
+| `docs/governance/OWNER-DECISION-CUSTOMER-DOMAIN-GOSME-2026-12-10.md` | §8–9 staging browse + edge status |
+| `docs/roadmap/VIVIDWORKS-PROJECT-COMPLETION-ROADMAP-2026-12-09.md` | §A.1 amendment; §6–8; **OD-8** row |
+| `docs/operations/OPS-PILOT-1-PLAN-1-READINESS-2026-12-11.md` | GOSME production scope addendum |
+
+---
+
+## Explicit non-decisions (unchanged)
+
+- **OD-2** SaaS SPA hostname — still **OPEN**
+- **OD-13** defer OPS-PILOT alerting — still **DECISION REQUIRED** if accepting partial OPS-PILOT-1
+- **Customer pilot slug** for Day 4 — requires separate owner authorization (not part of this record)

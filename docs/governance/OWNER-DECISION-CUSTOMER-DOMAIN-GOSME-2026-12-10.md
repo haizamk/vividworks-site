@@ -15,8 +15,10 @@
 | **Parent domain** | **OWNER DECIDED** — `gosme.my` |
 | **Customer public hostname pattern** | **OWNER DECIDED** — `{slug}.gosme.my` (platform-managed, unique, permanent after publication) |
 | **Customer hosting infrastructure** (CDN, origin, storage binding) | **OPEN** — not decided in this record |
-| **Wildcard DNS** (`*.gosme.my`) | **NOT STARTED** |
-| **Wildcard TLS** for `*.gosme.my` | **NOT STARTED** |
+| **Wildcard DNS** (`*.gosme.my`) | **LIVE** — Cloudflare proxied; Worker route `*.gosme.my/*` (evidence: `GOSME-POST-PR83-DEPLOY-2026-12-12.md` §3) |
+| **Wildcard TLS** for `*.gosme.my` | **LIVE** — Universal SSL on zone `gosme.my` (operational; not a separate ACM product) |
+| **Staging customer browse** | **APPROVED** — **`demo-{slug}.gosme.my`** only; see **GOSME-STAGING-BROWSE** in [`GOSME-OWNER-DECISIONS-2026-12-12.md`](./GOSME-OWNER-DECISIONS-2026-12-12.md) |
+| **`*.staging.gosme.my`** | **REJECTED** — do not restore (interim removed 2026-12-12) |
 | **Bring-your-own-domain** (custom apex / third-party DNS) | **OUT OF SCOPE** for this decision — remains **OD-7** deferred (Section H) unless pilot requires otherwise |
 
 ---
@@ -108,7 +110,8 @@ Hosting implementation must map **active release** → filesystem/object storage
 | ID | Topic | Status after this record |
 |----|--------|---------------------------|
 | **OD-6** | Customer hosting | **PARTIAL** — **URL pattern decided** (`*.gosme.my`); **where/how** static sites are hosted (stack, region, provider) **OPEN** |
-| **OD-7** | Custom domains / SSL timing | **PARTIAL** — **Platform wildcard TLS for `*.gosme.my`** is the agreed direction; **implementation NOT STARTED**; **third-party custom domains** remain deferred per roadmap Section H unless pilot requires |
+| **OD-7** | Custom domains / SSL timing | **PARTIAL** — **Platform `*.gosme.my` edge LIVE** (Worker + CF SSL); **third-party BYO domains** remain deferred per roadmap Section H unless pilot requires |
+| **OD-8** | GrapesJS before first publish | **APPROVED — N** (12 Dec 2026); spike only — see `GOSME-OWNER-DECISIONS-2026-12-12.md` |
 | **OD-2** | SaaS SPA domain | **UNCHANGED — OPEN** |
 
 ---

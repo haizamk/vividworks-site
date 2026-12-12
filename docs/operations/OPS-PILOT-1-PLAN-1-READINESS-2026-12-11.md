@@ -4,6 +4,8 @@
 **Scope:** Staging pilot of free-website-builder path (no production cutover)  
 **Canonical repo:** `khairul-haizam/vividworks-site`
 
+**GOSME addendum (12 December 2026):** Production GOSME publish + Worker delivery are **LIVE** (see `GOSME-POST-PR83-DEPLOY-2026-12-12.md`). This checklist remains the **OPS-PILOT-1** template; gates below are updated where evidence exists. **G-ALERT** / **G-RTO** remain **NOT STARTED** unless marked otherwise.
+
 ## Pilot outcome
 
 A verified test tenant can: register → wizard project → SiteSpec generation → render/preview → **publish** → optional **rollback** of live subdomain pointer, with documented backup/restore pointers.
@@ -14,11 +16,11 @@ A verified test tenant can: register → wizard project → SiteSpec generation 
 |----|------|---------------------|
 | G-PUB-1 | `site_releases` + `site_publications` migrations on staging API | **Implemented** — run `migrate --force` after deploy |
 | G-PUB-2 | Publish + capability URL `GET /api/site-releases/{id}/…` | **Verified** staging (PUB-IMMUTABLE-1) |
-| G-PUB-3 | Subdomain `https://{slug}.gosme.my` (Cloudflare + Spaceship NS) | **Partial** — API `site_url` OK; zone onboarding + Phase A wildcard pending — see `GOSME-CLOUDFLARE-SPACESHIP-ONBOARDING-2026-12-11.md` |
+| G-PUB-3 | Subdomain `https://{slug}.gosme.my` (Cloudflare + Worker) | **VERIFIED** production + staging (`demo-` prefix) — `GOSME-POST-PR83-DEPLOY-2026-12-12.md` |
 | G-PUB-4 | Rollback API `POST …/publication/rollback` | **Implemented** (PUB-ROLLBACK-1) |
 | G-BACKUP | Hub Restic snapshot before schema publish migrations | **Required** — reuse Phase F / SPA-API deploy runbook |
 | G-RTO | RTO / who may invoke rollback | **OWNER DECISION REQUIRED** — not in repo I0 register |
-| G-ALERT | Pager on publish pipeline failure | **NOT STARTED** — no metrics hook in MVP |
+| G-ALERT | Pager on publish pipeline failure | **NOT STARTED** — vm100 cron `prod-api-health-watch.sh` only; external alert **BLOCKED** pending Day 3 |
 
 ## Pre-pilot verification script (API)
 
@@ -40,9 +42,19 @@ A verified test tenant can: register → wizard project → SiteSpec generation 
 - Curl or container-host check for rolled-back HTML
 - Link to `PUB-*` implementation reports in `docs/operations/`
 
-## Not in pilot scope
+## Historically out of scope (superseded for GOSME ops — 12 Dec 2026)
 
-- Production `api.vividworks.my` / marketing go-live
-- R2 / Cloudflare Worker hosting
-- Free-plan quota enforcement (ENT-FREE-1 / OD-3)
-- Custom apex domains per customer
+The following were **not** in the 2026-12-11 staging-only pilot definition but are now **LIVE** for GOSME technical paths:
+
+| Item | Status (12 Dec 2026) |
+|------|----------------------|
+| Production `api.vividworks.my` publish stack | **LIVE** — Docker Laravel, R2/KV enabled |
+| R2 / Cloudflare Worker customer delivery | **LIVE** — `*.gosme.my` Worker |
+| Marketing `vividworks.my` | **LIVE** (unchanged; separate from GOSME) |
+
+## Still not in OPS-PILOT-1 acceptance scope
+
+- **Authorized customer pilot** sign-off (non-smoke slug) — **BLOCKED** until owner authorizes
+- Free-plan quota enforcement (ENT-FREE-1 / OD-3) — **NOT STARTED**
+- Custom apex domains per customer — **deferred (OD-7)**
+- Full **G-ALERT** / **G-RTO** — **NOT STARTED** (Day 5 deliverable)

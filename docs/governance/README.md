@@ -21,6 +21,7 @@
 | Date | Document | Topic |
 |------|----------|--------|
 | 10 Dec 2026 | [`OWNER-DECISION-CUSTOMER-DOMAIN-GOSME-2026-12-10.md`](./OWNER-DECISION-CUSTOMER-DOMAIN-GOSME-2026-12-10.md) | Customer published URL pattern `*.gosme.my`; preview vs publish; OD-6/OD-7 partial |
+| 12 Dec 2026 | [`GOSME-OWNER-DECISIONS-2026-12-12.md`](./GOSME-OWNER-DECISIONS-2026-12-12.md) | `demo-{slug}` staging browse; **OD-8 = N**; Grapes spike-only; no `*.staging.gosme.my` |
 
 ## Architecture baselines (planning)
 

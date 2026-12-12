@@ -7,6 +7,8 @@
 **Prior roadmap (intent only):** [PROJECT-COMPLETION-ROADMAP-2026-11-30.md](../PROJECT-COMPLETION-ROADMAP-2026-11-30.md)  
 **Production authority (unchanged):** [PMR v1.12 ACCEPTED](../governance/VIVIDWORKS-PROJECT-MASTER-RECORD-v1.12-2026-12-09.md), [I4 closeout index](../operations/I4-CLOSEOUT-INDEX-2026-12-09.md)
 
+**GOSME status amendment (12 December 2026):** Sections **A.1** and milestone **§6–8** supersede stale “NOT STARTED” claims for renderer/publish/hosting where evidence exists. Owner decisions: [`GOSME-OWNER-DECISIONS-2026-12-12.md`](../governance/GOSME-OWNER-DECISIONS-2026-12-12.md). Repo tip for execution: `main` @ `15082a9` or later unless noted.
+
 **Operational constraints for all implementation work:**
 
 - Production **W1 forwarding OFF** until separate owner Gate 2 re-enable ([I4.28](../operations/I4.28-GATE-2-REENABLE-POLICY-2026-12-09.md)).
@@ -46,6 +48,24 @@ A customer cannot today go from `vividworks.my` to a **publicly reachable custom
 4. **DECISION REQUIRED:** Whether the **first** live site requires GrapesJS edits or only AI-generated static output (affects Phase 4 vs Phase 5 ordering).
 
 Until Phases **1**, **5**, and **6** (minimum), including **PUB-ROLLBACK-1**, are accepted, **first live customer website** is **blocked**.
+
+> **Amendment (12 Dec 2026):** Technical **publish + `*.gosme.my` delivery** are **LIVE** for internal/smoke paths (§A.1). **PILOT-SIGNOFF** and full **OPS-PILOT-1** remain **BLOCKED / PARTIAL** until pilot customer + alerting runbooks.
+
+### A.1 GOSME execution facts (12 December 2026)
+
+Evidence: [`GOSME-POST-PR83-DEPLOY-2026-12-12.md`](../operations/GOSME-POST-PR83-DEPLOY-2026-12-12.md), [`CHATGPT-HANDOFF-GOSME-PUBLISH-PHASE-B-2026-12-12.md`](../operations/CHATGPT-HANDOFF-GOSME-PUBLISH-PHASE-B-2026-12-12.md).
+
+| Capability | Status (12 Dec 2026) | Evidence |
+|------------|----------------------|----------|
+| SiteSpec → static renderer (`packages/sitespec-renderer`) | **DONE — VERIFIED** | PHPUnit; prod Docker `/opt/sitespec-renderer`; publish smoke |
+| Publish API (immutable release + subdomain registry) | **LIVE — VERIFIED** | Staging + prod API; `site_*` tables on Central PG prod |
+| R2 + KV mirror (control plane) | **LIVE — VERIFIED** | `SITE_PUBLISH_R2_ENABLED` prod; smoke E2E |
+| Edge delivery `https://{slug}.gosme.my/` | **LIVE — VERIFIED** | Worker `gosme-site-delivery-production` |
+| Staging browse `demo-{slug}.gosme.my` | **LIVE — VERIFIED** | Dual-env Worker; owner **GOSME-STAGING-BROWSE** |
+| Production API on vm100 | **LIVE — VERIFIED** | Docker `vividworks-laravel-production` (Phase B/C) |
+| GrapesJS editor | **NOT STARTED** (prod/staging path) | **OD-8 = N**; spike optional only |
+| OPS-PILOT-1 alerting (G-ALERT) | **NOT STARTED** | Cron health on vm100 only |
+| Authorized customer pilot (non-smoke) | **BLOCKED** | Awaiting owner slug/customer authorization |
 
 ### Estimates vs facts
 
@@ -218,8 +238,8 @@ Priority scale: **P0** (blocks next milestone), **P1** (blocks first live site),
 
 | Field | Content |
 |-------|---------|
-| **Current status** | **NOT STARTED** |
-| **Remaining work** | GrapesJS app; SiteSpec ↔ editor adapter; save/autosave; revision snapshots; entitlement (edits after AI quota) |
+| **Current status** | **NOT STARTED** (production/SaaS customer path). **OD-8 = N** — not on first-publish critical path. Optional **isolated spike** only per **GRAPES-SPIKE-ONLY**. |
+| **Remaining work** | Spike-only: GrapesJS eval; SiteSpec ↔ editor adapter design. **No** authorized prod/staging install. |
 | **Dependencies** | Stable SiteSpec from **STG-E2E-1** or owner-approved import/equivalent (Phase 1) — **not** Phase 3 **TMPL-ASSOC-1**; SaaS app host (**OD-2**). First-publish requirement: **OD-8** only — editor **not** mandatory unless owner decides |
 | **Deliverables** | Editor route; persist edited SiteSpec or parallel document model |
 | **Acceptance criteria** | User opens editor from project; saves change; reload shows change; authz matches project owner |
@@ -232,13 +252,13 @@ Priority scale: **P0** (blocks next milestone), **P1** (blocks first live site),
 
 | Field | Content |
 |-------|---------|
-| **Current status** | **NOT STARTED** |
-| **Remaining work** | Renderer for SiteSpec 1.1; asset handling; BM content; validation suite on golden fixtures |
+| **Current status** | **DONE — VERIFIED** (MVP publish path). **PARTIAL** for extended golden fixtures / BM catalogue coverage. |
+| **Remaining work** | Hardening: more fixtures; performance; packaging in CI only as needed |
 | **Dependencies** | Canonical SiteSpec in DB; template/theme mapping |
 | **Deliverables** | Library or service + CLI/test harness; rendered HTML artefacts |
 | **Acceptance criteria** | Given N approved SiteSpec fixtures, renderer output passes snapshot/structural tests; no runtime DB required in static output |
 | **Priority** | **P1** |
-| **Blocks first live site?** **Y** |
+| **Blocks first live site?** **N** (MVP met); **Y** only if expanded renderer scope is gated |
 
 ---
 
@@ -246,8 +266,8 @@ Priority scale: **P0** (blocks next milestone), **P1** (blocks first live site),
 
 | Field | Content |
 |-------|---------|
-| **Current status** | **NOT STARTED** (marketing rollback harness is **marketing-only**) |
-| **Remaining work** | In-platform preview (**PREVIEW-URL-1**); publish job; **`{slug}.gosme.my`** hosting; wildcard DNS/TLS (**NOT STARTED**); immutable releases + rollback |
+| **Current status** | **LIVE — VERIFIED** (GOSME MVP): publish, rollback/unpublish APIs, Worker + R2/KV, `{slug}.gosme.my` and `demo-{slug}.gosme.my`. **PARTIAL**: **PREVIEW-URL-1** in-platform preview UX. |
+| **Remaining work** | **PREVIEW-URL-1**; pilot customer sign-off; **G-ALERT** / **G-RTO** runbooks; custom apex (**OD-7** deferred) |
 | **Dependencies** | Renderer; **OD-6** hosting stack (**OPEN**); customer URL pattern **decided** — see [gosme.my decision](../governance/OWNER-DECISION-CUSTOMER-DOMAIN-GOSME-2026-12-10.md) |
 | **Deliverables** | Publish API; hosting integration; ops runbook |
 | **Acceptance criteria** | **PREVIEW-URL-1** / **PUB-IMMUTABLE-1** / **HOST-SUBDOMAIN-1** / **PUB-ROLLBACK-1** gates (§F) — including mandatory rollback with owner RTO |
@@ -520,7 +540,7 @@ Each gate is **testable**; owner signs acceptance in Section I checklist.
 | **OD-5** | **W2** async vs sync-only | **DECISION REQUIRED** | I4.31 — **BLOCKED** default |
 | **OD-6** | **Customer hosting** — URL pattern vs infrastructure | **PARTIAL — OWNER DECIDED** | **URL:** `{slug}.gosme.my` / `*.gosme.my` ([decision](../governance/OWNER-DECISION-CUSTOMER-DOMAIN-GOSME-2026-12-10.md)). **Hosting stack** (origin/CDN/storage): **OPEN** — blocks **HOST-SUBDOMAIN-1** implementation |
 | **OD-7** | **TLS / custom domains** | **PARTIAL — OWNER DECIDED** | **Platform** wildcard TLS for `*.gosme.my`: agreed direction; **DNS/TLS NOT STARTED**. **Third-party custom domains:** defer Section H unless pilot needs |
-| **OD-8** | **GrapesJS before first publish?** | **DECISION REQUIRED** | Default **N** for first-publish critical path; Phase 4 may start after Phase 1 SiteSpec without Phase 3 |
+| **OD-8** | **GrapesJS before first publish?** | **APPROVED — N** (12 Dec 2026) | Recorded in `GOSME-OWNER-DECISIONS-2026-12-12.md`; spike only; **not** MVP publish blocker |
 | **OD-9** | Stale **open PRs** (#49, #48, #58, …) | **DECISION REQUIRED** | Housekeeping |
 | **OD-10** | **OpenRouter** invoice match | **NOT VERIFIED** | I4.29 manual |
 

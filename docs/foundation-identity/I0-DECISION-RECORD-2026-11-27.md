@@ -45,6 +45,18 @@ Approved by Khairul. These entries **do not modify** the nine rows in **Decision
 | **D-PROJECT-COL** | External project string column on `projects`: `project_id` vs `public_id` | **OPEN — OWNER DECISION REQUIRED** |
 | **D-TENANT-RES** | Tenant resolution mechanism (header, subdomain, session default, hybrid) | **OPEN — OWNER DECISION REQUIRED** |
 
+### GOSME / customer publishing extensions (approved 12 December 2026)
+
+Normative for **customer site delivery** and **editor scope**; full register: [`docs/governance/GOSME-OWNER-DECISIONS-2026-12-12.md`](../governance/GOSME-OWNER-DECISIONS-2026-12-12.md).
+
+| ID | Status | Decision |
+|----|--------|----------|
+| **GOSME-STAGING-BROWSE** | **APPROVED** | Staging customer browse: **`demo-{slug}.gosme.my`** only (Worker staging bindings for `demo-*`). |
+| **GOSME-NO-STAGING-SUBDOMAIN** | **APPROVED** | Do **not** use **`*.staging.gosme.my`** for customer browse. |
+| **OD-8** | **APPROVED — N** | GrapesJS **not** required for first publish; **not** on MVP publish critical path. |
+| **GRAPES-SPIKE-ONLY** | **APPROVED** | GrapesJS only as isolated spike; **no** production or customer staging path. |
+| **GRAPES-NOT-MVP-BLOCKER** | **APPROVED** | GrapesJS does **not** block GOSME MVP publish readiness. |
+
 ---
 
 ## Previously approved (retained)
