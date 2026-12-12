@@ -22,7 +22,22 @@ See also `docs/infrastructure/VM100-SITESPEC-RENDERER-2026-12-12.md`.
 
 ## Phase B — Full container on vm100 (one-time host prep)
 
-Requires operator with **sudo password** on vm100:
+Requires operator with **sudo password** on vm100.
+
+**Sudo helper scripts** (interactive `ssh -t`; prompts for password on the host):
+
+```bash
+# Full Phase B sudo block: Docker install, docker group, nginx backup, snippet install
+./docs/infrastructure/scripts/prod-api-sudo.sh
+
+# Ad hoc single remote sudo (examples)
+./docs/infrastructure/scripts/prod-api-sudo.sh -- nginx -t
+./docs/infrastructure/scripts/prod-api-sudo.sh -- systemctl reload nginx
+```
+
+Or on the VM directly: `bash deploy/prod-api-laravel-docker/phase-b-sudo-host-prep.sh`
+
+Manual checklist:
 
 1. Install Docker Engine and add deploy user to `docker` group.
 2. Copy `docker-compose.production.yml` + production `.env` to e.g. `/home/<deploy>/vividworks-api-docker/`.
@@ -43,3 +58,5 @@ Instead of `git archive` overlay on `/var/www/vividworks-api`, export `/var/www/
 |------|---------|
 | `docker-compose.production.yml` | Production compose (localhost port, env file, private storage volume) |
 | `nginx-host-proxy.snippet` | Replace PHP-FPM `location ^~ /api/` with `proxy_pass` to container |
+| `phase-b-sudo-host-prep.sh` | Sudo: Docker install, nginx backup, install snippet under `/etc/nginx/snippets/` |
+| `../../docs/infrastructure/scripts/prod-api-sudo.sh` | From laptop/agent: `ssh -t` + remote `sudo` |
