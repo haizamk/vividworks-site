@@ -10,7 +10,11 @@
 | `~/packages/sitespec-renderer/dist/cli.js` | Renderer CLI |
 | `/var/www/vividworks-api/.env` | `SITE_SPEC_RENDERER_NODE`, `SITE_SPEC_RENDERER_CLI` (absolute paths) |
 
-Reinstall or upgrade: `docs/infrastructure/scripts/install-vm100-sitespec-renderer.sh`
+**Canonical (image parity):** `docs/infrastructure/scripts/sync-prod-api-sitespec-from-laravel-image.sh <commit>`
+
+Fallback (manual Node tarball + dist): `install-vm100-sitespec-renderer.sh`
+
+Full container cutover: `deploy/prod-api-laravel-docker/README.md` (Phase B — requires Docker on production API host).
 
 ## Verify
 
@@ -21,6 +25,15 @@ php artisan tinker --execute="echo config('sitespec-renderer.cli_path');"
 
 Publish still requires `SITE_PUBLISH_R2_ENABLED`, `CLOUDFLARE_*`, and hub backup discipline before production migrations or bulk publish.
 
-## Longer term
+## Image parity layout (`~/vw-laravel-parity`)
 
-Repoint vm100 to **`Dockerfile.laravel`** (same as Coolify) so Node + `/opt/sitespec-renderer` are image-managed — see `deploy/laravel-api/README.md`.
+After `sync-prod-api-sitespec-from-laravel-image.sh`:
+
+| Path | Role |
+|------|------|
+| `~/vw-laravel-parity/opt/sitespec-renderer/dist/cli.js` | Same as container `/opt/sitespec-renderer` |
+| `~/vw-laravel-parity/opt/node-from-image/bin/node` | Node 22 binary from image |
+
+## Full container (Phase B)
+
+See `deploy/vm100-laravel-api/README.md` — Docker Engine + compose + nginx proxy when sudo install is available.

@@ -68,7 +68,7 @@ Dual bindings: production + staging R2/KV; `STAGING_SLUG_PREFIX=demo-`.
 
 | Step | Result |
 |------|--------|
-| Renderer ops | `docs/infrastructure/VM100-SITESPEC-RENDERER-2026-12-12.md` + `install-vm100-sitespec-renderer.sh` |
+| Renderer ops | Image parity: `sync-prod-api-sitespec-from-laravel-image.sh` → `~/vw-laravel-parity/` (Node **22.24** from image). Phase B: `deploy/prod-api-laravel-docker/` |
 | Traefik interim | Removed `vividworks-gosme-staging-publish.yaml` (backup `*.removed-20261211T235929Z` on preview VPS) |
 | DNS interim | Deleted Cloudflare `*.staging.gosme.my` → `51.79.159.241` (DNS-only); staging browse uses **`demo-{slug}.gosme.my`** only |
 | Smoke slug cleanup | Unpublished `gosme-prod-smoke-dec12` (`active_release_id` null); `https://gosme-prod-smoke-dec12.gosme.my/` → **404** JSON |
