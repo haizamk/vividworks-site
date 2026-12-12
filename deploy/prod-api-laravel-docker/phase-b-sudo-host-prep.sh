@@ -21,7 +21,7 @@ if ! sudo -v; then
   exit 1
 fi
 
-log "1/4 package install for container engine"
+log '1/4 container runtime packages'
 if ! command -v docker >/dev/null 2>&1; then
   run_sudo apt-get update -qq
   run_sudo apt-get install -y docker.io docker-compose-plugin
