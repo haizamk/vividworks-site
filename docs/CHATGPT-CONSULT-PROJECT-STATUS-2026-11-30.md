@@ -3,6 +3,8 @@
 **Tarikh:** 30 November 2026  
 **Guna:** salin **Konteks** + soalan pilihan ke ChatGPT untuk keputusan produk / seni bina.
 
+**Kemaskini 7 Dis 2026:** Status semasa + blok Guru baharu — [CHATGPT-HANDOFF-PROJECT-STATUS-2026-12-07.md](operations/CHATGPT-HANDOFF-PROJECT-STATUS-2026-12-07.md). Banyak soalan §A–C (password reset, prod I1) sudah selesai; fokus seterusnya **I2 → I3 staging E2E**.
+
 ---
 
 ## Konteks (paste ke ChatGPT)

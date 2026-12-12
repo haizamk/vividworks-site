@@ -6,6 +6,8 @@
 **Owner:** Khairul  
 **Prepared by:** Cursor Cloud Agent  
 
+**Amendment (7 Dec 2026, MYT):** **Milestone P0 (§13) COMPLETE** — production I1 on `api.vividworks.my` and marketing reset UI (`marketing-prod/v2026.12.07.2`). Evidence: [I1-A6-PRODUCTION-EXECUTION-2026-12-07.md](foundation-identity/I1-A6-PRODUCTION-EXECUTION-2026-12-07.md). Body of this audit (30 Nov snapshot) **unchanged** below for history; do not treat “NOT VERIFIED” rows as current without checking the A6 execution doc.
+
 **Reference documents used:**
 
 | Document | In repo | Notes |
@@ -339,11 +341,13 @@ Each item: **Goal** | **Depends on** | **Expected outcome** | **Acceptance** | *
 
 ## 13. Proposed Next Milestone
 
-**Milestone P0 — “Production I1 closed on `api.vividworks.my`”**
+**Status:** **COMPLETE** (7 Dec 2026) — [I1-A6-PRODUCTION-EXECUTION-2026-12-07.md](foundation-identity/I1-A6-PRODUCTION-EXECUTION-2026-12-07.md).
 
-- **In scope:** Approved merge; prod migrations (identity only); prod Resend; production-only test inbox proof (register, verify, login, forgot/reset); marketing deploy with `VITE_LARAVEL_API_URL`; **no** public marketing registration CTA until explicit second gate.
-- **Out of scope:** I2, I3, W2, MVP-2, public F1.
-- **Exit criteria:** Signed checklist (replace missing I1 Staging Verification 2026-11-30 doc) with **production** equivalents; Guru sign-off.
+**Milestone P0 — “Production I1 closed on `api.vividworks.my`”** (delivered)
+
+- **In scope (done):** Prod migrations (identity); prod Resend; owner test inbox (register, verify, login, forgot/reset); marketing deploy with `VITE_LARAVEL_API_URL`; **no** public marketing registration CTA (still requires explicit second gate).
+- **Out of scope (unchanged):** I2, I3, W2, MVP-2, public F1.
+- **Next suggested milestone:** I2 onboarding or I3 F1 auth guards per [PROJECT-COMPLETION-ROADMAP-2026-11-30.md](PROJECT-COMPLETION-ROADMAP-2026-11-30.md) — separate owner gate before prod migrate.
 
 ---
 

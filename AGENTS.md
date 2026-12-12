@@ -45,7 +45,7 @@ Legacy `SUPABASE_*` secrets may still appear in the Cursor UI; owner disengaged 
 **Do**
 
 - Use Central PG / `VIVIDWORKS_*` credentials and hub backup (Restic) for database work.
-- For production I1 (roadmap **A6**), follow `docs/foundation-identity/I1-A6-PRODUCTION-GATE-CHECKLIST-2026-12-07.md` and get explicit owner gate **G4** before prod `migrate`.
+- Production I1 (**A6**) **closed** 7 Dec 2026 — `docs/foundation-identity/I1-A6-PRODUCTION-EXECUTION-2026-12-07.md`. For **I2+** prod migrations, follow a new checklist and explicit owner gate (not G4 retroactively).
 
 **Do not**
 
