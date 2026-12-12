@@ -98,3 +98,13 @@ Dual bindings: production + staging R2/KV; `STAGING_SLUG_PREFIX=demo-`.
 | `https://demo-spae2e-demo.gosme.my/` | **200** staging delivery |
 | `https://spae2e-demo.gosme.my/` | **404** / unpublished (prod KV; expected) |
 | `https://gosme-prod-smoke-dec12.gosme.my/` | **404** after unpublish (was **200** during smoke) |
+
+## 9. Post–Phase B E2E (Docker container, 2026-12-12 UTC)
+
+| Step | Result |
+|------|--------|
+| Compose `.env` renderer paths | Patched to `/usr/local/bin/node` + `/opt/sitespec-renderer/dist/cli.js` (host parity paths invalid in container) |
+| `prod-gosme-docker-publish-smoke.sh` | Publish gen `249469d8-…` → slug **`gosme-docker-e2e-20261212`** release `9f0fc3ba-f4c7-479f-94cd-88d343f172db` |
+| Edge | `https://gosme-docker-e2e-20261212.gosme.my/` **200**, `X-Vividworks-Delivery-Env: production` |
+| Unpublish | DB `active_release_id` null; edge **404** after KV propagation (~45s) |
+| Phase C deploy script | `docs/infrastructure/scripts/deploy-prod-api-docker-image.sh` |

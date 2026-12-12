@@ -78,11 +78,28 @@ docker logs --tail 20 vividworks-laravel-production
 
 ---
 
-## Phase C — Future deploys (image-only)
+## Phase C — Deploys (image-only, canonical)
+
+From a machine with repo checkout and Cloud Agent / ops SSH secrets:
+
+```bash
+# Builds on preview VPS, saves image, loads on vm100, compose up + renderer path patch
+./docs/infrastructure/scripts/deploy-prod-api-docker-image.sh [COMMIT_SHA]
+```
+
+Post-cutover smoke (publish → `https://{slug}.gosme.my/` → unpublish):
+
+```bash
+./docs/infrastructure/scripts/prod-gosme-docker-publish-smoke.sh
+```
+
+**Important:** Host `.env` copied into compose must be patched for **container** SiteSpec paths (`patch-compose-env-container-paths.sh` — run automatically by the deploy script and `phase-b-compose-bootstrap.sh`). Without this, publish render fails inside the container.
+
+Manual checklist (if not using the script):
 
 1. Build `vividworks-laravel-production:<commit>` (preview VPS or CI).
 2. `docker load` on vm100 (or registry pull when configured).
-3. `export VIVIDWORKS_LARAVEL_IMAGE=vividworks-laravel-production:<commit>` in compose dir.
+3. Copy `.env`, run `patch-compose-env-container-paths.sh`, set `VIVIDWORKS_LARAVEL_IMAGE`.
 4. `docker compose up -d` + smoke `/api/health`.
 
 Optional: seed GOSME private storage into volume:
@@ -105,4 +122,7 @@ docker run --rm \
 | `phase-b-sudo-host-prep.sh` | Sudo: Docker install, nginx backup, snippet install |
 | `phase-b-compose-bootstrap.sh` | Non-sudo: compose dir, `.env`, `docker compose up` |
 | `apply-nginx-docker-proxy.sh` | Sudo: patch nginx + reload + curl health |
+| `patch-compose-env-container-paths.sh` | Fix `SITE_SPEC_RENDERER_*` after copying host `.env` |
+| `../../docs/infrastructure/scripts/deploy-prod-api-docker-image.sh` | Phase C: build, transfer, load, compose up |
+| `../../docs/infrastructure/scripts/prod-gosme-docker-publish-smoke.sh` | E2E publish smoke through running container |
 | `../../docs/infrastructure/scripts/prod-api-sudo.sh` | From laptop: `ssh -t` + remote `sudo` |
