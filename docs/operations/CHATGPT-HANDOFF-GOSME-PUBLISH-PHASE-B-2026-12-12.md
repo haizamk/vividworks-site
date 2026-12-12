@@ -153,7 +153,7 @@ flowchart LR
 
 1. **Tidak** pasang Grapes pada production/staging customer path minggu ini jika matlamat utama adalah **gosme pilot + stabil ops**.
 2. **Ya** jika anda mahu UX “edit selepas AI” untuk demo dalaman — mulakan **spike 2–3 hari** dalam SPA (feature flag), staging API sahaja, tanpa sentuh Worker/edge.
-3. Rekod keputusan **OD-8** dalam I0/governance sebelum jadikan Grapes **P1**.
+3. **OD-8 = N** direkod — `GOSME-OWNER-DECISIONS-2026-12-12.md` + I0 §GOSME extensions (12 Dis 2026).
 
 Rujukan repo: `docs/roadmap/VIVIDWORKS-PROJECT-COMPLETION-ROADMAP-2026-12-09.md` §6 & **OD-8**; `src/stitch/studio/EditorPage.tsx`.
 
@@ -199,7 +199,8 @@ Jangan minta secret; jangan cadang rollback Supabase atau migrate prod tanpa hub
 - [ ] External alerting on health fail
 - [ ] Container registry / image retention policy
 - [ ] Customer pilot (non-smoke slug) on prod
-- [ ] GrapesJS / OD-8 decision + implementation
+- [x] **OD-8 = N** recorded (Grapes **not** MVP blocker; spike only)
+- [ ] GrapesJS isolated spike (optional, non-blocking)
 - [ ] Formal GOSME G-ALERT / G-RTO runbook
 
 ---

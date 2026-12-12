@@ -590,7 +590,7 @@ Update status as milestones are accepted: `[ ]` open · `[~]` partial · `[x]` a
 - [ ] HOST-SUBDOMAIN-1 accepted
 - [ ] PUB-ROLLBACK-1 accepted (owner RTO documented)
 - [ ] OD-6 **hosting stack** recorded (**URL pattern** `*.gosme.my` — [recorded](../governance/OWNER-DECISION-CUSTOMER-DOMAIN-GOSME-2026-12-10.md))
-- [ ] OD-8 editor decision recorded
+- [x] OD-8 editor decision recorded — **N** (`GOSME-OWNER-DECISIONS-2026-12-12.md`)
 
 ### Pilot-ready
 

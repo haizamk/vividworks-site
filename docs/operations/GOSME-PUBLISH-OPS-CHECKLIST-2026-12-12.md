@@ -31,7 +31,7 @@ Example cron on vm100 (every 5 minutes):
 */5 * * * * /home/USER/bin/prod-api-health-watch.sh >>/var/log/vividworks-api-health.log 2>&1
 ```
 
-Wire alerts separately (Uptime Kuma, n8n, etc.) using exit code.
+Wire alerts separately (Uptime Kuma, n8n, etc.) using exit code. **Published:** n8n `GOSME - API Health Monitor` — https://n8n.vividai.my/workflow/hVb9F1OnXtmcyU57 (source: `docs/infrastructure/n8n/gosme-api-health-monitor.workflow.ts`). Optional vm100: `PROD_API_ALERT_WEBHOOK_URL` on `prod-api-health-watch.sh`.
 
 ## Image transfer retention (optional)
 
