@@ -19,6 +19,7 @@ These decisions **do not** authorize production mutations by themselves; they gu
 | **OD-8** | **GrapesJS before first publish?** → **N**. First publish capability does **not** require a visual editor. | **APPROVED** |
 | **GRAPES-SPIKE-ONLY** | Any GrapesJS work is an **isolated technical spike** only (e.g. branch `grapes-spike`). **Must not** ship on production API, customer staging edge, or `*.gosme.my` delivery path. | **APPROVED** |
 | **GRAPES-NOT-MVP-BLOCKER** | GrapesJS is **not** a blocker for **GOSME MVP publish readiness** (render → publish → Worker delivery). | **APPROVED** |
+| **GRAPES-LAST-BEFORE-FULL-PROD** | Install/setup **GrapesJS editor** as the **last** step before marketing site is **fully production-working** (after publish path stable); still **spike/isolated** until explicitly promoted — not on `*.gosme.my` delivery until owner promotes. | **APPROVED** (owner 2026-12-12) |
 
 ---
 

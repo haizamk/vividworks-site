@@ -1,0 +1,41 @@
+name: Laravel API image (GHCR)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - Dockerfile.laravel
+      - laravel/**
+      - packages/sitespec-renderer/**
+      - deploy/prod-api-laravel-docker/**
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-push:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.laravel
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/vividworks-laravel-production:${{ github.sha }}
+            ghcr.io/${{ github.repository_owner }}/vividworks-laravel-production:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

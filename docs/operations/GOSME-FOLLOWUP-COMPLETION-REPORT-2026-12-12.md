@@ -27,10 +27,10 @@
 |------|--------|--------------|
 | **Technical pilot rerun** | **VERIFIED** | Slug `gosme-pilot-followup-dec12` (2026-12-12 08:07 UTC); report `/opt/cursor/artifacts/gosme-pilot-followup-dec12-report.json` |
 | **External PILOT-SIGNOFF** | **BLOCKED** | Real customer slug + template sign-off |
-| **Gmail/Telegram on alert** | **NOT STARTED** | Add credential in n8n; extend Error Handler or Webhook workflow |
-| **Uptime Kuma** | **NOT STARTED** | Optional duplicate monitors |
-| **48h Phase B soak** | **NOT VERIFIED** | Re-run stability after ~2026-12-14 06:00 UTC |
-| **GHCR CI workflow** | **NOT STARTED** | Enable secrets + commit workflow YAML |
+| **Gmail/Telegram on alert** | **PARTIAL** | Test email sent; n8n draft `SbKCCgc6OpKVaoo8` — connect Gmail OAuth + publish; see `GOSME-N8N-GMAIL-TELEGRAM-ALERTS.md` |
+| **Uptime Kuma** | **INSTALLED** | Preview `127.0.0.1:3001`; owner UI + monitors — `GOSME-UPTIME-KUMA-2026-12-12.md` |
+| **48h Phase B soak** | **PENDING** | ~3h elapsed; `GOSME-48H-SOAK-STATUS-2026-12-12.md`; re-run after 2026-12-14T05:15Z |
+| **GHCR CI workflow** | **LIVE** | `.github/workflows/laravel-docker-ghcr.yml` |
 | **Scheduled prod publish smoke** | **NOT STARTED** | Intentionally avoided (mutates prod); use on-demand scripts |
 | **Production W1 / Gate 2** | **UNCHANGED** | PMR |
 

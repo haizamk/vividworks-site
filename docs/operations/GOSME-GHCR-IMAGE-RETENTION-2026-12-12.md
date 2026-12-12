@@ -1,6 +1,6 @@
 # GOSME — GHCR image retention (implementation guide)
 
-**Status:** **NOT IMPLEMENTED** (decision + runbook only)  
+**Status:** **CI LIVE** — `.github/workflows/laravel-docker-ghcr.yml` (push `main` / manual); vm100 **pull** path still **manual** until `docker login ghcr.io` on vm100  
 **Owner decision:** Keep **2** tags on vm100 short-term; move to GHCR medium-term (Day 3).
 
 ---

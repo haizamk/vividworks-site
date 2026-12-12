@@ -27,7 +27,9 @@
 |---------|--------|--------|
 | n8n failed execution | **LIVE** | Health monitor + Error Handler + Webhook alert workflows |
 | Ops webhook | **LIVE** | `POST https://n8n.vividai.my/webhook/gosme-ops-alert` JSON `{"text":"..."}` |
-| n8n → email / Telegram | **NOT STARTED** | Add Gmail/Telegram node after Error Handler when credential exists |
+| n8n → Gmail | **DRAFT** | Workflow `SbKCCgc6OpKVaoo8` — OAuth then publish (`GOSME-N8N-GMAIL-TELEGRAM-ALERTS.md`) |
+| n8n → Telegram | **NOT STARTED** | Bot token in n8n; same doc |
+| Uptime Kuma (preview) | **INSTALLED** | `127.0.0.1:3001`; owner configures monitors |
 | vm100 cron log | **LIVE** | `~/logs/api-health-watch.log` |
 | Uptime Kuma | **NOT STARTED** | Optional duplicate HTTP monitors |
 | Pager / on-call roster | **NOT STARTED** | Owner decision |

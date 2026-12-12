@@ -6,6 +6,7 @@
 | GOSME - API Health Error Handler | `os46ZHIchdv4uxzJ` | On error | Escalates failed health-monitor runs |
 | GOSME - Ops Webhook Alert | `CIBkVa0ackHvsjxQ` | Webhook POST | `https://n8n.vividai.my/webhook/gosme-ops-alert` |
 | GOSME - Edge Delivery Watch | `4leorw9srUYJi5fN` | Daily 08:00 UTC | `GET https://demo-spae2e-demo.gosme.my/` |
+| GOSME - Alert Notify (email) | `SbKCCgc6OpKVaoo8` | Webhook (draft) | Attach **Gmail OAuth** then publish — `gosme-alert-notify` |
 
 Sources: `*.workflow.ts` in this directory (Workflow SDK). Recreate via `validate_workflow` + `create_workflow_from_code` on the n8n MCP host.
 
