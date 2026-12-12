@@ -20,6 +20,7 @@ These decisions **do not** authorize production mutations by themselves; they gu
 | **GRAPES-SPIKE-ONLY** | Any GrapesJS work is an **isolated technical spike** only (e.g. branch `grapes-spike`). **Must not** ship on production API, customer staging edge, or `*.gosme.my` delivery path. | **APPROVED** |
 | **GRAPES-NOT-MVP-BLOCKER** | GrapesJS is **not** a blocker for **GOSME MVP publish readiness** (render → publish → Worker delivery). | **APPROVED** |
 | **GRAPES-LAST-BEFORE-FULL-PROD** | Install/setup **GrapesJS editor** as the **last** step before marketing site is **fully production-working** (after publish path stable); still **spike/isolated** until explicitly promoted — not on `*.gosme.my` delivery until owner promotes. | **APPROVED** (owner 2026-12-12) |
+| **GOSME-BRAND-DOMAIN-ARCH** | **Official brand/domain architecture:** **GOSME** (`gosme.my`) = customer SaaS + sites `{slug}.gosme.my` / staging `demo-{slug}.gosme.my`; **VividWorks** (`vividworks.my`) = parent tech brand + APIs `api.vividworks.my` / `api-staging.vividworks.my`. No `*.staging.gosme.my`; no domain migration from this decision alone. | **APPROVED** (owner official 2026-12-12) |
 
 ---
 
