@@ -21,13 +21,38 @@ if ! sudo -v; then
   exit 1
 fi
 
+pick_compose_apt_pkg() {
+  local pkg
+  for pkg in docker-compose-plugin docker-compose-v2 docker-compose; do
+    if apt-cache show "$pkg" &>/dev/null; then
+      echo "$pkg"
+      return 0
+    fi
+  done
+  return 1
+}
+
 log '1/4 container runtime packages'
 if ! command -v docker >/dev/null 2>&1; then
   run_sudo apt-get update -qq
-  run_sudo apt-get install -y docker.io docker-compose-plugin
+  run_sudo apt-get install -y docker.io
+  if compose_pkg="$(pick_compose_apt_pkg)"; then
+    log "installing compose package: ${compose_pkg}"
+    run_sudo apt-get install -y "$compose_pkg"
+  else
+    log "warn: no docker-compose-plugin/v2 package in apt — try: docker compose version after docker.io"
+  fi
   run_sudo systemctl enable --now docker
 else
   log "docker already installed: $(docker --version)"
+fi
+
+if docker compose version &>/dev/null; then
+  log "compose ok: $(docker compose version 2>&1 | head -1)"
+elif command -v docker-compose &>/dev/null; then
+  log "compose ok: $(docker-compose --version 2>&1 | head -1)"
+else
+  log "warn: docker compose not found — Phase B needs compose v2 or docker-compose"
 fi
 
 log "2/4 add login to docker group (log out/in or newgrp docker before compose)"

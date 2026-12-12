@@ -39,7 +39,7 @@ Or on the VM directly: `bash deploy/prod-api-laravel-docker/phase-b-sudo-host-pr
 
 Manual checklist:
 
-1. Install Docker Engine and add deploy user to `docker` group.
+1. Install Docker Engine (`docker.io`) and a compose package (`docker-compose-plugin`, `docker-compose-v2`, or `docker-compose` — script picks what apt has).
 2. Copy `docker-compose.production.yml` + production `.env` to e.g. `/home/<deploy>/vividworks-api-docker/`.
 3. Build or pull image `vividworks-laravel-production:<commit>` (same build as preview VPS).
 4. `docker compose up -d` — container binds **`127.0.0.1:18080:80`**.
