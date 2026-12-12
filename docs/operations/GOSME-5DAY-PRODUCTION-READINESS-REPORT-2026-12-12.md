@@ -1,9 +1,10 @@
 # GOSME — 5-day accelerated execution — production readiness summary
 
 **Completed (UTC):** 2026-12-12  
-**Repo tip:** `fd7e13b` (post Day 4); Day 5 doc commit follows on `main`  
+**Last updated (UTC):** 2026-12-12 (post follow-up items 2–5 + readiness matrix)  
+**Repo tip (baseline):** `e130f59` on `main`  
 **Owner:** Khairul  
-**Plan:** Governance → Stability → Monitoring → Pilot → Handover
+**Plan:** Governance → Stability → Monitoring → Pilot → Handover → **follow-up** (`GOSME-FOLLOWUP-COMPLETION-REPORT-2026-12-12.md`)
 
 ---
 
@@ -11,7 +12,14 @@
 
 | Overall | **PARTIAL** |
 |---------|-------------|
-| **Rationale** | Production publish + `*.gosme.my` delivery **LIVE** and **VERIFIED** (smoke + technical pilot). **PILOT-SIGNOFF**, full **G-ALERT**, owner-approved **G-RTO** numbers, **48h** cutover soak, and **GHCR** remain open. |
+| **Rationale** | **GOSME publish + `*.gosme.my` delivery LIVE and VERIFIED** (smoke + technical pilots). **G-RTO approved**; **external alerting improved** (n8n + vm100 webhook verified). Still open for **full production launch**: **PILOT-SIGNOFF** (real customer), **48h** Phase B soak, **G-ALERT** publish-path (or OD-13), **GHCR pull on vm100**, **PMR Gate 2 / prod identity E2E** if launch scope requires them. |
+
+### Launch layers (do not conflate)
+
+| Layer | Verdict | Notes |
+|-------|---------|--------|
+| **A — GOSME hosting / publish** | **LIVE** | API Docker, R2/KV, Worker, staging `demo-{slug}` |
+| **B — Full SaaS / customer launch** | **PARTIAL** | Sign-off, soak, launch profile (OD-1 / OD-11), product UX |
 
 ---
 
@@ -22,12 +30,13 @@
 | **1** | Governance + docs | **DONE** | `GOSME-OWNER-DECISIONS-2026-12-12.md`, roadmap §A.1 |
 | **2** | Production stability (read-only) | **DONE** | `GOSME-PRODUCTION-STABILITY-REPORT-2026-12-12.md` |
 | **3** | Monitoring + deploy reliability | **PARTIAL** | `GOSME-DAY3-MONITORING-DEPLOY-REPORT-2026-12-12.md`, n8n `hVb9F1OnXtmcyU57` |
-| **4** | Customer pilot E2E | **PARTIAL** | `GOSME-DAY4-CUSTOMER-PILOT-REPORT-2026-12-12.md`, slug `gosme-pilot-khairul-dec12` |
-| **5** | G-ALERT / G-RTO + summary | **DONE** (docs) | This file + `GOSME-G-ALERT-RUNBOOK-2026-12-12.md`, `GOSME-G-RTO-RUNBOOK-2026-12-12.md` |
+| **4** | Customer pilot E2E | **PARTIAL** | `GOSME-DAY4-CUSTOMER-PILOT-REPORT-2026-12-12.md`; pilots `gosme-pilot-khairul-dec12`, `gosme-pilot-followup-dec12` |
+| **5** | G-ALERT / G-RTO + summary | **DONE** (docs) | `GOSME-G-ALERT-RUNBOOK-2026-12-12.md`, `GOSME-G-RTO-RUNBOOK-2026-12-12.md` |
+| **+** | Follow-up (owner 12 Dec) | **PARTIAL** | `GOSME-FOLLOWUP-COMPLETION-REPORT-2026-12-12.md`, `GOSME-48H-SOAK-STATUS-2026-12-12.md` |
 
 ---
 
-## Capability matrix (12 Dec 2026)
+## Capability matrix (updated 12 Dec 2026)
 
 | Capability | Status |
 |------------|--------|
@@ -35,16 +44,19 @@
 | R2 + KV mirror | **LIVE — VERIFIED** |
 | Worker `*.gosme.my` + `demo-*` staging | **LIVE — VERIFIED** |
 | Staging browse `demo-{slug}.gosme.my` | **LIVE — VERIFIED** (owner decision) |
-| OD-8 GrapesJS | **N** — spike only |
-| API health external monitor (n8n) | **PARTIAL — VERIFIED** |
-| Publish-path automated alert | **NOT STARTED** |
-| G-RTO numeric owner approval | **PROPOSED** in G-RTO runbook |
-| Technical prod pilot (non-smoke slug) | **VERIFIED** |
-| External customer PILOT-SIGNOFF | **NOT STARTED** |
-| 48h post–Phase B stability sign-off | **NOT VERIFIED** (Day 2 WARNING) |
-| GHCR image registry | **NOT STARTED** (decision recorded) |
+| OD-8 GrapesJS | **N** — spike only; **GRAPES-LAST-BEFORE-FULL-PROD** (install editor last before marketing fully working) |
+| API health external monitor (n8n + vm100 cron) | **LIVE — VERIFIED** (webhook POST tested) |
+| API health → email/Telegram | **PARTIAL** | n8n draft `SbKCCgc6OpKVaoo8` — Gmail OAuth; see `GOSME-N8N-GMAIL-TELEGRAM-ALERTS.md` |
+| Uptime Kuma redundancy | **PARTIAL** | Installed preview `127.0.0.1:3001`; owner UI + monitors — `GOSME-UPTIME-KUMA-2026-12-12.md` |
+| Publish-path automated alert | **NOT STARTED** | On-demand scripts only; no scheduled prod publish smoke |
+| G-RTO numeric owner approval | **APPROVED** (2026-12-12) | `GOSME-G-RTO-RUNBOOK-2026-12-12.md` §2 |
+| Technical prod pilot (non-smoke slug) | **VERIFIED** | Two fixture runs (Day 4 + follow-up) |
+| External customer PILOT-SIGNOFF | **NOT STARTED** | `GOSME-PILOT-SIGNOFF-TEMPLATE-2026-12-12.md` |
+| 48h post–Phase B stability sign-off | **PENDING** | Cutover `2026-12-12T05:15:39Z`; re-run after **2026-12-14T05:15:39Z** — `prod-gosme-48h-soak-check.sh` |
+| GHCR image registry | **PARTIAL** | CI `.github/workflows/laravel-docker-ghcr.yml` **LIVE**; vm100 **pull** path still manual tarball |
 | PREVIEW-URL-1 in-platform preview UX | **NOT STARTED** |
-| Production W1 AI generation | **OFF** (PMR) |
+| PROD-I1-2-GATE (prod customer identity E2E) | **Conditional** | Roadmap — required if launch uses prod API for signup/login |
+| Production W1 AI generation | **OFF** (PMR Mode B default) | Gate 2 / I4.28 if Mode A |
 
 ---
 
@@ -52,14 +64,17 @@
 
 | ID | Topic | Status | Recommended action |
 |----|--------|--------|---------------------|
-| **B1** | **G-RTO** numeric approval | **OWNER DECISION REQUIRED** | Sign proposed table in `GOSME-G-RTO-RUNBOOK-2026-12-12.md` §2 |
-| **B2** | **PILOT-SIGNOFF** (real customer) | **BLOCKED** | Authorize slug + customer; rerun `prod-gosme-pilot-e2e.sh` |
-| **B3** | **G-ALERT** publish failures | **NOT STARTED** | n8n smoke on schedule **or** **OD-13** waiver |
-| **B4** | **48h** cutover soak | **NOT VERIFIED** | Re-run Day 2 checklist after 2026-12-14 ~06:00 UTC |
-| **B5** | **GHCR** + image prune automation | **NOT STARTED** | CI push + vm100 pull |
-| **B6** | **OD-13** partial OPS-PILOT alerting | **OPEN** | Only if accepting partial G-ALERT |
-| **B7** | n8n email/Telegram on health fail | **OPTIONAL** | Error Trigger workflow |
-| **B8** | Production **Gate 2** / W1 ON | **UNCHANGED** | PMR / I4.28 |
+| **B1** | **G-RTO** numeric approval | **DONE** | Recorded governance + G-RTO runbook §2 |
+| **B2** | **PILOT-SIGNOFF** (real customer) | **BLOCKED** | Authorize slug + data; fill template; run `prod-gosme-pilot-e2e.sh` |
+| **B3** | **G-ALERT** publish failures | **NOT STARTED** | Scheduled n8n smoke **or** **OD-13** waiver |
+| **B4** | **48h** cutover soak | **PENDING** | `prod-gosme-48h-soak-check.sh` after `2026-12-14T05:15:39Z` |
+| **B5** | **GHCR** end-to-end | **PARTIAL** | Confirm GHA image push; `docker login ghcr.io` on vm100; extend deploy script to pull |
+| **B6** | **OD-13** partial OPS-PILOT alerting | **OPEN** | Only if accepting partial G-ALERT without publish pager |
+| **B7** | n8n Gmail / Telegram | **PARTIAL** | OAuth + publish `SbKCCgc6OpKVaoo8`; optional Telegram bot |
+| **B8** | Production **Gate 2** / W1 ON | **UNCHANGED** | PMR / I4.28 — only if **OD-11 Mode A** |
+| **B9** | **PROD-I1-2-GATE** | **Conditional** | If **OD-1** launch uses prod API for customers |
+| **B10** | Uptime Kuma monitors | **PARTIAL** | SSH tunnel → configure 3 HTTP monitors + notifications |
+| **B11** | GrapesJS editor | **Deferred** | Last step before marketing fully prod-working; spike only until promoted |
 
 ---
 
@@ -69,12 +84,15 @@
 |------|----------------|
 | Deploy API image | `./docs/infrastructure/scripts/deploy-prod-api-docker-image.sh` |
 | Pre-migrate dump | `./docs/infrastructure/scripts/hub-production-db-dump-gate.sh` |
-| Health check | `./docs/infrastructure/scripts/prod-api-health-watch.sh` |
+| Health check | `./docs/infrastructure/scripts/prod-api-health-watch.sh` (vm100: `prod-api-health-watch-with-alert.sh`) |
 | Deploy readiness | `./docs/infrastructure/scripts/validate-gosme-deploy-readiness.sh` |
+| 48h soak check | `./docs/infrastructure/scripts/prod-gosme-48h-soak-check.sh` |
 | Pilot E2E | `./docs/infrastructure/scripts/prod-gosme-pilot-e2e.sh` |
 | Ops checklist | `GOSME-PUBLISH-OPS-CHECKLIST-2026-12-12.md` |
 | Alerting | `GOSME-G-ALERT-RUNBOOK-2026-12-12.md` |
 | Recovery | `GOSME-G-RTO-RUNBOOK-2026-12-12.md` |
+| Follow-up delta | `GOSME-FOLLOWUP-COMPLETION-REPORT-2026-12-12.md` |
+| ChatGPT handoff | `CHATGPT-HANDOFF-GOSME-PUBLISH-PHASE-B-2026-12-12.md` |
 
 ---
 
@@ -82,17 +100,18 @@
 
 | # | Required deliverable | Status |
 |---|----------------------|--------|
-| 1 | Updated owner-decision documentation | **DONE** (Day 1) |
+| 1 | Updated owner-decision documentation | **DONE** (Day 1 + follow-up Grapes timing) |
 | 2 | Production stability verification report | **DONE** (Day 2) |
-| 3 | External alerting status + evidence | **PARTIAL** (Day 3 + Day 5 G-ALERT doc) |
-| 4 | Docker image retention decision | **DONE** (documented Day 3) |
-| 5 | Customer pilot E2E report | **PARTIAL** (Day 4 technical pilot) |
-| 6 | G-ALERT / G-RTO runbook | **DONE** (Day 5) |
-| 7 | Updated project roadmap | **DONE** (incremental Days 1–4–5) |
-| 8 | Final summary DONE/PARTIAL/BLOCKED | **PARTIAL** (this document) |
+| 3 | External alerting status + evidence | **PARTIAL** | n8n health + webhook **verified**; Gmail/Kuma/publish pager open |
+| 4 | Docker image retention decision | **DONE** (documented Day 3; GHCR CI added follow-up) |
+| 5 | Customer pilot E2E report | **PARTIAL** | Technical **VERIFIED**; external sign-off **NOT STARTED** |
+| 6 | G-ALERT / G-RTO runbook | **DONE** (G-RTO **approved**) |
+| 7 | Updated project roadmap | **DONE** (incremental Days 1–5 + OPS-PILOT) |
+| 8 | Final summary DONE/PARTIAL/BLOCKED | **PARTIAL** (this document; matrix kept current) |
 
 ---
 
 ## Confirmation
 
-Day 5 work is **documentation and status consolidation** only — **no** production deploy, migrate, or Cloudflare change during this turn.
+Day 5 core work was **documentation and status consolidation** — **no** production deploy, migrate, or Cloudflare change during that turn.  
+**Post–Day 5 follow-up** applied **alerting** (vm100 webhook, n8n workflows, Uptime Kuma install on preview) and **pilot rerun** only — see follow-up report for mutations.
