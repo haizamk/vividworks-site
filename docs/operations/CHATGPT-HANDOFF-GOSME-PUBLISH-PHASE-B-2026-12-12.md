@@ -196,13 +196,14 @@ Jangan minta secret; jangan cadang rollback Supabase atau migrate prod tanpa hub
 - [x] Health cron vm100 + checklist doc + AGENTS.md prod API section
 - [x] GitHub mirror sync
 - [x] Open PR queue cleared
-- [ ] External alerting on health fail
+- [~] External alerting on health fail (n8n + runbook; email/publish pager open)
 - [ ] Container registry / image retention policy
 - [x] Technical customer pilot on prod (`gosme-pilot-khairul-dec12` — Day 4 report)
 - [ ] External customer **PILOT-SIGNOFF**
 - [x] **OD-8 = N** recorded (Grapes **not** MVP blocker; spike only)
 - [ ] GrapesJS isolated spike (optional, non-blocking)
-- [ ] Formal GOSME G-ALERT / G-RTO runbook
+- [x] Formal GOSME G-ALERT / G-RTO runbooks — `GOSME-G-ALERT-RUNBOOK-2026-12-12.md`, `GOSME-G-RTO-RUNBOOK-2026-12-12.md`
+- [x] 5-day readiness summary — `GOSME-5DAY-PRODUCTION-READINESS-REPORT-2026-12-12.md`
 
 ---
 

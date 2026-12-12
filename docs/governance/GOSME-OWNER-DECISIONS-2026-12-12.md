@@ -33,8 +33,15 @@ These decisions **do not** authorize production mutations by themselves; they gu
 
 ---
 
+## Recovery / alerting (Day 5 — documented, not approved numbers)
+
+| ID | Status | Note |
+|----|--------|------|
+| **G-RTO** | **PROPOSED** | Numeric RTO table in `GOSME-G-RTO-RUNBOOK-2026-12-12.md` §2 — **owner sign-off required** |
+| **G-ALERT** | **PARTIAL** | `GOSME-G-ALERT-RUNBOOK-2026-12-12.md` — API health monitored; publish pager open |
+
 ## Explicit non-decisions (unchanged)
 
 - **OD-2** SaaS SPA hostname — still **OPEN**
 - **OD-13** defer OPS-PILOT alerting — still **DECISION REQUIRED** if accepting partial OPS-PILOT-1
-- **Customer pilot slug** for Day 4 — requires separate owner authorization (not part of this record)
+- **Customer pilot slug** for Day 4 — technical pilot `gosme-pilot-khairul-dec12` executed; external **PILOT-SIGNOFF** still **OPEN**

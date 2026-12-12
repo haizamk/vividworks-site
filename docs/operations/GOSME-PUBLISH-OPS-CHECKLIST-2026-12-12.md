@@ -40,4 +40,7 @@ Preview VPS keeps `/tmp/prod-api-image-<commit>.tar.gz` after `deploy-prod-api-d
 ## References
 
 - `docs/operations/GOSME-POST-PR83-DEPLOY-2026-12-12.md`
+- `docs/operations/GOSME-G-ALERT-RUNBOOK-2026-12-12.md`
+- `docs/operations/GOSME-G-RTO-RUNBOOK-2026-12-12.md`
+- `docs/operations/GOSME-5DAY-PRODUCTION-READINESS-REPORT-2026-12-12.md`
 - `deploy/prod-api-laravel-docker/README.md`

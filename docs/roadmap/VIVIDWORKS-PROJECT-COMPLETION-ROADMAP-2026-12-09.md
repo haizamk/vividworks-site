@@ -64,7 +64,7 @@ Evidence: [`GOSME-POST-PR83-DEPLOY-2026-12-12.md`](../operations/GOSME-POST-PR83
 | Staging browse `demo-{slug}.gosme.my` | **LIVE — VERIFIED** | Dual-env Worker; owner **GOSME-STAGING-BROWSE** |
 | Production API on vm100 | **LIVE — VERIFIED** | Docker `vividworks-laravel-production` (Phase B/C) |
 | GrapesJS editor | **NOT STARTED** (prod/staging path) | **OD-8 = N**; spike optional only |
-| OPS-PILOT-1 alerting (G-ALERT) | **NOT STARTED** | Cron health on vm100 only |
+| OPS-PILOT-1 alerting (G-ALERT) | **PARTIAL** | n8n API health + runbook; publish pager **NOT STARTED** — `GOSME-G-ALERT-RUNBOOK-2026-12-12.md` |
 | Authorized customer pilot (non-smoke) | **PARTIAL — VERIFIED** | Technical prod pilot `gosme-pilot-khairul-dec12` (2026-12-12); external customer sign-off **NOT STARTED** |
 
 ### Estimates vs facts

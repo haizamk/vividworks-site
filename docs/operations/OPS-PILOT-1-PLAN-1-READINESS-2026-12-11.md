@@ -19,8 +19,8 @@ A verified test tenant can: register → wizard project → SiteSpec generation 
 | G-PUB-3 | Subdomain `https://{slug}.gosme.my` (Cloudflare + Worker) | **VERIFIED** production + staging (`demo-` prefix) — `GOSME-POST-PR83-DEPLOY-2026-12-12.md` |
 | G-PUB-4 | Rollback API `POST …/publication/rollback` | **Implemented** (PUB-ROLLBACK-1) |
 | G-BACKUP | Hub Restic snapshot before schema publish migrations | **Required** — reuse Phase F / SPA-API deploy runbook |
-| G-RTO | RTO / who may invoke rollback | **OWNER DECISION REQUIRED** — not in repo I0 register |
-| G-ALERT | Pager on publish pipeline failure | **PARTIAL** — n8n [API Health Monitor](https://n8n.vividai.my/workflow/hVb9F1OnXtmcyU57) (prod+staging `/api/health`, 5m) + vm100 cron; publish-path pager **NOT STARTED** — see `GOSME-DAY3-MONITORING-DEPLOY-REPORT-2026-12-12.md` |
+| G-RTO | RTO / who may invoke rollback | **DOCUMENTED** — proposed RTO table + procedures `GOSME-G-RTO-RUNBOOK-2026-12-12.md`; **owner numeric sign-off REQUIRED** |
+| G-ALERT | Pager on publish pipeline failure | **PARTIAL** — runbook `GOSME-G-ALERT-RUNBOOK-2026-12-12.md`; n8n [API Health Monitor](https://n8n.vividai.my/workflow/hVb9F1OnXtmcyU57) + vm100 cron; publish-path pager **NOT STARTED** |
 
 ## Pre-pilot verification script (API)
 
@@ -57,4 +57,4 @@ The following were **not** in the 2026-12-11 staging-only pilot definition but a
 - **Authorized customer pilot** — **PARTIAL**: technical prod pilot `gosme-pilot-khairul-dec12` (Day 4, fixture SiteSpec); external **PILOT-SIGNOFF** still **NOT STARTED** — see `GOSME-DAY4-CUSTOMER-PILOT-REPORT-2026-12-12.md`
 - Free-plan quota enforcement (ENT-FREE-1 / OD-3) — **NOT STARTED**
 - Custom apex domains per customer — **deferred (OD-7)**
-- Full **G-ALERT** / **G-RTO** — **NOT STARTED** (Day 5 deliverable)
+- Full **G-ALERT** publish slice — **NOT STARTED**; **G-ALERT** / **G-RTO** **runbooks DONE** (Day 5)
