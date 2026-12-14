@@ -58,7 +58,7 @@
 
 ## 4. Response playbook — publish / edge failure
 
-**B3 automated:** vm100 daily synthetic smoke (fixture I2 + `gosme-b3-smoke-YYYYMMDD` slug). Webhook text prefix `GOSME B3 publish-path smoke FAILED`. **First verified run:** 2026-12-14 (agent, slug `gosme-b3-smoke-20261214`).
+**B3 automated:** vm100 daily synthetic smoke (fixture I2 + `gosme-b3-smoke-YYYYMMDD` slug). Webhook text prefix `GOSME B3 publish-path smoke FAILED`. **Success run:** 2026-12-14 (`gosme-b3-smoke-20261214`). **Failure drill:** 2026-12-14 — n8n execution **732** on Ops Webhook Alert (intentional invalid generation id; see B3 implementation doc).
 
 Also triggered by customer report, failed pilot script, or failed manual smoke:
 
