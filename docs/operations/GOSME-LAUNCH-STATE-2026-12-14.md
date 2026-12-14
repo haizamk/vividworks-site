@@ -22,7 +22,7 @@ Older documents remain authoritative for **history**; where they still say “pr
 | **OD-2 bearer persistence** | **`localStorage` on gosme.my** | `authSession.ts` |
 | **PREVIEW-URL-1 SPA** | **`/studio/preview` + inlined CSS** | `GenerationPreviewPage.tsx` |
 | **Studio project flow (Trek A)** | **Laman → editor/pratonton; Grapes baca HTML** | `GOSME-STUDIO-PROJECT-FLOW-2026-12-14.md` |
-| **Grapes draf API + Trek C smoke** | **Kod siap** — tunggu migrate API + redeploy SPA untuk prod | `GOSME-GRAPES-DRAFT-API-2026-12-14.md`, `GOSME-PROD-SMOKE-E2E-STUDIO-2026-12-14.md` |
+| **Grapes draf API + Trek C smoke** | **Prod deploy** b9d4761 + migrate; verify A lulus; UI save perlu sesi Khairul | `GOSME-PROD-SMOKE-E2E-STUDIO-2026-12-14.md` |
 | **Frontpage auth CTA** | **Log masuk ↔ Papan pemuka on `gosme.my/`** | `Navbar.tsx`, `useAuthSession` snapshot fix |
 
 ---

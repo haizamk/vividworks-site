@@ -54,9 +54,11 @@ curl -fsS -X PUT -H "Authorization: Bearer $TOKEN" -H "Content-Type: application
 
 | Semak | Lulus? | Catatan / URL |
 |-------|--------|----------------|
-| build-verify | | |
-| www redirect | | |
-| Simpan draf UI | | |
-| Pratonton reflects draft | | |
+| build-verify | **Ya** | 2026-12-14 ~15:28 UTC — `grapes_chunk=1` `grapes_api_save=1` (selepas kemas kini verify script) |
+| www redirect | **Ya** | 301 → `https://gosme.my/` |
+| API `grapes-draft` | **Ya** | 401 Unauthenticated (bukan 404); migrasi `grapes_editor_draft` DONE pada vm100 |
+| SPA deploy | **Ya** | `gosme-saas-apex-deploy-remote.sh b9d4761` |
+| Simpan draf UI | **Tunggu auth** | Smoke agent — tiada sesi; blok di `/login` |
+| Pratonton reflects draft | **Tunggu auth** | — |
 
-**Tandatangan:** Khairul — tarikh UTC __________
+**Tandatangan:** Cloud agent — 2026-12-14 UTC (langkah berautentikasi: Khairul log masuk sekali dan ulang B4–B5)
