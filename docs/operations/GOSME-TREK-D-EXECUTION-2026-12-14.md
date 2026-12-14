@@ -6,7 +6,7 @@
 |------|--------|----------------|
 | **D1** Grapes → API | **DONE (MVP draf)** | PR #96, overlay render; OD-8 **N** — bukan SiteSpec revision |
 | **D2** W2 / n8n async | **READINESS + verify OFF** | `GOSME-TREK-D2-W2-READINESS-2026-12-14.md`; n8n `sdbCW1olkS0QeMFf` **active: false** |
-| **D3** Alerting redundancy | **PARTIAL** | n8n+B3 sedia ada; Kuma senarai + skrip HTTP `gosme-redundancy-http-check.sh` |
+| **D3** Alerting redundancy | **PARTIAL** | n8n+B3 live; `gosme-redundancy-http-check.sh` **6/6 OK** (2026-12-14); Kuma UI optional |
 | **D4** Billing / pelanggan | **DEFERRED** | Owner + ChatGPT |
 
 ---
