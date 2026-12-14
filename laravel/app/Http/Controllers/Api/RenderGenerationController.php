@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Generation;
 use App\Support\Identity\ProjectAuthorizer;
+use App\Support\GrapesEditor\GrapesDraftRenderOverlay;
 use App\Support\SiteRender\SitePreviewPathGuard;
 use App\Support\SiteRender\SiteRenderService;
 use Illuminate\Http\JsonResponse;
@@ -19,11 +20,15 @@ class RenderGenerationController extends Controller
         ProjectAuthorizer $projectAuthorizer,
         SiteRenderService $renderService,
         SitePreviewPathGuard $previewPaths,
+        GrapesDraftRenderOverlay $grapesOverlay,
     ): JsonResponse {
         $generation = Generation::query()->findOrFail($generationId);
         $projectAuthorizer->assertUserOwnsProjectId($request->user(), $generation->project_id);
 
         $result = $renderService->renderGeneration($generationId);
+        if ($result->success) {
+            $grapesOverlay->applyToRenderedOutput($generation->fresh());
+        }
         if (! $result->success) {
             return response()->json([
                 'received' => false,
