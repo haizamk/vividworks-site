@@ -54,11 +54,13 @@ curl -sS -D - -o /dev/null -X OPTIONS https://api.vividworks.my/api/register \
 
 Redeploy staging Laravel so `api-staging` matches `main` before prod if you want to test quotas on staging first.
 
-**Pattern (from `GOSME-POST-PR83-DEPLOY-2026-12-12.md` §1):**
+**Script (after prod API image build on same VPS):**
 
-1. SSH preview VPS: `.github/scripts/ssh-preview-vps.sh`
-2. Build from `Dockerfile.laravel` in Coolify app dir or tarball from `main`
-3. `docker compose up -d --force-recreate` for staging app (`cuasxybecmgbxocno5unto0x` container name prefix — confirm with `sudo docker ps`)
+```bash
+sudo bash docs/infrastructure/scripts/coolify-staging-api-redeploy.sh <COMMIT_SHA>
+```
+
+Tags `vividworks-laravel-production:<COMMIT>` → `cuasxybecmgbxocno5unto0x:<COMMIT>` and `docker compose up -d --force-recreate` in Coolify app dir.
 
 **Verify:** `curl -fsS https://api-staging.vividworks.my/api/health`
 
@@ -99,8 +101,16 @@ Deploy tarball the same way as marketing (`deploy/production/README.md`); use a 
 
 ### 3.2 Verify gosme SaaS
 
+Automated deploy script (on preview VPS):
+
 ```bash
-curl -fsS -o /dev/null -w '%{http_code}\n' https://gosme.my/
+sudo bash docs/infrastructure/scripts/gosme-saas-apex-deploy.sh <COMMIT_SHA>
+```
+
+**DNS:** Apex `gosme.my` must resolve to the Coolify VPS (or Cloudflare → origin). If DNS is missing, Traefik still serves the app for `Host: gosme.my` on the VPS IP.
+
+```bash
+curl -fsS -o /dev/null -w '%{http_code}\n' http://51.79.159.241/ -H 'Host: gosme.my'
 curl -fsS -o /dev/null -w '%{http_code}\n' https://gosme.my/register
 ```
 
