@@ -50,6 +50,7 @@ set +a
 export VITE_SAAS_APP_BASE_URL=https://gosme.my
 export VITE_SITE_URL=https://vividworks.my
 export VITE_LARAVEL_API_URL=https://api.vividworks.my
+export VIVIDWORKS_DOCKER_BUILD_NO_CACHE=1
 cat "/tmp/vw-src-\${COMMIT}.tar.gz" | sudo -E bash deploy/production/vividworks-prod-deploy.sh
 REMOTE
 
