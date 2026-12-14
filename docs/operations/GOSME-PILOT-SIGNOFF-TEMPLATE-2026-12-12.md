@@ -43,5 +43,6 @@
 GOSME_PILOT_SLUG='<slug>' \\
 GOSME_PILOT_GENERATION_ID='<uuid>' \\
 GOSME_PILOT_PROJECT_ID='<project>' \\
+GOSME_PILOT_KEEP_PUBLISHED=1 \\   # optional: leave {slug}.gosme.my live after sign-off
 ./docs/infrastructure/scripts/prod-gosme-pilot-e2e.sh
 ```

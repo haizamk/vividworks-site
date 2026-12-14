@@ -12,7 +12,7 @@
 
 | Overall | **PARTIAL** |
 |---------|-------------|
-| **Rationale** | **GOSME publish + `*.gosme.my` delivery LIVE and VERIFIED** (smoke + technical pilots). **G-RTO approved**; **external alerting improved** (n8n + vm100 webhook verified). **48h** Phase B soak **PASS** (2026-12-14; observability caveat — see B4). **GHCR** image on vm100 **pullable** (2026-12-14). Still open: **PILOT-SIGNOFF** (real customer), optional **GHCR prod deploy**, **PMR Gate 2 / prod identity E2E** if launch scope requires them. **G-ALERT** email path **LIVE** (B3 + B7). |
+| **Rationale** | **GOSME publish + `*.gosme.my` delivery LIVE and VERIFIED** (smoke + technical pilots). **G-RTO approved**; **external alerting improved** (n8n + vm100 webhook verified). **48h** Phase B soak **PASS** (2026-12-14; observability caveat — see B4). **GHCR** image on vm100 **pullable** (2026-12-14). Still open: optional **GHCR prod deploy**; additional non-dogfood customers as needed; **PMR Gate 2 / prod identity E2E** if launch scope requires them. **G-ALERT** email path **LIVE** (B3 + B7). |
 
 ### Launch layers (do not conflate)
 
@@ -51,7 +51,7 @@
 | Publish-path automated alert | **LIVE — VERIFIED** (2026-12-14) | vm100 daily B3 smoke + webhook — `GOSME-B3-PUBLISH-ALERT-IMPLEMENTATION-2026-12-14.md` |
 | G-RTO numeric owner approval | **APPROVED** (2026-12-12) | `GOSME-G-RTO-RUNBOOK-2026-12-12.md` §2 |
 | Technical prod pilot (non-smoke slug) | **VERIFIED** | Two fixture runs (Day 4 + follow-up) |
-| External customer PILOT-SIGNOFF | **PARTIAL** | Technical evidence `GOSME-PILOT-SIGNOFF-2026-12-14.md`; external customer row **pending** |
+| External customer PILOT-SIGNOFF | **DONE (dogfood)** | `GOSME-PILOT-SIGNOFF-VIVIDWORKS-DOGFOOD-2026-12-14.md` — **https://vividworks.gosme.my/** LIVE |
 | 48h post–Phase B stability sign-off | **PASS** | Owner-approved **2026-12-14**; script `prod-gosme-48h-soak-check.sh` exit **0** at **2026-12-14T06:14:37Z** — `docs/audits/GOSME-48H-PRODUCTION-SOAK-REPORT.md` §13. **Observability completeness: INSUFFICIENT EVIDENCE** (nginx log, n8n/Kuma history, full cron log span) — does not reverse soak **PASS**. |
 | GHCR image registry | **PARTIAL** | CI push + vm100 **pull verified** `a6d7b8a8…` (2026-12-14); prod deploy via `VW_DEPLOY_SOURCE=ghcr` **pending owner** |
 | PREVIEW-URL-1 in-platform preview UX | **NOT STARTED** |
@@ -65,7 +65,7 @@
 | ID | Topic | Status | Recommended action |
 |----|--------|--------|---------------------|
 | **B1** | **G-RTO** numeric approval | **DONE** | Recorded governance + G-RTO runbook §2 |
-| **B2** | **PILOT-SIGNOFF** (real customer) | **PARTIAL** | Technical + OPS-PILOT-1 **done** (`GOSME-PILOT-SIGNOFF-2026-12-14.md`); external customer sign-off **pending** |
+| **B2** | **PILOT-SIGNOFF** (customer) | **DONE** | Dogfood **VividWorks** — `GOSME-PILOT-SIGNOFF-VIVIDWORKS-DOGFOOD-2026-12-14.md` |
 | **B3** | **G-ALERT** publish failures | **DONE** | vm100 cron daily 03:00 UTC + ops webhook + **Gmail notify** (B7) |
 | **B4** | **48h** cutover soak | **DONE — PASS** | Executed **2026-12-14T06:14:37Z**, `soak_verdict=PASS`, exit **0**. Evidence: `docs/audits/GOSME-48H-PRODUCTION-SOAK-REPORT.md`. Caveat: full-window monitoring — **INSUFFICIENT EVIDENCE** (§9/§13); ops follow-up on health-log line count recommended. |
 | **B5** | **GHCR** end-to-end | **PARTIAL** | Push + vm100 pull **done** (`GOSME-GHCR-IMAGE-RETENTION-2026-12-12.md`); optional prod deploy with `VW_DEPLOY_SOURCE=ghcr VW_GHCR_OWNER=…` |
@@ -106,7 +106,7 @@
 | 2 | Production stability verification report | **DONE** (Day 2) |
 | 3 | External alerting status + evidence | **DONE — Gmail** | vm100 webhook + B3 publish smoke + **Gmail E2E** (2026-12-14); Kuma/Telegram optional |
 | 4 | Docker image retention decision | **DONE** (documented Day 3; GHCR CI added follow-up) |
-| 5 | Customer pilot E2E report | **PARTIAL** | Technical **VERIFIED**; external sign-off **NOT STARTED** |
+| 5 | Customer pilot E2E report | **DONE (dogfood)** | `gosme-pilot-signoff-vividworks-e2e.json` + sign-off doc |
 | 6 | G-ALERT / G-RTO runbook | **DONE** (G-RTO **approved**) |
 | 7 | Updated project roadmap | **DONE** (incremental Days 1–5 + OPS-PILOT) |
 | 8 | Final summary DONE/PARTIAL/BLOCKED | **PARTIAL** (this document; matrix kept current) |
