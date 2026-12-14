@@ -356,6 +356,44 @@ export async function fetchGenerationPreviewHtml(generationId: string): Promise<
   return response.text();
 }
 
+async function fetchPreviewAssetText(generationId: string, relativePath: string): Promise<string> {
+  const base = apiBase();
+  if (!base) throw missingApiError();
+  requireToken();
+  const normalized = relativePath.replace(/^\.\//, "").replace(/^\//, "");
+  const response = await fetch(
+    `${base}/api/generations/${encodeURIComponent(generationId)}/preview/${normalized}`,
+    { headers: authRequestHeaders({ Accept: "*/*" }) },
+  );
+  if (response.status === 401) {
+    clearAuthSession();
+  }
+  if (!response.ok) {
+    const body = await parseJsonBody(response);
+    throwFromResponse(response, body, "Aset pratonton tidak tersedia.");
+  }
+  return response.text();
+}
+
+/**
+ * Inline linked preview CSS so blob/srcdoc tabs render with styles (PREVIEW-URL-1 UX).
+ */
+export async function fetchSelfContainedPreviewHtml(generationId: string): Promise<string> {
+  let html = await fetchGenerationPreviewHtml(generationId);
+  const linkPattern = /<link\b[^>]*href=["'](\.\.\/[^"']+)["'][^>]*>/gi;
+  const replacements: Array<{ full: string; rel: string }> = [];
+  let match: RegExpExecArray | null;
+  while ((match = linkPattern.exec(html)) !== null) {
+    replacements.push({ full: match[0], rel: match[1]! });
+  }
+  for (const { full, rel } of replacements) {
+    if (!rel.includes("assets/") || !/\.css(\?|$)/i.test(rel)) continue;
+    const css = await fetchPreviewAssetText(generationId, rel.replace(/^\.\.\//, ""));
+    html = html.replace(full, `<style data-inlined-from="${rel}">\n${css}\n</style>`);
+  }
+  return html;
+}
+
 export type SiteReleasePublishResult = {
   received: boolean;
   release_id?: string;
@@ -467,4 +505,8 @@ export function openPreviewHtmlInNewTab(html: string): void {
   const url = URL.createObjectURL(blob);
   window.open(url, "_blank", "noopener,noreferrer");
   window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+export function previewStudioPath(generationId: string): string {
+  return `/studio/preview?generation=${encodeURIComponent(generationId)}`;
 }

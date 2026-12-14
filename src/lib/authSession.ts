@@ -10,9 +10,31 @@ function canUseStorage(): boolean {
   return typeof window !== "undefined" && typeof window.sessionStorage !== "undefined";
 }
 
-export function getAuthSession(): AuthSession | null {
+/** GOSME SaaS (gosme.my): persist token across tabs/refreshes (OD-2 bearer SPA). */
+function authPersistenceStorage(): Storage | null {
   if (!canUseStorage()) return null;
-  const raw = window.sessionStorage.getItem(STORAGE_KEY);
+  try {
+    const host = window.location.hostname.toLowerCase();
+    if (host === "gosme.my") {
+      return window.localStorage;
+    }
+  } catch {
+    return window.sessionStorage;
+  }
+  return window.sessionStorage;
+}
+
+export function getAuthSession(): AuthSession | null {
+  const store = authPersistenceStorage();
+  if (!store) return null;
+  let raw = store.getItem(STORAGE_KEY);
+  if (!raw && store === window.localStorage && canUseStorage()) {
+    raw = window.sessionStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      store.setItem(STORAGE_KEY, raw);
+      window.sessionStorage.removeItem(STORAGE_KEY);
+    }
+  }
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as AuthSession;
@@ -26,13 +48,22 @@ export function getAuthSession(): AuthSession | null {
 }
 
 export function setAuthSession(session: AuthSession): void {
-  if (!canUseStorage()) return;
-  window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+  const store = authPersistenceStorage();
+  if (!store) return;
+  store.setItem(STORAGE_KEY, JSON.stringify(session));
+  if (store === window.localStorage && canUseStorage()) {
+    window.sessionStorage.removeItem(STORAGE_KEY);
+  }
 }
 
 export function clearAuthSession(): void {
   if (!canUseStorage()) return;
   window.sessionStorage.removeItem(STORAGE_KEY);
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    /* ignore */
+  }
 }
 
 export function getBearerToken(): string | null {

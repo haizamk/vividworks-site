@@ -20,7 +20,12 @@ Paths are constrained under `renders/{project_id}/{generation_id}/` via `SitePre
 
 ## SPA
 
-Studio editor banner (**Projek API**): **Buka pratonton HTML** calls render + fetches entry HTML with Bearer, opens a blob tab (MVP; full asset hosting deferred to publish milestone).
+Studio editor banner (**Projek API**):
+
+- **Pratonton dalam Studio** — `/studio/preview?generation={uuid}` (iframe `srcDoc`, CSS inlined via authenticated fetch).
+- **Buka pratonton (tab baharu)** — `fetchSelfContainedPreviewHtml` inlines `../assets/site.css` then blob tab.
+
+**Production:** API routes active wherever Laravel prod image ships renderer CLI; SPA UX on **gosme.my** after 2026-12-14 deploy.
 
 ## Tests
 

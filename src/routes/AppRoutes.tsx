@@ -44,6 +44,7 @@ const BillingPage = lazy(() =>
 const SettingsPage = lazy(() =>
   import("../stitch/studio/SettingsPage.tsx").then((module) => ({ default: module.SettingsPage })),
 );
+const GenerationPreviewPage = lazy(() => import("../pages/GenerationPreviewPage.tsx"));
 
 function withAuth(element: ReactNode) {
   return <RequireAuth>{element}</RequireAuth>;
@@ -57,6 +58,7 @@ export function AppRoutes() {
         <Route path="/studio" element={withAuth(<DashboardPage />)} />
         <Route path="/studio/laman" element={withAuth(<SitesPage />)} />
         <Route path="/studio/editor" element={withAuth(<EditorPage />)} />
+        <Route path="/studio/preview" element={withAuth(<GenerationPreviewPage />)} />
         <Route path="/studio/ai" element={withAuth(<AiPage />)} />
         <Route path="/studio/analitik" element={withAuth(<AnalyticsPage />)} />
         <Route path="/studio/whatsapp" element={withAuth(<WhatsAppPage />)} />

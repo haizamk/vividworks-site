@@ -27,9 +27,10 @@
 |------|--------|
 | Laravel `FRONTEND_URL` / CORS | **`https://gosme.my`** in production CORS (`cors.php`) — **DONE** 2026-12-14; `FRONTEND_URL` on vm100 may still be vividworks.my for e-mail links |
 | Marketing / build env | **`VITE_SAAS_APP_BASE_URL=https://gosme.my`** on **vividworks.my** prod build — see `GOSME-MKT-CTA-BRIDGE-GOSME-2026-12-14.md`; **gosme.my** image ops still required |
-| Sanctum / cookies | When SPA lives on gosme.my calling api.vividworks.my — cookie/Sanctum policy per OD-2 engineering note |
+| Sanctum / cookies | **Bearer token** SPA on `gosme.my` → `api.vividworks.my` (no cookie session required for MVP). **`localStorage`** persistence on `gosme.my` (`src/lib/authSession.ts`) so refresh/tab baru kekal log masuk. Full Sanctum cookie SPA **deferred**. |
+| Marketing CTA | `VITE_SAAS_APP_BASE_URL=https://gosme.my` on **vividworks.my** — `vividworks-marketing-prod-deploy-remote.sh` |
 
-Roadmap **OD-2** row: **PARTIAL — GOSME hostname decided**; cookie/CORS engineering **OPEN**.
+Roadmap **OD-2** row: **PARTIAL — GOSME hostname + bearer SPA**; Sanctum cookie mode **deferred**.
 
 ---
 

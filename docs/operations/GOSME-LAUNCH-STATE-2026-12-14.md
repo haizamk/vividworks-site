@@ -18,6 +18,9 @@ Older documents remain authoritative for **history**; where they still say “pr
 | **W2 async** | **OFF** | n8n `sdbCW1olkS0QeMFf` inactive |
 | **ENT-FREE-1** | **ENFORCED** in Laravel + SPA copy | `FreePlanEntitlementEnforcer`, OD-3 |
 | **GOSME SaaS host** | **`gosme.my`** | OD-2 partial; build args in `gosme-saas-apex-deploy.sh` |
+| **Marketing → gosme CTAs** | **Deploy + verify** | `GOSME-MKT-CTA-BRIDGE-2026-12-14.md` |
+| **OD-2 bearer persistence** | **`localStorage` on gosme.my** | `authSession.ts` |
+| **PREVIEW-URL-1 SPA** | **`/studio/preview` + inlined CSS** | `GenerationPreviewPage.tsx` |
 
 ---
 
