@@ -205,7 +205,40 @@ export async function postResendVerification(): Promise<{ message: string }> {
   throwFromResponse(response, body, "Gagal menghantar semula pautan pengesahan.");
 }
 
-export async function postOnboarding(bearerToken?: string): Promise<{ message: string }> {
+export type TenantProfile = {
+  onboarded: boolean;
+  tenant_id?: string;
+  slug?: string;
+  plan_code?: string;
+  publish_parent_host?: string;
+  default_site_url?: string;
+  message?: string;
+};
+
+export async function fetchTenantProfile(): Promise<TenantProfile> {
+  const base = laravelIdentityApiBase();
+  if (!base) {
+    throw missingIdentityApiError();
+  }
+
+  const response = await fetch(`${base}/api/tenant`, {
+    headers: authRequestHeaders(),
+  });
+
+  const body = (await parseJsonBody(response)) as TenantProfile | null;
+
+  if (response.status === 404 && body?.onboarded === false) {
+    return body;
+  }
+
+  if (response.ok && body) {
+    return body;
+  }
+
+  throwFromResponse(response, body, "Gagal memuatkan profil tenant.");
+}
+
+export async function postOnboarding(bearerToken?: string): Promise<{ message: string; tenant_id?: string; slug?: string; plan_code?: string }> {
   const base = laravelIdentityApiBase();
   if (!base) {
     throw missingIdentityApiError();
@@ -227,7 +260,13 @@ export async function postOnboarding(bearerToken?: string): Promise<{ message: s
   const body = await parseJsonBody(response);
 
   if (response.ok) {
-    return { message: body?.message ?? "Onboarding berjaya." };
+    const parsed = body as { message?: string; tenant_id?: string; slug?: string; plan_code?: string } | null;
+    return {
+      message: parsed?.message ?? "Onboarding berjaya.",
+      tenant_id: parsed?.tenant_id,
+      slug: parsed?.slug,
+      plan_code: parsed?.plan_code,
+    };
   }
 
   throwFromResponse(response, body, "Onboarding gagal.");

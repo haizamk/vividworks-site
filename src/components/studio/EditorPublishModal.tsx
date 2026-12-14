@@ -13,10 +13,19 @@ type EditorPublishModalProps = {
   open: boolean;
   generationId: string;
   projectId?: string | null;
+  defaultPublishSlug?: string | null;
+  publishParentHost?: string | null;
   onClose: () => void;
 };
 
-export function EditorPublishModal({ open, generationId, projectId, onClose }: EditorPublishModalProps) {
+export function EditorPublishModal({
+  open,
+  generationId,
+  projectId,
+  defaultPublishSlug,
+  publishParentHost,
+  onClose,
+}: EditorPublishModalProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [slug, setSlug] = useState("");
@@ -24,6 +33,15 @@ export function EditorPublishModal({ open, generationId, projectId, onClose }: E
   const [siteUrl, setSiteUrl] = useState<string | null>(null);
   const [releaseId, setReleaseId] = useState<string | null>(null);
   const [releases, setReleases] = useState<ProjectReleaseRow[]>([]);
+
+  useEffect(() => {
+    if (!open || entryUrl) {
+      return;
+    }
+    if (defaultPublishSlug?.trim()) {
+      setSlug(defaultPublishSlug.trim().toLowerCase());
+    }
+  }, [open, defaultPublishSlug, entryUrl]);
 
   useEffect(() => {
     if (!open || !projectId || !entryUrl) {
@@ -99,6 +117,8 @@ export function EditorPublishModal({ open, generationId, projectId, onClose }: E
   }
 
   const inactiveReleases = releases.filter((row) => !row.is_active);
+  const parentHost = publishParentHost?.trim() || "gosme.my";
+  const previewHost = slug.trim() ? `https://${slug.trim().toLowerCase()}.${parentHost}/` : null;
 
   return (
     <Modal
@@ -164,11 +184,22 @@ export function EditorPublishModal({ open, generationId, projectId, onClose }: E
               id="publish-slug"
               value={slug}
               onChange={(event) => setSlug(event.target.value)}
-              placeholder="kedai-demo"
+              placeholder={defaultPublishSlug?.trim() || "kedai-demo"}
               className="mt-2 w-full rounded-xl border border-fp-line px-3 py-2 font-mono text-sm"
               autoComplete="off"
             />
           </label>
+          {previewHost ? (
+            <p className="text-xs text-fp-muted">
+              URL awam:{" "}
+              <span className="font-mono text-fp-ink">{previewHost}</span>
+            </p>
+          ) : (
+            <p className="text-xs text-fp-muted">
+              Gunakan huruf kecil, nombor dan sempang. Contoh: <span className="font-mono">khairul-haizam</span>
+              .{parentHost}
+            </p>
+          )}
           {error ? (
             <p className="text-sm text-[#9f1239]" role="alert">
               {error}
