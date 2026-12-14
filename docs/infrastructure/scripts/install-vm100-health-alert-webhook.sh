@@ -19,19 +19,20 @@ scp -i "$VM_KEY" -o BatchMode=yes \
 
 ssh -i "$VM_KEY" -o BatchMode=yes "$TARGET" bash -s <<REMOTE
 set -euo pipefail
+VW_HOME="\$HOME"
 chmod +x ~/bin/prod-api-health-watch.sh
 mkdir -p ~/bin ~/logs
 cat > ~/bin/gosme-health-alert.env <<EOF
 PROD_API_ALERT_WEBHOOK_URL=${WEBHOOK_URL}
 EOF
 chmod 600 ~/bin/gosme-health-alert.env
-# Wrapper sources env before check
-cat > ~/bin/prod-api-health-watch-with-alert.sh <<'WRAP'
+# Wrapper uses install-time home (cron may run with empty HOME)
+cat > ~/bin/prod-api-health-watch-with-alert.sh <<WRAP
 #!/usr/bin/env bash
 set -a
-[ -f "\$HOME/bin/gosme-health-alert.env" ] && . "\$HOME/bin/gosme-health-alert.env"
+[ -f "\${VW_HOME}/bin/gosme-health-alert.env" ] && . "\${VW_HOME}/bin/gosme-health-alert.env"
 set +a
-exec "\$HOME/bin/prod-api-health-watch.sh"
+exec "\${VW_HOME}/bin/prod-api-health-watch.sh"
 WRAP
 chmod +x ~/bin/prod-api-health-watch-with-alert.sh
 ( crontab -l 2>/dev/null | grep -v prod-api-health-watch || true
