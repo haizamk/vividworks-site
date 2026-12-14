@@ -25,6 +25,8 @@ These decisions **do not** authorize production mutations by themselves; they gu
 | **OD-1** | **Launch scope:** prod API for I1/I2/I3 + GOSME publish/delivery; staging for real AI gen + `demo-{slug}` browse; GrapesJS / Gate 2 / custom domains out of scope. | **APPROVED** 2026-12-14 — same |
 | **OD-2 (GOSME)** | SaaS web **`gosme.my`**; corporate **`vividworks.my`**; APIs unchanged. | **APPROVED (hostname)** 2026-12-14 — `GOSME-OD-2-SAAS-HOST-2026-12-14.md` |
 | **OD-3** | Free plan (**`free`**) quotas: **1** design-generation / tenant (lifetime on free), **page_count** max **3**, **AI Edit** → **ENT-EDIT-1**. | **APPROVED** 2026-12-14 — `GOSME-OD-3-FREE-PLAN-QUOTAS-2026-12-14.md` + `laravel/config/free-plan-entitlements.php` |
+| **OD-13** | Defer Uptime Kuma UI monitors; n8n + Gmail primary for G-ALERT at launch | **APPROVED** 2026-12-14 — `GOSME-OD-13-REDUNDANCY-WAIVER-2026-12-14.md` |
+| **LAUNCH-READY-1** | Controlled public launch **Mode B** (no prod AI) | **ACCEPTED** 2026-12-14 — `GOSME-LAUNCH-READY-1-ACCEPTANCE-2026-12-14.md` |
 
 ---
 
@@ -44,11 +46,11 @@ These decisions **do not** authorize production mutations by themselves; they gu
 | ID | Status | Note |
 |----|--------|------|
 | **G-RTO** | **APPROVED** (2026-12-12) | Scenarios A–E in `GOSME-G-RTO-RUNBOOK-2026-12-12.md` §2 |
-| **G-ALERT** | **PARTIAL** | n8n health + error handler + webhook + vm100 cron; publish smoke schedule **not** automated — `GOSME-G-ALERT-RUNBOOK-2026-12-12.md` |
+| **G-ALERT** | **LIVE (Gmail)** | B3 publish cron + n8n + vm100 webhook — `GOSME-N8N-GMAIL-PUBLISH-2026-12-14.md` |
 
 ## Explicit non-decisions (unchanged)
 
 - **OD-2** Sanctum/CORS engineering for browser SPA on **gosme.my** — **OPEN** (hostname decided)
 - **ENT-FREE-1** acceptance sign-off — **DONE** (2026-12-14) — merged **#89**; prod quota **422** verified post–CTA deploy (`GOSME-CTA-GOSME-DEPLOY-RUNBOOK-2026-12-14.md` §5.2)
-- **OD-13** defer OPS-PILOT alerting — still **DECISION REQUIRED** if accepting partial OPS-PILOT-1
+- **OD-13** — **APPROVED** 2026-12-14 (Kuma deferred; see waiver doc)
 - **Customer pilot slug** for Day 4 — technical pilot `gosme-pilot-khairul-dec12` executed; **PILOT-SIGNOFF** **DONE (dogfood)** `vividworks.gosme.my` — 2026-12-14

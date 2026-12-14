@@ -5,6 +5,7 @@ import { useBackendProjectList } from "../../hooks/useBackendProjectList.ts";
 import { generationStatusLabel, type ProjectListItem } from "../../lib/projectApi.ts";
 import { setActiveProjectId } from "../../lib/projectSession.ts";
 import { demoUser } from "../demo.ts";
+import { isProductionLaravelApi, projectsListIntro } from "../../lib/saasStudioEnvironment.ts";
 import { StudioShell } from "./Shell.tsx";
 
 const OFFICIAL_TEMPLATE_PREVIEWS = new Set([
@@ -64,8 +65,9 @@ function ProjectCard({ project }: { project: ProjectListItem }) {
       <p className="mt-4 text-sm leading-6 text-fp-muted">{statusText}</p>
       {project.latest_generation?.status === "invoking" && project.latest_generation.has_sitespec !== true ? (
         <p className="mt-2 text-xs leading-5 text-fp-muted">
-          Jika status kekal lama tanpa SiteSpec, projek ini mungkin daripada penjanaan pra-pembetulan W1. Cipta
-          penjanaan baharu melalui wizard.
+          {isProductionLaravelApi()
+            ? "Pada production, penjanaan AI tidak menghubungi W1 (Mode B). Untuk SiteSpec AI, gunakan persekitaran staging; terbitan URL production untuk kandungan yang sudah ada."
+            : "Jika status kekal lama tanpa SiteSpec, projek ini mungkin daripada penjanaan pra-pembetulan W1. Cipta penjanaan baharu melalui wizard."}
         </p>
       ) : null}
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
@@ -102,9 +104,7 @@ export function SitesPage() {
     <StudioShell title="Laman web saya">
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-fp-muted">
-          {showApiList
-            ? "Projek daripada API staging — pilih untuk terus ke editor."
-            : "Satu kad demo. Tiada senarai laman dari pelayan."}
+          {showApiList ? projectsListIntro() : "Satu kad demo. Tiada senarai laman dari pelayan."}
         </p>
         <Button href="/wizard?new=1" variant="indigo">
           Bina laman baharu

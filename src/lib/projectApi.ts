@@ -1,5 +1,6 @@
 import { authRequestHeaders, clearAuthSession, getBearerToken } from "./authSession.ts";
 import { IdentityApiError, laravelIdentityApiBase, type IdentityFieldErrors } from "./identityApi.ts";
+import { generationInvokingLabel } from "./saasStudioEnvironment.ts";
 
 export type ProjectCreatePayload = {
   display_name: string;
@@ -292,7 +293,7 @@ export function generationStatusLabel(
     return "Penjanaan ditanda lengkap; SiteSpec belum tersedia pada pelayan.";
   }
   if (summary.status === "invoking" || summary.status === "pending_invoke") {
-    return "Penjanaan sedang diproses oleh pelayan staging.";
+    return generationInvokingLabel();
   }
   if (summary.status === "completed") {
     return "Penjanaan ditanda lengkap; ketersediaan SiteSpec tidak disahkan.";

@@ -66,7 +66,7 @@ This record **does not** authorize Gate 2, production W1 ON, or **`LAUNCH-READY-
 | **PROD-I1-2-GATE** | **Yes** | **PASS** 2026-12-14 — `PROD-I1-2-GATE-ACCEPTANCE-2026-12-14.md` |
 | **OD-2** SPA hosting / Sanctum cookies | gosme.my hostname **decided** | **PARTIAL** — CORS/cookies when SPA ships |
 | **OD-3** free-plan quotas | **ENT-FREE-1** | **APPROVED**; enforcement **implementing** — see ENT-FREE-1 PR after **#88** |
-| **LAUNCH-READY-1** checklist §I | All mode-B rows + evidence | **PARTIAL** |
+| **LAUNCH-READY-1** checklist §I | All mode-B rows + evidence | **ACCEPTED** 2026-12-14 — `GOSME-LAUNCH-READY-1-ACCEPTANCE-2026-12-14.md` |
 
 ---
 

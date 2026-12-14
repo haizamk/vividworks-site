@@ -1,7 +1,7 @@
 # GOSME — 5-day accelerated execution — production readiness summary
 
 **Completed (UTC):** 2026-12-12  
-**Last updated (UTC):** 2026-12-14 (**OD-11 B** + **OD-1** recorded; B2/B7 done; **B9** next)  
+**Last updated (UTC):** 2026-12-14 — **LAUNCH-READY-1 ACCEPTED** (Mode B)  
 **Repo tip (baseline):** `5c713c7` on `main` (soak audit); matrix row B4 below  
 **Owner:** Khairul  
 **Plan:** Governance → Stability → Monitoring → Pilot → Handover → **follow-up** (`GOSME-FOLLOWUP-COMPLETION-REPORT-2026-12-12.md`)
@@ -69,12 +69,12 @@
 | **B3** | **G-ALERT** publish failures | **DONE** | vm100 cron daily 03:00 UTC + ops webhook + **Gmail notify** (B7) |
 | **B4** | **48h** cutover soak | **DONE — PASS** | Executed **2026-12-14T06:14:37Z**, `soak_verdict=PASS`, exit **0**. Evidence: `docs/audits/GOSME-48H-PRODUCTION-SOAK-REPORT.md`. Caveat: full-window monitoring — **INSUFFICIENT EVIDENCE** (§9/§13); ops follow-up on health-log line count recommended. |
 | **B5** | **GHCR** end-to-end | **PARTIAL** | Push + vm100 pull **done** (`GOSME-GHCR-IMAGE-RETENTION-2026-12-12.md`); optional prod deploy with `VW_DEPLOY_SOURCE=ghcr VW_GHCR_OWNER=…` |
-| **B6** | **OD-13** partial OPS-PILOT alerting | **OPEN** | Only if accepting partial G-ALERT without publish pager |
+| **B6** | **OD-13** partial OPS-PILOT alerting | **DONE** | Kuma deferred — `GOSME-OD-13-REDUNDANCY-WAIVER-2026-12-14.md`; OPS-PILOT-1 **FULL** |
 | **B7** | n8n Gmail / Telegram | **DONE — Gmail** | Ops → `gosme-alert-notify` → **vpsrush@gmail.com** **LIVE** (2026-12-14) — `GOSME-N8N-GMAIL-PUBLISH-2026-12-14.md`; Telegram optional |
 | **B8** | Production **Gate 2** / W1 ON | **DEFERRED** | **OD-11 Mode B** — no prod AI at launch |
 | **B9** | **PROD-I1-2-GATE** | **DONE — PASS** | `PROD-I1-2-GATE-ACCEPTANCE-2026-12-14.md` |
 | **B12** | **OD-11 / OD-1** launch profile | **DONE** | `GOSME-LAUNCH-SCOPE-OD-1-OD-11-2026-12-14.md` |
-| **B10** | Uptime Kuma monitors | **PARTIAL** | SSH tunnel → configure 3 HTTP monitors + notifications |
+| **B10** | Uptime Kuma monitors | **DEFERRED (OD-13)** | Installed; UI monitors optional — n8n primary |
 | **B11** | GrapesJS editor | **Deferred** | Last step before marketing fully prod-working; spike only until promoted |
 
 ---
@@ -110,7 +110,7 @@
 | 5 | Customer pilot E2E report | **DONE (dogfood)** | `gosme-pilot-signoff-vividworks-e2e.json` + sign-off doc |
 | 6 | G-ALERT / G-RTO runbook | **DONE** (G-RTO **approved**) |
 | 7 | Updated project roadmap | **DONE** (incremental Days 1–5 + OPS-PILOT) |
-| 8 | Final summary DONE/PARTIAL/BLOCKED | **PARTIAL** (this document; matrix kept current) |
+| 8 | Final summary DONE/PARTIAL/BLOCKED | **LAUNCH-READY-1 ACCEPTED** — `GOSME-LAUNCH-READY-1-ACCEPTANCE-2026-12-14.md` |
 
 ---
 

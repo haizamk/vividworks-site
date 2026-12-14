@@ -20,6 +20,7 @@ import { useBodyScrollLock } from "../../hooks/useBodyScrollLock.ts";
 import { cx } from "../../lib/cx.ts";
 import { clearAuthSession, getAuthSession } from "../../lib/authSession.ts";
 import { laravelIdentityApiBase, postLogout } from "../../lib/identityApi.ts";
+import { studioApiEnvironmentLabel, studioSeoDescriptionWhenAuthenticated } from "../../lib/saasStudioEnvironment.ts";
 import { DemoBanner } from "../DemoBanner.tsx";
 import { demoUser } from "../demo.ts";
 
@@ -99,7 +100,7 @@ export function StudioShell({
         title={title}
         description={
           authenticatedApiStudio
-            ? "Studio SaaS staging: status projek dan penjanaan datang daripada API. Kanvas editor dan sesetengah menu masih pratonton tempatan."
+            ? studioSeoDescriptionWhenAuthenticated()
             : "Paparan demo studio. Tiada akaun, bayaran, penerbitan, atau mesej WhatsApp."
         }
         path={pathname}
@@ -117,7 +118,7 @@ export function StudioShell({
             <NavLink to="/" className="rounded-lg text-sm font-bold">
               VividWorks
               <span className="mt-0.5 block text-[11px] font-medium text-fp-muted">
-                {authenticatedApiStudio ? "Studio staging" : "Studio demo"}
+                {authenticatedApiStudio ? studioApiEnvironmentLabel() : "Studio demo"}
               </span>
             </NavLink>
             <button type="button" className="grid size-10 place-items-center rounded-xl lg:hidden" onClick={() => setOpen(false)} aria-label="Tutup">

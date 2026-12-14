@@ -15,9 +15,9 @@
 | 3 | Publish-path synthetic probe | **VERIFIED** | B3 daily cron + success run `gosme-b3-smoke-20261214` |
 | 4 | Publish-path failure alert | **VERIFIED** | B3 controlled failure drill → execution **732** |
 | 5 | Runbooks | **VERIFIED** | `GOSME-G-ALERT-RUNBOOK-2026-12-12.md` (updated B3) |
-| 6 | Human email notify | **PARTIAL** | Gmail workflow draft — OAuth pending (see below) |
+| 6 | Human email notify | **VERIFIED** | `GOSME-N8N-GMAIL-PUBLISH-2026-12-14.md` — executions **#780**, **#782** |
 
-**PILOT-SIGNOFF implication:** External customer sign-off may cite **OPS-PILOT-1 full** for alerting. Human inbox notify is optional add-on once Gmail OAuth is attached.
+**PILOT-SIGNOFF implication:** External customer sign-off may cite **OPS-PILOT-1 full** for alerting including Gmail inbox path.
 
 ---
 

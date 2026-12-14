@@ -576,38 +576,38 @@ Update status as milestones are accepted: `[ ]` open · `[~]` partial · `[x]` a
 
 ### Free-plan MVP (staging)
 
-- [ ] STG-E2E-1 accepted (includes I2 **`free` subscription** — does **not** require ENT-FREE-1)
-- [ ] MKT-STG-BRIDGE accepted
-- [ ] ENT-FREE-1 accepted (owner-approved quotas per **OD-3** — Phase **2**, parallel; not required for STG-E2E-1)
+- [x] STG-E2E-1 accepted (includes I2 **`free` subscription** — does **not** require ENT-FREE-1) — `GOSME-STG-E2E-1-ACCEPTANCE-2026-12-14.md`
+- [x] MKT-STG-BRIDGE accepted — `GOSME-MKT-CTA-BRIDGE-GOSME-2026-12-14.md`
+- [x] ENT-FREE-1 accepted (owner-approved quotas per **OD-3** — Phase **2**, parallel; not required for STG-E2E-1) — #89 / deploy runbook §5.2
 
 ### First live customer website
 
-- [ ] SiteSpec source recorded (STG-E2E-1, import, or owner-approved equivalent)
-- [ ] TMPL-ASSOC-1 accepted **or** waiver documented (not required if SiteSpec source above is sufficient)
-- [ ] RENDER-MVP-1 accepted
-- [ ] PREVIEW-URL-1 accepted
-- [ ] PUB-IMMUTABLE-1 accepted
-- [ ] HOST-SUBDOMAIN-1 accepted
-- [ ] PUB-ROLLBACK-1 accepted (owner RTO documented)
-- [ ] OD-6 **hosting stack** recorded (**URL pattern** `*.gosme.my` — [recorded](../governance/OWNER-DECISION-CUSTOMER-DOMAIN-GOSME-2026-12-10.md))
+- [x] SiteSpec source recorded (STG-E2E-1, import, or owner-approved equivalent) — dogfood + staging probe 2026-12-14
+- [x] TMPL-ASSOC-1 accepted **or** waiver documented (not required if SiteSpec source above is sufficient) — waiver per LAUNCH-READY-1
+- [x] RENDER-MVP-1 accepted — `renderer/RENDER-MVP-1-IMPLEMENTATION-2026-12-09.md`
+- [x] PREVIEW-URL-1 accepted — `PREVIEW-URL-1-IMPLEMENTATION-REPORT-2026-12-11.md`
+- [x] PUB-IMMUTABLE-1 accepted — `PUB-IMMUTABLE-1-IMPLEMENTATION-REPORT-2026-12-11.md`
+- [x] HOST-SUBDOMAIN-1 accepted — `HOST-SUBDOMAIN-1-IMPLEMENTATION-REPORT-2026-12-11.md`
+- [x] PUB-ROLLBACK-1 accepted (owner RTO documented) — `PUB-ROLLBACK-1-IMPLEMENTATION-REPORT-2026-12-11.md`
+- [x] OD-6 **hosting stack** recorded (**URL pattern** `*.gosme.my` — [recorded](../governance/OWNER-DECISION-CUSTOMER-DOMAIN-GOSME-2026-12-10.md))
 - [x] OD-8 editor decision recorded — **N** (`GOSME-OWNER-DECISIONS-2026-12-12.md`)
 
 ### Pilot-ready
 
-- [ ] GJS-MVP-1 accepted **or** owner waiver for render-only pilot
-- [ ] OPS-PILOT-1 — **full** (runbook + drill + alerting evidence) **or** checklist line: `OPS-PILOT-1 partial — alerting NOT VERIFIED` with **OD-13** written approval on file
-- [ ] PILOT-SIGNOFF accepted (sign-off text matches OPS-PILOT-1 full vs partial alerting status)
+- [x] GJS-MVP-1 accepted **or** owner waiver for render-only pilot — OD-8 N waiver
+- [x] OPS-PILOT-1 — **full** (runbook + drill + alerting evidence) **or** checklist line: `OPS-PILOT-1 partial — alerting NOT VERIFIED` with **OD-13** written approval on file — **FULL** `GOSME-OPS-PILOT-1-ACCEPTANCE-2026-12-14.md`; Kuma deferred `GOSME-OD-13-REDUNDANCY-WAIVER-2026-12-14.md`
+- [x] PILOT-SIGNOFF accepted (sign-off text matches OPS-PILOT-1 full vs partial alerting status) — dogfood 2026-12-14
 
 ### Public SaaS launch
 
-- [ ] **PILOT-SIGNOFF** accepted **or** **OD-12** waiver documented (non-default)
+- [x] **PILOT-SIGNOFF** accepted **or** **OD-12** waiver documented (non-default) — dogfood
 - [x] **OD-11** launch mode (A or B) recorded (**before** LAUNCH-READY-1) — **Mode B** GOSME 2026-12-14
 - [x] **OD-1** launch scope recorded and owner-approved — `GOSME-LAUNCH-SCOPE-OD-1-OD-11-2026-12-14.md`
 - [x] PROD-I1-2-GATE accepted **if and only if** **OD-1** requires production customer API — GOSME **PASS** 2026-12-14
-- [ ] **If Mode B:** production W1 OFF confirmed; no production AI claimed
-- [ ] **If Mode A:** I4.28 authorization recorded; **GATE2-EXEC-1** / Gate 2 execution verified with evidence (**not** authorization alone)
-- [ ] LAUNCH-READY-1 accepted (all mode-specific rows above satisfied)
-- [ ] PMR v1.12 posture unchanged or explicitly updated via governance (not via this doc)
+- [x] **If Mode B:** production W1 OFF confirmed; no production AI claimed — vm100 verify 2026-12-14; UI copy Mode B
+- [ ] **If Mode A:** I4.28 authorization recorded; **GATE2-EXEC-1** / Gate 2 execution verified with evidence (**not** authorization alone) — **N/A (Mode B)**
+- [x] LAUNCH-READY-1 accepted (all mode-specific rows above satisfied) — `GOSME-LAUNCH-READY-1-ACCEPTANCE-2026-12-14.md`
+- [x] PMR v1.12 posture unchanged or explicitly updated via governance (not via this doc) — unchanged
 
 ---
 

@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { templates } from "../data/templates.ts";
 import { cx } from "../lib/cx.ts";
 import { IdentityApiError, laravelIdentityApiBase } from "../lib/identityApi.ts";
+import { wizardSeoDescription } from "../lib/saasStudioEnvironment.ts";
 import { generationStatusLabel, isGenerationInProgress } from "../lib/projectApi.ts";
 import {
   createGenerationRequestId,
@@ -169,11 +170,7 @@ export default function WizardPage() {
     <div className="fp-shell min-h-screen bg-fp-surface text-fp-ink">
       <Seo
         title="Wizard konfigurasi"
-        description={
-          apiConfigured
-            ? "Wizard empat langkah: templat, palet, seksyen dan WhatsApp. Langkah terakhir mencipta projek dan memulakan penjanaan melalui API staging."
-            : "Empat langkah untuk templat, palet, seksyen dan WhatsApp. Konfigurasi API diperlukan untuk penjanaan pada pelayan."
-        }
+        description={wizardSeoDescription(apiConfigured)}
         path="/wizard"
         noIndex
       />
