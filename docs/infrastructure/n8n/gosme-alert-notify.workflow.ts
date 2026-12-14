@@ -42,7 +42,7 @@ const format = node({
   },
 });
 
-// Attach Gmail OAuth credential in n8n UI before publishing.
+// Credential in n8n: gmailOAuth2 (e.g. n8n-GOSME-Gmail-OAuth).
 const gmail = node({
   type: 'n8n-nodes-base.gmail',
   version: 2.2,
@@ -66,7 +66,9 @@ const record = node({
     name: 'Record for history',
     parameters: {
       errorType: 'errorMessage',
-      errorMessage: expr('{{ "GOSME alert notify sent: " + $json.text }}'),
+      errorMessage: expr(
+        '{{ "GOSME alert notify sent: " + $("Prepare email").first().json.text + " (gmail id " + $json.id + ")" }}',
+      ),
     },
   },
 });

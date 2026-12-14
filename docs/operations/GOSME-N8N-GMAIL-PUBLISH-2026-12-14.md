@@ -1,40 +1,32 @@
-# GOSME — n8n Alert Notify publish status (2026-12-14)
+# GOSME — n8n Alert Notify + Gmail (2026-12-14)
 
 **Workflow:** GOSME - Alert Notify (email) · ID `SbKCCgc6OpKVaoo8`  
-**Webhook:** `POST https://n8n.vividai.my/webhook/gosme-alert-notify`
+**Webhook:** `POST https://n8n.vividai.my/webhook/gosme-alert-notify`  
+**Gmail credential:** `gmailOAuth2` · owner name **n8n-GOSME-Gmail-OAuth** (n8n id `mpuPgzeVF6giTewr` at publish time)
 
 ---
 
-## Completed this turn
+## Status: **LIVE — VERIFIED**
 
 | Item | Status |
 |------|--------|
-| Ops webhook → forward to `gosme-alert-notify` | **LIVE** — node **Forward email notify** on `CIBkVa0ackHvsjxQ` (published) |
-| `gosme-ops-webhook-alert.workflow.ts` (repo) | Updated to match |
+| Ops webhook → forward to `gosme-alert-notify` | **LIVE** — `CIBkVa0ackHvsjxQ` |
+| Alert Notify → Gmail → `vpsrush@gmail.com` | **LIVE** — published `fc99db9a-e95b-43f0-95de-f423c54327ef` |
+| Repo SDK sources | `gosme-ops-webhook-alert.workflow.ts`, `gosme-alert-notify.workflow.ts` |
+
+### E2E evidence (2026-12-14)
+
+| Execution | Workflow | Result |
+|-----------|----------|--------|
+| **#780** | Alert Notify | **Send Gmail** OK — message id `1a2742ca25cce100` |
+| **#782** | Alert Notify | **Send Gmail** OK — message id `1a2742ced905b324` |
+| **#779** | Ops Webhook Alert | Forward to notify **OK** (no 404) |
+
+Executions end on **Stop and Error** nodes (`Record alert` / `Record for history`) so n8n lists them as **error** — that is intentional for ops visibility, not a failed send.
 
 ---
 
-## Blocked: publish Alert Notify
-
-```
-Cannot publish workflow: Node "Send Gmail": Missing required credential: gmailOAuth2
-```
-
-**No Gmail OAuth credential** exists yet in n8n (credential list checked 2026-12-14).
-
-### Owner steps (~5 min)
-
-1. n8n → **Credentials** → **Add credential** → **Gmail OAuth2** (Google Cloud project for `n8n.vividai.my`).
-2. Open workflow **GOSME - Alert Notify (email)** (`SbKCCgc6OpKVaoo8`).
-3. **Send Gmail** node → select the new credential (To: `vpsrush@gmail.com` already set).
-4. **Publish** workflow.
-5. Test: re-run B3 failure drill or `curl -X POST …/webhook/gosme-ops-alert` — expect Gmail delivery + n8n execution on Alert Notify.
-
-Until step 4, ops alerts remain visible in n8n **Executions** (ops webhook **Record alert**) but **not** in email inbox.
-
----
-
-## Test (ops path only, no Gmail)
+## Test
 
 ```bash
 curl -sS -X POST -H 'Content-Type: application/json' \
@@ -42,4 +34,19 @@ curl -sS -X POST -H 'Content-Type: application/json' \
   https://n8n.vividai.my/webhook/gosme-ops-alert
 ```
 
-Check n8n executions for **GOSME - Ops Webhook Alert** and optional **Alert Notify** (may error on Gmail until cred attached).
+Expect: n8n executions on **Ops Webhook Alert** and **Alert Notify**, and Gmail to **vpsrush@gmail.com** (subject `GOSME ops alert`).
+
+Direct notify webhook (optional):
+
+```bash
+curl -sS -X POST -H 'Content-Type: application/json' \
+  -d '{"text":"Direct gosme-alert-notify test"}' \
+  https://n8n.vividai.my/webhook/gosme-alert-notify
+```
+
+---
+
+## History
+
+- **2026-12-14 AM:** Publish blocked until Gmail OAuth; forward returned **404**.
+- **2026-12-14 ~10:50Z:** Owner connected Gmail; agent attached cred, published, verified send.
