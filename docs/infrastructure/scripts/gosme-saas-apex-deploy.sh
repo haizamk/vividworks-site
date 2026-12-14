@@ -69,3 +69,4 @@ sleep 4
 curl -fsS -o /dev/null -w '%{http_code}\n' -H "Host: ${ROUTING_HOST}" "http://127.0.0.1/" 
 curl -fsS -o /dev/null -w 'register:%{http_code}\n' -H "Host: ${ROUTING_HOST}" "http://127.0.0.1/register"
 log "done — verify https://${ROUTING_HOST}/"
+log "If apex DNS was added after first deploy, recreate this container (or restart coolify-proxy) so Traefik letsencrypt retries; otherwise browsers see the Traefik default cert until ACME succeeds."

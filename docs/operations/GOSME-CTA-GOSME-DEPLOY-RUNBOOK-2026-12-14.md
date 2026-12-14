@@ -15,7 +15,7 @@ Deploy **in this order** so CTAs do not 404 and the API accepts browser calls fr
 |-------|----------------|
 | Git at release commit | `git fetch origin main && git rev-parse origin/main` |
 | Agent / local secrets | `CURSOR_VM100_SSH_*`, `VIVIDPREVIEW_SSH_*`, `VIVIDPREVIEW_SSH_USER` — see `AGENTS.md`, `docs/operations/COOLIFY-VPS-SSH-ACCESS-2026-12-05.md` |
-| DNS | `gosme.my` apex (and `vividworks.my`) route to marketing VPS or Cloudflare → origin as today |
+| DNS | `gosme.my` registrar **Spaceship**; authoritative DNS **Cloudflare** — apex (and `vividworks.my`) must route to VPS origin `51.79.159.241` as today |
 | Cloudflare Worker | `*.gosme.my` customer sites unchanged — **this runbook is apex SaaS + corporate marketing only** |
 
 ---
@@ -164,6 +164,19 @@ curl -fsS https://vividworks.my/ | head -c 2000  # HTML shell; hrefs live in JS 
 
 Manual: **Bina Website Percuma** → `https://gosme.my/register` (not `/akan-datang`).
 
+### 4.5 Executed (2026-12-14 UTC, agent)
+
+| Item | Value |
+|------|--------|
+| Tag / SHA | `marketing-prod/v2026.12.14.1` → `fb0ce6c` |
+| VPS `production-build.env` | `VITE_SAAS_APP_BASE_URL=https://gosme.my` added |
+| Release | `20261214T120646Z` / image `vividworks-prod:20261214T120646Z` |
+| Health | `https://vividworks.my/api/health` → `ok` |
+| CTA bake | JS bundle contains `Starter RM0 di gosme.my` / `Daftar dan mulakan di GOSME` |
+| Log | Agent artifact `deploy-step4-marketing-prod.log` |
+
+**DNS / TLS:** see `docs/infrastructure/GOSME-DNS-GOSME-MY-2026-12-14.md` (apex `@` A, Let’s Encrypt).
+
 ---
 
 ## 5. End-to-end smoke (production)
@@ -177,6 +190,16 @@ Manual: **Bina Website Percuma** → `https://gosme.my/register` (not `/akan-dat
 | Publish | existing GOSME publish scripts / dogfood slug |
 
 Optional script: `docs/infrastructure/scripts/prod-i1-i2-gate-e2e.sh` (fresh user).
+
+### 5.1 Executed (2026-12-14 UTC, owner)
+
+| Step | Result |
+|------|--------|
+| Register on `gosme.my` | **Pass** — new account `haizamk@gmail.com` |
+| Member area | **Pass** — signed in after registration flow |
+| HTTPS | **Pass** — no browser certificate warning (owner confirm ~12:31 UTC) |
+
+**Gate:** Deploy runbook steps **1–4** + DNS/TLS + prod register path treated **complete** for GOSME CTA go-live smoke.
 
 ---
 
