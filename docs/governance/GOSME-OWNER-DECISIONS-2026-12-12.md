@@ -24,6 +24,7 @@ These decisions **do not** authorize production mutations by themselves; they gu
 | **OD-11** | **Public launch mode** → **Mode B** (restricted): production W1 **OFF**; no production AI at launch. | **APPROVED** 2026-12-14 — `GOSME-LAUNCH-SCOPE-OD-1-OD-11-2026-12-14.md` |
 | **OD-1** | **Launch scope:** prod API for I1/I2/I3 + GOSME publish/delivery; staging for real AI gen + `demo-{slug}` browse; GrapesJS / Gate 2 / custom domains out of scope. | **APPROVED** 2026-12-14 — same |
 | **OD-2 (GOSME)** | SaaS web **`gosme.my`**; corporate **`vividworks.my`**; APIs unchanged. | **APPROVED (hostname)** 2026-12-14 — `GOSME-OD-2-SAAS-HOST-2026-12-14.md` |
+| **OD-3** | Free plan (**`free`**) quotas: **1** design-generation / tenant (lifetime on free), **page_count** max **3**, **AI Edit** → **ENT-EDIT-1**. | **APPROVED** 2026-12-14 — `GOSME-OD-3-FREE-PLAN-QUOTAS-2026-12-14.md` + `laravel/config/free-plan-entitlements.php` |
 
 ---
 
@@ -48,5 +49,6 @@ These decisions **do not** authorize production mutations by themselves; they gu
 ## Explicit non-decisions (unchanged)
 
 - **OD-2** Sanctum/CORS engineering for browser SPA on **gosme.my** — **OPEN** (hostname decided)
+- **ENT-FREE-1** enforcement in Laravel API — **OPEN** (config + OD-3 table approved; middleware/tests next)
 - **OD-13** defer OPS-PILOT alerting — still **DECISION REQUIRED** if accepting partial OPS-PILOT-1
 - **Customer pilot slug** for Day 4 — technical pilot `gosme-pilot-khairul-dec12` executed; **PILOT-SIGNOFF** **DONE (dogfood)** `vividworks.gosme.my` — 2026-12-14
