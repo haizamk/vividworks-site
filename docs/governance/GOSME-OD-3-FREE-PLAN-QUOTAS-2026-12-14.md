@@ -6,7 +6,7 @@
 **Launch mode:** **OD-11 Mode B** (prod AI stub; **staging** carries real W1 spend)
 
 **Config source (code):** `laravel/config/free-plan-entitlements.php`  
-**Downstream gate:** **ENT-FREE-1** (enforcement + PHPUnit) — **not** accepted until implemented and tested against this table.
+**Downstream gate:** **ENT-FREE-1** — enforcement in `FreePlanEntitlementEnforcer` + `FreePlanDesignGenerationQuotaTest` (branch `cursor/gosme-ent-free-1-2ef1`).
 
 ---
 

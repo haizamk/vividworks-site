@@ -55,6 +55,6 @@ The following were **not** in the 2026-12-11 staging-only pilot definition but a
 ## Still not in OPS-PILOT-1 acceptance scope
 
 - **Authorized customer pilot** — **PARTIAL**: technical prod pilot `gosme-pilot-khairul-dec12` (Day 4, fixture SiteSpec); external **PILOT-SIGNOFF** still **NOT STARTED** — see `GOSME-DAY4-CUSTOMER-PILOT-REPORT-2026-12-12.md`
-- Free-plan quota enforcement (ENT-FREE-1 / OD-3) — **NOT STARTED**
+- Free-plan quota enforcement (ENT-FREE-1 / OD-3) — **IN PROGRESS** (design-gen; merge after **#88**)
 - Custom apex domains per customer — **deferred (OD-7)**
 - Full **G-ALERT** publish slice — **NOT STARTED**; **G-ALERT** / **G-RTO** **runbooks DONE** (Day 5)
