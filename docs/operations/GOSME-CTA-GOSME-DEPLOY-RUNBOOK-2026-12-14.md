@@ -175,7 +175,7 @@ Manual: **Bina Website Percuma** → `https://gosme.my/register` (not `/akan-dat
 | CTA bake | JS bundle contains `Starter RM0 di gosme.my` / `Daftar dan mulakan di GOSME` |
 | Log | Agent artifact `deploy-step4-marketing-prod.log` |
 
-**DNS:** apex `gosme.my` still unresolved publicly — see `docs/infrastructure/GOSME-DNS-GOSME-MY-2026-12-14.md`.
+**DNS / TLS:** see `docs/infrastructure/GOSME-DNS-GOSME-MY-2026-12-14.md` (apex `@` A, Let’s Encrypt).
 
 ---
 
@@ -190,6 +190,16 @@ Manual: **Bina Website Percuma** → `https://gosme.my/register` (not `/akan-dat
 | Publish | existing GOSME publish scripts / dogfood slug |
 
 Optional script: `docs/infrastructure/scripts/prod-i1-i2-gate-e2e.sh` (fresh user).
+
+### 5.1 Executed (2026-12-14 UTC, owner)
+
+| Step | Result |
+|------|--------|
+| Register on `gosme.my` | **Pass** — new account `haizamk@gmail.com` |
+| Member area | **Pass** — signed in after registration flow |
+| HTTPS | **Pass** — no browser certificate warning (owner confirm ~12:31 UTC) |
+
+**Gate:** Deploy runbook steps **1–4** + DNS/TLS + prod register path treated **complete** for GOSME CTA go-live smoke.
 
 ---
 
