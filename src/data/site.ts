@@ -5,7 +5,14 @@ const siteUrl = (import.meta.env.VITE_SITE_URL?.trim() || "https://vividworks.my
   "",
 );
 
-const saasBridge = saasBridgeFromEnv(import.meta.env);
+const saasEnv = import.meta.env;
+const saasBaseOverride =
+  typeof saasEnv.VITE_SAAS_APP_BASE_URL === "string" && saasEnv.VITE_SAAS_APP_BASE_URL.trim() !== ""
+    ? saasEnv
+    : siteUrl.includes("vividworks.my")
+      ? { ...saasEnv, VITE_SAAS_APP_BASE_URL: "https://gosme.my" }
+      : saasEnv;
+const saasBridge = saasBridgeFromEnv(saasBaseOverride);
 
 export const site = {
   name: "vividworks.my",
