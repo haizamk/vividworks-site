@@ -34,16 +34,16 @@ grep -q '^VITE_SAAS_APP_BASE_URL=' "\$ENV_FILE" \
   && sed -i 's|^VITE_SAAS_APP_BASE_URL=.*|VITE_SAAS_APP_BASE_URL=https://gosme.my|' "\$ENV_FILE" \
   || echo 'VITE_SAAS_APP_BASE_URL=https://gosme.my' >> "\$ENV_FILE"
 ENV_FILE="\$(cd ~/vividworks-prod && pwd)/production-build.env"
-BUILD="/tmp/vw-mkt-deploy-\${COMMIT}"
-rm -rf "\$BUILD"
-mkdir -p "\$BUILD"
-tar -xzf "/tmp/vw-src-\${COMMIT}.tar.gz" -C "\$BUILD"
+BOOT="/tmp/vw-mkt-bootstrap-\${COMMIT}"
+rm -rf "\$BOOT"
+mkdir -p "\$BOOT"
+tar -xzf "/tmp/vw-src-\${COMMIT}.tar.gz" -C "\$BOOT"
 export VIVIDWORKS_GIT_SHA="\$COMMIT"
 export VIVIDWORKS_PROD_ROUTING_HOST=vividworks.my
 export VIVIDWORKS_PROD_GO_LIVE=approved-by-owner
 export VIVIDWORKS_PROD_BUILD_ENV="\$ENV_FILE"
-cd "\$BUILD"
-sudo -E bash deploy/production/vividworks-prod-deploy.sh
+cd "\$BOOT"
+cat "/tmp/vw-src-\${COMMIT}.tar.gz" | sudo -E bash deploy/production/vividworks-prod-deploy.sh
 REMOTE
 
 echo "[vividworks-mkt-remote] done — verify: curl -sS https://vividworks.my/assets/index-*.js | rg gosme.my/register"
