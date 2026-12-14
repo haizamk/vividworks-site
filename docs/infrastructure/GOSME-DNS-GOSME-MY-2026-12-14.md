@@ -16,14 +16,20 @@
 
 ## Apex `gosme.my` (SaaS SPA on Coolify VPS)
 
-| Check (2026-12-14) | Result |
-|--------------------|--------|
+| Check (2026-12-14 initial) | Result |
+|---------------------------|--------|
 | `dig @8.8.8.8 gosme.my A` | **No A answers** (SOA only) |
 | `dig @1.1.1.1 gosme.my A` | **No A answers** |
 | Agent `curl https://gosme.my/` | **Could not resolve host** (no local A) |
 | VPS Traefik + container `gosme-saas-prod-site` | **OK** — `http://51.79.159.241/` with `Host: gosme.my` → **302**; TLS with `--resolve gosme.my:443:51.79.159.241` → **200** `/register` |
 
-**Recorded posture:** SaaS container and Traefik rule **`Host(gosme.my)`** are **LIVE** on `51.79.159.241`. **Public apex DNS does not publish an A/AAAA** for `gosme.my` in this check → Internet clients cannot resolve the hostname until Cloudflare has an apex record.
+| Check (2026-12-14 ~12:10 UTC, post steps 3–4) | Result |
+|-----------------------------------------------|--------|
+| `dig +short gosme.my A` (agent + VPS) | **Still empty** — apex not published |
+| `dig +short www.gosme.my A` | `104.21.26.7`, `172.67.135.27` (Cloudflare proxy) |
+| `curl https://gosme.my/register` (agent + VPS) | **Could not resolve host** |
+
+**Recorded posture:** SaaS container and Traefik rule **`Host(gosme.my)`** are **LIVE** on `51.79.159.241`. **`www`** resolves via Cloudflare; **apex `@` still has no public A/AAAA** → browsers hitting `https://gosme.my` (marketing CTAs) cannot resolve until Cloudflare has an apex record pointing at origin `51.79.159.241` (proxied or DNS-only).
 
 ### Recommended Cloudflare record (owner / DNS ops)
 

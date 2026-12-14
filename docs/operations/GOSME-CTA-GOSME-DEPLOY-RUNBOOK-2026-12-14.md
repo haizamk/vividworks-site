@@ -164,6 +164,19 @@ curl -fsS https://vividworks.my/ | head -c 2000  # HTML shell; hrefs live in JS 
 
 Manual: **Bina Website Percuma** → `https://gosme.my/register` (not `/akan-datang`).
 
+### 4.5 Executed (2026-12-14 UTC, agent)
+
+| Item | Value |
+|------|--------|
+| Tag / SHA | `marketing-prod/v2026.12.14.1` → `fb0ce6c` |
+| VPS `production-build.env` | `VITE_SAAS_APP_BASE_URL=https://gosme.my` added |
+| Release | `20261214T120646Z` / image `vividworks-prod:20261214T120646Z` |
+| Health | `https://vividworks.my/api/health` → `ok` |
+| CTA bake | JS bundle contains `Starter RM0 di gosme.my` / `Daftar dan mulakan di GOSME` |
+| Log | Agent artifact `deploy-step4-marketing-prod.log` |
+
+**DNS:** apex `gosme.my` still unresolved publicly — see `docs/infrastructure/GOSME-DNS-GOSME-MY-2026-12-14.md`.
+
 ---
 
 ## 5. End-to-end smoke (production)
