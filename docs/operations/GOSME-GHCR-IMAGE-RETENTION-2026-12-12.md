@@ -1,6 +1,6 @@
 # GOSME — GHCR image retention (implementation guide)
 
-**Status:** **CI LIVE** — GHA Linux runner (fix 2026-12-14 — Windows buildx failed). vm100: `install-vm100-ghcr-login.sh` + deploy `VW_DEPLOY_SOURCE=ghcr` with `VW_GHCR_OWNER` set to GitHub namespace  
+**Status:** **CI PUSH VERIFIED** — GHA run **success** `a6d7b8a8` (2026-12-14). vm100: `install-vm100-ghcr-login.sh` then `VW_DEPLOY_SOURCE=ghcr VW_GHCR_OWNER=<github_owner> ./deploy-prod-api-docker-image.sh a6d7b8a8…`  
 **Owner decision:** Keep **2** tags on vm100 short-term; move to GHCR medium-term (Day 3).
 
 ---
