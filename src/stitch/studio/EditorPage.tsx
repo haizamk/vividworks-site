@@ -92,6 +92,7 @@ export function EditorPage() {
     grapesSpikeEnabled && publishGenerationId ? publishGenerationId : null,
   );
   const grapesInitialHtml = editorSource.kind === "ready" ? editorSource.html : undefined;
+  const grapesInitialCss = editorSource.kind === "ready" ? editorSource.css : undefined;
 
   async function onSaveGrapesDraft() {
     if (!publishGenerationId || !grapesExport) return;
@@ -205,6 +206,7 @@ export function EditorPage() {
           <Suspense fallback={<p className="text-sm text-fp-muted">Memuatkan editor GrapesJS…</p>}>
             <GrapesSpikeCanvas
               initialHtml={grapesInitialHtml}
+              initialCss={grapesInitialCss}
               onEditorReady={(editor) => setGrapesExport(editor)}
             />
           </Suspense>

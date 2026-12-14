@@ -1,17 +1,42 @@
-/** Prefer <body> for GrapesJS components; fall back to full document string. */
-export function bodyHtmlForGrapesEditor(fullHtml: string): string {
+export type GrapesEditorDocument = {
+  html: string;
+  css: string;
+  bodyClass: string;
+};
+
+function collectStyleText(doc: Document): string {
+  return [...doc.querySelectorAll("style")]
+    .map((el) => el.textContent?.trim() ?? "")
+    .filter((chunk) => chunk.length > 0)
+    .join("\n\n");
+}
+
+/**
+ * Split self-contained preview HTML into GrapesJS body components + site CSS.
+ * Inlined <style> from fetchSelfContainedPreviewHtml lives in <head>; Grapes setComponents()
+ * alone drops that, which is why the canvas looked unstyled vs /studio/preview.
+ */
+export function parseHtmlForGrapesEditor(fullHtml: string): GrapesEditorDocument {
   const trimmed = fullHtml.trim();
   if (!trimmed || typeof DOMParser === "undefined") {
-    return trimmed;
+    return { html: trimmed, css: "", bodyClass: "" };
   }
   try {
     const doc = new DOMParser().parseFromString(trimmed, "text/html");
-    const body = doc.body?.innerHTML?.trim();
-    if (body && body.length > 0) {
-      return body;
+    const css = collectStyleText(doc);
+    const bodyClass = doc.body?.getAttribute("class")?.trim() ?? "";
+    const inner = doc.body?.innerHTML?.trim();
+    if (!inner) {
+      return { html: trimmed, css, bodyClass };
     }
+    const html = bodyClass ? `<div class="${bodyClass}" data-gosme-body-wrap="1">${inner}</div>` : inner;
+    return { html, css, bodyClass };
   } catch {
-    /* use full string */
+    return { html: trimmed, css: "", bodyClass: "" };
   }
-  return trimmed;
+}
+
+/** Prefer <body> for GrapesJS components; fall back to full document string. */
+export function bodyHtmlForGrapesEditor(fullHtml: string): string {
+  return parseHtmlForGrapesEditor(fullHtml).html;
 }

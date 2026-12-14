@@ -9,10 +9,11 @@ export type GrapesEditorExport = {
 
 type GrapesSpikeCanvasProps = {
   initialHtml?: string;
+  initialCss?: string;
   onEditorReady?: (editor: GrapesEditorExport) => void;
 };
 
-export function GrapesSpikeCanvas({ initialHtml, onEditorReady }: GrapesSpikeCanvasProps) {
+export function GrapesSpikeCanvas({ initialHtml, initialCss, onEditorReady }: GrapesSpikeCanvasProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<ReturnType<typeof grapesjs.init> | null>(null);
   const readyRef = useRef(onEditorReady);
@@ -54,6 +55,7 @@ export function GrapesSpikeCanvas({ initialHtml, onEditorReady }: GrapesSpikeCan
 
     if (initialHtml?.trim()) {
       editor.setComponents(initialHtml);
+      editor.setStyle(initialCss?.trim() ?? "");
       return;
     }
 
@@ -63,7 +65,7 @@ export function GrapesSpikeCanvas({ initialHtml, onEditorReady }: GrapesSpikeCan
           <p>Kanvas spike GOSME — tiada simpanan ke API. Lihat GOSME-GRAPESJS-SPIKE-INSTALL-GUIDE.</p>
         </section>
       `);
-  }, [initialHtml]);
+  }, [initialHtml, initialCss]);
 
   return (
     <div className="overflow-hidden rounded-2xl border border-fp-line bg-white">
