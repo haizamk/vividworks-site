@@ -2,7 +2,8 @@
 
 **Template:** `GOSME-PILOT-SIGNOFF-TEMPLATE-2026-12-12.md`  
 **OPS-PILOT-1:** **FULL** — `GOSME-OPS-PILOT-1-ACCEPTANCE-2026-12-14.md`  
-**Verdict:** **DONE** — first authorized **external-format** customer sign-off (dogfood; owner-as-customer)
+**Verdict:** **DONE** — first authorized **external-format** customer sign-off (dogfood; owner-as-customer)  
+**Next (launch):** **OD-11 / OD-1** → `GOSME-LAUNCH-SCOPE-OD-1-OD-11-2026-12-14.md`
 
 ---
 

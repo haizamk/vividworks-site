@@ -530,13 +530,13 @@ Each gate is **testable**; owner signs acceptance in Section I checklist.
 
 | ID | Topic | Status | Notes |
 |----|--------|--------|-------|
-| **OD-1** | Production **I1/I2** scope and activation timing — drives whether **PROD-I1-2-GATE** is mandatory | **DECISION REQUIRED** | A6 ops gates Done ≠ customer E2E **NOT VERIFIED**; I2 on prod **NV-7** |
+| **OD-1** | Production **I1/I2** scope and activation timing — drives whether **PROD-I1-2-GATE** is mandatory | **APPROVED (GOSME)** 2026-12-14 | `docs/governance/GOSME-LAUNCH-SCOPE-OD-1-OD-11-2026-12-14.md`; **PROD-I1-2-GATE** still **open** |
 | **OD-13** | Defer **OPS-PILOT-1** publish-failure alerting (partial acceptance) | **DECISION REQUIRED** | Non-default; outstanding risk; **PILOT-SIGNOFF** must not imply alerting verified |
 | **OD-2** | SaaS **SPA hosting domain** and Sanctum/cookie strategy | **DECISION REQUIRED** | Affects marketing env vars and CORS |
 | **OD-3** | **Free-plan quota table** — AI generation max; page max (within F1 {1,2,3}); whether edit quota is in **ENT-FREE-1** or deferred to **ENT-EDIT-1** | **DECISION REQUIRED** | All **ENT-FREE-1** tests parameterized to approved values; no assumed quotas |
 | **OD-12** | **Waive PILOT-SIGNOFF** before public launch | **DECISION REQUIRED** | Default: **PILOT-SIGNOFF** required for Phase 9; waiver is explicit, written, non-default |
 | **OD-4** | **Mode A:** I4.28 authorization + Gate 2 **execution** timing/evidence | **DECISION REQUIRED** | Authorization ≠ execution; see **GATE2-EXEC-1** |
-| **OD-11** | **Public launch mode** — production AI (A) vs restricted (B) | **DECISION REQUIRED** | Default **B**; mode A requires **GATE2-EXEC-1** before prod AI in **LAUNCH-READY-1** |
+| **OD-11** | **Public launch mode** — production AI (A) vs restricted (B) | **APPROVED — Mode B (GOSME)** 2026-12-14 | Same launch-scope doc; **GATE2-EXEC-1** N/A until mode A |
 | **OD-5** | **W2** async vs sync-only | **DECISION REQUIRED** | I4.31 — **BLOCKED** default |
 | **OD-6** | **Customer hosting** — URL pattern vs infrastructure | **PARTIAL — OWNER DECIDED** | **URL:** `{slug}.gosme.my` / `*.gosme.my` ([decision](../governance/OWNER-DECISION-CUSTOMER-DOMAIN-GOSME-2026-12-10.md)). **Hosting stack** (origin/CDN/storage): **OPEN** — blocks **HOST-SUBDOMAIN-1** implementation |
 | **OD-7** | **TLS / custom domains** | **PARTIAL — OWNER DECIDED** | **Platform** wildcard TLS for `*.gosme.my`: agreed direction; **DNS/TLS NOT STARTED**. **Third-party custom domains:** defer Section H unless pilot needs |
@@ -601,8 +601,8 @@ Update status as milestones are accepted: `[ ]` open · `[~]` partial · `[x]` a
 ### Public SaaS launch
 
 - [ ] **PILOT-SIGNOFF** accepted **or** **OD-12** waiver documented (non-default)
-- [ ] **OD-11** launch mode (A or B) recorded (**before** LAUNCH-READY-1)
-- [ ] **OD-1** launch scope recorded and owner-approved
+- [x] **OD-11** launch mode (A or B) recorded (**before** LAUNCH-READY-1) — **Mode B** GOSME 2026-12-14
+- [x] **OD-1** launch scope recorded and owner-approved — `GOSME-LAUNCH-SCOPE-OD-1-OD-11-2026-12-14.md`
 - [ ] PROD-I1-2-GATE accepted **if and only if** **OD-1** requires production customer API — **or** staging-only exception documented
 - [ ] **If Mode B:** production W1 OFF confirmed; no production AI claimed
 - [ ] **If Mode A:** I4.28 authorization recorded; **GATE2-EXEC-1** / Gate 2 execution verified with evidence (**not** authorization alone)
