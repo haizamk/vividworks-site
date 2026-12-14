@@ -39,9 +39,16 @@
 | `curl https://gosme.my/register` | **Could not resolve host** (expected until A propagates) |
 | Origin (bypass DNS) | `curl -k --resolve gosme.my:443:51.79.159.241 https://gosme.my/register` → **HTTP 200** (Traefik + `gosme-saas-prod-site` OK) |
 
-**Owner note (2026-12-14):** Apex record added per Spaceship/Cloudflare ops. Re-run [Re-verify](#re-verify-after-dns-change) in a few minutes; proxied apex should return Cloudflare anycast IPs, DNS-only apex should return `51.79.159.241`.
+**Owner note (2026-12-14):** First attempt used hostname `apex` → `apex.gosme.my` (wrong). Correct apex uses **`@`** (empty hostname / zone apex), not the label `apex`.
 
-**Recorded posture:** SaaS container and Traefik rule **`Host(gosme.my)`** are **LIVE** on `51.79.159.241`. **`www`** resolves via Cloudflare; **apex `@` still has no public A/AAAA** → browsers hitting `https://gosme.my` (marketing CTAs) cannot resolve until Cloudflare has an apex record pointing at origin `51.79.159.241` (proxied or DNS-only).
+| Check (2026-12-14 ~12:24 UTC, apex `@` fixed) | Result |
+|------------------------------------------------|--------|
+| `dig @1.1.1.1 +short gosme.my A` | **`51.79.159.241`** (DNS-only) |
+| `dig @8.8.8.8 +short gosme.my A` | **`51.79.159.241`** |
+| `https://gosme.my/register` (origin SNI) | **HTTP 200** |
+| TLS on origin `51.79.159.241` | **Traefik default cert** (not public CA yet) — consider **orange-cloud proxy** on apex and/or ACME for `gosme.my` on VPS Traefik so browsers trust HTTPS |
+
+**Recorded posture:** Public DNS for **`gosme.my`** → **`51.79.159.241`**; SaaS SPA serves `/register`. **`www`** still Cloudflare proxy IPs if unchanged. **TLS:** verify in browser; if warning, enable Cloudflare proxy on apex A or issue Let’s Encrypt for `gosme.my` on Traefik.
 
 ### Recommended Cloudflare record (owner / DNS ops)
 
