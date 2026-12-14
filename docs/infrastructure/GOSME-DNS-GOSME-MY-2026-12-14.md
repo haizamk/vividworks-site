@@ -1,0 +1,59 @@
+# DNS — `gosme.my` (apex SaaS + Worker zone)
+
+**Date (UTC):** 2026-12-14  
+**Checker:** Cursor Cloud Agent (public resolvers + VPS app deploy)
+
+---
+
+## Delegation
+
+| Record | Value |
+|--------|--------|
+| **NS** | `joan.ns.cloudflare.com`, `tim.ns.cloudflare.com` |
+| **Registrar / DNS** | Cloudflare (zone `gosme.my`) |
+
+---
+
+## Apex `gosme.my` (SaaS SPA on Coolify VPS)
+
+| Check (2026-12-14) | Result |
+|--------------------|--------|
+| `dig @8.8.8.8 gosme.my A` | **No A answers** (SOA only) |
+| `dig @1.1.1.1 gosme.my A` | **No A answers** |
+| Agent `curl https://gosme.my/` | **Could not resolve host** (no local A) |
+| VPS Traefik + container `gosme-saas-prod-site` | **OK** — `http://51.79.159.241/` with `Host: gosme.my` → **302**; TLS with `--resolve gosme.my:443:51.79.159.241` → **200** `/register` |
+
+**Recorded posture:** SaaS container and Traefik rule **`Host(gosme.my)`** are **LIVE** on `51.79.159.241`. **Public apex DNS does not publish an A/AAAA** for `gosme.my` in this check → Internet clients cannot resolve the hostname until Cloudflare has an apex record.
+
+### Recommended Cloudflare record (owner / DNS ops)
+
+| Name | Type | Content | Proxy | Purpose |
+|------|------|---------|-------|---------|
+| `@` (apex) | **A** | `51.79.159.241` | Proxied (orange) or DNS-only | GOSME SaaS SPA (same VPS as Coolify / marketing) |
+
+**Note:** Customer sites use **Worker** + `*.gosme.my` (and `demo-*` staging browse). Apex is **separate** from the Worker wildcard — confirm in Cloudflare that apex is not overridden by a broken CNAME or missing record.
+
+---
+
+## Wildcard / customer delivery (reference)
+
+| Pattern | Role | Status (repo ops) |
+|---------|------|-------------------|
+| `{slug}.gosme.my` | Production customer sites | Worker + R2/KV — **LIVE** per GOSME post-PR83 |
+| `demo-{slug}.gosme.my` | Staging browse | **GOSME-STAGING-BROWSE** |
+
+---
+
+## Re-verify after DNS change
+
+```bash
+dig +short gosme.my A
+curl -fsS -o /dev/null -w '%{http_code}\n' https://gosme.my/register
+```
+
+---
+
+## Cross-references
+
+- `docs/operations/GOSME-CTA-GOSME-DEPLOY-RUNBOOK-2026-12-14.md` §3
+- `GOVERNANCE/OWNER-DECISION-CUSTOMER-DOMAIN-GOSME-2026-12-10.md`
