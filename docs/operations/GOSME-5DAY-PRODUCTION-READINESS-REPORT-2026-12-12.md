@@ -1,7 +1,7 @@
 # GOSME — 5-day accelerated execution — production readiness summary
 
 **Completed (UTC):** 2026-12-12  
-**Last updated (UTC):** 2026-12-14 (B7 Gmail **LIVE**; B4/B3/B5 as below; B2 external sign-off open)  
+**Last updated (UTC):** 2026-12-14 (**OD-11 B** + **OD-1** recorded; B2/B7 done; **B9** next)  
 **Repo tip (baseline):** `5c713c7` on `main` (soak audit); matrix row B4 below  
 **Owner:** Khairul  
 **Plan:** Governance → Stability → Monitoring → Pilot → Handover → **follow-up** (`GOSME-FOLLOWUP-COMPLETION-REPORT-2026-12-12.md`)
@@ -12,14 +12,14 @@
 
 | Overall | **PARTIAL** |
 |---------|-------------|
-| **Rationale** | **GOSME publish + `*.gosme.my` delivery LIVE and VERIFIED** (smoke + technical pilots). **G-RTO approved**; **external alerting improved** (n8n + vm100 webhook verified). **48h** Phase B soak **PASS** (2026-12-14; observability caveat — see B4). **GHCR** image on vm100 **pullable** (2026-12-14). Still open: optional **GHCR prod deploy**; additional non-dogfood customers as needed; **PMR Gate 2 / prod identity E2E** if launch scope requires them. **G-ALERT** email path **LIVE** (B3 + B7). |
+| **Rationale** | **GOSME publish + `*.gosme.my` delivery LIVE and VERIFIED** (smoke + technical pilots). **G-RTO approved**; **external alerting improved** (n8n + vm100 webhook verified). **48h** Phase B soak **PASS** (2026-12-14; observability caveat — see B4). **GHCR** image on vm100 **pullable** (2026-12-14). **OD-11 / OD-1** recorded (`GOSME-LAUNCH-SCOPE-OD-1-OD-11-2026-12-14.md`). Still open: **PROD-I1-2-GATE**, optional **GHCR prod deploy**; **PMR Gate 2 / prod identity E2E** if launch scope requires them. **G-ALERT** email path **LIVE** (B3 + B7). |
 
 ### Launch layers (do not conflate)
 
 | Layer | Verdict | Notes |
 |-------|---------|--------|
 | **A — GOSME hosting / publish** | **LIVE** | API Docker, R2/KV, Worker, staging `demo-{slug}` |
-| **B — Full SaaS / customer launch** | **PARTIAL** | Customer sign-off; **48h soak PASS**; launch profile (OD-1 / OD-11), product UX |
+| **B — Full SaaS / customer launch** | **PARTIAL** | **OD-11 B** + **OD-1** recorded 2026-12-14; **PROD-I1-2-GATE** + **OD-2** / CTAs open |
 
 ---
 
@@ -71,8 +71,9 @@
 | **B5** | **GHCR** end-to-end | **PARTIAL** | Push + vm100 pull **done** (`GOSME-GHCR-IMAGE-RETENTION-2026-12-12.md`); optional prod deploy with `VW_DEPLOY_SOURCE=ghcr VW_GHCR_OWNER=…` |
 | **B6** | **OD-13** partial OPS-PILOT alerting | **OPEN** | Only if accepting partial G-ALERT without publish pager |
 | **B7** | n8n Gmail / Telegram | **DONE — Gmail** | Ops → `gosme-alert-notify` → **vpsrush@gmail.com** **LIVE** (2026-12-14) — `GOSME-N8N-GMAIL-PUBLISH-2026-12-14.md`; Telegram optional |
-| **B8** | Production **Gate 2** / W1 ON | **UNCHANGED** | PMR / I4.28 — only if **OD-11 Mode A** |
-| **B9** | **PROD-I1-2-GATE** | **Conditional** | If **OD-1** launch uses prod API for customers |
+| **B8** | Production **Gate 2** / W1 ON | **DEFERRED** | **OD-11 Mode B** — no prod AI at launch |
+| **B9** | **PROD-I1-2-GATE** | **REQUIRED (open)** | **OD-1** includes prod API — fresh register→onboard E2E on `api.vividworks.my` |
+| **B12** | **OD-11 / OD-1** launch profile | **DONE** | `GOSME-LAUNCH-SCOPE-OD-1-OD-11-2026-12-14.md` |
 | **B10** | Uptime Kuma monitors | **PARTIAL** | SSH tunnel → configure 3 HTTP monitors + notifications |
 | **B11** | GrapesJS editor | **Deferred** | Last step before marketing fully prod-working; spike only until promoted |
 

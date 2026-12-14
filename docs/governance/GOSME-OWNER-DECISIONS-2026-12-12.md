@@ -21,6 +21,8 @@ These decisions **do not** authorize production mutations by themselves; they gu
 | **GRAPES-NOT-MVP-BLOCKER** | GrapesJS is **not** a blocker for **GOSME MVP publish readiness** (render → publish → Worker delivery). | **APPROVED** |
 | **GRAPES-LAST-BEFORE-FULL-PROD** | Install/setup **GrapesJS editor** as the **last** step before marketing site is **fully production-working** (after publish path stable); still **spike/isolated** until explicitly promoted — not on `*.gosme.my` delivery until owner promotes. | **APPROVED** (owner 2026-12-12) |
 | **GOSME-BRAND-DOMAIN-ARCH** | **Official brand/domain architecture:** **GOSME** (`gosme.my`) = customer SaaS + sites `{slug}.gosme.my` / staging `demo-{slug}.gosme.my`; **VividWorks** (`vividworks.my`) = parent tech brand + APIs `api.vividworks.my` / `api-staging.vividworks.my`. No `*.staging.gosme.my`; no domain migration from this decision alone. | **APPROVED** (owner official 2026-12-12) |
+| **OD-11** | **Public launch mode** → **Mode B** (restricted): production W1 **OFF**; no production AI at launch. | **APPROVED** 2026-12-14 — `GOSME-LAUNCH-SCOPE-OD-1-OD-11-2026-12-14.md` |
+| **OD-1** | **Launch scope:** prod API for I1/I2/I3 + GOSME publish/delivery; staging for real AI gen + `demo-{slug}` browse; GrapesJS / Gate 2 / custom domains out of scope. | **APPROVED** 2026-12-14 — same |
 
 ---
 
@@ -44,6 +46,6 @@ These decisions **do not** authorize production mutations by themselves; they gu
 
 ## Explicit non-decisions (unchanged)
 
-- **OD-2** SaaS SPA hostname — still **OPEN**
+- **OD-2** SaaS SPA hostname — still **OPEN** (OD-1 allows vividworks.my auth pages until SPA host decided)
 - **OD-13** defer OPS-PILOT alerting — still **DECISION REQUIRED** if accepting partial OPS-PILOT-1
 - **Customer pilot slug** for Day 4 — technical pilot `gosme-pilot-khairul-dec12` executed; **PILOT-SIGNOFF** **DONE (dogfood)** `vividworks.gosme.my` — 2026-12-14
