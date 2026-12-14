@@ -14,7 +14,7 @@ if [[ -n "$index_js" ]]; then
   index_body="$(curl -fsSL "${HOST}${index_js}")"
   while IFS= read -r lazy; do
     assets+=("/assets/${lazy}")
-  done < <(printf '%s' "$index_body" | rg -o 'DemoBanner-[A-Za-z0-9_-]+\.js|WizardPage-[A-Za-z0-9_-]+\.js' | sort -u)
+  done < <(printf '%s' "$index_body" | rg -o 'DemoBanner-[A-Za-z0-9_-]+\.js|WizardPage-[A-Za-z0-9_-]+\.js|EditorPage-[A-Za-z0-9_-]+\.js|GrapesSpikeCanvas-[A-Za-z0-9_-]+\.js' | sort -u)
 fi
 
 if ((${#assets[@]} == 0)); then
