@@ -12,6 +12,7 @@
 | Technical publish path (fixture + pilot slug) | **VERIFIED** |
 | OPS-PILOT-1 alerting | **FULL** |
 | **External customer PILOT-SIGNOFF** | **DONE (dogfood)** — `GOSME-PILOT-SIGNOFF-VIVIDWORKS-DOGFOOD-2026-12-14.md` |
+| **Owner production pilot** | **DONE** — `GOSME-PILOT-SIGNOFF-ayamkhairul-2026-12-14.md` (`https://ayamkhairul.gosme.my/`) |
 
 ---
 

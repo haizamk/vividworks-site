@@ -70,6 +70,14 @@ Tags `vividworks-laravel-production:<COMMIT>` → `cuasxybecmgbxocno5unto0x:<COM
 
 **Why:** `vividworks.my` CTAs open `https://gosme.my/register` (baked after step 4). Apex must serve the same Node/Vite SPA (`/register`, `/login`, `/wizard`, `/studio`).
 
+**Post-deploy verify (apex SPA):**
+
+```bash
+./docs/infrastructure/scripts/gosme-saas-prod-build-verify.sh
+```
+
+Expect `prod_api_baked=1` after rebuild with `VITE_LARAVEL_API_URL=https://api.vividworks.my` and `VITE_PROD_W1_ENABLED=true` (see `gosme-saas-apex-deploy.sh`). Wizard copy must not hardcode “API staging” on production.
+
 ### 3.1 One-time host layout (VPS)
 
 Mirror marketing prod layout (`deploy/production/README.md`):

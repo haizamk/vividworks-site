@@ -4,7 +4,12 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { templates } from "../data/templates.ts";
 import { cx } from "../lib/cx.ts";
 import { IdentityApiError, laravelIdentityApiBase } from "../lib/identityApi.ts";
-import { wizardSeoDescription } from "../lib/saasStudioEnvironment.ts";
+import {
+  formatEntitlementApiMessage,
+  wizardApiInfoBanner,
+  wizardIntroParagraph,
+  wizardSeoDescription,
+} from "../lib/saasStudioEnvironment.ts";
 import { generationStatusLabel, isGenerationInProgress } from "../lib/projectApi.ts";
 import {
   createGenerationRequestId,
@@ -68,6 +73,7 @@ export default function WizardPage() {
       : ensureWizardAttempt(),
   );
   const apiConfigured = laravelIdentityApiBase().length > 0;
+  const wizardBanner = useMemo(() => wizardApiInfoBanner(), []);
   const forceNew = params.get("new") === "1";
   const resumeAttempt = params.get("resume") === "1";
 
@@ -159,7 +165,7 @@ export default function WizardPage() {
       generationInFlight.current = false;
       setGenerating(false);
       if (error instanceof IdentityApiError) {
-        setFlowError(error.message);
+        setFlowError(formatEntitlementApiMessage(error.message, error.fieldErrors));
         return;
       }
       setFlowError("Ralat rangkaian semasa mencipta projek atau memulakan penjanaan.");
@@ -191,17 +197,12 @@ export default function WizardPage() {
       <form className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_22rem]" onSubmit={onGenerate}>
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Konfigurasi templat dan bisnes</h1>
-          <p className="mt-2 text-sm text-fp-muted">
-            {apiConfigured
-              ? "Langkah terakhir mencipta projek melalui API dan memulakan penjanaan reka bentuk pada pelayan staging."
-              : "Langkah demo. Konfigurasi API diperlukan untuk aliran sebenar."}
-          </p>
+          <p className="mt-2 text-sm text-fp-muted">{wizardIntroParagraph(apiConfigured)}</p>
           <div className="mt-4">
             {apiConfigured ? (
               <p className="flex items-start gap-2 rounded-2xl border border-fp-indigo/20 bg-fp-indigo-soft px-4 py-3 text-sm leading-6 text-fp-ink">
                 <span>
-                  <span className="font-semibold">API staging.</span> Langkah terakhir mencipta projek dan memulakan
-                  penjanaan reka bentuk pada pelayan. Pratonton di sebelah kanan kekal pada pelayar anda.
+                  <span className="font-semibold">{wizardBanner.label}</span> {wizardBanner.body}
                 </span>
               </p>
             ) : (

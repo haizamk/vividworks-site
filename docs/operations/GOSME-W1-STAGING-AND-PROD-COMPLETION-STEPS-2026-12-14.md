@@ -1,8 +1,8 @@
-# GOSME — W1 staging focus + langkah siap production (OD-11 Mode B)
+# GOSME — W1 staging focus + langkah siap production (OD-11 Mode B → Mode A)
 
 **Date (UTC):** 2026-12-14  
 **Owner:** Khairul  
-**Launch mode:** **OD-11 Mode B** — AI design-generation **staging sahaja**; production W1 **OFF**.
+**Historical:** Ditulis untuk **Mode B** (staging W1, prod OFF). **Semasa:** **Mode A** — `GOSME-LAUNCH-STATE-2026-12-14.md`.
 
 ---
 

@@ -35,10 +35,8 @@ class FreePlanDesignGenerationQuotaTest extends TestCase
         $second = $this->postJson('/api/ai/design-generations', $this->payload('project-free-b', 'req-free-2'));
         $second->assertStatus(422)
             ->assertJsonPath('error_code', 'invalid_payload');
-        $this->assertSame(
-            'Free plan design-generation quota has been reached.',
-            $second->json('errors')['quota.generation'] ?? null,
-        );
+        $quotaMessage = (string) ($second->json('errors')['quota.generation'] ?? '');
+        $this->assertStringContainsString('Kuota penjanaan reka bentuk pelan percuma', $quotaMessage);
 
         $this->assertSame(1, Generation::query()->count());
     }

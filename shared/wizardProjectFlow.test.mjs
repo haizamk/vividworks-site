@@ -128,6 +128,45 @@ describe("wizard project creation idempotency", () => {
     assert.equal(readWizardAttempt()?.projectId, "vw_recovered");
   });
 
+  it("drops stale attempt.projectId when GET project returns 404", async () => {
+    const attempt = startNewWizardAttempt();
+    const withProject = setWizardAttemptProjectId(attempt, "vw_deleted");
+    let getCalls = 0;
+
+    globalThis.fetch = async (url, init) => {
+      const target = String(url);
+      if (target.includes("/api/projects/vw_deleted") && (!init || !init.method || init.method === "GET")) {
+        getCalls += 1;
+        return new Response(JSON.stringify({ message: "Not found." }), {
+          status: 404,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      if (target.endsWith("/api/projects") && init?.method === "POST") {
+        const body = JSON.parse(init.body);
+        return new Response(
+          JSON.stringify({
+            message: "Projek dicipta.",
+            project_id: "vw_fresh",
+            public_id: "uuid-fresh",
+            display_name: body.display_name,
+            selected_template_id: body.selected_template_id,
+          }),
+          { status: 201, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      throw new Error(`unexpected fetch ${url}`);
+    };
+
+    const result = await createOrResumeWizardProject(withProject, {
+      display_name: "Kedai",
+      selected_template_id: "minimal-clean",
+    });
+    assert.equal(getCalls, 1);
+    assert.equal(result.projectId, "vw_fresh");
+    assert.equal(readWizardAttempt()?.projectId, "vw_fresh");
+  });
+
   it("new wizard attempt uses a new creation_request_id", async () => {
     const first = startNewWizardAttempt();
     const keyA = first.creationRequestId;

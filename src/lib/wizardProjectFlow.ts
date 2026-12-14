@@ -1,11 +1,35 @@
-import { postProject, type ProjectCreatePayload } from "./projectApi.ts";
+import { IdentityApiError } from "./identityApi.ts";
+import { getProject, postProject, type ProjectCreatePayload } from "./projectApi.ts";
 import {
+  clearActiveProjectId,
+  clearWizardGenerationIntent,
   mintWizardCreationRequestId,
   setActiveProjectId,
   setWizardAttemptProjectId,
   type WizardAttempt,
   writeWizardAttempt,
 } from "./projectSession.ts";
+
+function isStaleWizardProjectError(error: unknown): boolean {
+  return (
+    error instanceof IdentityApiError &&
+    (error.httpStatus === 404 || error.httpStatus === 403)
+  );
+}
+
+function dropWizardProjectId(attempt: WizardAttempt): WizardAttempt {
+  if (attempt.projectId) {
+    clearWizardGenerationIntent(attempt.projectId);
+  }
+  clearActiveProjectId();
+  const next: WizardAttempt = {
+    attemptId: attempt.attemptId,
+    creationRequestId: attempt.creationRequestId,
+    submitted: attempt.submitted,
+  };
+  writeWizardAttempt(next);
+  return next;
+}
 
 function ensureAttemptCreationRequestId(attempt: WizardAttempt): WizardAttempt {
   if (attempt.creationRequestId) return attempt;
@@ -25,7 +49,13 @@ export async function createOrResumeWizardProject(
   input: WizardProjectCreateInput,
 ): Promise<{ projectId: string; attempt: WizardAttempt }> {
   if (attempt.projectId) {
-    return { projectId: attempt.projectId, attempt };
+    try {
+      await getProject(attempt.projectId);
+      return { projectId: attempt.projectId, attempt };
+    } catch (error) {
+      if (!isStaleWizardProjectError(error)) throw error;
+      attempt = dropWizardProjectId(attempt);
+    }
   }
 
   const withKey = ensureAttemptCreationRequestId(attempt);

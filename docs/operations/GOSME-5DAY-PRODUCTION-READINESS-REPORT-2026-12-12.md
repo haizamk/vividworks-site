@@ -56,7 +56,7 @@
 | GHCR image registry | **PARTIAL** | CI push + vm100 **pull verified** `a6d7b8a8…` (2026-12-14); prod deploy via `VW_DEPLOY_SOURCE=ghcr` **pending owner** |
 | PREVIEW-URL-1 in-platform preview UX | **NOT STARTED** |
 | PROD-I1-2-GATE (prod customer identity E2E) | **PASS** | 2026-12-14 fresh user E2E on `api.vividworks.my` |
-| Production W1 AI generation | **OFF** (PMR Mode B default) | Gate 2 / I4.28 if Mode A |
+| Production W1 AI generation | **ON** (Mode A, 2026-12-14) | GATE2-EXEC-1 + owner pilot `ayamkhairul` |
 
 ---
 

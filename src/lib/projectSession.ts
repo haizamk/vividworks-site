@@ -55,6 +55,16 @@ export function setActiveProjectId(projectId: string): void {
   window.sessionStorage.setItem(ACTIVE_PROJECT_KEY, projectId);
 }
 
+export function clearActiveProjectId(): void {
+  if (typeof window === "undefined") return;
+  window.sessionStorage.removeItem(ACTIVE_PROJECT_KEY);
+}
+
+export function clearWizardGenerationIntent(projectId: string): void {
+  if (typeof window === "undefined") return;
+  window.sessionStorage.removeItem(wizardGenerationKey(projectId));
+}
+
 export function getActiveProjectId(): string | null {
   if (typeof window === "undefined") return null;
   return window.sessionStorage.getItem(ACTIVE_PROJECT_KEY);
@@ -87,6 +97,11 @@ export function writeWizardAttempt(attempt: WizardAttempt): void {
 }
 
 export function startNewWizardAttempt(): WizardAttempt {
+  const previous = readWizardAttempt();
+  if (previous?.projectId) {
+    clearWizardGenerationIntent(previous.projectId);
+  }
+  clearActiveProjectId();
   const attemptId =
     typeof crypto !== "undefined" && crypto.randomUUID
       ? crypto.randomUUID()

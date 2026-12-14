@@ -41,7 +41,8 @@ final class FreePlanEntitlementEnforcer
         $existing = $this->acceptedGenerationCountForTenant($tenantId);
 
         if ($existing >= $maxGenerations) {
-            $errors['quota.generation'] = 'Free plan design-generation quota has been reached.';
+            $errors['quota.generation'] =
+                'Kuota penjanaan reka bentuk pelan percuma telah digunakan (maksimum '.$maxGenerations.' bagi akaun ini).';
         }
 
         return $errors;

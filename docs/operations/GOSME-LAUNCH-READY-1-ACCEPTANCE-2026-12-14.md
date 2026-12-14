@@ -6,7 +6,9 @@
 **Authority:** Roadmap §I, §F gate **LAUNCH-READY-1**; PMR v1.12 unchanged  
 **Verdict:** **ACCEPTED** — controlled public launch profile **without production AI (W1 OFF)**
 
-This record **accepts** LAUNCH-READY-1 for **Mode B**. It does **not** authorize production W1 ON, Gate 2, or Mode A claims.
+This record **accepts** LAUNCH-READY-1 for **Mode B**. It does **not** by itself authorize production W1 ON, Gate 2, or Mode A claims.
+
+**Post-acceptance (same day):** **OD-11 Mode A**, Gate 2/3, and owner pilot **`ayamkhairul`** — see `GOSME-LAUNCH-STATE-2026-12-14.md` and `GOSME-OD-11-MODE-A-AMENDMENT-2026-12-14.md`.
 
 ---
 
