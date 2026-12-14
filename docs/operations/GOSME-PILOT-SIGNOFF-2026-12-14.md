@@ -11,7 +11,7 @@
 |-------|--------|
 | Technical publish path (fixture + pilot slug) | **VERIFIED** |
 | OPS-PILOT-1 alerting | **FULL** |
-| **External customer PILOT-SIGNOFF** | **PENDING** — requires real customer row below |
+| **External customer PILOT-SIGNOFF** | **DONE (dogfood)** — `GOSME-PILOT-SIGNOFF-VIVIDWORKS-DOGFOOD-2026-12-14.md` |
 
 ---
 
@@ -40,15 +40,11 @@
 
 ---
 
-## External customer block (B2 remainder)
+## External customer (B2 — completed dogfood)
 
-| Field | Value |
-|-------|--------|
-| Customer / project name | _pending first live customer_ |
-| Customer production slug | _fill when authorized_ |
-| Customer sign-off | _pending_ |
+See **`GOSME-PILOT-SIGNOFF-VIVIDWORKS-DOGFOOD-2026-12-14.md`** — slug **`vividworks`**, site **LIVE**.
 
-Until the external row is completed, **LAUNCH-READY-1** and public SaaS launch should treat **PILOT-SIGNOFF** as **PARTIAL** (technical + ops **done**; customer **open**), unless owner records **OD-12** waiver separately.
+A **second** non-dogfood customer may add another sign-off record using the template when authorized.
 
 ---
 

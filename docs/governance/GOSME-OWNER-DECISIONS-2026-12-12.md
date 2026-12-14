@@ -46,4 +46,4 @@ These decisions **do not** authorize production mutations by themselves; they gu
 
 - **OD-2** SaaS SPA hostname — still **OPEN**
 - **OD-13** defer OPS-PILOT alerting — still **DECISION REQUIRED** if accepting partial OPS-PILOT-1
-- **Customer pilot slug** for Day 4 — technical pilot `gosme-pilot-khairul-dec12` executed; external **PILOT-SIGNOFF** still **OPEN**
+- **Customer pilot slug** for Day 4 — technical pilot `gosme-pilot-khairul-dec12` executed; **PILOT-SIGNOFF** **DONE (dogfood)** `vividworks.gosme.my` — 2026-12-14

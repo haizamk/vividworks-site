@@ -4,6 +4,7 @@
 #
 # Usage:
 #   GOSME_PILOT_SLUG=gosme-pilot-khairul-dec12 ./docs/infrastructure/scripts/prod-gosme-pilot-e2e.sh
+#   GOSME_PILOT_KEEP_PUBLISHED=1 GOSME_PILOT_SLUG=vividworks ...  # skip unpublish (customer sign-off / live site)
 set -euo pipefail
 
 VW_SITE="$(cd "$(dirname "$0")/../../.." && pwd)"
@@ -13,6 +14,8 @@ USER_ID="${GOSME_PILOT_USER_ID:-01a2548f-c67d-71b4-81c7-ce3d1a21a821}"
 SLUG="${GOSME_PILOT_SLUG:-gosme-pilot-khairul-dec12}"
 CONTAINER="${VW_PROD_LARAVEL_CONTAINER:-vividworks-laravel-production}"
 REPORT="${GOSME_PILOT_REPORT:-/tmp/gosme-pilot-e2e-report.json}"
+KEEP_PUBLISHED="${GOSME_PILOT_KEEP_PUBLISHED:-0}"
+PILOT_NOTE="${GOSME_PILOT_NOTE:-I2 prod E2E user/generation; owner-authorized pilot}"
 
 VM_KEY="$(mktemp)"
 trap 'rm -f "$VM_KEY"' EXIT
@@ -84,13 +87,22 @@ DELIVERY_ENV="$(grep -i 'x-vividworks-delivery-env' "$HDR" | tr -d '\r' || true)
 
 [[ "$PUBLISH_HTTP" == "200" ]] || { echo "pilot failed: edge not 200" >&2; exit 1; }
 
-log "unpublish"
-unpublish_ms_start=$(date +%s%3N)
-ssh -i "$VM_KEY" -o BatchMode=yes "$TARGET" \
-  SMOKE_USER_ID="$USER_ID" \
-  SMOKE_PROJECT_ID="$PROJECT" \
-  SMOKE_CONTAINER="$CONTAINER" \
-  'bash -s' <<'REMOTE'
+unpublish_control_ms=0
+UNPUBLISH_HTTP=""
+UNPUBLISH_ATTEMPTS=0
+kv_unpublish_sec=0
+
+if [[ "$KEEP_PUBLISHED" == "1" ]]; then
+  log "keep_published=1 — skipping unpublish; site remains live at ${SITE_URL}"
+  UNPUBLISH_HTTP="skipped"
+else
+  log "unpublish"
+  unpublish_ms_start=$(date +%s%3N)
+  ssh -i "$VM_KEY" -o BatchMode=yes "$TARGET" \
+    SMOKE_USER_ID="$USER_ID" \
+    SMOKE_PROJECT_ID="$PROJECT" \
+    SMOKE_CONTAINER="$CONTAINER" \
+    'bash -s' <<'REMOTE'
 set -euo pipefail
 docker exec \
   -e SMOKE_USER_ID="$SMOKE_USER_ID" \
@@ -101,23 +113,22 @@ app(\App\Support\SitePublish\SitePublicationActivator::class)->unpublish($user, 
 echo "ok";
 '
 REMOTE
-unpublish_ms_end=$(date +%s%3N)
-unpublish_control_ms=$((unpublish_ms_end - unpublish_ms_start))
+  unpublish_ms_end=$(date +%s%3N)
+  unpublish_control_ms=$((unpublish_ms_end - unpublish_ms_start))
 
-UNPUBLISH_HTTP=""
-UNPUBLISH_ATTEMPTS=0
-edge_unpub_ms_start=$(date +%s%3N)
-for attempt in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
-  UNPUBLISH_ATTEMPTS=$attempt
-  UNPUBLISH_HTTP="$(curl -sS -o /dev/null -w "%{http_code}" "$SITE_URL")"
-  log "unpublish_edge attempt=${attempt} http=${UNPUBLISH_HTTP}"
-  [[ "$UNPUBLISH_HTTP" == "404" ]] && break
-  sleep 5
-done
-edge_unpub_ms_end=$(date +%s%3N)
-kv_unpublish_sec=$(( (edge_unpub_ms_end - edge_unpub_ms_start) / 1000 ))
+  edge_unpub_ms_start=$(date +%s%3N)
+  for attempt in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+    UNPUBLISH_ATTEMPTS=$attempt
+    UNPUBLISH_HTTP="$(curl -sS -o /dev/null -w "%{http_code}" "$SITE_URL")"
+    log "unpublish_edge attempt=${attempt} http=${UNPUBLISH_HTTP}"
+    [[ "$UNPUBLISH_HTTP" == "404" ]] && break
+    sleep 5
+  done
+  edge_unpub_ms_end=$(date +%s%3N)
+  kv_unpublish_sec=$(( (edge_unpub_ms_end - edge_unpub_ms_start) / 1000 ))
 
-[[ "$UNPUBLISH_HTTP" == "404" ]] || { echo "pilot failed: edge not 404 after unpublish" >&2; exit 1; }
+  [[ "$UNPUBLISH_HTTP" == "404" ]] || { echo "pilot failed: edge not 404 after unpublish" >&2; exit 1; }
+fi
 
 python3 - "$REPORT" <<PY
 import json, sys
@@ -134,10 +145,11 @@ report = {
   "kv_publish_propagation_sec": ${kv_publish_sec},
   "delivery_env_header": """${DELIVERY_ENV}""".strip(),
   "unpublish_control_plane_ms": ${unpublish_control_ms},
-  "edge_unpublish_http": ${UNPUBLISH_HTTP},
+  "edge_unpublish_http": """${UNPUBLISH_HTTP}""",
   "edge_unpublish_attempts": ${UNPUBLISH_ATTEMPTS},
   "kv_unpublish_propagation_sec": ${kv_unpublish_sec},
-  "fixture_note": "I2 prod E2E user/generation; owner-authorized Day 4 technical pilot",
+  "keep_published": ${KEEP_PUBLISHED},
+  "pilot_note": """${PILOT_NOTE}""",
 }
 path = sys.argv[1]
 with open(path, "w", encoding="utf-8") as f:
