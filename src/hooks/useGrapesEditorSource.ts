@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { IdentityApiError } from "../lib/identityApi.ts";
-import { parseHtmlForGrapesEditor } from "../lib/previewHtmlForEditor.ts";
+import { adaptSiteCssForGrapesCanvas, parseHtmlForGrapesEditor } from "../lib/previewHtmlForEditor.ts";
 import {
   fetchSelfContainedPreviewHtml,
   getGenerationGrapesDraft,
@@ -31,7 +31,8 @@ export function useGrapesEditorSource(generationId: string | null | undefined): 
         const draft = await getGenerationGrapesDraft(id);
         if (draft?.html?.trim()) {
           const parsed = parseHtmlForGrapesEditor(draft.html);
-          const css = draft.css?.trim() || parsed.css;
+          const rawCss = draft.css?.trim() || parsed.css;
+          const css = adaptSiteCssForGrapesCanvas(rawCss, parsed.bodyClass);
           if (!cancelled) {
             setState({ kind: "ready", html: parsed.html, css, source: "draft" });
           }

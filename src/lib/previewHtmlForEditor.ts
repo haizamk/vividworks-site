@@ -11,6 +11,15 @@ function collectStyleText(doc: Document): string {
     .join("\n\n");
 }
 
+/** Site renderer targets `body.layoutClass`; Grapes content lives in [data-gosme-body-wrap]. */
+export function adaptSiteCssForGrapesCanvas(css: string, bodyClass: string): string {
+  if (!css.trim() || !bodyClass.trim()) {
+    return css;
+  }
+  const escaped = bodyClass.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return css.replace(new RegExp(`body\\.${escaped}`, "g"), "[data-gosme-body-wrap]");
+}
+
 /**
  * Split self-contained preview HTML into GrapesJS body components + site CSS.
  * Inlined <style> from fetchSelfContainedPreviewHtml lives in <head>; Grapes setComponents()
@@ -30,7 +39,7 @@ export function parseHtmlForGrapesEditor(fullHtml: string): GrapesEditorDocument
       return { html: trimmed, css, bodyClass };
     }
     const html = bodyClass ? `<div class="${bodyClass}" data-gosme-body-wrap="1">${inner}</div>` : inner;
-    return { html, css, bodyClass };
+    return { html, css: adaptSiteCssForGrapesCanvas(css, bodyClass), bodyClass };
   } catch {
     return { html: trimmed, css: "", bodyClass: "" };
   }
