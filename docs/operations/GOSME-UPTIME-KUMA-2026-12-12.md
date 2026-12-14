@@ -22,12 +22,21 @@ Compose: `docs/infrastructure/uptime-kuma/docker-compose.yml`
 2. Open `http://127.0.0.1:3001` → create your Kuma operator login.
 3. Add **HTTP(s)** monitors (5 min interval):
 
-| Name | URL |
-|------|-----|
-| GOSME prod API | `https://api.vividworks.my/api/health` |
-| GOSME staging API | `https://api-staging.vividworks.my/api/health` |
-| GOSME edge demo | `https://demo-spae2e-demo.gosme.my/` |
+| Name | URL | Nota |
+|------|-----|------|
+| GOSME prod API | `https://api.vividworks.my/api/health` | JSON `ok:true` |
+| GOSME staging API | `https://api-staging.vividworks.my/api/health` | |
+| GOSME SaaS apex | `https://gosme.my/` | SPA 200 |
+| GOSME www redirect | `https://www.gosme.my/` | Jangka **301** → apex |
+| GOSME edge demo | `https://demo-spae2e-demo.gosme.my/` | Staging edge |
+| Owner pilot slug | `https://ayamkhairul.gosme.my/` | Prod terbitan (pilot) |
 
 4. Configure notification (email/Telegram/Discord) in Uptime Kuma settings.
 
-Redundant with n8n health monitor — intentional for **G-ALERT** redundancy.
+Redundant with n8n health monitor — intentional untuk **Trek D3** / **G-ALERT** (OD-13: Kuma **optional**).
+
+**Tanpa UI Kuma:** jalankan skrip jarak jauh yang sama:
+
+```bash
+./docs/infrastructure/scripts/gosme-redundancy-http-check.sh
+```

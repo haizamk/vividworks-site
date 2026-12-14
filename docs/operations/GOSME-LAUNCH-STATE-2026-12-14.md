@@ -22,7 +22,8 @@ Older documents remain authoritative for **history**; where they still say “pr
 | **OD-2 bearer persistence** | **`localStorage` on gosme.my** | `authSession.ts` |
 | **PREVIEW-URL-1 SPA** | **`/studio/preview` + inlined CSS** | `GenerationPreviewPage.tsx` |
 | **Studio project flow (Trek A)** | **Laman → editor/pratonton; Grapes baca HTML** | `GOSME-STUDIO-PROJECT-FLOW-2026-12-14.md` |
-| **Grapes draf API + Trek C smoke** | **Prod deploy** b9d4761 + migrate; verify A lulus; UI save perlu sesi Khairul | `GOSME-PROD-SMOKE-E2E-STUDIO-2026-12-14.md` |
+| **Grapes draf API + Trek C smoke** | **Prod deploy** + migrate; verify A; editor CSS tema OK | `GOSME-PROD-SMOKE-E2E-STUDIO-2026-12-14.md` |
+| **Trek D (D1–D3; D4 defer)** | **D1 draf DONE**; **D2** W2 OFF verified; **D3** Kuma list + `gosme-redundancy-http-check.sh` | `GOSME-TREK-D-EXECUTION-2026-12-14.md` |
 | **Frontpage auth CTA** | **Log masuk ↔ Papan pemuka on `gosme.my/`** | `Navbar.tsx`, `useAuthSession` snapshot fix |
 
 ---
@@ -35,7 +36,8 @@ Older documents remain authoritative for **history**; where they still say “pr
 | Onboard + project | **Yes** |
 | AI design-generation (W1 sync) | **Yes** — subject to **free** quota |
 | Publish `{slug}.gosme.my` | **Yes** |
-| GrapesJS editor | **Draf HTML ke API** (bukan SiteSpec round-trip; OD-8 N) — [`GOSME-GRAPES-DRAFT-API-2026-12-14.md`](./GOSME-GRAPES-DRAFT-API-2026-12-14.md); pemasangan: [`GOSME-GRAPESJS-SPIKE-INSTALL-GUIDE-2026-12-14.md`](./GOSME-GRAPESJS-SPIKE-INSTALL-GUIDE-2026-12-14.md) |
+| GrapesJS editor | **Draf HTML ke API** + gaya templat dalam kanvas (OD-8 N) — [`GOSME-GRAPES-DRAFT-API-2026-12-14.md`](./GOSME-GRAPES-DRAFT-API-2026-12-14.md) |
+| W2 async penjanaan | **OFF** (OD-5) — jangan aktif tanpa `GOSME-TREK-D2-W2-READINESS-2026-12-14.md` | n8n `sdbCW1olkS0QeMFf` inactive |
 
 ---
 
