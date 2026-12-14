@@ -1,0 +1,23 @@
+{
+  "gate": "PROD-I1-2-GATE",
+  "run_utc": "20261214T111048Z",
+  "api_base": "https://api.vividworks.my",
+  "email_tag": "vpsrush+prod-i12-gate-20261214T111048Z@gmail.com",
+  "user_id": "01a2743f-8593-721b-91cb-525b30b74fe2",
+  "tenant_id": "01a2743f-bd62-7238-ac99-7b85a38595df",
+  "tenant_slug": "prod-i12-gate-20261214t111048z",
+  "project_id": "vw_prodi12g_01m9t40488vz62p6xd40vhpmxe",
+  "public_id": "a3017006-4074-4812-a847-558db0a955ff",
+  "http": {
+    "register": 201,
+    "verify": 200,
+    "login": 200,
+    "onboarding": 200,
+    "project": 201,
+    "design_generation": 200
+  },
+  "design_generation_classification": "unknown",
+  "pass": true,
+  "script": "docs/infrastructure/scripts/prod-i1-i2-gate-e2e.sh",
+  "verify_flow": "Resend mail to Gmail plus-address; signed GET /api/email/verify (production)"
+}

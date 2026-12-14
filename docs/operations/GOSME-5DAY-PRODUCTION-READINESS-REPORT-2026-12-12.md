@@ -12,7 +12,7 @@
 
 | Overall | **PARTIAL** |
 |---------|-------------|
-| **Rationale** | **GOSME publish + `*.gosme.my` delivery LIVE and VERIFIED** (smoke + technical pilots). **G-RTO approved**; **external alerting improved** (n8n + vm100 webhook verified). **48h** Phase B soak **PASS** (2026-12-14; observability caveat — see B4). **GHCR** image on vm100 **pullable** (2026-12-14). **OD-11 / OD-1** recorded (`GOSME-LAUNCH-SCOPE-OD-1-OD-11-2026-12-14.md`). Still open: **PROD-I1-2-GATE**, optional **GHCR prod deploy**; **PMR Gate 2 / prod identity E2E** if launch scope requires them. **G-ALERT** email path **LIVE** (B3 + B7). |
+| **Rationale** | **GOSME publish + `*.gosme.my` delivery LIVE and VERIFIED** (smoke + technical pilots). **G-RTO approved**; **external alerting improved** (n8n + vm100 webhook verified). **48h** Phase B soak **PASS** (2026-12-14; observability caveat — see B4). **GHCR** image on vm100 **pullable** (2026-12-14). **OD-11 / OD-1** recorded (`GOSME-LAUNCH-SCOPE-OD-1-OD-11-2026-12-14.md`). Still open: **LAUNCH-READY-1** polish (CTAs, OD-3 quotas), optional **GHCR prod deploy**; **PMR Gate 2 / prod identity E2E** if launch scope requires them. **G-ALERT** email path **LIVE** (B3 + B7). |
 
 ### Launch layers (do not conflate)
 
@@ -55,7 +55,7 @@
 | 48h post–Phase B stability sign-off | **PASS** | Owner-approved **2026-12-14**; script `prod-gosme-48h-soak-check.sh` exit **0** at **2026-12-14T06:14:37Z** — `docs/audits/GOSME-48H-PRODUCTION-SOAK-REPORT.md` §13. **Observability completeness: INSUFFICIENT EVIDENCE** (nginx log, n8n/Kuma history, full cron log span) — does not reverse soak **PASS**. |
 | GHCR image registry | **PARTIAL** | CI push + vm100 **pull verified** `a6d7b8a8…` (2026-12-14); prod deploy via `VW_DEPLOY_SOURCE=ghcr` **pending owner** |
 | PREVIEW-URL-1 in-platform preview UX | **NOT STARTED** |
-| PROD-I1-2-GATE (prod customer identity E2E) | **Conditional** | Roadmap — required if launch uses prod API for signup/login |
+| PROD-I1-2-GATE (prod customer identity E2E) | **PASS** | 2026-12-14 fresh user E2E on `api.vividworks.my` |
 | Production W1 AI generation | **OFF** (PMR Mode B default) | Gate 2 / I4.28 if Mode A |
 
 ---
@@ -72,7 +72,7 @@
 | **B6** | **OD-13** partial OPS-PILOT alerting | **OPEN** | Only if accepting partial G-ALERT without publish pager |
 | **B7** | n8n Gmail / Telegram | **DONE — Gmail** | Ops → `gosme-alert-notify` → **vpsrush@gmail.com** **LIVE** (2026-12-14) — `GOSME-N8N-GMAIL-PUBLISH-2026-12-14.md`; Telegram optional |
 | **B8** | Production **Gate 2** / W1 ON | **DEFERRED** | **OD-11 Mode B** — no prod AI at launch |
-| **B9** | **PROD-I1-2-GATE** | **REQUIRED (open)** | **OD-1** includes prod API — fresh register→onboard E2E on `api.vividworks.my` |
+| **B9** | **PROD-I1-2-GATE** | **DONE — PASS** | `PROD-I1-2-GATE-ACCEPTANCE-2026-12-14.md` |
 | **B12** | **OD-11 / OD-1** launch profile | **DONE** | `GOSME-LAUNCH-SCOPE-OD-1-OD-11-2026-12-14.md` |
 | **B10** | Uptime Kuma monitors | **PARTIAL** | SSH tunnel → configure 3 HTTP monitors + notifications |
 | **B11** | GrapesJS editor | **Deferred** | Last step before marketing fully prod-working; spike only until promoted |
