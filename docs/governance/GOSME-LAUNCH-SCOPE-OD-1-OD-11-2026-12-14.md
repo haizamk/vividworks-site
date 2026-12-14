@@ -55,7 +55,7 @@ This record **does not** authorize Gate 2, production W1 ON, or **`LAUNCH-READY-
 | Preview browse | **`demo-{slug}.gosme.my`** (staging edge) |
 | Go-live site | **`{slug}.gosme.my`** (production edge) |
 
-**SaaS host URLs (`VITE_SAAS_*`):** still **OD-2 OPEN** — until decided, marketing may use vividworks.my auth pages or placeholder CTAs per build env.
+**SaaS host:** **`gosme.my`** primary GOSME app ( **OD-2 partial** — `GOSME-OD-2-SAAS-HOST-2026-12-14.md` ); **vividworks.my** = parent company. CORS/Sanctum when SPA on gosme.my — engineering follow-up.
 
 ---
 
@@ -63,8 +63,8 @@ This record **does not** authorize Gate 2, production W1 ON, or **`LAUNCH-READY-
 
 | Gate | Required for **LAUNCH-READY-1**? | Status |
 |------|----------------------------------|--------|
-| **PROD-I1-2-GATE** | **Yes** — **OD-1** includes production API for customer register/login/onboard | **NOT STARTED** (A6 owner E2E ≠ fresh public customer script) |
-| **OD-2** SPA hosting / Sanctum cookies | When marketing enables full SaaS CTAs | **OPEN** |
+| **PROD-I1-2-GATE** | **Yes** | **PASS** 2026-12-14 — `PROD-I1-2-GATE-ACCEPTANCE-2026-12-14.md` |
+| **OD-2** SPA hosting / Sanctum cookies | gosme.my hostname **decided** | **PARTIAL** — CORS/cookies when SPA ships |
 | **OD-3** free-plan quotas | **ENT-FREE-1** | **OPEN** |
 | **LAUNCH-READY-1** checklist §I | All mode-B rows + evidence | **PARTIAL** |
 
