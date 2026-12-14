@@ -31,4 +31,14 @@ describe("saasBridgeFromEnv", () => {
     assert.equal(bridge.live, false);
     assert.equal(bridge.registerUrl, "");
   });
+
+  it("uses VITE_SITE_URL for same-origin gosme apex deploy", () => {
+    const bridge = saasBridgeFromEnv({
+      VITE_SITE_URL: "https://gosme.my",
+      VITE_SAAS_APP_BASE_URL: "",
+    });
+    assert.equal(bridge.live, true);
+    assert.equal(bridge.registerUrl, "https://gosme.my/register");
+    assert.equal(bridge.loginUrl, "https://gosme.my/login");
+  });
 });

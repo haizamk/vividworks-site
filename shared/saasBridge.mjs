@@ -36,7 +36,10 @@ export function resolveSaasEndpoint(explicit, baseUrl, path) {
  * @returns {SaasBridge}
  */
 export function saasBridgeFromEnv(env) {
-  const base = env.VITE_SAAS_APP_BASE_URL ?? "";
+  const saasBase = typeof env.VITE_SAAS_APP_BASE_URL === "string" ? env.VITE_SAAS_APP_BASE_URL.trim() : "";
+  const siteBase =
+    typeof env.VITE_SITE_URL === "string" ? env.VITE_SITE_URL.trim().replace(/\/$/, "") : "";
+  const base = saasBase || siteBase;
   const loginUrl = resolveSaasEndpoint(env.VITE_SAAS_LOGIN_URL ?? "", base, "/login");
   const registerUrl = resolveSaasEndpoint(env.VITE_SAAS_REGISTER_URL ?? "", base, "/register");
   const editorUrl = resolveSaasEndpoint(env.VITE_SAAS_EDITOR_URL ?? "", base, "/wizard");
