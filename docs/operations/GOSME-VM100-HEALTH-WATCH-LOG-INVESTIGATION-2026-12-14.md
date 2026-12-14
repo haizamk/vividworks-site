@@ -68,26 +68,29 @@ This investigation **does not** upgrade the stale log into full-window evidence.
 
 ---
 
-## 4. nginx error log (NOT ACCESSIBLE to agent)
+## 4. nginx error log
 
 | Check | Result |
 |-------|--------|
 | Path | `/var/log/nginx/error.log` |
 | Permissions | **nginx service account** — not world-readable (68355 bytes) |
 | mtime (host local) | **2026-12-14 14:27** — file **is being written** |
-| Agent read / `sudo -n tail` | **Denied** |
+| Agent read / `sudo -n tail` | **Denied** (password sudo) |
+| Owner `sudo tail -50` (2026-12-14, vm100) | **VERIFIED** — screenshots in owner chat; summary below |
 
-### Owner one-liner (step 4)
+### Owner sample summary (last ~50 lines, **2026/12/14** host local)
 
-On vm100, run once and paste summary into ops notes (or reply to agent):
+All sampled lines are nginx **`[error]`** with message **`access forbidden by rule`** on **`api.vividworks.my`** — i.e. **deny rules blocked probes**, not upstream/API application faults.
 
-```bash
-sudo tail -50 /var/log/nginx/error.log
-```
+| Window (local) | Client IP(s) | Pattern |
+|----------------|--------------|---------|
+| **13:56:37–13:56:56** | `185.242.3.9` | High-rate **`.env` path scan** (`/backend/.env`, `/laravel/.env`, `/public/.env`, `/docker/laravel/.env`, …) plus `/.aws/credentials`, `/.aws/config` |
+| **14:27:31–14:27:38** | `143.244.55.153`, `.139`, `.198` | **OWA / Exchange-style** encoded probes under `/owa/…` (unrelated to Laravel stack) |
+| **14:51:34** | `130.12.181.225` | `GET /.env` |
 
-Look for sustained `error`/`crit` spikes after **2026-12-12T05:15:39Z**. Benign single lines during deploy are not necessarily soak failures.
+**Soak interpretation:** **NO FAILURE OBSERVED IN AVAILABLE EVIDENCE** for GOSME API proxy health, PHP/Laravel upstream errors, or cutover-related nginx faults in this tail. Noise is **expected internet scanning**; rules are doing their job. This does **not** replace full log review or WAF/alerting on sustained attacks (optional ops follow-up).
 
-**Do not** change nginx config or log permissions as part of this investigation unless separately authorized.
+**Recorded:** 2026-12-14T07:04Z (UTC) from owner-provided terminal capture on vm100.
 
 ---
 
@@ -95,18 +98,34 @@ Look for sustained `error`/`crit` spikes after **2026-12-12T05:15:39Z**. Benign 
 
 | Priority | Action | Authorization |
 |----------|--------|---------------|
-| P1 | On vm100: `sudo grep prod-api-health-watch /var/log/syslog` (or `journalctl`) — confirm whether cron still fires | Read-only |
-| P2 | After P1: if cron fires but log mtime stale, **re-deploy wrapper** via updated `install-vm100-health-alert-webhook.sh` (absolute paths) or hand-edit `~/bin/prod-api-health-watch-with-alert.sh` | **Production mutation** — owner OK |
-| P3 | Watch `stat ~/logs/api-health-watch.log` for **5–10 min** after fix — mtime should advance every 5 min | Read-only |
-| P4 | nginx `sudo tail` per §4 | Owner on-box |
+| P1 | `sudo grep prod-api-health-watch` in syslog | **Optional** — cron append **VERIFIED** post-remediation (§6) |
+| P2 | Absolute-path wrapper + crontab | **Done** (§6) |
+| P3 | Health log mtime every 5 min | **VERIFIED** at **2026-12-14T07:00:01Z** |
+| P4 | nginx `sudo tail` | **Done** — §4 owner sample |
 | P5 | B3 publish-path alerting | **Still separate** authorization |
 
 ---
 
-## 6. Compliance
+## 6. Remediation (2026-12-14, owner-authorized)
+
+| Action | Result |
+|--------|--------|
+| Rewrite `~/bin/prod-api-health-watch-with-alert.sh` with **absolute** home paths | **Done** |
+| Crontab entry → absolute script + log paths (no `$HOME`) | **Done** |
+| `env -i` minimal test (no `HOME`) | **health_ok**, exit **0** |
+| Cron auto-append after fix | **VERIFIED** — mtime **2026-12-14T07:00:01Z** (~5 min after fix) |
+| `install-vm100-health-alert-webhook.sh` (repo) | Crontab template updated; already had absolute wrapper |
+
+**nginx `sudo tail`:** Owner sample recorded in **§4** (agent still cannot passwordless sudo).
+
+**Artifact:** `/opt/cursor/artifacts/vm100-health-watch-remediation.log`
+
+---
+
+## 7. Compliance
 
 | Rule | Met |
 |------|-----|
 | No deploy/restart/migrate/publish | **Yes** |
-| No cron/n8n/monitoring changes on vm100 | **Yes** |
+| vm100 cron + wrapper only (authorized) | **Yes** |
 | No secrets printed | **Yes** |
