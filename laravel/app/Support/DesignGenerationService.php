@@ -9,6 +9,7 @@ use App\Models\GenerationOutbox;
 use App\Models\Project;
 use App\Support\DesignAgent\DesignInvokeStub;
 use App\Support\SiteSpec\ActiveTemplateCatalogue;
+use App\Support\Entitlements\FreePlanEntitlementEnforcer;
 use App\Support\TemplateLab\ProjectTemplatePolicy;
 use App\Support\TemplateLab\TenantSubscriptionEntitlementResolver;
 use Illuminate\Database\QueryException;
@@ -43,6 +44,7 @@ class DesignGenerationService
         private F1MockDispatcher $dispatcher,
         private TenantSubscriptionEntitlementResolver $entitlementResolver,
         private ProjectTemplatePolicy $templatePolicy,
+        private FreePlanEntitlementEnforcer $freePlanEntitlementEnforcer,
     ) {}
 
     /**
@@ -272,6 +274,18 @@ class DesignGenerationService
         $entitlement = $this->entitlementResolver->resolveForDesignGeneration($tenantId, $package);
         if (isset($entitlement['errors'])) {
             return $entitlement['errors'];
+        }
+
+        $pageCount = $input['page_count'];
+        assert(is_int($pageCount));
+
+        $freePlanErrors = $this->freePlanEntitlementEnforcer->validateForDesignGeneration(
+            $tenantId,
+            $entitlement['plan_code'],
+            $pageCount,
+        );
+        if ($freePlanErrors !== []) {
+            return $freePlanErrors;
         }
 
         $projectId = $input['project_id'];

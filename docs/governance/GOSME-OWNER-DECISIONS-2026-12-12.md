@@ -49,6 +49,6 @@ These decisions **do not** authorize production mutations by themselves; they gu
 ## Explicit non-decisions (unchanged)
 
 - **OD-2** Sanctum/CORS engineering for browser SPA on **gosme.my** — **OPEN** (hostname decided)
-- **ENT-FREE-1** enforcement in Laravel API — **OPEN** (config + OD-3 table approved; middleware/tests next)
+- **ENT-FREE-1** acceptance sign-off — **OPEN** until PR merged + CI green (design-gen enforcement implemented 2026-12-14)
 - **OD-13** defer OPS-PILOT alerting — still **DECISION REQUIRED** if accepting partial OPS-PILOT-1
 - **Customer pilot slug** for Day 4 — technical pilot `gosme-pilot-khairul-dec12` executed; **PILOT-SIGNOFF** **DONE (dogfood)** `vividworks.gosme.my` — 2026-12-14
