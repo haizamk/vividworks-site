@@ -28,7 +28,7 @@
 
 - [x] Site loads HTTPS on `vividworks.gosme.my` (edge **200**, attempt **7**, ~32 s KV)
 - [x] `X-Vividworks-Delivery-Env: production`
-- [x] Content sourced from approved production generation / SiteSpec (see PMR I4.17 / I2 prod E2E)
+- [x] Content matches approved SiteSpec / generation — **customer confirmed OK** (Khairul, **2026-12-14** via ops chat; generation `249469d8-635e-45bb-9dc1-ea611d0b7bcf`)
 - [x] Unpublish / rollback explained — `GOSME-G-RTO-RUNBOOK-2026-12-12.md`, Laravel unpublish API, edge ~60 s KV for takedown
 - [x] Support contact — **vpsrush@gmail.com** (GOSME ops Gmail path **LIVE**)
 - [x] **G-RTO** targets accepted — runbook §2 **APPROVED** 2026-12-12
