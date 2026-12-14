@@ -49,6 +49,6 @@ These decisions **do not** authorize production mutations by themselves; they gu
 ## Explicit non-decisions (unchanged)
 
 - **OD-2** Sanctum/CORS engineering for browser SPA on **gosme.my** — **OPEN** (hostname decided)
-- **ENT-FREE-1** acceptance sign-off — **OPEN** until PR merged + CI green (design-gen enforcement implemented 2026-12-14)
+- **ENT-FREE-1** acceptance sign-off — **DONE** (2026-12-14) — merged **#89**; prod quota **422** verified post–CTA deploy (`GOSME-CTA-GOSME-DEPLOY-RUNBOOK-2026-12-14.md` §5.2)
 - **OD-13** defer OPS-PILOT alerting — still **DECISION REQUIRED** if accepting partial OPS-PILOT-1
 - **Customer pilot slug** for Day 4 — technical pilot `gosme-pilot-khairul-dec12` executed; **PILOT-SIGNOFF** **DONE (dogfood)** `vividworks.gosme.my` — 2026-12-14

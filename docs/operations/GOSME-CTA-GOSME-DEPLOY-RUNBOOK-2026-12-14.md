@@ -201,6 +201,20 @@ Optional script: `docs/infrastructure/scripts/prod-i1-i2-gate-e2e.sh` (fresh use
 
 **Gate:** Deploy runbook steps **1–4** + DNS/TLS + prod register path treated **complete** for GOSME CTA go-live smoke.
 
+### 5.2 Automated follow-up (2026-12-14 UTC, post–PR #91 merge)
+
+| Track | Command / check | Result |
+|-------|-----------------|--------|
+| **I1–I2 API (wizard backend)** | `prod-i1-i2-gate-e2e.sh` with Resend verify (`20261214T124016Z`) | **Pass** — onboard + project + 1× design-gen `200`, `delivery_classification=unknown` (Mode B) |
+| **ENT-FREE-1 / OD-3 on prod** | 2nd `POST /api/ai/design-generations` | **422** `quota.generation`; `page_count: 4` → **422** `page_count` 1–3 |
+| **PHPUnit (repo)** | `FreePlanDesignGenerationQuotaTest` | **3/3** pass |
+| **Publish `*.gosme.my`** | `prod-gosme-pilot-e2e.sh` `GOSME_PILOT_SLUG=prod-i12-gate-20261214t124016z` `KEEP_PUBLISHED=1` | **Pass** — edge **HTTP 200** `https://prod-i12-gate-20261214t124016z.gosme.my/` |
+| **Dogfood** | `curl https://vividworks.gosme.my/` | **HTTP 200** (existing sign-off site) |
+
+Artifacts: `/opt/cursor/artifacts/prod-i12-gate-20261214T124016Z.json`, `gosme-pilot-prod-i12.json`.
+
+**UI wizard (`/wizard` on gosme.my):** owner manual **pass** via member area after CTA register (`haizamk@gmail.com`, §5.1); API gate above covers I2/project/create path used by the wizard.
+
 ---
 
 ## 6. What this runbook does **not** do
