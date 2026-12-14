@@ -26,6 +26,7 @@ found_staging=0
 found_prod_api=0
 found_prod_w1=0
 found_grapes_spike=0
+found_grapes_api_save=0
 found_studio_cta_copy=0
 
 for asset in "${assets[@]}"; do
@@ -46,6 +47,9 @@ for asset in "${assets[@]}"; do
     if printf '%s' "$body" | rg -q 'GrapesSpikeCanvas|grapesjs'; then
       found_grapes_spike=1
     fi
+    if printf '%s' "$body" | rg -q 'grapes-draft|Simpan draf'; then
+      found_grapes_api_save=1
+    fi
   fi
 done
 
@@ -62,5 +66,5 @@ if ((!found_prod_api)); then
 fi
 
 echo "OK: ${#assets[@]} JS chunk(s) on ${HOST}"
-echo "    prod_api_baked=${found_prod_api} prod_w1_copy=${found_prod_w1} grapes_chunk=${found_grapes_spike} frontpage_dashboard_cta=${found_studio_cta_copy}"
+echo "    prod_api_baked=${found_prod_api} prod_w1_copy=${found_prod_w1} grapes_chunk=${found_grapes_spike} grapes_api_save=${found_grapes_api_save} frontpage_dashboard_cta=${found_studio_cta_copy}"
 echo "    Redeploy: ./gosme-saas-apex-deploy.sh <COMMIT> on preview VPS after main merges."

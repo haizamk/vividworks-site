@@ -2,13 +2,21 @@ import { useEffect, useRef } from "react";
 import grapesjs from "grapesjs";
 import "grapesjs/dist/css/grapes.min.css";
 
-type GrapesSpikeCanvasProps = {
-  initialHtml?: string;
+export type GrapesEditorExport = {
+  getHtml: () => string;
+  getCss: () => string;
 };
 
-export function GrapesSpikeCanvas({ initialHtml }: GrapesSpikeCanvasProps) {
+type GrapesSpikeCanvasProps = {
+  initialHtml?: string;
+  onEditorReady?: (editor: GrapesEditorExport) => void;
+};
+
+export function GrapesSpikeCanvas({ initialHtml, onEditorReady }: GrapesSpikeCanvasProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<ReturnType<typeof grapesjs.init> | null>(null);
+  const readyRef = useRef(onEditorReady);
+  readyRef.current = onEditorReady;
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -29,6 +37,10 @@ export function GrapesSpikeCanvas({ initialHtml }: GrapesSpikeCanvasProps) {
       },
     });
     editorRef.current = editor;
+    readyRef.current?.({
+      getHtml: () => editor.getHtml() ?? "",
+      getCss: () => editor.getCss() ?? "",
+    });
 
     return () => {
       editor.destroy();

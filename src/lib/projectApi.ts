@@ -22,6 +22,24 @@ export type GenerationSummary = {
   status: string;
   attempt_status: string | null;
   has_sitespec: boolean;
+  has_grapes_draft?: boolean;
+};
+
+export type GenerationGrapesDraft = {
+  generation_id: string;
+  project_id: string;
+  html: string;
+  css: string;
+  saved_at: string | null;
+};
+
+export type StoreGrapesDraftResult = {
+  received: boolean;
+  generation_id: string;
+  project_id: string;
+  saved_at: string;
+  has_grapes_draft: boolean;
+  preview_updated: boolean;
 };
 
 export type ProjectRecord = {
@@ -332,6 +350,46 @@ export async function postGenerationRender(generationId: string): Promise<Genera
     return body as unknown as GenerationRenderResult;
   }
   throwFromResponse(response, body, "Gagal merender pratonton.");
+}
+
+export async function getGenerationGrapesDraft(generationId: string): Promise<GenerationGrapesDraft | null> {
+  const base = apiBase();
+  if (!base) throw missingApiError();
+  requireToken();
+
+  const response = await fetch(`${base}/api/generations/${encodeURIComponent(generationId)}/grapes-draft`, {
+    headers: authRequestHeaders(),
+  });
+
+  const body = await parseJsonBody(response);
+  if (response.status === 404) {
+    return null;
+  }
+  if (response.ok && body) {
+    return body as unknown as GenerationGrapesDraft;
+  }
+  throwFromResponse(response, body, "Gagal memuatkan draf Grapes.");
+}
+
+export async function putGenerationGrapesDraft(
+  generationId: string,
+  payload: { html: string; css?: string; rerender?: boolean },
+): Promise<StoreGrapesDraftResult> {
+  const base = apiBase();
+  if (!base) throw missingApiError();
+  requireToken();
+
+  const response = await fetch(`${base}/api/generations/${encodeURIComponent(generationId)}/grapes-draft`, {
+    method: "PUT",
+    headers: authRequestHeaders({ "Content-Type": "application/json", Accept: "application/json" }),
+    body: JSON.stringify(payload),
+  });
+
+  const body = await parseJsonBody(response);
+  if (response.ok && body) {
+    return body as unknown as StoreGrapesDraftResult;
+  }
+  throwFromResponse(response, body, "Gagal menyimpan draf Grapes.");
 }
 
 /** Authenticated HTML entry page for a rendered generation. */

@@ -22,6 +22,7 @@ Older documents remain authoritative for **history**; where they still say “pr
 | **OD-2 bearer persistence** | **`localStorage` on gosme.my** | `authSession.ts` |
 | **PREVIEW-URL-1 SPA** | **`/studio/preview` + inlined CSS** | `GenerationPreviewPage.tsx` |
 | **Studio project flow (Trek A)** | **Laman → editor/pratonton; Grapes baca HTML** | `GOSME-STUDIO-PROJECT-FLOW-2026-12-14.md` |
+| **Grapes draf API + Trek C smoke** | **Kod siap** — tunggu migrate API + redeploy SPA untuk prod | `GOSME-GRAPES-DRAFT-API-2026-12-14.md`, `GOSME-PROD-SMOKE-E2E-STUDIO-2026-12-14.md` |
 | **Frontpage auth CTA** | **Log masuk ↔ Papan pemuka on `gosme.my/`** | `Navbar.tsx`, `useAuthSession` snapshot fix |
 
 ---
@@ -34,7 +35,7 @@ Older documents remain authoritative for **history**; where they still say “pr
 | Onboard + project | **Yes** |
 | AI design-generation (W1 sync) | **Yes** — subject to **free** quota |
 | Publish `{slug}.gosme.my` | **Yes** |
-| GrapesJS editor | **Spike only** (OD-8 N) — rujuk [`GOSME-GRAPESJS-SPIKE-INSTALL-GUIDE-2026-12-14.md`](./GOSME-GRAPESJS-SPIKE-INSTALL-GUIDE-2026-12-14.md); Studio nav: [`GOSME-STUDIO-DASHBOARD-NAVIGATION-2026-12-14.md`](./GOSME-STUDIO-DASHBOARD-NAVIGATION-2026-12-14.md) |
+| GrapesJS editor | **Draf HTML ke API** (bukan SiteSpec round-trip; OD-8 N) — [`GOSME-GRAPES-DRAFT-API-2026-12-14.md`](./GOSME-GRAPES-DRAFT-API-2026-12-14.md); pemasangan: [`GOSME-GRAPESJS-SPIKE-INSTALL-GUIDE-2026-12-14.md`](./GOSME-GRAPESJS-SPIKE-INSTALL-GUIDE-2026-12-14.md) |
 
 ---
 

@@ -28,6 +28,7 @@ class Generation extends Model
         'current_attempt_id',
         'sitespec',
         'revision_metadata',
+        'grapes_editor_draft',
         'usage',
         'accepted_at',
         'completed_at',
@@ -42,6 +43,7 @@ class Generation extends Model
         return [
             'sitespec' => JsonValueCast::class,
             'revision_metadata' => JsonValueCast::class,
+            'grapes_editor_draft' => JsonValueCast::class,
             'usage' => JsonValueCast::class,
             'accepted_at' => 'datetime',
             'completed_at' => 'datetime',

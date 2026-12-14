@@ -28,6 +28,9 @@ class ShowGenerationController extends Controller
             'status' => $generation->status,
             'attempt_status' => $attempt?->status,
             'has_sitespec' => $generation->sitespec !== null,
+            'has_grapes_draft' => is_array($generation->grapes_editor_draft)
+                && is_string($generation->grapes_editor_draft['html'] ?? null)
+                && trim($generation->grapes_editor_draft['html']) !== '',
         ]);
     }
 }

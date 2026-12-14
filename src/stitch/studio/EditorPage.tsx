@@ -4,7 +4,10 @@ import { BackendProjectStatus } from "../../components/studio/BackendProjectStat
 import { EditorPublishModal } from "../../components/studio/EditorPublishModal.tsx";
 import { useBackendProject } from "../../hooks/useBackendProject.ts";
 import { useEnsureEditorProjectQuery } from "../../hooks/useEnsureEditorProjectQuery.ts";
-import { useGenerationPreviewDocument } from "../../hooks/useGenerationPreviewDocument.ts";
+import { useGrapesEditorSource } from "../../hooks/useGrapesEditorSource.ts";
+import type { GrapesEditorExport } from "../../components/editor/GrapesSpikeCanvas.tsx";
+import { IdentityApiError } from "../../lib/identityApi.ts";
+import { putGenerationGrapesDraft } from "../../lib/projectApi.ts";
 import { useTenantProfile } from "../../hooks/useTenantProfile.ts";
 import { Monitor, Redo2, Smartphone, Tablet, Undo2 } from "lucide-react";
 import { Button } from "../../components/ui/Button.tsx";
@@ -56,6 +59,9 @@ export function EditorPage() {
   const [device, setDevice] = useState<Device>("desktop");
   const [selected, setSelected] = useState(initial[0]?.id ?? 1);
   const [publishOpen, setPublishOpen] = useState(false);
+  const [grapesExport, setGrapesExport] = useState<GrapesEditorExport | null>(null);
+  const [grapesSaveState, setGrapesSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [grapesSaveNote, setGrapesSaveNote] = useState<string | null>(null);
   const nextId = useRef(initial.length + 1);
   const blocks = history[index] ?? initial;
 
@@ -82,11 +88,34 @@ export function EditorPage() {
     backendState.kind === "ready" && backendState.generation?.has_sitespec
       ? backendState.generation.generation_id
       : null;
-  const previewDoc = useGenerationPreviewDocument(
+  const editorSource = useGrapesEditorSource(
     grapesSpikeEnabled && publishGenerationId ? publishGenerationId : null,
   );
-  const grapesInitialHtml =
-    previewDoc.kind === "ready" ? previewDoc.html : undefined;
+  const grapesInitialHtml = editorSource.kind === "ready" ? editorSource.html : undefined;
+
+  async function onSaveGrapesDraft() {
+    if (!publishGenerationId || !grapesExport) return;
+    setGrapesSaveState("saving");
+    setGrapesSaveNote(null);
+    try {
+      const result = await putGenerationGrapesDraft(publishGenerationId, {
+        html: grapesExport.getHtml(),
+        css: grapesExport.getCss(),
+        rerender: true,
+      });
+      setGrapesSaveState("saved");
+      setGrapesSaveNote(
+        result.preview_updated
+          ? `Draf disimpan (${result.saved_at}). Pratonton dikemas kini.`
+          : `Draf disimpan (${result.saved_at}).`,
+      );
+    } catch (error) {
+      setGrapesSaveState("error");
+      setGrapesSaveNote(
+        error instanceof IdentityApiError ? error.message : "Gagal menyimpan draf ke API.",
+      );
+    }
+  }
 
   return (
     <StudioShell title={apiProject ? "Editor visual" : "Editor visual demo"} hideDemoBanner={apiProject}>
@@ -95,7 +124,7 @@ export function EditorPage() {
       </div>
       <p className="mb-4 rounded-2xl border border-dashed border-fp-indigo bg-white px-4 py-3 text-sm leading-6">
         {grapesSpikeEnabled
-          ? "Mod spike GrapesJS aktif (`VITE_GRAPES_SPIKE_ENABLED`). Kanvas Grapes di bawah; tiada simpanan ke API. Terbitan tetap melalui aliran SiteSpec sedia ada."
+          ? "Mod GrapesJS aktif. Suntingan disimpan sebagai draf HTML pada API (`PUT /api/generations/.../grapes-draft`) dan digunakan untuk pratonton selepas render. SiteSpec JSON asal tidak diubah; terbitan masih melalui render + draf overlay."
           : apiProject
             ? "Status projek dan penjanaan di atas datang daripada API Laravel. Kanvas di bawah masih pratonton tempatan sehingga penyuntingan SiteSpec/GrapesJS tersedia."
             : "Kanvas editor demo tempatan. Sambungkan API dan buka editor daripada wizard untuk melihat status projek sebenar."}
@@ -119,8 +148,18 @@ export function EditorPage() {
         <button type="button" className="inline-flex size-10 items-center justify-center rounded-xl bg-white ring-1 ring-fp-line disabled:opacity-40" aria-label="Buat semula" disabled={index >= history.length - 1} onClick={() => setIndex((value) => value + 1)}>
           <Redo2 size={16} />
         </button>
+        {grapesSpikeEnabled && publishGenerationId ? (
+          <Button
+            variant="indigoSecondary"
+            className="ml-auto"
+            disabled={!grapesExport || grapesSaveState === "saving"}
+            onClick={() => void onSaveGrapesDraft()}
+          >
+            {grapesSaveState === "saving" ? "Menyimpan…" : "Simpan draf"}
+          </Button>
+        ) : null}
         {publishGenerationId ? (
-          <Button variant="indigo" className="ml-auto" onClick={() => setPublishOpen(true)}>
+          <Button variant="indigo" className={grapesSpikeEnabled ? "" : "ml-auto"} onClick={() => setPublishOpen(true)}>
             Terbit ke URL
           </Button>
         ) : (
@@ -132,21 +171,42 @@ export function EditorPage() {
 
       {grapesSpikeEnabled ? (
         <>
-          {previewDoc.kind === "loading" ? (
+          {editorSource.kind === "loading" ? (
             <p className="mb-3 text-sm text-fp-muted" role="status">
-              Memuatkan HTML penjanaan ke kanvas Grapes…
+              Memuatkan kandungan editor (draf atau pratonton)…
             </p>
           ) : null}
-          {previewDoc.kind === "error" ? (
+          {editorSource.kind === "ready" && editorSource.source === "draft" ? (
+            <p className="mb-3 text-sm text-fp-muted" role="status">
+              Memaparkan draf Grapes yang disimpan terakhir daripada API.
+            </p>
+          ) : null}
+          {grapesSaveNote ? (
+            <p
+              className={cx(
+                "mb-3 rounded-2xl px-4 py-3 text-sm",
+                grapesSaveState === "error"
+                  ? "border border-[#fecaca] bg-[#fff1f2] text-[#9f1239]"
+                  : "border border-fp-line bg-white text-fp-ink",
+              )}
+              role="status"
+            >
+              {grapesSaveNote}
+            </p>
+          ) : null}
+          {editorSource.kind === "error" ? (
             <p className="mb-3 rounded-2xl border border-[#fecaca] bg-[#fff1f2] px-4 py-3 text-sm text-[#9f1239]" role="alert">
-              {previewDoc.message}{" "}
+              {editorSource.message}{" "}
               <Link to={`/studio/preview?generation=${encodeURIComponent(publishGenerationId ?? "")}`} className="font-semibold underline">
                 Pratonton Studio
               </Link>
             </p>
           ) : null}
           <Suspense fallback={<p className="text-sm text-fp-muted">Memuatkan editor GrapesJS…</p>}>
-            <GrapesSpikeCanvas initialHtml={grapesInitialHtml} />
+            <GrapesSpikeCanvas
+              initialHtml={grapesInitialHtml}
+              onEditorReady={(editor) => setGrapesExport(editor)}
+            />
           </Suspense>
         </>
       ) : null}

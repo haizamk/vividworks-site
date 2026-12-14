@@ -10,13 +10,14 @@ Pelanggan log masuk di `gosme.my` boleh ikut laluan berikut tanpa “projek API 
 | Senarai projek | `/studio/laman` — **Buka editor**, **Pratonton dalam Studio** (jika SiteSpec) |
 | Editor | `?project=` diselaraskan dengan `sessionStorage` `vividworks.project.activeId` |
 | Pratonton | `/studio/preview?generation=<id>` |
-| Grapes spike | `VITE_GRAPES_SPIKE_ENABLED=true` — muat HTML pratonton ke kanvas (tiada simpan API) |
+| Grapes editor | `VITE_GRAPES_SPIKE_ENABLED=true` — muat draf API atau pratonton; **Simpan draf** → `PUT …/grapes-draft` |
 
 ## Kod utama
 
 - `src/lib/studioProjectRoutes.ts` — laluan editor/pratonton
 - `src/hooks/useEnsureEditorProjectQuery.ts` — isi `?project=` dari projek aktif
-- `src/hooks/useGenerationPreviewDocument.ts` — HTML untuk Grapes
+- `src/hooks/useGrapesEditorSource.ts` — draf API atau pratonton untuk Grapes
+- `src/hooks/useGenerationPreviewDocument.ts` — HTML pratonton (legacy / pratonton page)
 - `src/stitch/studio/SitesPage.tsx` — kad projek + pautan
 - `src/stitch/studio/Shell.tsx` — badge “Demo” pada Editor/AI hanya bila bukan Studio API prod
 

@@ -23,6 +23,8 @@ use App\Http\Controllers\Api\PublishGenerationController;
 use App\Http\Controllers\Api\RenderGenerationController;
 use App\Http\Controllers\Api\SiteReleasePublicController;
 use App\Http\Controllers\Api\ShowGenerationController;
+use App\Http\Controllers\Api\ShowGenerationGrapesDraftController;
+use App\Http\Controllers\Api\StoreGenerationGrapesDraftController;
 use App\Http\Controllers\Api\ShowProjectController;
 use App\Http\Controllers\Api\StoreProjectController;
 use App\Http\Controllers\Api\TenantProfileController;
@@ -84,6 +86,12 @@ Route::middleware('auth:sanctum')->group(function (): void {
         ->where('generationId', '[0-9a-f-]{36}');
     Route::post('/generations/{generationId}/render', RenderGenerationController::class)
         ->middleware(['verified', 'throttle:12,1'])
+        ->where('generationId', '[0-9a-f-]{36}');
+    Route::get('/generations/{generationId}/grapes-draft', ShowGenerationGrapesDraftController::class)
+        ->middleware(['verified', 'throttle:60,1'])
+        ->where('generationId', '[0-9a-f-]{36}');
+    Route::put('/generations/{generationId}/grapes-draft', StoreGenerationGrapesDraftController::class)
+        ->middleware(['verified', 'throttle:24,1'])
         ->where('generationId', '[0-9a-f-]{36}');
     Route::post('/generations/{generationId}/publish', PublishGenerationController::class)
         ->middleware(['verified', 'throttle:12,1'])

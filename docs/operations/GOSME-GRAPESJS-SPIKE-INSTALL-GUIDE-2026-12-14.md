@@ -9,7 +9,7 @@
 |--------|---------|------|
 | **Repo marketing + SaaS SPA** (`vividworks-site`, akar projek npm) | **Ya** | `grapesjs` sebagai dependency; komponen React di `src/components/editor/` |
 | **Laluan UI** | **`/studio/editor`** | `src/stitch/studio/EditorPage.tsx` — hanya host SaaS `gosme.my`, behind auth |
-| **Laravel API** (`laravel/`) | **Tidak** (spike) | Tiada Composer package Grapes di pelayan |
+| **Laravel API** (`laravel/`) | **Ya (draf)** | `grapes_editor_draft` jsonb + `GET/PUT …/grapes-draft` — bukan package Grapes di pelayan |
 | **Cloudflare Worker / edge `*.gosme.my`** | **Tidak** | Penghantaran tapak tetap HTML SiteSpec / terbitan; editor tidak dipasang di edge |
 | **vm100 / Docker API** | **Tidak** (spike) | Spike UI sahaja |
 
@@ -37,12 +37,12 @@ Deploy: skrip sedia ada `docs/infrastructure/scripts/gosme-saas-apex-deploy-remo
 
 **Spike dibenarkan kini**
 
-- Grapes dalam browser; `storageManager: false`; tiada simpan automatik ke API.
-- Muat HTML/static fixture atau kosong; **belum** round-trip SiteSpec → edit → publish.
+- Grapes dalam browser; `storageManager: false`; tiada storan tempatan automatik — **Simpan draf** menulis ke API (`GOSME-GRAPES-DRAFT-API-2026-12-14.md`).
+- Muat draf API atau HTML pratonton generasi; **belum** round-trip SiteSpec JSON → edit → publish.
 
 **Belum / perlu keputusan owner**
 
-- Simpan suntingan ke Laravel (SiteSpec revision).
+- Simpan suntingan sebagai semakan SiteSpec (bukan overlay HTML sahaja).
 - Gantikan kanvas demo sepenuhnya untuk pelanggan tanpa waiver.
 - Menjadikan **OD-8 = Y** (wajib edit sebelum publish).
 
@@ -61,6 +61,7 @@ Deploy: skrip sedia ada `docs/infrastructure/scripts/gosme-saas-apex-deploy-remo
 
 1. Spike ON di prod build → uji manual satu sesi edit + refresh.
 2. Waypoint: baca HTML pratonton generasi (`fetchSelfContainedPreviewHtml`) ke Grapes sebagai input.
-3. Waypoint: POST draft ke API (ticket berasingan) — **bukan** dalam spike pertama.
+3. ~~Waypoint: POST draft ke API~~ — **siap** (draf HTML/CSS + overlay render).
+4. Seterusnya: semakan SiteSpec daripada Grapes (keputusan produk).
 
 Rujukan produk: `docs/roadmap/VIVIDWORKS-PROJECT-COMPLETION-ROADMAP-2026-12-09.md` §6; `EditorPage.tsx` copy status SiteSpec.
