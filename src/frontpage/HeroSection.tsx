@@ -1,17 +1,24 @@
 import { ArrowRight, CircleDollarSign, Hammer, MousePointerClick } from "lucide-react";
 import { Button } from "../components/ui/Button.tsx";
 import { Container } from "../components/layout/Container.tsx";
-import { futureTarget } from "../lib/actions.ts";
+import { futureTarget, isSaasBridgeLive } from "../lib/actions.ts";
 import { EditorPreview } from "./EditorPreview.tsx";
 
-const points = [
+const pointsOffline = [
   { icon: MousePointerClick, label: "Tanpa perlu tahu kod" },
   { icon: CircleDollarSign, label: "Starter RM0, belum dibuka" },
   { icon: Hammer, label: "Editor masih dibangunkan" },
-];
+] as const;
+
+const pointsLive = [
+  { icon: MousePointerClick, label: "Tanpa perlu tahu kod" },
+  { icon: CircleDollarSign, label: "Starter RM0 di gosme.my" },
+  { icon: Hammer, label: "Daftar dan mulakan di GOSME" },
+] as const;
 
 export function HeroSection() {
   const start = futureTarget("bina-website");
+  const points = isSaasBridgeLive() ? pointsLive : pointsOffline;
 
   return (
     <section id="utama" aria-labelledby="utama-tajuk" className="scroll-mt-24 overflow-hidden">

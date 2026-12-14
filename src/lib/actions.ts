@@ -1,5 +1,7 @@
-import { site } from "../data/site.ts";
+import { isSaasBridgeLive, site } from "../data/site.ts";
 import type { ComingSoonIntent } from "../data/content.ts";
+
+export { isSaasBridgeLive };
 
 const endpointFor: Record<ComingSoonIntent, string> = {
   "log-masuk": site.future.loginUrl,

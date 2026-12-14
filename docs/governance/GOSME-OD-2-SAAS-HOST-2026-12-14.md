@@ -25,8 +25,8 @@
 
 | Item | Action |
 |------|--------|
-| Laravel `FRONTEND_URL` / CORS | Add `https://gosme.my` (and apex redirects if needed) when browser SPA ships on gosme.my |
-| Marketing / build env | `VITE_SAAS_*` on **gosme.my** app deploy; keep `vividworks.my` for corporate CTAs as product dictates |
+| Laravel `FRONTEND_URL` / CORS | **`https://gosme.my`** in production CORS (`cors.php`) — **DONE** 2026-12-14; `FRONTEND_URL` on vm100 may still be vividworks.my for e-mail links |
+| Marketing / build env | **`VITE_SAAS_APP_BASE_URL=https://gosme.my`** on **vividworks.my** prod build — see `GOSME-MKT-CTA-BRIDGE-GOSME-2026-12-14.md`; **gosme.my** image ops still required |
 | Sanctum / cookies | When SPA lives on gosme.my calling api.vividworks.my — cookie/Sanctum policy per OD-2 engineering note |
 
 Roadmap **OD-2** row: **PARTIAL — GOSME hostname decided**; cookie/CORS engineering **OPEN**.

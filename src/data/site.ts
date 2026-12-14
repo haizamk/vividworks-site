@@ -1,7 +1,11 @@
+import { saasBridgeFromEnv } from "../lib/saasBridge.ts";
+
 const siteUrl = (import.meta.env.VITE_SITE_URL?.trim() || "https://vividworks.my").replace(
   /\/$/,
   "",
 );
+
+const saasBridge = saasBridgeFromEnv(import.meta.env);
 
 export const site = {
   name: "vividworks.my",
@@ -10,22 +14,28 @@ export const site = {
   ogLocale: "ms_MY",
   year: 2026,
   description:
-    "Bina website profesional dengan AI untuk perniagaan Malaysia — tanpa kod. Laman ini memaparkan arah produk vividworks.my; pembina, editor dan penerbitan belum dibuka.",
+    "Bina website profesional dengan AI untuk perniagaan Malaysia — tanpa kod. Laman ini memaparkan arah produk vividworks.my; daftar dan bina laman di gosme.my apabila disambungkan.",
   footerDescription:
-    "Platform AI Website Builder untuk individu dan perniagaan kecil di Malaysia. Laman ini ialah laman pemasaran; tiada akaun, bayaran atau website pelanggan diproses di sini.",
-  marketingNotice:
-    "Pembina website AI, editor visual dan penerbitan belum dibuka. Butang daftar atau bina website membawa ke halaman Akan Datang sehingga platform disepadukan.",
+    "Platform AI Website Builder untuk individu dan perniagaan kecil di Malaysia. Laman ini ialah laman pemasaran VividWorks; aplikasi pelanggan GOSME di gosme.my.",
+  marketingNotice: saasBridge.live
+    ? "Butang daftar dan bina website membawa anda ke gosme.my (aplikasi GOSME). API identiti kekal di api.vividworks.my."
+    : "Pembina website AI, editor visual dan penerbitan belum dibuka. Butang daftar atau bina website membawa ke halaman Akan Datang sehingga platform disepadukan.",
   contact: {
     email: import.meta.env.VITE_CONTACT_EMAIL?.trim() || "",
     phone: "",
     address: "",
   },
   future: {
-    loginUrl: import.meta.env.VITE_SAAS_LOGIN_URL?.trim() || "",
-    registerUrl: import.meta.env.VITE_SAAS_REGISTER_URL?.trim() || "",
-    editorUrl: import.meta.env.VITE_SAAS_EDITOR_URL?.trim() || "",
+    loginUrl: saasBridge.loginUrl,
+    registerUrl: saasBridge.registerUrl,
+    editorUrl: saasBridge.editorUrl,
   },
+  saasBridgeLive: saasBridge.live,
 } as const;
+
+export function isSaasBridgeLive(): boolean {
+  return site.saasBridgeLive;
+}
 
 export const navigation = [
   { label: "Utama", href: "/" },

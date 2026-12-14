@@ -85,6 +85,13 @@ class AuthUiStagingCorsTest extends TestCase
         $this->assertNotContains('https://preview.vividworks.my', $cors['allowed_origins']);
     }
 
+    public function test_production_config_includes_gosme_saas_origin(): void
+    {
+        $cors = $this->corsConfigWithAppEnv('production', 'https://vividworks.my');
+
+        $this->assertContains('https://gosme.my', $cors['allowed_origins']);
+    }
+
     public function test_production_preflight_from_app_staging_does_not_echo_app_staging_origin(): void
     {
         $this->applyCorsConfig($this->corsConfigWithAppEnv('production', 'https://vividworks.my'));
