@@ -11,8 +11,12 @@ set -euo pipefail
 COMMIT="${1:-$(git -C "$(dirname "$0")/../../.." rev-parse HEAD)}"
 VW_SITE="$(cd "$(dirname "$0")/../../.." && pwd)"
 DEPLOY_SOURCE="${VW_DEPLOY_SOURCE:-tarball}"
-GHCR_OWNER="${VW_GHCR_OWNER:?set VW_GHCR_OWNER for ghcr deploy}"
+GHCR_OWNER="${VW_GHCR_OWNER:-}"
 GHCR_IMAGE="ghcr.io/${GHCR_OWNER}/vividworks-laravel-production:${COMMIT}"
+if [[ "$DEPLOY_SOURCE" == "ghcr" && -z "$GHCR_OWNER" ]]; then
+  echo "[deploy-prod-api-docker] set VW_GHCR_OWNER for ghcr deploy" >&2
+  exit 1
+fi
 IMAGE_TAG="vividworks-laravel-production:${COMMIT}"
 if [[ "$DEPLOY_SOURCE" == "ghcr" ]]; then
   IMAGE_TAG="$GHCR_IMAGE"
