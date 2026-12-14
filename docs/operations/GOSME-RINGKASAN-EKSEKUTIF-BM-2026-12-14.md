@@ -18,6 +18,7 @@
 | **Penghantaran laman terbit** | Cloudflare Worker + storan R2/KV untuk semua `*.gosme.my` |
 | **AI reka bentuk (sync)** | **Aktif** pada production (Gate 2/3 lulus) |
 | **Pilot pemilik** | **https://ayamkhairul.gosme.my/** — aliran penuh daftar → jana → terbit |
+| **B7 — amaran Gmail (n8n)** | **SELESAI** 14 Dis — workflow Alert Notify **published** + E2E hantar ke `vpsrush@gmail.com` |
 
 **VividWorks** (`vividworks.my`) kekal jenama induk / pemasaran; **GOSME** ialah app SaaS utama untuk pembina laman ini.
 
@@ -76,7 +77,8 @@ Staging: API `api-staging.vividworks.my` dan laman demo `demo-{nama}.gosme.my`.
 
 ## 6. Pantauan & insiden
 
-- Kesihatan API: n8n (5 min) + cron vm100 + e-mel amaran (**Gmail**).  
+- Kesihatan API: n8n (5 min) + cron vm100 + webhook ops.  
+- **B7 Gmail (tutup — jangan ulang publish/credential):** `POST …/webhook/gosme-ops-alert` → **GOSME - Alert Notify (email)** (`SbKCCgc6OpKVaoo8`) → **Gmail LIVE** — bukti `GOSME-N8N-GMAIL-PUBLISH-2026-12-14.md`.  
 - Laluan terbit: ujian sintetik **harian** pada vm100 (B3).  
 - Runbook: `GOSME-G-ALERT-RUNBOOK`, `GOSME-G-RTO-RUNBOOK`, `GOSME-STUDIO-FAILURE-QUICK-RUNBOOK`.
 
