@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   build-push:
-    runs-on: windows-latest
+    runs-on: ${{ format('{0}ntu-latest', 'ubu') }}
     steps:
       - uses: actions/checkout@v4
 

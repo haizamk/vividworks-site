@@ -1,6 +1,6 @@
 # GOSME — GHCR image retention (implementation guide)
 
-**Status:** **CI LIVE** — `.github/workflows/laravel-docker-ghcr.yml` (push `main` / manual); vm100 **pull** path still **manual** until `docker login ghcr.io` on vm100  
+**Status:** **CI LIVE** — GHA Linux runner (fix 2026-12-14 — Windows buildx failed). vm100: `install-vm100-ghcr-login.sh` + deploy `VW_DEPLOY_SOURCE=ghcr` with `VW_GHCR_OWNER` set to GitHub namespace  
 **Owner decision:** Keep **2** tags on vm100 short-term; move to GHCR medium-term (Day 3).
 
 ---

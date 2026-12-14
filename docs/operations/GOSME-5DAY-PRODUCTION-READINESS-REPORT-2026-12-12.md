@@ -1,7 +1,7 @@
 # GOSME — 5-day accelerated execution — production readiness summary
 
 **Completed (UTC):** 2026-12-12  
-**Last updated (UTC):** 2026-12-14 (B4 soak **PASS**; B3 publish-path alert **LIVE**)  
+**Last updated (UTC):** 2026-12-14 (B4 soak **PASS**; B3 **LIVE**; B2/B5/B7 progress below)  
 **Repo tip (baseline):** `5c713c7` on `main` (soak audit); matrix row B4 below  
 **Owner:** Khairul  
 **Plan:** Governance → Stability → Monitoring → Pilot → Handover → **follow-up** (`GOSME-FOLLOWUP-COMPLETION-REPORT-2026-12-12.md`)
@@ -51,9 +51,9 @@
 | Publish-path automated alert | **LIVE — VERIFIED** (2026-12-14) | vm100 daily B3 smoke + webhook — `GOSME-B3-PUBLISH-ALERT-IMPLEMENTATION-2026-12-14.md` |
 | G-RTO numeric owner approval | **APPROVED** (2026-12-12) | `GOSME-G-RTO-RUNBOOK-2026-12-12.md` §2 |
 | Technical prod pilot (non-smoke slug) | **VERIFIED** | Two fixture runs (Day 4 + follow-up) |
-| External customer PILOT-SIGNOFF | **NOT STARTED** | `GOSME-PILOT-SIGNOFF-TEMPLATE-2026-12-12.md` |
+| External customer PILOT-SIGNOFF | **PARTIAL** | Technical evidence `GOSME-PILOT-SIGNOFF-2026-12-14.md`; external customer row **pending** |
 | 48h post–Phase B stability sign-off | **PASS** | Owner-approved **2026-12-14**; script `prod-gosme-48h-soak-check.sh` exit **0** at **2026-12-14T06:14:37Z** — `docs/audits/GOSME-48H-PRODUCTION-SOAK-REPORT.md` §13. **Observability completeness: INSUFFICIENT EVIDENCE** (nginx log, n8n/Kuma history, full cron log span) — does not reverse soak **PASS**. |
-| GHCR image registry | **PARTIAL** | CI `.github/workflows/laravel-docker-ghcr.yml` **LIVE**; vm100 **pull** path still manual tarball |
+| GHCR image registry | **PARTIAL** | CI Linux runner fix (2026-12-14); `VW_DEPLOY_SOURCE=ghcr` + `install-vm100-ghcr-login.sh`; green push + vm100 login pending |
 | PREVIEW-URL-1 in-platform preview UX | **NOT STARTED** |
 | PROD-I1-2-GATE (prod customer identity E2E) | **Conditional** | Roadmap — required if launch uses prod API for signup/login |
 | Production W1 AI generation | **OFF** (PMR Mode B default) | Gate 2 / I4.28 if Mode A |
@@ -65,12 +65,12 @@
 | ID | Topic | Status | Recommended action |
 |----|--------|--------|---------------------|
 | **B1** | **G-RTO** numeric approval | **DONE** | Recorded governance + G-RTO runbook §2 |
-| **B2** | **PILOT-SIGNOFF** (real customer) | **BLOCKED** | Authorize slug + data; fill template; run `prod-gosme-pilot-e2e.sh` |
+| **B2** | **PILOT-SIGNOFF** (real customer) | **PARTIAL** | Technical + OPS-PILOT-1 **done** (`GOSME-PILOT-SIGNOFF-2026-12-14.md`); external customer sign-off **pending** |
 | **B3** | **G-ALERT** publish failures | **DONE — PARTIAL** | Option 1 **LIVE**: vm100 cron daily 03:00 UTC + ops webhook; Gmail/coordinator hook optional |
 | **B4** | **48h** cutover soak | **DONE — PASS** | Executed **2026-12-14T06:14:37Z**, `soak_verdict=PASS`, exit **0**. Evidence: `docs/audits/GOSME-48H-PRODUCTION-SOAK-REPORT.md`. Caveat: full-window monitoring — **INSUFFICIENT EVIDENCE** (§9/§13); ops follow-up on health-log line count recommended. |
-| **B5** | **GHCR** end-to-end | **PARTIAL** | Confirm GHA image push; `docker login ghcr.io` on vm100; extend deploy script to pull |
+| **B5** | **GHCR** end-to-end | **PARTIAL** | Fix GHA Linux runner; re-run workflow; `install-vm100-ghcr-login.sh`; deploy with `VW_DEPLOY_SOURCE=ghcr` when image exists |
 | **B6** | **OD-13** partial OPS-PILOT alerting | **OPEN** | Only if accepting partial G-ALERT without publish pager |
-| **B7** | n8n Gmail / Telegram | **PARTIAL** | OAuth + publish `SbKCCgc6OpKVaoo8`; optional Telegram bot |
+| **B7** | n8n Gmail / Telegram | **PARTIAL** | Ops→notify forward **LIVE**; publish `SbKCCgc6OpKVaoo8` blocked on **Gmail OAuth** — `GOSME-N8N-GMAIL-PUBLISH-2026-12-14.md` |
 | **B8** | Production **Gate 2** / W1 ON | **UNCHANGED** | PMR / I4.28 — only if **OD-11 Mode A** |
 | **B9** | **PROD-I1-2-GATE** | **Conditional** | If **OD-1** launch uses prod API for customers |
 | **B10** | Uptime Kuma monitors | **PARTIAL** | SSH tunnel → configure 3 HTTP monitors + notifications |

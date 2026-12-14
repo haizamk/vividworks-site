@@ -36,6 +36,23 @@ const format = node({
   },
 });
 
+const forwardEmail = node({
+  type: 'n8n-nodes-base.httpRequest',
+  version: 4.2,
+  config: {
+    name: 'Forward email notify',
+    parameters: {
+      method: 'POST',
+      url: 'https://n8n.vividai.my/webhook/gosme-alert-notify',
+      sendBody: true,
+      specifyBody: 'json',
+      jsonBody: expr('={{ JSON.stringify({ text: $json.alertText }) }}'),
+      options: {},
+    },
+    settings: { onError: 'continueRegularOutput' },
+  },
+});
+
 const fail = node({
   type: 'n8n-nodes-base.stopAndError',
   version: 1,
@@ -51,4 +68,5 @@ const fail = node({
 export default workflow('gosme-ops-webhook-alert', 'GOSME - Ops Webhook Alert')
   .add(webhook)
   .to(format)
+  .to(forwardEmail)
   .to(fail);

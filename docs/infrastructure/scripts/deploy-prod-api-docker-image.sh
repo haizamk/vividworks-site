@@ -10,7 +10,13 @@ set -euo pipefail
 
 COMMIT="${1:-$(git -C "$(dirname "$0")/../../.." rev-parse HEAD)}"
 VW_SITE="$(cd "$(dirname "$0")/../../.." && pwd)"
+DEPLOY_SOURCE="${VW_DEPLOY_SOURCE:-tarball}"
+GHCR_OWNER="${VW_GHCR_OWNER:-haizamk}"
+GHCR_IMAGE="ghcr.io/${GHCR_OWNER}/vividworks-laravel-production:${COMMIT}"
 IMAGE_TAG="vividworks-laravel-production:${COMMIT}"
+if [[ "$DEPLOY_SOURCE" == "ghcr" ]]; then
+  IMAGE_TAG="$GHCR_IMAGE"
+fi
 PREVIEW_HOST="${VIVIDPREVIEW_SSH_HOST:-51.79.159.241}"
 COMPOSE_REMOTE="${VW_PROD_API_COMPOSE_DIR:-\$HOME/vividworks-api-docker}"
 LARAVEL_ENV_REMOTE="${VW_PROD_LARAVEL_ENV:-/var/www/vividworks-api/.env}"
@@ -24,6 +30,50 @@ trap 'rm -f "$VM_KEY" "$PREVIEW_KEY" "$BUILD_TAR"' EXIT
 
 SSH_KEY="${CURSOR_VM100_SSH_KEY:?}" "$VW_SITE/.github/scripts/write-ssh-key.sh" "$VM_KEY"
 SSH_KEY="${VIVIDPREVIEW_SSH_KEY:?}" "$VW_SITE/.github/scripts/write-ssh-key.sh" "$PREVIEW_KEY"
+
+if [[ "$DEPLOY_SOURCE" == "ghcr" ]]; then
+  log "deploy source=ghcr image=${GHCR_IMAGE} (skip preview build)"
+  ssh -i "$VM_KEY" -o BatchMode=yes "${CURSOR_VM100_SSH_USER}@${CURSOR_VM100_SSH_HOST}" bash -s <<REMOTE
+set -euo pipefail
+COMMIT='$COMMIT'
+GHCR_IMAGE='$GHCR_IMAGE'
+docker pull "\$GHCR_IMAGE"
+mkdir -p "\$HOME/vividworks-api-docker"
+REMOTE
+  scp -i "$VM_KEY" -o BatchMode=yes \
+    "$VW_SITE/deploy/prod-api-laravel-docker/docker-compose.production.yml" \
+    "$VW_SITE/deploy/prod-api-laravel-docker/patch-compose-env-container-paths.sh" \
+    "${CURSOR_VM100_SSH_USER}@${CURSOR_VM100_SSH_HOST}:/tmp/"
+  ssh -i "$VM_KEY" -o BatchMode=yes "${CURSOR_VM100_SSH_USER}@${CURSOR_VM100_SSH_HOST}" bash -s <<REMOTE
+set -euo pipefail
+GHCR_IMAGE='$GHCR_IMAGE'
+COMPOSE_DIR="${COMPOSE_REMOTE}"
+LARAVEL_ENV="${LARAVEL_ENV_REMOTE}"
+cp /tmp/docker-compose.production.yml "\$HOME/vividworks-api-docker/docker-compose.yml"
+if [[ -f "\$LARAVEL_ENV" ]]; then
+  cp "\$LARAVEL_ENV" "\$HOME/vividworks-api-docker/.env"
+  chmod 600 "\$HOME/vividworks-api-docker/.env"
+fi
+PATCH_SCRIPT="/tmp/patch-compose-env-container-paths.sh"
+if [[ -f "\$PATCH_SCRIPT" ]]; then
+  bash "\$PATCH_SCRIPT" "\$HOME/vividworks-api-docker/.env"
+fi
+export VIVIDWORKS_LARAVEL_IMAGE="\$GHCR_IMAGE"
+cd "\$HOME/vividworks-api-docker"
+docker compose up -d
+for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+  if curl -fsS "http://127.0.0.1:18080/api/health" >/dev/null; then
+  curl -fsS "http://127.0.0.1:18080/api/health"
+  echo
+  break
+  fi
+  sleep 3
+done
+docker ps --filter name=vividworks-laravel-production --format '{{.Status}}'
+REMOTE
+  log "done — ghcr deploy; verify: curl -fsS https://api.vividworks.my/api/health"
+  exit 0
+fi
 
 log "pack source commit=${COMMIT}"
 tar -czf "$BUILD_TAR" \

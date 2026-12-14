@@ -1,0 +1,18 @@
+{
+  "pilot_slug": "gosme-pilot-signoff-dec14",
+  "site_url": "https://gosme-pilot-signoff-dec14.gosme.my/",
+  "release_id": "ab5a5612-df3a-4470-8d43-b6d3080475d5",
+  "generation_id": "249469d8-635e-45bb-9dc1-ea611d0b7bcf",
+  "project_id": "vw_i2prode2_01m9a90d3kyj4kzvhtrka6gt6j",
+  "publish_started_utc": "2026-12-14T07:19:41Z",
+  "publish_control_plane_ms": 7521,
+  "edge_publish_http": 200,
+  "edge_publish_attempts": 1,
+  "kv_publish_propagation_sec": 0,
+  "delivery_env_header": "x-vividworks-delivery-env: production",
+  "unpublish_control_plane_ms": 3909,
+  "edge_unpublish_http": 404,
+  "edge_unpublish_attempts": 12,
+  "kv_unpublish_propagation_sec": 56,
+  "fixture_note": "I2 prod E2E user/generation; PILOT-SIGNOFF evidence run 2026-12-14"
+}
