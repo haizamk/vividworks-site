@@ -43,6 +43,13 @@ export VIVIDWORKS_PROD_ROUTING_HOST=vividworks.my
 export VIVIDWORKS_PROD_GO_LIVE=approved-by-owner
 export VIVIDWORKS_PROD_BUILD_ENV="\$ENV_FILE"
 cd "\$BOOT"
+set -a
+# shellcheck disable=SC1090
+source "\$ENV_FILE"
+set +a
+export VITE_SAAS_APP_BASE_URL=https://gosme.my
+export VITE_SITE_URL=https://vividworks.my
+export VITE_LARAVEL_API_URL=https://api.vividworks.my
 cat "/tmp/vw-src-\${COMMIT}.tar.gz" | sudo -E bash deploy/production/vividworks-prod-deploy.sh
 REMOTE
 
