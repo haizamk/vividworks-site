@@ -1,6 +1,8 @@
 # GOSME — vm100 health-watch log investigation (read-only)
 
 **Investigation UTC:** 2026-12-14T06:50:27Z  
+**Remediation UTC:** 2026-12-14T06:55:43Z (owner-authorized)  
+**Cron verify UTC:** 2026-12-14T07:01:25Z — log mtime advanced at **:00** boundary; line count **28**  
 **Owner:** Khairul  
 **Context:** 48h soak **PASS** with observability caveat — `~/logs/api-health-watch.log` had only **24** lines vs ~576 expected at 5 min cadence over 48 h.  
 **Mutations:** **None** on vm100 (read-only SSH + one manual health check stdout only).

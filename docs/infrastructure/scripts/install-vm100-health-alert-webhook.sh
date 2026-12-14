@@ -36,7 +36,7 @@ exec "\${VW_HOME}/bin/prod-api-health-watch.sh"
 WRAP
 chmod +x ~/bin/prod-api-health-watch-with-alert.sh
 ( crontab -l 2>/dev/null | grep -v prod-api-health-watch || true
-  echo '*/5 * * * * $HOME/bin/prod-api-health-watch-with-alert.sh >>$HOME/logs/api-health-watch.log 2>&1'
+  echo "*/5 * * * * \${VW_HOME}/bin/prod-api-health-watch-with-alert.sh >>\${VW_HOME}/logs/api-health-watch.log 2>&1"
 ) | crontab -
 REMOTE
 
