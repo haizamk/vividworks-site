@@ -1,0 +1,189 @@
+# GOSME CTA + gosme.my — deploy runbook (post-#90)
+
+**Date (UTC):** 2026-12-14  
+**Repo `main` includes:** ENT-FREE-1 (#89), marketing CTA bridge (#90) — tip e.g. `af37c1b`  
+**Owner:** Khairul  
+**Hosts:** **vm100** (prod API), **Coolify VPS** `51.79.159.241` (marketing Docker + staging API)
+
+Deploy **in this order** so CTAs do not 404 and the API accepts browser calls from `gosme.my`.
+
+---
+
+## 0. Preconditions
+
+| Check | Command / note |
+|-------|----------------|
+| Git at release commit | `git fetch origin main && git rev-parse origin/main` |
+| Agent / local secrets | `CURSOR_VM100_SSH_*`, `VIVIDPREVIEW_SSH_*`, `VIVIDPREVIEW_SSH_USER` — see `AGENTS.md`, `docs/operations/COOLIFY-VPS-SSH-ACCESS-2026-12-05.md` |
+| DNS | `gosme.my` apex (and `vividworks.my`) route to marketing VPS or Cloudflare → origin as today |
+| Cloudflare Worker | `*.gosme.my` customer sites unchanged — **this runbook is apex SaaS + corporate marketing only** |
+
+---
+
+## 1. Production Laravel API (vm100) — CORS + ENT-FREE-1
+
+**Why:** `laravel/config/cors.php` allows `https://gosme.my` in production; free-plan quotas ship in app code.
+
+From a machine with repo checkout + SSH secrets:
+
+```bash
+cd /path/to/vividworks-site
+COMMIT="$(git rev-parse origin/main)"
+./docs/infrastructure/scripts/deploy-prod-api-docker-image.sh "$COMMIT"
+```
+
+**Default:** builds image on **preview VPS**, transfers to **vm100**, `docker compose up` (`deploy/prod-api-laravel-docker/README.md`).
+
+Optional GHCR path (if configured): `VW_DEPLOY_SOURCE=ghcr VW_GHCR_OWNER=<owner> ./docs/infrastructure/scripts/deploy-prod-api-docker-image.sh "$COMMIT"`
+
+**Verify:**
+
+```bash
+curl -fsS https://api.vividworks.my/api/health
+curl -sS -D - -o /dev/null -X OPTIONS https://api.vividworks.my/api/register \
+  -H 'Origin: https://gosme.my' \
+  -H 'Access-Control-Request-Method: POST' | grep -i access-control-allow-origin
+# Expect: Access-Control-Allow-Origin: https://gosme.my
+```
+
+**Rollback:** previous image tag on vm100 per `GOSME-G-RTO-RUNBOOK-2026-12-12.md` §2 scenario C.
+
+---
+
+## 2. Coolify staging API (optional, staging QA)
+
+Redeploy staging Laravel so `api-staging` matches `main` before prod if you want to test quotas on staging first.
+
+**Pattern (from `GOSME-POST-PR83-DEPLOY-2026-12-12.md` §1):**
+
+1. SSH preview VPS: `.github/scripts/ssh-preview-vps.sh`
+2. Build from `Dockerfile.laravel` in Coolify app dir or tarball from `main`
+3. `docker compose up -d --force-recreate` for staging app (`cuasxybecmgbxocno5unto0x` container name prefix — confirm with `sudo docker ps`)
+
+**Verify:** `curl -fsS https://api-staging.vividworks.my/api/health`
+
+---
+
+## 3. GOSME SaaS SPA at `https://gosme.my`
+
+**Why:** `vividworks.my` CTAs open `https://gosme.my/register` (baked after step 4). Apex must serve the same Node/Vite SPA (`/register`, `/login`, `/wizard`, `/studio`).
+
+### 3.1 One-time host layout (VPS)
+
+Mirror marketing prod layout (`deploy/production/README.md`):
+
+SSH to the Coolify VPS (`docs/operations/COOLIFY-VPS-SSH-ACCESS-2026-12-05.md`) and create a **dedicated deploy directory** for gosme (parallel to marketing prod).
+
+Create **`production-build.env`** in that directory (values baked at `docker build`):
+
+```bash
+VITE_SITE_URL=https://gosme.my
+VITE_LARAVEL_API_URL=https://api.vividworks.my
+VITE_CONTACT_EMAIL=support@vividworks.my
+# Same-origin SaaS — leave empty so CTAs use /register on gosme:
+VITE_SAAS_APP_BASE_URL=
+VITE_SAAS_LOGIN_URL=
+VITE_SAAS_REGISTER_URL=
+VITE_SAAS_EDITOR_URL=
+```
+
+Traefik/Coolify: route apex **gosme.my** to container (same Dockerfile as marketing). Reuse deploy/production/vividworks-prod-deploy.sh with a **separate** deploy directory from corporate marketing, setting:
+
+- `VIVIDWORKS_PROD_ROUTING_HOST=gosme.my`
+- `VIVIDWORKS_PROD_BUILD_ENV` → path to `production-build.env` above
+- `VIVIDWORKS_GIT_SHA` / `VIVIDWORKS_RELEASE_TAG` → tagged release (e.g. `gosme-saas/v2026.12.14.1`)
+
+Deploy tarball the same way as marketing (`deploy/production/README.md`); use a distinct container name and image repo in env if you run both apps on one VPS.
+
+`gosme.my` is **not** gated by `VIVIDWORKS_PROD_GO_LIVE` (that gate applies only to `vividworks.my` / `www` in the deploy script).
+
+### 3.2 Verify gosme SaaS
+
+```bash
+curl -fsS -o /dev/null -w '%{http_code}\n' https://gosme.my/
+curl -fsS -o /dev/null -w '%{http_code}\n' https://gosme.my/register
+```
+
+Browser: register flow hits `https://api.vividworks.my` (CORS from step 1).
+
+---
+
+## 4. Marketing `https://vividworks.my` — CTA bake
+
+**Why:** CTAs need `VITE_SAAS_APP_BASE_URL=https://gosme.my` in the **built** image.
+
+### 4.1 Update VPS build env
+
+On the marketing host **`production-build.env`** file (see `deploy/production/README.md`) add or set:
+
+```bash
+VITE_SAAS_APP_BASE_URL=https://gosme.my
+VITE_LARAVEL_API_URL=https://api.vividworks.my
+# … existing VITE_SITE_URL, VITE_CONTACT_EMAIL
+```
+
+See `deploy/production/production-build.env.example`.
+
+### 4.2 Tagged release + GitHub Actions (recommended)
+
+```bash
+git tag marketing-prod/v2026.12.14.1 origin/main
+git push origin marketing-prod/v2026.12.14.1
+```
+
+**Actions → “Deploy marketing production (tagged)” → Run workflow:**
+
+| Input | Value |
+|-------|--------|
+| `ref` | `marketing-prod/v2026.12.14.1` |
+| `routing_host` | `vividworks.my` |
+| `go_live_approval` | `approved-by-owner` |
+
+GHA already passes `VITE_SAAS_APP_BASE_URL=https://gosme.my` in `production-deploy.yml`.
+
+### 4.3 Manual VPS deploy (alternative)
+
+Same as historical MKT-03: tarball + `vividworks-prod-deploy` script with `VIVIDWORKS_PROD_ROUTING_HOST=vividworks.my` and `VIVIDWORKS_PROD_GO_LIVE=approved-by-owner`.
+
+### 4.4 Verify marketing CTAs
+
+```bash
+# After deploy — grep built asset or use browser devtools on homepage hero link:
+curl -fsS https://vividworks.my/ | head -c 2000  # HTML shell; hrefs live in JS bundle
+```
+
+Manual: **Bina Website Percuma** → `https://gosme.my/register` (not `/akan-datang`).
+
+---
+
+## 5. End-to-end smoke (production)
+
+| Step | URL / action |
+|------|----------------|
+| Corporate CTA | `https://vividworks.my` → register on gosme |
+| Register + verify | prod API + Resend (existing PROD-I1-2 path) |
+| Onboarding + project | I2 on prod |
+| Design-gen | **Mode B:** prod may stub; real AI on **staging** API if you test OpenRouter separately |
+| Publish | existing GOSME publish scripts / dogfood slug |
+
+Optional script: `docs/infrastructure/scripts/prod-i1-i2-gate-e2e.sh` (fresh user).
+
+---
+
+## 6. What this runbook does **not** do
+
+| Item | Tracker |
+|------|---------|
+| Sanctum cookie / `FRONTEND_URL` for gosme | OD-2 engineering **OPEN** |
+| First-time Cloudflare apex for `gosme.my` to VPS | Owner DNS if not already |
+| Auto-create Coolify “gosme” app in UI | One-time; script assumes Traefik `Host(gosme.my)` |
+| Production marketing deploy without owner tag | By design (`production-deploy.yml`) |
+
+---
+
+## Cross-references
+
+- `docs/governance/GOSME-MKT-CTA-BRIDGE-GOSME-2026-12-14.md`
+- `deploy/production/README.md`
+- `deploy/prod-api-laravel-docker/README.md`
+- `docs/operations/GOSME-POST-PR83-DEPLOY-2026-12-12.md`

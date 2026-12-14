@@ -2,7 +2,9 @@
 
 **Date (UTC):** 2026-12-14  
 **Owner:** Khairul  
-**Status:** **IMPLEMENTED** in repo; **production CTAs live after** marketing image rebuild + deploy with env below.
+**Status:** **IMPLEMENTED** in repo (`main` post-#90); **production CTAs live after** deploy runbook.
+
+**Ops:** [`GOSME-CTA-GOSME-DEPLOY-RUNBOOK-2026-12-14.md`](../operations/GOSME-CTA-GOSME-DEPLOY-RUNBOOK-2026-12-14.md)
 
 ## Behaviour
 
