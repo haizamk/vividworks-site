@@ -71,7 +71,7 @@
 | **B5** | **GHCR** end-to-end | **PARTIAL** | Push + vm100 pull **done** (`GOSME-GHCR-IMAGE-RETENTION-2026-12-12.md`); optional prod deploy with `VW_DEPLOY_SOURCE=ghcr VW_GHCR_OWNER=…` |
 | **B6** | **OD-13** partial OPS-PILOT alerting | **DONE** | Kuma deferred — `GOSME-OD-13-REDUNDANCY-WAIVER-2026-12-14.md`; OPS-PILOT-1 **FULL** |
 | **B7** | n8n Gmail / Telegram | **DONE — Gmail** | Ops → `gosme-alert-notify` → **vpsrush@gmail.com** **LIVE** (2026-12-14) — `GOSME-N8N-GMAIL-PUBLISH-2026-12-14.md`; Telegram optional |
-| **B8** | Production **Gate 2** / W1 ON | **DEFERRED** | **OD-11 Mode B** — no prod AI at launch |
+| **B8** | Production **Gate 2** / W1 ON | **DONE — PASS** | **GATE2-EXEC-1** 2026-12-14 — Mode A amendment |
 | **B9** | **PROD-I1-2-GATE** | **DONE — PASS** | `PROD-I1-2-GATE-ACCEPTANCE-2026-12-14.md` |
 | **B12** | **OD-11 / OD-1** launch profile | **DONE** | `GOSME-LAUNCH-SCOPE-OD-1-OD-11-2026-12-14.md` |
 | **B10** | Uptime Kuma monitors | **DEFERRED (OD-13)** | Installed; UI monitors optional — n8n primary |

@@ -604,8 +604,8 @@ Update status as milestones are accepted: `[ ]` open · `[~]` partial · `[x]` a
 - [x] **OD-11** launch mode (A or B) recorded (**before** LAUNCH-READY-1) — **Mode B** GOSME 2026-12-14
 - [x] **OD-1** launch scope recorded and owner-approved — `GOSME-LAUNCH-SCOPE-OD-1-OD-11-2026-12-14.md`
 - [x] PROD-I1-2-GATE accepted **if and only if** **OD-1** requires production customer API — GOSME **PASS** 2026-12-14
-- [x] **If Mode B:** production W1 OFF confirmed; no production AI claimed — vm100 verify 2026-12-14; UI copy Mode B
-- [ ] **If Mode A:** I4.28 authorization recorded; **GATE2-EXEC-1** / Gate 2 execution verified with evidence (**not** authorization alone) — **N/A (Mode B)**
+- [ ] **If Mode B:** production W1 OFF confirmed; no production AI claimed — superseded by Mode A amendment 2026-12-14
+- [x] **If Mode A:** I4.28 authorization recorded; **GATE2-EXEC-1** / Gate 2 execution verified with evidence (**not** authorization alone) — `GOSME-GATE2-EXEC-1-ACCEPTANCE-2026-12-14.md`
 - [x] LAUNCH-READY-1 accepted (all mode-specific rows above satisfied) — `GOSME-LAUNCH-READY-1-ACCEPTANCE-2026-12-14.md`
 - [x] PMR v1.12 posture unchanged or explicitly updated via governance (not via this doc) — unchanged
 

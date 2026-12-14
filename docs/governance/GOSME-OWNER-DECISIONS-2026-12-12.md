@@ -21,12 +21,13 @@ These decisions **do not** authorize production mutations by themselves; they gu
 | **GRAPES-NOT-MVP-BLOCKER** | GrapesJS is **not** a blocker for **GOSME MVP publish readiness** (render → publish → Worker delivery). | **APPROVED** |
 | **GRAPES-LAST-BEFORE-FULL-PROD** | Install/setup **GrapesJS editor** as the **last** step before marketing site is **fully production-working** (after publish path stable); still **spike/isolated** until explicitly promoted — not on `*.gosme.my` delivery until owner promotes. | **APPROVED** (owner 2026-12-12) |
 | **GOSME-BRAND-DOMAIN-ARCH** | **Official brand/domain architecture:** **GOSME** (`gosme.my`) = customer SaaS + sites `{slug}.gosme.my` / staging `demo-{slug}.gosme.my`; **VividWorks** (`vividworks.my`) = parent tech brand + APIs `api.vividworks.my` / `api-staging.vividworks.my`. No `*.staging.gosme.my`; no domain migration from this decision alone. | **APPROVED** (owner official 2026-12-12) |
-| **OD-11** | **Public launch mode** → **Mode B** (restricted): production W1 **OFF**; no production AI at launch. | **APPROVED** 2026-12-14 — `GOSME-LAUNCH-SCOPE-OD-1-OD-11-2026-12-14.md` |
+| **OD-11** | Launch mode: **Mode B** recorded 2026-12-14; **amended to Mode A** same day — production W1 **ON** per `GOSME-OD-11-MODE-A-AMENDMENT-2026-12-14.md` | **APPROVED** |
 | **OD-1** | **Launch scope:** prod API for I1/I2/I3 + GOSME publish/delivery; staging for real AI gen + `demo-{slug}` browse; GrapesJS / Gate 2 / custom domains out of scope. | **APPROVED** 2026-12-14 — same |
 | **OD-2 (GOSME)** | SaaS web **`gosme.my`**; corporate **`vividworks.my`**; APIs unchanged. | **APPROVED (hostname)** 2026-12-14 — `GOSME-OD-2-SAAS-HOST-2026-12-14.md` |
 | **OD-3** | Free plan (**`free`**) quotas: **1** design-generation / tenant (lifetime on free), **page_count** max **3**, **AI Edit** → **ENT-EDIT-1**. | **APPROVED** 2026-12-14 — `GOSME-OD-3-FREE-PLAN-QUOTAS-2026-12-14.md` + `laravel/config/free-plan-entitlements.php` |
 | **OD-13** | Defer Uptime Kuma UI monitors; n8n + Gmail primary for G-ALERT at launch | **APPROVED** 2026-12-14 — `GOSME-OD-13-REDUNDANCY-WAIVER-2026-12-14.md` |
 | **LAUNCH-READY-1** | Controlled public launch **Mode B** (no prod AI) | **ACCEPTED** 2026-12-14 — `GOSME-LAUNCH-READY-1-ACCEPTANCE-2026-12-14.md` |
+| **GATE2-EXEC-1** | Production W1 forwarding + verify `sync_completed` | **PASS** 2026-12-14 — `GOSME-GATE2-EXEC-1-ACCEPTANCE-2026-12-14.md` |
 
 ---
 
