@@ -46,9 +46,14 @@
 | `dig @1.1.1.1 +short gosme.my A` | **`51.79.159.241`** (DNS-only) |
 | `dig @8.8.8.8 +short gosme.my A` | **`51.79.159.241`** |
 | `https://gosme.my/register` (origin SNI) | **HTTP 200** |
-| TLS on origin `51.79.159.241` | **Traefik default cert** (not public CA yet) — consider **orange-cloud proxy** on apex and/or ACME for `gosme.my` on VPS Traefik so browsers trust HTTPS |
+| TLS on origin `51.79.159.241` (before DNS) | **Traefik default cert** — ACME failed: `no valid A records found for gosme.my` (Traefik log 2026-12-14) |
 
-**Recorded posture:** Public DNS for **`gosme.my`** → **`51.79.159.241`**; SaaS SPA serves `/register`. **`www`** still Cloudflare proxy IPs if unchanged. **TLS:** verify in browser; if warning, enable Cloudflare proxy on apex A or issue Let’s Encrypt for `gosme.my` on Traefik.
+| Check (2026-12-14 ~12:30 UTC, after apex `@` + container recreate) | Result |
+|---------------------------------------------------------------------|--------|
+| TLS SNI `gosme.my` | **Let’s Encrypt** (`issuer … CN = YR1`, `subject CN = gosme.my`) |
+| Fix applied on VPS | Recreated `gosme-saas-prod-site` so Traefik `letsencrypt` resolver retried after public A existed |
+
+**Recorded posture:** Public DNS **`gosme.my`** → **`51.79.159.241`** (DNS-only); HTTPS via **Coolify Traefik** + **Let’s Encrypt**. Orange-cloud on apex optional (edge TLS) but not required once ACME succeeds.
 
 ### Recommended Cloudflare record (owner / DNS ops)
 
