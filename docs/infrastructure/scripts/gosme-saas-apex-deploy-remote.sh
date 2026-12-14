@@ -26,6 +26,7 @@ ssh -i "$PREVIEW_KEY" -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
 set -euo pipefail
 COMMIT='${COMMIT}'
 export VITE_PROD_W1_ENABLED=true
+export VITE_GRAPES_SPIKE_ENABLED=true
 BUILD="/tmp/gosme-saas-remote-\${COMMIT}"
 rm -rf "\$BUILD"
 mkdir -p "\$BUILD"

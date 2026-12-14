@@ -127,25 +127,22 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-2 xl:flex">
-          {showStudioNav ? (
-            <>
-              <Button href="/studio/laman" variant="indigoGhost" shape="full">
-                Laman saya
-              </Button>
-              <Button href="/studio" variant="indigo" shape="full">
-                Papan pemuka
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button href={login.href} external={login.external} variant="indigoGhost" shape="full">
-                Log Masuk
-              </Button>
-              <Button href={start.href} external={start.external} variant="indigo" shape="full">
-                Bina Website Percuma
-              </Button>
-            </>
-          )}
+          <Button
+            href={showStudioNav ? "/studio" : login.href}
+            external={showStudioNav ? false : login.external}
+            variant="indigoGhost"
+            shape="full"
+          >
+            {showStudioNav ? "Papan pemuka" : "Log Masuk"}
+          </Button>
+          <Button
+            href={showStudioNav ? "/wizard" : start.href}
+            external={showStudioNav ? false : start.external}
+            variant="indigo"
+            shape="full"
+          >
+            {showStudioNav ? "Bina laman baharu" : "Bina Website Percuma"}
+          </Button>
         </div>
 
         <button

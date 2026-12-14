@@ -28,6 +28,7 @@ sudo docker build \
   --build-arg "VITE_SITE_URL=https://${ROUTING_HOST}" \
   --build-arg "VITE_LARAVEL_API_URL=https://api.vividworks.my" \
   --build-arg "VITE_PROD_W1_ENABLED=${VITE_PROD_W1_ENABLED:-true}" \
+  --build-arg "VITE_GRAPES_SPIKE_ENABLED=${VITE_GRAPES_SPIKE_ENABLED:-false}" \
   --build-arg "VITE_CONTACT_EMAIL=support@vividworks.my" \
   -t "$image_tag" \
   -t "${IMAGE_REPO}:latest" \

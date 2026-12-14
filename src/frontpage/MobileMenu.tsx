@@ -35,28 +35,29 @@ export function MobileMenu({ id, items, currentId, login, start, showStudioNav =
           );
         })}
         <div className="mt-3 grid gap-2">
+          <Button
+            href={showStudioNav ? "/studio" : login.href}
+            external={showStudioNav ? false : login.external}
+            variant={showStudioNav ? "indigo" : "indigoSecondary"}
+            shape="full"
+            className="w-full"
+          >
+            {showStudioNav ? "Papan pemuka" : "Log Masuk"}
+          </Button>
+          <Button
+            href={showStudioNav ? "/wizard" : start.href}
+            external={showStudioNav ? false : start.external}
+            variant={showStudioNav ? "indigoSecondary" : "indigo"}
+            shape="full"
+            className="w-full"
+          >
+            {showStudioNav ? "Bina laman baharu" : "Bina Website Percuma"}
+          </Button>
           {showStudioNav ? (
-            <>
-              <Button href="/studio" variant="indigo" shape="full" className="w-full">
-                Papan pemuka
-              </Button>
-              <Button href="/studio/laman" variant="indigoSecondary" shape="full" className="w-full">
-                Laman saya
-              </Button>
-              <Button href="/wizard" variant="indigoSecondary" shape="full" className="w-full">
-                Bina laman baharu
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button href={login.href} external={login.external} variant="indigoSecondary" shape="full" className="w-full">
-                Log Masuk
-              </Button>
-              <Button href={start.href} external={start.external} variant="indigo" shape="full" className="w-full">
-                Bina Website Percuma
-              </Button>
-            </>
-          )}
+            <Button href="/studio/laman" variant="indigoSecondary" shape="full" className="w-full">
+              Laman Web Saya
+            </Button>
+          ) : null}
         </div>
       </nav>
     </div>

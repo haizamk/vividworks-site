@@ -17,7 +17,7 @@
 | Editor visual (demo / spike) | `https://gosme.my/studio/editor` |
 | Pratonton generasi dalam Studio | `https://gosme.my/studio/preview?generation=<generation_id>` |
 
-Selepas log masuk, lalai sistem ialah ke **`/studio`** (`resolveLoginDestination` dalam `src/lib/authReturnTo.ts`), tetapi jika anda buka **`https://gosme.my/`** (halaman pemasaran tempatan GOSME), header lama hanya tunjuk **Log masuk** dan **Bina website** — bukan pautan Studio. UI kini menambah pautan **Papan pemuka** bila sesi masih sah (lihat PR berkaitan).
+Selepas log masuk, lalai sistem ialah ke **`/studio`** (`resolveLoginDestination` dalam `src/lib/authReturnTo.ts`). Pada **`https://gosme.my/`**, butang header **diselaraskan dengan sesi**: slot **Log Masuk** menjadi **Papan pemuka** → `/studio` bila token masih sah; jika belum log masuk, slot itu kekal **Log Masuk**.
 
 ## Langkah pengguna (disyorkan)
 
