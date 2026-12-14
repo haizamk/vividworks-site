@@ -1,8 +1,8 @@
 # GOSME — 5-day accelerated execution — production readiness summary
 
 **Completed (UTC):** 2026-12-12  
-**Last updated (UTC):** 2026-12-12 (post follow-up items 2–5 + readiness matrix)  
-**Repo tip (baseline):** `e130f59` on `main`  
+**Last updated (UTC):** 2026-12-14 (B4 **48h soak PASS** — owner approved)  
+**Repo tip (baseline):** `5c713c7` on `main` (soak audit); matrix row B4 below  
 **Owner:** Khairul  
 **Plan:** Governance → Stability → Monitoring → Pilot → Handover → **follow-up** (`GOSME-FOLLOWUP-COMPLETION-REPORT-2026-12-12.md`)
 
@@ -12,14 +12,14 @@
 
 | Overall | **PARTIAL** |
 |---------|-------------|
-| **Rationale** | **GOSME publish + `*.gosme.my` delivery LIVE and VERIFIED** (smoke + technical pilots). **G-RTO approved**; **external alerting improved** (n8n + vm100 webhook verified). Still open for **full production launch**: **PILOT-SIGNOFF** (real customer), **48h** Phase B soak, **G-ALERT** publish-path (or OD-13), **GHCR pull on vm100**, **PMR Gate 2 / prod identity E2E** if launch scope requires them. |
+| **Rationale** | **GOSME publish + `*.gosme.my` delivery LIVE and VERIFIED** (smoke + technical pilots). **G-RTO approved**; **external alerting improved** (n8n + vm100 webhook verified). **48h** Phase B soak **PASS** (2026-12-14; observability caveat — see B4). Still open for **full production launch**: **PILOT-SIGNOFF** (real customer), **G-ALERT** publish-path (or OD-13), **GHCR pull on vm100**, **PMR Gate 2 / prod identity E2E** if launch scope requires them. |
 
 ### Launch layers (do not conflate)
 
 | Layer | Verdict | Notes |
 |-------|---------|--------|
 | **A — GOSME hosting / publish** | **LIVE** | API Docker, R2/KV, Worker, staging `demo-{slug}` |
-| **B — Full SaaS / customer launch** | **PARTIAL** | Sign-off, soak, launch profile (OD-1 / OD-11), product UX |
+| **B — Full SaaS / customer launch** | **PARTIAL** | Customer sign-off; **48h soak PASS**; launch profile (OD-1 / OD-11), product UX |
 
 ---
 
@@ -52,7 +52,7 @@
 | G-RTO numeric owner approval | **APPROVED** (2026-12-12) | `GOSME-G-RTO-RUNBOOK-2026-12-12.md` §2 |
 | Technical prod pilot (non-smoke slug) | **VERIFIED** | Two fixture runs (Day 4 + follow-up) |
 | External customer PILOT-SIGNOFF | **NOT STARTED** | `GOSME-PILOT-SIGNOFF-TEMPLATE-2026-12-12.md` |
-| 48h post–Phase B stability sign-off | **PENDING** | Cutover `2026-12-12T05:15:39Z`; re-run after **2026-12-14T05:15:39Z** — `prod-gosme-48h-soak-check.sh` |
+| 48h post–Phase B stability sign-off | **PASS** | Owner-approved **2026-12-14**; script `prod-gosme-48h-soak-check.sh` exit **0** at **2026-12-14T06:14:37Z** — `docs/audits/GOSME-48H-PRODUCTION-SOAK-REPORT.md` §13. **Observability completeness: INSUFFICIENT EVIDENCE** (nginx log, n8n/Kuma history, full cron log span) — does not reverse soak **PASS**. |
 | GHCR image registry | **PARTIAL** | CI `.github/workflows/laravel-docker-ghcr.yml` **LIVE**; vm100 **pull** path still manual tarball |
 | PREVIEW-URL-1 in-platform preview UX | **NOT STARTED** |
 | PROD-I1-2-GATE (prod customer identity E2E) | **Conditional** | Roadmap — required if launch uses prod API for signup/login |
@@ -67,7 +67,7 @@
 | **B1** | **G-RTO** numeric approval | **DONE** | Recorded governance + G-RTO runbook §2 |
 | **B2** | **PILOT-SIGNOFF** (real customer) | **BLOCKED** | Authorize slug + data; fill template; run `prod-gosme-pilot-e2e.sh` |
 | **B3** | **G-ALERT** publish failures | **NOT STARTED** | Scheduled n8n smoke **or** **OD-13** waiver |
-| **B4** | **48h** cutover soak | **PENDING** | `prod-gosme-48h-soak-check.sh` after `2026-12-14T05:15:39Z` |
+| **B4** | **48h** cutover soak | **DONE — PASS** | Executed **2026-12-14T06:14:37Z**, `soak_verdict=PASS`, exit **0**. Evidence: `docs/audits/GOSME-48H-PRODUCTION-SOAK-REPORT.md`. Caveat: full-window monitoring — **INSUFFICIENT EVIDENCE** (§9/§13); ops follow-up on health-log line count recommended. |
 | **B5** | **GHCR** end-to-end | **PARTIAL** | Confirm GHA image push; `docker login ghcr.io` on vm100; extend deploy script to pull |
 | **B6** | **OD-13** partial OPS-PILOT alerting | **OPEN** | Only if accepting partial G-ALERT without publish pager |
 | **B7** | n8n Gmail / Telegram | **PARTIAL** | OAuth + publish `SbKCCgc6OpKVaoo8`; optional Telegram bot |
@@ -87,6 +87,7 @@
 | Health check | `./docs/infrastructure/scripts/prod-api-health-watch.sh` (vm100: `prod-api-health-watch-with-alert.sh`) |
 | Deploy readiness | `./docs/infrastructure/scripts/validate-gosme-deploy-readiness.sh` |
 | 48h soak check | `./docs/infrastructure/scripts/prod-gosme-48h-soak-check.sh` |
+| 48h soak report | `docs/audits/GOSME-48H-PRODUCTION-SOAK-REPORT.md` |
 | Pilot E2E | `./docs/infrastructure/scripts/prod-gosme-pilot-e2e.sh` |
 | Ops checklist | `GOSME-PUBLISH-OPS-CHECKLIST-2026-12-12.md` |
 | Alerting | `GOSME-G-ALERT-RUNBOOK-2026-12-12.md` |
