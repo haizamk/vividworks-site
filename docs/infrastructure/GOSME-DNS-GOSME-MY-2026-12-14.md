@@ -32,6 +32,15 @@
 | `dig +short www.gosme.my A` | `104.21.26.7`, `172.67.135.27` (Cloudflare proxy) |
 | `curl https://gosme.my/register` (agent + VPS) | **Could not resolve host** |
 
+| Check (2026-12-14 ~12:17 UTC, owner: apex DNS updated) | Result |
+|--------------------------------------------------------|--------|
+| `dig @1.1.1.1 +tcp gosme.my A` | **ANSWER: 0** (SOA only — record not visible yet on public resolvers) |
+| `dig +short gosme.my A` (VPS) | **Empty** |
+| `curl https://gosme.my/register` | **Could not resolve host** (expected until A propagates) |
+| Origin (bypass DNS) | `curl -k --resolve gosme.my:443:51.79.159.241 https://gosme.my/register` → **HTTP 200** (Traefik + `gosme-saas-prod-site` OK) |
+
+**Owner note (2026-12-14):** Apex record added per Spaceship/Cloudflare ops. Re-run [Re-verify](#re-verify-after-dns-change) in a few minutes; proxied apex should return Cloudflare anycast IPs, DNS-only apex should return `51.79.159.241`.
+
 **Recorded posture:** SaaS container and Traefik rule **`Host(gosme.my)`** are **LIVE** on `51.79.159.241`. **`www`** resolves via Cloudflare; **apex `@` still has no public A/AAAA** → browsers hitting `https://gosme.my` (marketing CTAs) cannot resolve until Cloudflare has an apex record pointing at origin `51.79.159.241` (proxied or DNS-only).
 
 ### Recommended Cloudflare record (owner / DNS ops)
