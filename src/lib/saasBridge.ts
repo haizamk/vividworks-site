@@ -29,11 +29,14 @@ export function resolveSaasEndpoint(explicit: string, baseUrl: string, path: str
 
 export function saasBridgeFromEnv(env: {
   VITE_SAAS_APP_BASE_URL?: string;
+  VITE_SITE_URL?: string;
   VITE_SAAS_LOGIN_URL?: string;
   VITE_SAAS_REGISTER_URL?: string;
   VITE_SAAS_EDITOR_URL?: string;
 }): SaasBridge {
-  const base = env.VITE_SAAS_APP_BASE_URL ?? "";
+  const saasBase = (env.VITE_SAAS_APP_BASE_URL ?? "").trim();
+  const siteBase = (env.VITE_SITE_URL ?? "").trim().replace(/\/$/, "");
+  const base = saasBase || siteBase;
   const loginUrl = resolveSaasEndpoint(env.VITE_SAAS_LOGIN_URL ?? "", base, "/login");
   const registerUrl = resolveSaasEndpoint(env.VITE_SAAS_REGISTER_URL ?? "", base, "/register");
   const editorUrl = resolveSaasEndpoint(env.VITE_SAAS_EDITOR_URL ?? "", base, "/wizard");
