@@ -1,7 +1,7 @@
 # GOSME — 5-day accelerated execution — production readiness summary
 
 **Completed (UTC):** 2026-12-12  
-**Last updated (UTC):** 2026-12-14 (B4 soak **PASS**; B3 **LIVE**; B5 vm100 pull **VERIFIED**; B2/B7 below)  
+**Last updated (UTC):** 2026-12-14 (B7 Gmail **LIVE**; B4/B3/B5 as below; B2 external sign-off open)  
 **Repo tip (baseline):** `5c713c7` on `main` (soak audit); matrix row B4 below  
 **Owner:** Khairul  
 **Plan:** Governance → Stability → Monitoring → Pilot → Handover → **follow-up** (`GOSME-FOLLOWUP-COMPLETION-REPORT-2026-12-12.md`)
@@ -12,7 +12,7 @@
 
 | Overall | **PARTIAL** |
 |---------|-------------|
-| **Rationale** | **GOSME publish + `*.gosme.my` delivery LIVE and VERIFIED** (smoke + technical pilots). **G-RTO approved**; **external alerting improved** (n8n + vm100 webhook verified). **48h** Phase B soak **PASS** (2026-12-14; observability caveat — see B4). **GHCR** image on vm100 **pullable** (2026-12-14). Still open: **PILOT-SIGNOFF** (real customer), **G-ALERT** Gmail publish (or OD-13), optional **GHCR prod deploy**, **PMR Gate 2 / prod identity E2E** if launch scope requires them. |
+| **Rationale** | **GOSME publish + `*.gosme.my` delivery LIVE and VERIFIED** (smoke + technical pilots). **G-RTO approved**; **external alerting improved** (n8n + vm100 webhook verified). **48h** Phase B soak **PASS** (2026-12-14; observability caveat — see B4). **GHCR** image on vm100 **pullable** (2026-12-14). Still open: **PILOT-SIGNOFF** (real customer), optional **GHCR prod deploy**, **PMR Gate 2 / prod identity E2E** if launch scope requires them. **G-ALERT** email path **LIVE** (B3 + B7). |
 
 ### Launch layers (do not conflate)
 
@@ -46,7 +46,7 @@
 | Staging browse `demo-{slug}.gosme.my` | **LIVE — VERIFIED** (owner decision) |
 | OD-8 GrapesJS | **N** — spike only; **GRAPES-LAST-BEFORE-FULL-PROD** (install editor last before marketing fully working) |
 | API health external monitor (n8n + vm100 cron) | **LIVE — VERIFIED** (webhook POST tested) |
-| API health → email/Telegram | **PARTIAL** | n8n draft `SbKCCgc6OpKVaoo8` — Gmail OAuth; see `GOSME-N8N-GMAIL-TELEGRAM-ALERTS.md` |
+| API health → email/Telegram | **LIVE — Gmail** | `SbKCCgc6OpKVaoo8` published — `GOSME-N8N-GMAIL-PUBLISH-2026-12-14.md`; Telegram optional |
 | Uptime Kuma redundancy | **PARTIAL** | Installed preview `127.0.0.1:3001`; owner UI + monitors — `GOSME-UPTIME-KUMA-2026-12-12.md` |
 | Publish-path automated alert | **LIVE — VERIFIED** (2026-12-14) | vm100 daily B3 smoke + webhook — `GOSME-B3-PUBLISH-ALERT-IMPLEMENTATION-2026-12-14.md` |
 | G-RTO numeric owner approval | **APPROVED** (2026-12-12) | `GOSME-G-RTO-RUNBOOK-2026-12-12.md` §2 |
@@ -66,11 +66,11 @@
 |----|--------|--------|---------------------|
 | **B1** | **G-RTO** numeric approval | **DONE** | Recorded governance + G-RTO runbook §2 |
 | **B2** | **PILOT-SIGNOFF** (real customer) | **PARTIAL** | Technical + OPS-PILOT-1 **done** (`GOSME-PILOT-SIGNOFF-2026-12-14.md`); external customer sign-off **pending** |
-| **B3** | **G-ALERT** publish failures | **DONE — PARTIAL** | Option 1 **LIVE**: vm100 cron daily 03:00 UTC + ops webhook; Gmail/coordinator hook optional |
+| **B3** | **G-ALERT** publish failures | **DONE** | vm100 cron daily 03:00 UTC + ops webhook + **Gmail notify** (B7) |
 | **B4** | **48h** cutover soak | **DONE — PASS** | Executed **2026-12-14T06:14:37Z**, `soak_verdict=PASS`, exit **0**. Evidence: `docs/audits/GOSME-48H-PRODUCTION-SOAK-REPORT.md`. Caveat: full-window monitoring — **INSUFFICIENT EVIDENCE** (§9/§13); ops follow-up on health-log line count recommended. |
 | **B5** | **GHCR** end-to-end | **PARTIAL** | Push + vm100 pull **done** (`GOSME-GHCR-IMAGE-RETENTION-2026-12-12.md`); optional prod deploy with `VW_DEPLOY_SOURCE=ghcr VW_GHCR_OWNER=…` |
 | **B6** | **OD-13** partial OPS-PILOT alerting | **OPEN** | Only if accepting partial G-ALERT without publish pager |
-| **B7** | n8n Gmail / Telegram | **PARTIAL** | Ops forward **LIVE**; **Record alert** text fix published; Alert Notify `SbKCCgc6OpKVaoo8` blocked on **Gmail OAuth** — `GOSME-N8N-GMAIL-PUBLISH-2026-12-14.md` |
+| **B7** | n8n Gmail / Telegram | **DONE — Gmail** | Ops → `gosme-alert-notify` → **vpsrush@gmail.com** **LIVE** (2026-12-14) — `GOSME-N8N-GMAIL-PUBLISH-2026-12-14.md`; Telegram optional |
 | **B8** | Production **Gate 2** / W1 ON | **UNCHANGED** | PMR / I4.28 — only if **OD-11 Mode A** |
 | **B9** | **PROD-I1-2-GATE** | **Conditional** | If **OD-1** launch uses prod API for customers |
 | **B10** | Uptime Kuma monitors | **PARTIAL** | SSH tunnel → configure 3 HTTP monitors + notifications |
@@ -104,7 +104,7 @@
 |---|----------------------|--------|
 | 1 | Updated owner-decision documentation | **DONE** (Day 1 + follow-up Grapes timing) |
 | 2 | Production stability verification report | **DONE** (Day 2) |
-| 3 | External alerting status + evidence | **PARTIAL** | n8n health + webhook **verified**; Gmail/Kuma/publish pager open |
+| 3 | External alerting status + evidence | **DONE — Gmail** | vm100 webhook + B3 publish smoke + **Gmail E2E** (2026-12-14); Kuma/Telegram optional |
 | 4 | Docker image retention decision | **DONE** (documented Day 3; GHCR CI added follow-up) |
 | 5 | Customer pilot E2E report | **PARTIAL** | Technical **VERIFIED**; external sign-off **NOT STARTED** |
 | 6 | G-ALERT / G-RTO runbook | **DONE** (G-RTO **approved**) |
