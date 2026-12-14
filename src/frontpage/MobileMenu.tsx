@@ -11,9 +11,10 @@ type MobileMenuProps = {
   currentId: string;
   login: FutureTarget;
   start: FutureTarget;
+  showStudioNav?: boolean;
 };
 
-export function MobileMenu({ id, items, currentId, login, start }: MobileMenuProps) {
+export function MobileMenu({ id, items, currentId, login, start, showStudioNav = false }: MobileMenuProps) {
   return (
     <div id={id} className="fixed inset-x-0 top-[4.25rem] bottom-0 z-40 overflow-y-auto border-t border-fp-line bg-white xl:hidden">
       <nav aria-label="Mudah alih" className="mx-auto flex w-full max-w-7xl flex-col gap-1 px-4 py-4">
@@ -34,12 +35,28 @@ export function MobileMenu({ id, items, currentId, login, start }: MobileMenuPro
           );
         })}
         <div className="mt-3 grid gap-2">
-          <Button href={login.href} external={login.external} variant="indigoSecondary" shape="full" className="w-full">
-            Log Masuk
-          </Button>
-          <Button href={start.href} external={start.external} variant="indigo" shape="full" className="w-full">
-            Bina Website Percuma
-          </Button>
+          {showStudioNav ? (
+            <>
+              <Button href="/studio" variant="indigo" shape="full" className="w-full">
+                Papan pemuka
+              </Button>
+              <Button href="/studio/laman" variant="indigoSecondary" shape="full" className="w-full">
+                Laman saya
+              </Button>
+              <Button href="/wizard" variant="indigoSecondary" shape="full" className="w-full">
+                Bina laman baharu
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button href={login.href} external={login.external} variant="indigoSecondary" shape="full" className="w-full">
+                Log Masuk
+              </Button>
+              <Button href={start.href} external={start.external} variant="indigo" shape="full" className="w-full">
+                Bina Website Percuma
+              </Button>
+            </>
+          )}
         </div>
       </nav>
     </div>

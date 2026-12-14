@@ -32,7 +32,7 @@ Older documents remain authoritative for **history**; where they still say “pr
 | Onboard + project | **Yes** |
 | AI design-generation (W1 sync) | **Yes** — subject to **free** quota |
 | Publish `{slug}.gosme.my` | **Yes** |
-| GrapesJS editor | **No** (OD-8 N) |
+| GrapesJS editor | **Spike only** (OD-8 N) — rujuk [`GOSME-GRAPESJS-SPIKE-INSTALL-GUIDE-2026-12-14.md`](./GOSME-GRAPESJS-SPIKE-INSTALL-GUIDE-2026-12-14.md); Studio nav: [`GOSME-STUDIO-DASHBOARD-NAVIGATION-2026-12-14.md`](./GOSME-STUDIO-DASHBOARD-NAVIGATION-2026-12-14.md) |
 
 ---
 

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useMemo, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { BackendProjectStatus } from "../../components/studio/BackendProjectStatus.tsx";
 import { EditorPublishModal } from "../../components/studio/EditorPublishModal.tsx";
@@ -11,6 +11,13 @@ import { cx } from "../../lib/cx.ts";
 import { laravelIdentityApiBase } from "../../lib/identityApi.ts";
 import { demoUser } from "../demo.ts";
 import { StudioShell } from "./Shell.tsx";
+
+const grapesSpikeEnabled = import.meta.env.VITE_GRAPES_SPIKE_ENABLED === "true";
+const GrapesSpikeCanvas = lazy(() =>
+  import("../../components/editor/GrapesSpikeCanvas.tsx").then((module) => ({
+    default: module.GrapesSpikeCanvas,
+  })),
+);
 
 type Device = "desktop" | "tablet" | "phone";
 type Block = { id: number; kind: string; text: string };
@@ -81,9 +88,11 @@ export function EditorPage() {
         <BackendProjectStatus projectId={projectId} />
       </div>
       <p className="mb-4 rounded-2xl border border-dashed border-fp-indigo bg-white px-4 py-3 text-sm leading-6">
-        {apiProject
-          ? "Status projek dan penjanaan di atas datang daripada API Laravel. Kanvas di bawah masih pratonton tempatan sehingga penyuntingan SiteSpec/GrapesJS tersedia."
-          : "Kanvas editor demo tempatan. Sambungkan API dan buka editor daripada wizard untuk melihat status projek sebenar."}
+        {grapesSpikeEnabled
+          ? "Mod spike GrapesJS aktif (`VITE_GRAPES_SPIKE_ENABLED`). Kanvas Grapes di bawah; tiada simpanan ke API. Terbitan tetap melalui aliran SiteSpec sedia ada."
+          : apiProject
+            ? "Status projek dan penjanaan di atas datang daripada API Laravel. Kanvas di bawah masih pratonton tempatan sehingga penyuntingan SiteSpec/GrapesJS tersedia."
+            : "Kanvas editor demo tempatan. Sambungkan API dan buka editor daripada wizard untuk melihat status projek sebenar."}
       </p>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         {(["desktop", "tablet", "phone"] as const).map((item) => (
@@ -115,7 +124,13 @@ export function EditorPage() {
         )}
       </div>
 
-      <div className="grid gap-3 xl:grid-cols-[14rem_minmax(0,1fr)_16rem]">
+      {grapesSpikeEnabled ? (
+        <Suspense fallback={<p className="text-sm text-fp-muted">Memuatkan editor GrapesJS…</p>}>
+          <GrapesSpikeCanvas />
+        </Suspense>
+      ) : null}
+
+      <div className={cx("grid gap-3 xl:grid-cols-[14rem_minmax(0,1fr)_16rem]", grapesSpikeEnabled && "hidden")}>
         <aside className="rounded-2xl border border-fp-line bg-white p-3">
           <h2 className="px-1 text-sm font-semibold">Blok</h2>
           <ul className="mt-2 grid grid-cols-2 gap-2 xl:grid-cols-1">

@@ -19,6 +19,7 @@
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "express": "^5.1.0",
+    "grapesjs": "^0.22.16",
     "lucide-react": "^1.61.0",
     "pg": "^8.16.3",
     "react": "^19.3.1",

@@ -1,7 +1,9 @@
 import { ArrowRight, CircleDollarSign, Hammer, MousePointerClick } from "lucide-react";
 import { Button } from "../components/ui/Button.tsx";
 import { Container } from "../components/layout/Container.tsx";
+import { useAuthSession } from "../hooks/useAuthSession.ts";
 import { futureTarget, isSaasBridgeLive } from "../lib/actions.ts";
+import { isGosmeApexHost } from "../lib/gosmeApex.ts";
 import { EditorPreview } from "./EditorPreview.tsx";
 
 const pointsOffline = [
@@ -18,6 +20,8 @@ const pointsLive = [
 
 export function HeroSection() {
   const start = futureTarget("bina-website");
+  const session = useAuthSession();
+  const loggedInOnGosme = isGosmeApexHost() && Boolean(session);
   const points = isSaasBridgeLive() ? pointsLive : pointsOffline;
 
   return (
@@ -34,13 +38,27 @@ export function HeroSection() {
             VividWorks membantu individu dan perniagaan kecil membina website profesional tanpa perlu tahu kod.
           </p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <Button href={start.href} external={start.external} variant="indigo" shape="full" size="lg">
-              Bina Website Percuma
-              <ArrowRight size={18} />
-            </Button>
-            <Button href="/#templat" variant="indigoSecondary" shape="full" size="lg">
-              Lihat Templat
-            </Button>
+            {loggedInOnGosme ? (
+              <>
+                <Button href="/studio" variant="indigo" shape="full" size="lg">
+                  Papan pemuka
+                  <ArrowRight size={18} />
+                </Button>
+                <Button href="/studio/laman" variant="indigoSecondary" shape="full" size="lg">
+                  Laman Web Saya
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button href={start.href} external={start.external} variant="indigo" shape="full" size="lg">
+                  Bina Website Percuma
+                  <ArrowRight size={18} />
+                </Button>
+                <Button href="/#templat" variant="indigoSecondary" shape="full" size="lg">
+                  Lihat Templat
+                </Button>
+              </>
+            )}
           </div>
           <ul className="mt-7 grid gap-3 sm:grid-cols-3">
             {points.map((point) => (

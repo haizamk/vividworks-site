@@ -47,6 +47,12 @@ export function getAuthSession(): AuthSession | null {
   }
 }
 
+function notifyAuthSessionChange(): void {
+  if (typeof window === "undefined") return;
+  if (typeof window.dispatchEvent !== "function") return;
+  window.dispatchEvent(new Event("vividworks:auth-session"));
+}
+
 export function setAuthSession(session: AuthSession): void {
   const store = authPersistenceStorage();
   if (!store) return;
@@ -54,6 +60,7 @@ export function setAuthSession(session: AuthSession): void {
   if (store === window.localStorage && canUseStorage()) {
     window.sessionStorage.removeItem(STORAGE_KEY);
   }
+  notifyAuthSessionChange();
 }
 
 export function clearAuthSession(): void {
@@ -64,6 +71,20 @@ export function clearAuthSession(): void {
   } catch {
     /* ignore */
   }
+  notifyAuthSessionChange();
+}
+
+export function subscribeAuthSession(onChange: () => void): () => void {
+  if (typeof window === "undefined") return () => undefined;
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === STORAGE_KEY || event.key === null) onChange();
+  };
+  window.addEventListener("storage", onStorage);
+  window.addEventListener("vividworks:auth-session", onChange);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener("vividworks:auth-session", onChange);
+  };
 }
 
 export function getBearerToken(): string | null {

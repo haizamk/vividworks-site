@@ -5,6 +5,8 @@ import { Button } from "../components/ui/Button.tsx";
 import { useBodyScrollLock } from "../hooks/useBodyScrollLock.ts";
 import { futureTarget } from "../lib/actions.ts";
 import { cx } from "../lib/cx.ts";
+import { useAuthSession } from "../hooks/useAuthSession.ts";
+import { isGosmeApexHost } from "../lib/gosmeApex.ts";
 import { frontNav } from "./content.ts";
 import { MobileMenu } from "./MobileMenu.tsx";
 
@@ -38,6 +40,8 @@ export function Navbar() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const login = futureTarget("log-masuk");
   const start = futureTarget("bina-website");
+  const session = useAuthSession();
+  const showStudioNav = isGosmeApexHost() && Boolean(session);
   const currentId = currentSection(location.hash);
 
   if (menuLocation !== locationKey) {
@@ -123,12 +127,25 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-2 xl:flex">
-          <Button href={login.href} external={login.external} variant="indigoGhost" shape="full">
-            Log Masuk
-          </Button>
-          <Button href={start.href} external={start.external} variant="indigo" shape="full">
-            Bina Website Percuma
-          </Button>
+          {showStudioNav ? (
+            <>
+              <Button href="/studio/laman" variant="indigoGhost" shape="full">
+                Laman saya
+              </Button>
+              <Button href="/studio" variant="indigo" shape="full">
+                Papan pemuka
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button href={login.href} external={login.external} variant="indigoGhost" shape="full">
+                Log Masuk
+              </Button>
+              <Button href={start.href} external={start.external} variant="indigo" shape="full">
+                Bina Website Percuma
+              </Button>
+            </>
+          )}
         </div>
 
         <button
@@ -146,7 +163,14 @@ export function Navbar() {
 
     </header>
     {open ? (
-      <MobileMenu id="menu-frontpage" items={frontNav} currentId={currentId} login={login} start={start} />
+      <MobileMenu
+        id="menu-frontpage"
+        items={frontNav}
+        currentId={currentId}
+        login={login}
+        start={start}
+        showStudioNav={showStudioNav}
+      />
     ) : null}
     </>
   );
