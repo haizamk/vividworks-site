@@ -7,10 +7,13 @@
 
 ## Delegation
 
-| Record | Value |
-|--------|--------|
-| **NS** | `joan.ns.cloudflare.com`, `tim.ns.cloudflare.com` |
-| **Registrar / DNS** | Cloudflare (zone `gosme.my`) |
+| Role | Value |
+|------|--------|
+| **Registrar** | [Spaceship](https://www.spaceship.com/) — domain `gosme.my` registered there (owner, 2026-12-14) |
+| **Authoritative DNS** | Cloudflare — NS `joan.ns.cloudflare.com`, `tim.ns.cloudflare.com` (set at registrar → Cloudflare nameservers) |
+| **DNS edits** | Cloudflare dashboard for zone `gosme.my` (apex A, `www`, Worker routes, etc.). Spaceship only if changing NS or registrar locks |
+
+**Ops note:** Registration lives at Spaceship; day-to-day records for CTAs and `*.gosme.my` are managed in **Cloudflare**, not Spaceship DNS, while those NS remain delegated to Cloudflare.
 
 ---
 

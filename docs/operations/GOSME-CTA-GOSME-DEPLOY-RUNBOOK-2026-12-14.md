@@ -15,7 +15,7 @@ Deploy **in this order** so CTAs do not 404 and the API accepts browser calls fr
 |-------|----------------|
 | Git at release commit | `git fetch origin main && git rev-parse origin/main` |
 | Agent / local secrets | `CURSOR_VM100_SSH_*`, `VIVIDPREVIEW_SSH_*`, `VIVIDPREVIEW_SSH_USER` — see `AGENTS.md`, `docs/operations/COOLIFY-VPS-SSH-ACCESS-2026-12-05.md` |
-| DNS | `gosme.my` apex (and `vividworks.my`) route to marketing VPS or Cloudflare → origin as today |
+| DNS | `gosme.my` registrar **Spaceship**; authoritative DNS **Cloudflare** — apex (and `vividworks.my`) must route to VPS origin `51.79.159.241` as today |
 | Cloudflare Worker | `*.gosme.my` customer sites unchanged — **this runbook is apex SaaS + corporate marketing only** |
 
 ---
