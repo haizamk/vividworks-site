@@ -11,13 +11,17 @@ if [[ -z "$index_js" ]]; then
   exit 1
 fi
 body="$(curl -fsSL "${HOST}${index_js}")"
+seo_js="$(printf '%s' "$body" | rg -o 'Seo-[A-Za-z0-9_-]+\.js' | head -1 || true)"
+if [[ -n "$seo_js" ]]; then
+  seo_body="$(curl -fsSL "${HOST}/assets/${seo_js}")"
+  if printf '%s' "$seo_body" | rg -q 'gosme\.my' && printf '%s' "$seo_body" | rg -q '/register'; then
+    echo "OK: marketing SaaS bridge live (gosme.my CTAs enabled)"
+    exit 0
+  fi
+fi
 if printf '%s' "$body" | rg -q 'https://gosme\.my/register'; then
-  echo "OK: gosme.my/register baked in marketing bundle"
+  echo "OK: gosme CTA signals in marketing bundle"
   exit 0
 fi
-if printf '%s' "$body" | rg -q 'gosme\.my'; then
-  echo "OK: gosme.my referenced (register path may be composed at runtime)"
-  exit 0
-fi
-echo "FAIL: SaaS CTA bridge not live — rebuild with VITE_SAAS_APP_BASE_URL=https://gosme.my" >&2
+echo "FAIL: SaaS CTA bridge not live — deploy main with site.ts gosme fallback + production-build.env" >&2
 exit 1
