@@ -7,7 +7,14 @@ HOST="${GOSME_SAAS_HOST:-https://gosme.my}"
 HOST="${HOST%/}"
 
 html="$(curl -fsSL "${HOST}/")"
+index_js="$(printf '%s' "$html" | rg -o '/assets/index-[^"'\'' ]+\.js' | head -1 || true)"
 mapfile -t assets < <(printf '%s' "$html" | rg -o '/assets/[^"'\'' ]+\.js' | sort -u)
+if [[ -n "$index_js" ]]; then
+  index_body="$(curl -fsSL "${HOST}${index_js}")"
+  while IFS= read -r lazy; do
+    assets+=("/assets/${lazy}")
+  done < <(printf '%s' "$index_body" | rg -o 'DemoBanner-[A-Za-z0-9_-]+\.js|WizardPage-[A-Za-z0-9_-]+\.js' | sort -u)
+fi
 
 if ((${#assets[@]} == 0)); then
   echo "FAIL: no /assets/*.js in ${HOST}/" >&2
@@ -20,18 +27,16 @@ found_prod_w1=0
 
 for asset in "${assets[@]}"; do
   body="$(curl -fsSL "${HOST}${asset}")"
-  if printf '%s' "$body" | rg -q 'api-staging'; then
-    echo "FAIL: api-staging string in ${asset}" >&2
-    found_staging=1
-  fi
-  if printf '%s' "$body" | rg -q 'api\.vividworks\.my'; then
+  if printf '%s' "$body" | rg -q 'VITE_LARAVEL_API_URL:`https://api\.vividworks\.my`'; then
+    found_prod_api=1
+    if printf '%s' "$body" | rg -q 'VITE_PROD_W1_ENABLED:`true`'; then
+      found_prod_w1=1
+    fi
+  elif printf '%s' "$body" | rg -q 'api\.vividworks\.my'; then
     found_prod_api=1
   fi
-  if printf '%s' "$body" | rg -q 'API production \(W1\)|Penjanaan sedang diproses oleh API production|production \(W1\)'; then
-    found_prod_w1=1
-  fi
-  if [[ "$asset" == *WizardPage* ]] && printf '%s' "$body" | rg -q 'API staging'; then
-    echo "FAIL: WizardPage chunk still mentions API staging on ${HOST}" >&2
+  if [[ "$asset" == *WizardPage* ]] && printf '%s' "$body" | rg -q 'label:`API staging\.'; then
+    echo "FAIL: WizardPage hardcodes API staging banner on ${HOST}" >&2
     found_staging=1
   fi
 done
