@@ -215,6 +215,25 @@ Artifacts: `/opt/cursor/artifacts/prod-i12-gate-20261214T124016Z.json`, `gosme-p
 
 **UI wizard (`/wizard` on gosme.my):** owner manual **pass** via member area after CTA register (`haizamk@gmail.com`, §5.1); API gate above covers I2/project/create path used by the wizard.
 
+### 5.3 Browser walkthrough + owner tenant publish (2026-12-14 UTC)
+
+| Item | Result |
+|------|--------|
+| GUI smoke | **Pass** — pilot slug, dogfood, `gosme.my/register`, `vividworks.my` CTA → `https://gosme.my/register`; TLS valid. Artifact video: `walkthrough.webm` (agent). |
+| **gosme header CTAs** | **Fixed** — `saasBridge` falls back to `VITE_SITE_URL`; redeploy `gosme-saas-prod:20261214T125123Z` (`main` `59576a4`). Header Log Masuk / Bina no longer `/akan-datang` on apex. |
+| **Owner tenant `haizamk@gmail.com`** | Prod user + tenant slug **`khairul-haizam`**; **no `projects` row yet** → publish deferred until wizard creates project + generation with SiteSpec. |
+
+When project + generation exist, publish to owner slug:
+
+```bash
+GOSME_PILOT_USER_ID=<user_uuid> \
+GOSME_PILOT_PROJECT_ID=<project_id> \
+GOSME_PILOT_GENERATION_ID=<generation_uuid> \
+GOSME_PILOT_SLUG=khairul-haizam \
+GOSME_PILOT_KEEP_PUBLISHED=1 \
+./docs/infrastructure/scripts/prod-gosme-pilot-e2e.sh
+```
+
 ---
 
 ## 6. What this runbook does **not** do
