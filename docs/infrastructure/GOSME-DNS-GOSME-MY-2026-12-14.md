@@ -53,7 +53,9 @@
 | TLS SNI `gosme.my` | **Let’s Encrypt** (`issuer … CN = YR1`, `subject CN = gosme.my`) |
 | Fix applied on VPS | Recreated `gosme-saas-prod-site` so Traefik `letsencrypt` resolver retried after public A existed |
 
-**Recorded posture:** Public DNS **`gosme.my`** → **`51.79.159.241`** (DNS-only); HTTPS via **Coolify Traefik** + **Let’s Encrypt**. Orange-cloud on apex optional (edge TLS) but not required once ACME succeeds.
+**Owner confirm (2026-12-14 ~12:31 UTC):** Browser HTTPS for `https://gosme.my` — **no certificate warning**.
+
+**Recorded posture:** Public DNS **`gosme.my`** → **`51.79.159.241`** (DNS-only); HTTPS via **Coolify Traefik** + **Let’s Encrypt**. Marketing CTAs on `vividworks.my` → `https://gosme.my/register` are end-to-end for DNS + TLS.
 
 ### Recommended Cloudflare record (owner / DNS ops)
 
