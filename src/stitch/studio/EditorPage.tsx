@@ -1,8 +1,10 @@
 import { Suspense, lazy, useMemo, useRef, useState } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { BackendProjectStatus } from "../../components/studio/BackendProjectStatus.tsx";
 import { EditorPublishModal } from "../../components/studio/EditorPublishModal.tsx";
 import { useBackendProject } from "../../hooks/useBackendProject.ts";
+import { useEnsureEditorProjectQuery } from "../../hooks/useEnsureEditorProjectQuery.ts";
+import { useGenerationPreviewDocument } from "../../hooks/useGenerationPreviewDocument.ts";
 import { useTenantProfile } from "../../hooks/useTenantProfile.ts";
 import { Monitor, Redo2, Smartphone, Tablet, Undo2 } from "lucide-react";
 import { Button } from "../../components/ui/Button.tsx";
@@ -42,8 +44,7 @@ const widths: Record<Device, string> = {
 
 export function EditorPage() {
   const location = useLocation();
-  const [searchParams] = useSearchParams();
-  const projectId = searchParams.get("project");
+  const projectId = useEnsureEditorProjectQuery();
   const inserted = (location.state as { insert?: string } | null)?.insert;
   const initial = useMemo<Block[]>(() => {
     const blocks: Block[] = [{ id: 1, kind: "Tajuk", text: "Nikmati selera warisan, dengan sentuhan baharu." }];
@@ -81,6 +82,11 @@ export function EditorPage() {
     backendState.kind === "ready" && backendState.generation?.has_sitespec
       ? backendState.generation.generation_id
       : null;
+  const previewDoc = useGenerationPreviewDocument(
+    grapesSpikeEnabled && publishGenerationId ? publishGenerationId : null,
+  );
+  const grapesInitialHtml =
+    previewDoc.kind === "ready" ? previewDoc.html : undefined;
 
   return (
     <StudioShell title={apiProject ? "Editor visual" : "Editor visual demo"} hideDemoBanner={apiProject}>
@@ -125,9 +131,24 @@ export function EditorPage() {
       </div>
 
       {grapesSpikeEnabled ? (
-        <Suspense fallback={<p className="text-sm text-fp-muted">Memuatkan editor GrapesJS…</p>}>
-          <GrapesSpikeCanvas />
-        </Suspense>
+        <>
+          {previewDoc.kind === "loading" ? (
+            <p className="mb-3 text-sm text-fp-muted" role="status">
+              Memuatkan HTML penjanaan ke kanvas Grapes…
+            </p>
+          ) : null}
+          {previewDoc.kind === "error" ? (
+            <p className="mb-3 rounded-2xl border border-[#fecaca] bg-[#fff1f2] px-4 py-3 text-sm text-[#9f1239]" role="alert">
+              {previewDoc.message}{" "}
+              <Link to={`/studio/preview?generation=${encodeURIComponent(publishGenerationId ?? "")}`} className="font-semibold underline">
+                Pratonton Studio
+              </Link>
+            </p>
+          ) : null}
+          <Suspense fallback={<p className="text-sm text-fp-muted">Memuatkan editor GrapesJS…</p>}>
+            <GrapesSpikeCanvas initialHtml={grapesInitialHtml} />
+          </Suspense>
+        </>
       ) : null}
 
       <div className={cx("grid gap-3 xl:grid-cols-[14rem_minmax(0,1fr)_16rem]", grapesSpikeEnabled && "hidden")}>

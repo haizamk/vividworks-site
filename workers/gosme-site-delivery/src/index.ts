@@ -10,7 +10,13 @@ export default {
     }
 
     const parentHost = env.PARENT_HOST || "gosme.my";
-    const slug = slugFromHost(request.headers.get("Host") ?? url.hostname, parentHost);
+    const host = (request.headers.get("Host") ?? url.hostname).trim().toLowerCase().replace(/:\d+$/, "");
+    if (host === `www.${parentHost.toLowerCase()}`) {
+      const target = new URL(url.pathname + url.search, `https://${parentHost}`);
+      return Response.redirect(target.toString(), 301);
+    }
+
+    const slug = slugFromHost(host, parentHost);
     if (slug === null) {
       return jsonError("Host bukan subdomain penerbitan.", 404);
     }

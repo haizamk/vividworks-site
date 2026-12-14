@@ -21,6 +21,8 @@ Older documents remain authoritative for **history**; where they still say “pr
 | **Marketing → gosme CTAs** | **Deploy + verify** | `GOSME-MKT-CTA-BRIDGE-2026-12-14.md` |
 | **OD-2 bearer persistence** | **`localStorage` on gosme.my** | `authSession.ts` |
 | **PREVIEW-URL-1 SPA** | **`/studio/preview` + inlined CSS** | `GenerationPreviewPage.tsx` |
+| **Studio project flow (Trek A)** | **Laman → editor/pratonton; Grapes baca HTML** | `GOSME-STUDIO-PROJECT-FLOW-2026-12-14.md` |
+| **Frontpage auth CTA** | **Log masuk ↔ Papan pemuka on `gosme.my/`** | `Navbar.tsx`, `useAuthSession` snapshot fix |
 
 ---
 

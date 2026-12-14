@@ -8,6 +8,7 @@ HOST="${HOST%/}"
 
 html="$(curl -fsSL "${HOST}/")"
 index_js="$(printf '%s' "$html" | rg -o '/assets/index-[^"'\'' ]+\.js' | head -1 || true)"
+index_body=""
 mapfile -t assets < <(printf '%s' "$html" | rg -o '/assets/[^"'\'' ]+\.js' | sort -u)
 if [[ -n "$index_js" ]]; then
   index_body="$(curl -fsSL "${HOST}${index_js}")"
@@ -24,6 +25,8 @@ fi
 found_staging=0
 found_prod_api=0
 found_prod_w1=0
+found_grapes_spike=0
+found_studio_cta_copy=0
 
 for asset in "${assets[@]}"; do
   body="$(curl -fsSL "${HOST}${asset}")"
@@ -39,7 +42,16 @@ for asset in "${assets[@]}"; do
     echo "FAIL: WizardPage hardcodes API staging banner on ${HOST}" >&2
     found_staging=1
   fi
+  if [[ "$asset" == *GrapesSpikeCanvas* ]] || [[ "$asset" == *EditorPage* ]]; then
+    if printf '%s' "$body" | rg -q 'GrapesSpikeCanvas|grapesjs'; then
+      found_grapes_spike=1
+    fi
+  fi
 done
+
+if printf '%s' "$index_body" | rg -q 'Papan pemuka'; then
+  found_studio_cta_copy=1
+fi
 
 if ((found_staging)); then
   exit 1
@@ -50,5 +62,5 @@ if ((!found_prod_api)); then
 fi
 
 echo "OK: ${#assets[@]} JS chunk(s) on ${HOST}"
-echo "    prod_api_baked=${found_prod_api} prod_w1_copy=${found_prod_w1}"
+echo "    prod_api_baked=${found_prod_api} prod_w1_copy=${found_prod_w1} grapes_chunk=${found_grapes_spike} frontpage_dashboard_cta=${found_studio_cta_copy}"
 echo "    Redeploy: ./gosme-saas-apex-deploy.sh <COMMIT> on preview VPS after main merges."

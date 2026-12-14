@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { GenerationPreviewButton } from "./GenerationPreviewButton.tsx";
 import { useBackendProject } from "../../hooks/useBackendProject.ts";
 import { laravelIdentityApiBase } from "../../lib/identityApi.ts";
+import { studioEditorPath } from "../../lib/studioProjectRoutes.ts";
 
 type BackendProjectStatusProps = {
   projectId?: string | null;
@@ -14,8 +15,12 @@ export function BackendProjectStatus({ projectId, compact = false }: BackendProj
   if (!resolvedId) {
     return (
       <p className="rounded-2xl border border-dashed border-fp-line bg-white px-4 py-3 text-sm text-fp-muted">
-        Tiada projek API aktif. Mulakan dari{" "}
-        <Link to="/wizard" className="font-semibold text-fp-indigo underline-offset-4 hover:underline">
+        Tiada projek API aktif. Pilih projek di{" "}
+        <Link to="/studio/laman" className="font-semibold text-fp-indigo underline-offset-4 hover:underline">
+          Laman Web Saya
+        </Link>{" "}
+        atau mulakan{" "}
+        <Link to="/wizard?new=1" className="font-semibold text-fp-indigo underline-offset-4 hover:underline">
           wizard
         </Link>
         .
@@ -57,6 +62,14 @@ export function BackendProjectStatus({ projectId, compact = false }: BackendProj
       {project.selected_template_id ? (
         <p className="mt-1 text-fp-muted">Templat: {project.selected_template_id}</p>
       ) : null}
+      <p className="mt-3">
+        <Link
+          to={studioEditorPath(project.project_id)}
+          className="text-sm font-semibold text-fp-indigo underline-offset-4 hover:underline"
+        >
+          Buka editor untuk projek ini
+        </Link>
+      </p>
       {generation ? (
         <div className="mt-3 rounded-xl bg-fp-surface px-3 py-2">
           <p className="font-semibold">Status penjanaan</p>

@@ -30,21 +30,27 @@ export function GrapesSpikeCanvas({ initialHtml }: GrapesSpikeCanvasProps) {
     });
     editorRef.current = editor;
 
+    return () => {
+      editor.destroy();
+      editorRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (!editor) return;
+
     if (initialHtml?.trim()) {
       editor.setComponents(initialHtml);
-    } else {
-      editor.setComponents(`
+      return;
+    }
+
+    editor.setComponents(`
         <section style="padding: 2rem; font-family: system-ui, sans-serif;">
           <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Spike GrapesJS</h1>
           <p>Kanvas spike GOSME — tiada simpanan ke API. Lihat GOSME-GRAPESJS-SPIKE-INSTALL-GUIDE.</p>
         </section>
       `);
-    }
-
-    return () => {
-      editor.destroy();
-      editorRef.current = null;
-    };
   }, [initialHtml]);
 
   return (

@@ -15,6 +15,7 @@ import {
   createGenerationRequestId,
   ensureWizardAttempt,
   markWizardAttemptSubmitted,
+  setActiveProjectId,
   startNewWizardAttempt,
   type WizardAttempt,
 } from "../lib/projectSession.ts";
@@ -158,6 +159,7 @@ export default function WizardPage() {
       setGenerationNote(statusText);
       markWizardAttemptSubmitted(attempt, projectId);
       setWizardAttempt({ ...attempt, projectId, submitted: true });
+      setActiveProjectId(projectId);
       navigate(`/studio/editor?project=${encodeURIComponent(projectId)}`, {
         state: { insert: `${business}: ${tagline}` },
       });

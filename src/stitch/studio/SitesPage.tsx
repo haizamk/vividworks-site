@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Button } from "../../components/ui/Button.tsx";
 import { useBackendProjectList } from "../../hooks/useBackendProjectList.ts";
 import { generationStatusLabel, type ProjectListItem } from "../../lib/projectApi.ts";
-import { setActiveProjectId } from "../../lib/projectSession.ts";
+import { rememberStudioProject, studioEditorPath, studioPreviewPathForGeneration } from "../../lib/studioProjectRoutes.ts";
 import { demoUser } from "../demo.ts";
 import { isProductionLaravelApi, isProductionW1Enabled, projectsListIntro } from "../../lib/saasStudioEnvironment.ts";
 import { StudioShell } from "./Shell.tsx";
@@ -40,8 +40,11 @@ function ProjectCard({ project }: { project: ProjectListItem }) {
     : "Tiada penjanaan direkodkan untuk projek ini.";
 
   function openEditor() {
-    setActiveProjectId(project.project_id);
+    rememberStudioProject(project.project_id);
   }
+
+  const generationId =
+    project.latest_generation?.has_sitespec === true ? project.latest_generation.generation_id : null;
 
   return (
     <article className="rounded-3xl border border-fp-line bg-white p-5">
@@ -70,14 +73,23 @@ function ProjectCard({ project }: { project: ProjectListItem }) {
             : "Jika status kekal lama tanpa SiteSpec, cipta penjanaan baharu melalui wizard (tunggu sehingga ~3 minit pada W1)."}
         </p>
       ) : null}
-      <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <Link
-          to={`/studio/editor?project=${encodeURIComponent(project.project_id)}`}
+          to={studioEditorPath(project.project_id)}
           onClick={openEditor}
           className="inline-flex h-11 items-center justify-center rounded-xl bg-fp-indigo px-4 text-sm font-semibold text-white"
         >
           Buka editor
         </Link>
+        {generationId ? (
+          <Link
+            to={studioPreviewPathForGeneration(generationId)}
+            onClick={openEditor}
+            className="inline-flex h-11 items-center justify-center rounded-xl border border-fp-line bg-white px-4 text-sm font-semibold text-fp-ink"
+          >
+            Pratonton dalam Studio
+          </Link>
+        ) : null}
       </div>
     </article>
   );

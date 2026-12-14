@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { studioEditorPath } from "../../lib/studioProjectRoutes.ts";
 import { ArrowUpRight, Copy, MousePointerClick, Sparkles, Users } from "lucide-react";
 import { BackendProjectStatus } from "../../components/studio/BackendProjectStatus.tsx";
 import { getAuthSession } from "../../lib/authSession.ts";
@@ -77,8 +78,8 @@ export function DashboardPage() {
           </div>
           <div className="flex flex-col gap-3">
             <p className="rounded-2xl bg-fp-indigo-soft px-4 py-3 text-sm leading-6">Draf sedia untuk dilihat. Penerbitan belum dibuka.</p>
-            <Link to="/studio/editor" className="inline-flex h-12 items-center justify-center rounded-xl bg-fp-indigo text-sm font-semibold text-white">
-              Buka editor demo
+            <Link to={studioEditorPath()} className="inline-flex h-12 items-center justify-center rounded-xl bg-fp-indigo text-sm font-semibold text-white">
+              Buka editor
             </Link>
             <Link to="/studio/ai" className="inline-flex h-12 items-center justify-center rounded-xl border border-fp-line text-sm font-semibold">
               AI Edit demo

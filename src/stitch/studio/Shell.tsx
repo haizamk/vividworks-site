@@ -22,18 +22,37 @@ import { clearAuthSession, getAuthSession } from "../../lib/authSession.ts";
 import { laravelIdentityApiBase, postLogout } from "../../lib/identityApi.ts";
 import { studioApiEnvironmentLabel, studioSeoDescriptionWhenAuthenticated } from "../../lib/saasStudioEnvironment.ts";
 import { DemoBanner } from "../DemoBanner.tsx";
+import { getActiveProjectId } from "../../lib/projectSession.ts";
+import { studioEditorPath } from "../../lib/studioProjectRoutes.ts";
 import { demoUser } from "../demo.ts";
 
-const links = [
-  { to: "/studio", label: "Papan Pemuka", icon: LayoutDashboard, end: true },
-  { to: "/studio/laman", label: "Laman Web Saya", icon: Globe, end: false },
-  { to: "/studio/ai", label: "AI Generator", icon: Sparkles, end: false, badge: "Demo" },
-  { to: "/studio/editor", label: "Editor visual", icon: Wand2, end: false, badge: "Demo" },
-  { to: "/studio/analitik", label: "Analisis & Pelawat", icon: BarChart3, end: false },
-  { to: "/studio/whatsapp", label: "Integrasi & WhatsApp", icon: MessageCircle, end: false },
-  { to: "/studio/langganan", label: "Langganan & Bil", icon: CreditCard, end: false, badge: "Starter" },
-  { to: "/studio/tetapan", label: "Tetapan", icon: Settings, end: false },
-] as const;
+type StudioNavItem = {
+  to: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+  end: boolean;
+  badge?: string;
+};
+
+function studioNavLinks(showProdStudio: boolean): StudioNavItem[] {
+  const demoOnly = !showProdStudio;
+  return [
+    { to: "/studio", label: "Papan Pemuka", icon: LayoutDashboard, end: true },
+    { to: "/studio/laman", label: "Laman Web Saya", icon: Globe, end: false },
+    { to: "/studio/ai", label: "AI Generator", icon: Sparkles, end: false, badge: demoOnly ? "Demo" : undefined },
+    {
+      to: studioEditorPath(getActiveProjectId()),
+      label: "Editor visual",
+      icon: Wand2,
+      end: false,
+      badge: demoOnly ? "Demo" : undefined,
+    },
+    { to: "/studio/analitik", label: "Analisis & Pelawat", icon: BarChart3, end: false },
+    { to: "/studio/whatsapp", label: "Integrasi & WhatsApp", icon: MessageCircle, end: false },
+    { to: "/studio/langganan", label: "Langganan & Bil", icon: CreditCard, end: false, badge: "Starter" },
+    { to: "/studio/tetapan", label: "Tetapan", icon: Settings, end: false },
+  ];
+}
 
 export function StudioShell({
   title,
@@ -49,6 +68,7 @@ export function StudioShell({
   const apiConfigured = laravelIdentityApiBase().length > 0;
   const authenticatedApiStudio = Boolean(session) && apiConfigured;
   const showDemoBanner = !hideDemoBanner && !authenticatedApiStudio;
+  const links = useMemo(() => studioNavLinks(authenticatedApiStudio), [authenticatedApiStudio]);
   const displayName = session?.email?.split("@")[0] ?? demoUser.name;
   const displayInitial = (session?.email?.[0] ?? "F").toUpperCase();
   const [open, setOpen] = useState(false);
@@ -128,7 +148,7 @@ export function StudioShell({
           <nav aria-label="Studio" className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 pb-4">
             {links.map((item) => (
               <NavLink
-                key={item.to}
+                key={item.label}
                 to={item.to}
                 end={item.end}
                 onClick={() => setOpen(false)}
