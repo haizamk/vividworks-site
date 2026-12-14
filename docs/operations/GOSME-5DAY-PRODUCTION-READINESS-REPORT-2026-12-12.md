@@ -1,7 +1,7 @@
 # GOSME — 5-day accelerated execution — production readiness summary
 
 **Completed (UTC):** 2026-12-12  
-**Last updated (UTC):** 2026-12-14 (B4 **48h soak PASS** — owner approved)  
+**Last updated (UTC):** 2026-12-14 (B4 soak **PASS**; B3 publish-path alert **LIVE**)  
 **Repo tip (baseline):** `5c713c7` on `main` (soak audit); matrix row B4 below  
 **Owner:** Khairul  
 **Plan:** Governance → Stability → Monitoring → Pilot → Handover → **follow-up** (`GOSME-FOLLOWUP-COMPLETION-REPORT-2026-12-12.md`)
@@ -48,7 +48,7 @@
 | API health external monitor (n8n + vm100 cron) | **LIVE — VERIFIED** (webhook POST tested) |
 | API health → email/Telegram | **PARTIAL** | n8n draft `SbKCCgc6OpKVaoo8` — Gmail OAuth; see `GOSME-N8N-GMAIL-TELEGRAM-ALERTS.md` |
 | Uptime Kuma redundancy | **PARTIAL** | Installed preview `127.0.0.1:3001`; owner UI + monitors — `GOSME-UPTIME-KUMA-2026-12-12.md` |
-| Publish-path automated alert | **NOT STARTED** | On-demand scripts only; no scheduled prod publish smoke |
+| Publish-path automated alert | **LIVE — VERIFIED** (2026-12-14) | vm100 daily B3 smoke + webhook — `GOSME-B3-PUBLISH-ALERT-IMPLEMENTATION-2026-12-14.md` |
 | G-RTO numeric owner approval | **APPROVED** (2026-12-12) | `GOSME-G-RTO-RUNBOOK-2026-12-12.md` §2 |
 | Technical prod pilot (non-smoke slug) | **VERIFIED** | Two fixture runs (Day 4 + follow-up) |
 | External customer PILOT-SIGNOFF | **NOT STARTED** | `GOSME-PILOT-SIGNOFF-TEMPLATE-2026-12-12.md` |
@@ -66,7 +66,7 @@
 |----|--------|--------|---------------------|
 | **B1** | **G-RTO** numeric approval | **DONE** | Recorded governance + G-RTO runbook §2 |
 | **B2** | **PILOT-SIGNOFF** (real customer) | **BLOCKED** | Authorize slug + data; fill template; run `prod-gosme-pilot-e2e.sh` |
-| **B3** | **G-ALERT** publish failures | **NOT STARTED** | Scheduled n8n smoke **or** **OD-13** waiver |
+| **B3** | **G-ALERT** publish failures | **DONE — PARTIAL** | Option 1 **LIVE**: vm100 cron daily 03:00 UTC + ops webhook; Gmail/coordinator hook optional |
 | **B4** | **48h** cutover soak | **DONE — PASS** | Executed **2026-12-14T06:14:37Z**, `soak_verdict=PASS`, exit **0**. Evidence: `docs/audits/GOSME-48H-PRODUCTION-SOAK-REPORT.md`. Caveat: full-window monitoring — **INSUFFICIENT EVIDENCE** (§9/§13); ops follow-up on health-log line count recommended. |
 | **B5** | **GHCR** end-to-end | **PARTIAL** | Confirm GHA image push; `docker login ghcr.io` on vm100; extend deploy script to pull |
 | **B6** | **OD-13** partial OPS-PILOT alerting | **OPEN** | Only if accepting partial G-ALERT without publish pager |
@@ -88,6 +88,7 @@
 | Deploy readiness | `./docs/infrastructure/scripts/validate-gosme-deploy-readiness.sh` |
 | 48h soak check | `./docs/infrastructure/scripts/prod-gosme-48h-soak-check.sh` |
 | 48h soak report | `docs/audits/GOSME-48H-PRODUCTION-SOAK-REPORT.md` |
+| B3 publish alert | `docs/operations/GOSME-B3-PUBLISH-ALERT-IMPLEMENTATION-2026-12-14.md` |
 | Pilot E2E | `./docs/infrastructure/scripts/prod-gosme-pilot-e2e.sh` |
 | Ops checklist | `GOSME-PUBLISH-OPS-CHECKLIST-2026-12-12.md` |
 | Alerting | `GOSME-G-ALERT-RUNBOOK-2026-12-12.md` |

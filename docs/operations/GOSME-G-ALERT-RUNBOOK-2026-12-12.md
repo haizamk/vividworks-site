@@ -1,7 +1,8 @@
 # GOSME — G-ALERT runbook (operations)
 
 **Date (UTC):** 2026-12-12  
-**Status:** **PARTIAL — OPERATIONAL** (API health + webhook + edge daily watch); on-demand publish smoke only  
+**Last updated (UTC):** 2026-12-14 — B3 vm100 daily publish-path smoke  
+**Status:** **PARTIAL — OPERATIONAL** (API health + webhook + edge daily watch + **B3 scheduled synthetic publish** on vm100)  
 **Scope:** Production + staging **control plane** and **edge delivery** for `*.gosme.my`  
 **Related:** OPS-PILOT-1 `G-ALERT`, Day 3 report `GOSME-DAY3-MONITORING-DEPLOY-REPORT-2026-12-12.md`
 
@@ -15,7 +16,8 @@
 | Staging API `https://api-staging.vividworks.my/api/health` | Same n8n workflow | 5 min | Same |
 | Prod API (duplicate) | vm100 cron → `~/bin/prod-api-health-watch-with-alert.sh` | 5 min | Exit **1** + POST to ops webhook on failure |
 | Edge delivery `demo-spae2e-demo.gosme.my` | n8n [Edge Delivery Watch](https://n8n.vividai.my/workflow/4leorw9srUYJi5fN) | Daily 08:00 UTC | Workflow **error** if non-2xx |
-| Publish/unpublish E2E | **Manual scripts** | On demand | `prod-gosme-docker-publish-smoke.sh`, `prod-gosme-pilot-e2e.sh` |
+| Publish/unpublish E2E (synthetic) | **vm100 cron** `prod-gosme-b3-publish-alert-wrapper.sh` | **Daily 03:00 UTC** | Exit **1** + POST ops webhook on failure; log `~/logs/b3-publish-alert-smoke.log` |
+| Publish/unpublish E2E | **Manual scripts** | On demand | `prod-gosme-b3-publish-alert-smoke.sh`, `prod-gosme-docker-publish-smoke.sh`, `prod-gosme-pilot-e2e.sh` |
 
 **Success criteria:** HTTP **200** and JSON `"ok":true` (API); edge pilot scripts expect **200** after publish, **404** after unpublish (allow **≤60 s** KV propagation — see Day 4).
 
@@ -54,9 +56,11 @@
 
 ---
 
-## 4. Response playbook — publish / edge failure (manual)
+## 4. Response playbook — publish / edge failure
 
-*No automated alert yet.* Triggered by customer report, failed pilot script, or failed smoke:
+**B3 automated:** vm100 daily synthetic smoke (fixture I2 + `gosme-b3-smoke-YYYYMMDD` slug). Webhook text prefix `GOSME B3 publish-path smoke FAILED`. **First verified run:** 2026-12-14 (agent, slug `gosme-b3-smoke-20261214`).
+
+Also triggered by customer report, failed pilot script, or failed manual smoke:
 
 | Symptom | First checks |
 |---------|----------------|
@@ -68,10 +72,13 @@
 **Synthetic check (maintenance window):**
 
 ```bash
+./docs/infrastructure/scripts/prod-gosme-b3-publish-alert-smoke.sh
 ./docs/infrastructure/scripts/prod-gosme-docker-publish-smoke.sh
 # or Day 4 pilot:
 GOSME_PILOT_SLUG=gosme-pilot-<label> ./docs/infrastructure/scripts/prod-gosme-pilot-e2e.sh
 ```
+
+**Install / reinstall vm100 cron:** `./docs/infrastructure/scripts/install-vm100-b3-publish-alert-cron.sh` (requires `gosme-health-alert.env` on host).
 
 ---
 
@@ -79,7 +86,7 @@ GOSME_PILOT_SLUG=gosme-pilot-<label> ./docs/infrastructure/scripts/prod-gosme-pi
 
 | Gap | Owner action |
 |-----|----------------|
-| Publish-failure paging | Implement n8n schedule + synthetic smoke **or** OD-13 partial acceptance with written risk |
+| Publish-failure paging (B3) | **LIVE** — vm100 daily synthetic smoke + webhook; Gmail/Telegram optional; Option 2 coordinator hook still open |
 | Uptime Kuma redundancy | Optional |
 | Worker/R2/KV metrics in CF dashboard | Manual watch until automated |
 
@@ -88,5 +95,7 @@ GOSME_PILOT_SLUG=gosme-pilot-<label> ./docs/infrastructure/scripts/prod-gosme-pi
 ## 6. References
 
 - `docs/infrastructure/scripts/prod-api-health-watch.sh`
+- `docs/infrastructure/scripts/prod-gosme-b3-publish-alert-smoke.sh`
+- `docs/infrastructure/scripts/install-vm100-b3-publish-alert-cron.sh`
 - `docs/operations/GOSME-PUBLISH-OPS-CHECKLIST-2026-12-12.md`
 - `docs/operations/GOSME-G-RTO-RUNBOOK-2026-12-12.md`
