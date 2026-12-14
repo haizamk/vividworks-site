@@ -1,6 +1,7 @@
 # GOSME — launch state (consolidated, 2026-12-14 evening)
 
-**Purpose:** Single posture record after **LAUNCH-READY-1 (Mode B)** acceptance, **OD-11 Mode A** amendment, **Gate 2 / Gate 3**, and owner pilot **`ayamkhairul`**.
+**Purpose:** Single posture record after **LAUNCH-READY-1 (Mode B)** acceptance, **OD-11 Mode A** amendment, **Gate 2 / Gate 3**, and owner pilot **`ayamkhairul`**.  
+**Ringkasan BM (eksekutif):** [`GOSME-RINGKASAN-EKSEKUTIF-BM-2026-12-14.md`](./GOSME-RINGKASAN-EKSEKUTIF-BM-2026-12-14.md) · **Spesifikasi teknikal penuh (ChatGPT):** [`GOSME-CHATGPT-FULL-TECHNICAL-SPEC-2026-12-14.md`](./GOSME-CHATGPT-FULL-TECHNICAL-SPEC-2026-12-14.md)
 
 Older documents remain authoritative for **history**; where they still say “prod W1 OFF” only, prefer **this file** and **Mode A** amendment for current claims.
 

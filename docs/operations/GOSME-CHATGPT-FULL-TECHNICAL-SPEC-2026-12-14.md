@@ -3,7 +3,8 @@
 **Tarikh snapshot:** 14 Disember 2026 (UTC)  
 **Repo commit (Origin `main`):** `129d14d` — sahkan dengan `git rev-parse HEAD` sebelum bertindak  
 **Repo:** Origin `khairul-haizam/vividworks-site` · mirror GitHub `haizamk/vividworks-site`  
-**Audiens:** ChatGPT / penasihat luar — **jangan** minta atau tulis nilai secret; hanya **nama** pembolehubah.
+**Audiens:** ChatGPT / penasihat luar — **jangan** minta atau tulis nilai secret; hanya **nama** pembolehubah.  
+**Ringkasan eksekutif (BM, 1–2 muka):** [`GOSME-RINGKASAN-EKSEKUTIF-BM-2026-12-14.md`](./GOSME-RINGKASAN-EKSEKUTIF-BM-2026-12-14.md)
 
 **Pengesahan HTTP langsung (14 Dis 2026, skrip repo):** `gosme-redundancy-http-check.sh` → **6/6 OK** (prod/staging API health, `gosme.my`, www→301, `demo-spae2e-demo`, `ayamkhairul`).
 
