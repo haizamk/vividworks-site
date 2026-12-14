@@ -43,7 +43,7 @@ This record **does not** authorize Gate 2, production W1 ON, or **`LAUNCH-READY-
 | **Gate 2** re-enable | Deferred |
 | Third-party **custom domains** | Roadmap §H |
 | **`*.staging.gosme.my`** | **GOSME-NO-STAGING-SUBDOMAIN** |
-| Full **ENT-FREE-1** quota enforcement | Pending **OD-3** |
+| Full **ENT-FREE-1** quota enforcement | **OD-3** approved — implementation **OPEN** |
 
 ### Customer journey (launch profile)
 
@@ -65,7 +65,7 @@ This record **does not** authorize Gate 2, production W1 ON, or **`LAUNCH-READY-
 |------|----------------------------------|--------|
 | **PROD-I1-2-GATE** | **Yes** | **PASS** 2026-12-14 — `PROD-I1-2-GATE-ACCEPTANCE-2026-12-14.md` |
 | **OD-2** SPA hosting / Sanctum cookies | gosme.my hostname **decided** | **PARTIAL** — CORS/cookies when SPA ships |
-| **OD-3** free-plan quotas | **ENT-FREE-1** | **OPEN** |
+| **OD-3** free-plan quotas | **ENT-FREE-1** | **APPROVED** — `GOSME-OD-3-FREE-PLAN-QUOTAS-2026-12-14.md`; enforcement **OPEN** |
 | **LAUNCH-READY-1** checklist §I | All mode-B rows + evidence | **PARTIAL** |
 
 ---

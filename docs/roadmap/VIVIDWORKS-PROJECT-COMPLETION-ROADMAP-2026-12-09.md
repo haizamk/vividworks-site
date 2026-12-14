@@ -197,9 +197,9 @@ Priority scale: **P0** (blocks next milestone), **P1** (blocks first live site),
 | Field | Content |
 |-------|---------|
 | **Current status** | **PARTIAL** — onboarding creates **`free`** only; `grow/pro/elite` in generation payload validation only (**NOT STARTED** as subscription product) |
-| **Remaining work** | **OD-3** quota enforcement for design-generation; optional account lifecycle (suspend/delete). **Edit quota** → **ENT-EDIT-1** or deferred (Section H) unless included in **OD-3** for **ENT-FREE-1**. |
-| **Dependencies** | I2 data model; **OD-3** owner-approved quota table ([WORKFLOW](../WORKFLOW-FREE-PLAN-TO-WEBSITE.md) §2 intent — values not assumed) |
-| **Deliverables** | Entitlement middleware; versioned **OD-3** config; PHPUnit using approved values per quota dimension in scope |
+| **Remaining work** | **ENT-FREE-1** quota **enforcement** for design-generation ( **OD-3** table **APPROVED** 2026-12-14); optional account lifecycle (suspend/delete). **Edit quota** → **ENT-EDIT-1** (deferred in **OD-3**). |
+| **Dependencies** | I2 data model; **OD-3** table — [`GOSME-OD-3-FREE-PLAN-QUOTAS-2026-12-14.md`](../governance/GOSME-OD-3-FREE-PLAN-QUOTAS-2026-12-14.md) |
+| **Deliverables** | Entitlement middleware; `laravel/config/free-plan-entitlements.php` (**DONE** 2026-12-14); PHPUnit using approved values per quota dimension in scope |
 | **Acceptance criteria** | See §F **ENT-FREE-1**. Distinct from I2 **`free` subscription** row. F1 **technical** `page_count` ∈ {1,2,3} remains API contract — **ENT-FREE-1** applies **owner-approved page quota** within that contract, not silent replacement. |
 | **Priority** | **P1** (Phase **2** — **not** a prerequisite for **STG-E2E-1**) |
 | **Blocks first live site?** **N** for first publish — **PARTIAL** for fair pilot operations; **does not** block obtaining SiteSpec via staging E2E |
@@ -533,7 +533,7 @@ Each gate is **testable**; owner signs acceptance in Section I checklist.
 | **OD-1** | Production **I1/I2** scope and activation timing — drives whether **PROD-I1-2-GATE** is mandatory | **APPROVED (GOSME)** 2026-12-14 | Launch-scope doc; **PROD-I1-2-GATE** **PASS** 2026-12-14 |
 | **OD-13** | Defer **OPS-PILOT-1** publish-failure alerting (partial acceptance) | **DECISION REQUIRED** | Non-default; outstanding risk; **PILOT-SIGNOFF** must not imply alerting verified |
 | **OD-2** | SaaS **SPA hosting domain** and Sanctum/cookie strategy | **PARTIAL (GOSME)** 2026-12-14 | Hostname **`gosme.my`** — `GOSME-OD-2-SAAS-HOST-2026-12-14.md`; CORS/cookies **OPEN** |
-| **OD-3** | **Free-plan quota table** — AI generation max; page max (within F1 {1,2,3}); whether edit quota is in **ENT-FREE-1** or deferred to **ENT-EDIT-1** | **DECISION REQUIRED** | All **ENT-FREE-1** tests parameterized to approved values; no assumed quotas |
+| **OD-3** | **Free-plan quota table** — AI generation max; page max (within F1 {1,2,3}); whether edit quota is in **ENT-FREE-1** or deferred to **ENT-EDIT-1** | **APPROVED** 2026-12-14 — `GOSME-OD-3-FREE-PLAN-QUOTAS-2026-12-14.md` | **ENT-FREE-1** tests parameterized to approved values |
 | **OD-12** | **Waive PILOT-SIGNOFF** before public launch | **DECISION REQUIRED** | Default: **PILOT-SIGNOFF** required for Phase 9; waiver is explicit, written, non-default |
 | **OD-4** | **Mode A:** I4.28 authorization + Gate 2 **execution** timing/evidence | **DECISION REQUIRED** | Authorization ≠ execution; see **GATE2-EXEC-1** |
 | **OD-11** | **Public launch mode** — production AI (A) vs restricted (B) | **APPROVED — Mode B (GOSME)** 2026-12-14 | Same launch-scope doc; **GATE2-EXEC-1** N/A until mode A |

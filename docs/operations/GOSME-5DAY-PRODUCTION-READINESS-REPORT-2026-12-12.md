@@ -12,7 +12,7 @@
 
 | Overall | **PARTIAL** |
 |---------|-------------|
-| **Rationale** | **GOSME publish + `*.gosme.my` delivery LIVE and VERIFIED** (smoke + technical pilots). **G-RTO approved**; **external alerting improved** (n8n + vm100 webhook verified). **48h** Phase B soak **PASS** (2026-12-14; observability caveat — see B4). **GHCR** image on vm100 **pullable** (2026-12-14). **OD-11 / OD-1** recorded (`GOSME-LAUNCH-SCOPE-OD-1-OD-11-2026-12-14.md`). Still open: **LAUNCH-READY-1** polish (CTAs, OD-3 quotas), optional **GHCR prod deploy**; **PMR Gate 2 / prod identity E2E** if launch scope requires them. **G-ALERT** email path **LIVE** (B3 + B7). |
+| **Rationale** | **GOSME publish + `*.gosme.my` delivery LIVE and VERIFIED** (smoke + technical pilots). **G-RTO approved**; **external alerting improved** (n8n + vm100 webhook verified). **48h** Phase B soak **PASS** (2026-12-14; observability caveat — see B4). **GHCR** image on vm100 **pullable** (2026-12-14). **OD-11 / OD-1** recorded (`GOSME-LAUNCH-SCOPE-OD-1-OD-11-2026-12-14.md`). Still open: **LAUNCH-READY-1** polish (CTAs, **ENT-FREE-1** after **OD-3** approved 2026-12-14), optional **GHCR prod deploy**; **PMR Gate 2 / prod identity E2E** if launch scope requires them. **G-ALERT** email path **LIVE** (B3 + B7). |
 
 ### Launch layers (do not conflate)
 
