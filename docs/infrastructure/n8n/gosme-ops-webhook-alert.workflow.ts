@@ -60,7 +60,9 @@ const fail = node({
     name: 'Record alert',
     parameters: {
       errorType: 'errorMessage',
-      errorMessage: expr('{{ "GOSME ops webhook: " + $json.alertText }}'),
+      errorMessage: expr(
+        '{{ "GOSME ops webhook: " + $("Format alert").first().json.alertText }}',
+      ),
     },
   },
 });

@@ -1,6 +1,6 @@
 # GOSME — GHCR image retention (implementation guide)
 
-**Status:** **CI PUSH VERIFIED** — GHA run **success** `a6d7b8a8` (2026-12-14). vm100: `install-vm100-ghcr-login.sh` then `VW_DEPLOY_SOURCE=ghcr VW_GHCR_OWNER=<github_owner> ./deploy-prod-api-docker-image.sh a6d7b8a8…`  
+**Status:** **CI PUSH + vm100 PULL VERIFIED** — GHA run **success** `a6d7b8a8` (2026-12-14); vm100 `docker pull` **OK** digest `sha256:826938f3…dfffc` after `install-vm100-ghcr-login.sh` (2026-12-14). Prod container **not** swapped to GHCR yet — run `VW_DEPLOY_SOURCE=ghcr VW_GHCR_OWNER=<github_owner> ./deploy-prod-api-docker-image.sh a6d7b8a805b74085073895c68c069cf30069a32d` only when owner intends deploy.  
 **Owner decision:** Keep **2** tags on vm100 short-term; move to GHCR medium-term (Day 3).
 
 ---

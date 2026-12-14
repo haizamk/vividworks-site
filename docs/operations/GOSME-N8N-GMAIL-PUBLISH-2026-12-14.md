@@ -11,6 +11,7 @@
 |------|--------|
 | Ops webhook → forward to `gosme-alert-notify` | **LIVE** — node **Forward email notify** on `CIBkVa0ackHvsjxQ` (published) |
 | `gosme-ops-webhook-alert.workflow.ts` (repo) | Updated to match |
+| **Record alert** uses `$('Format alert')` for text | **LIVE** (2026-12-14) — avoids `undefined` when forward returns HTTP error payload |
 
 ---
 
@@ -30,7 +31,9 @@ Cannot publish workflow: Node "Send Gmail": Missing required credential: gmailOA
 4. **Publish** workflow.
 5. Test: re-run B3 failure drill or `curl -X POST …/webhook/gosme-ops-alert` — expect Gmail delivery + n8n execution on Alert Notify.
 
-Until step 4, ops alerts remain visible in n8n **Executions** (ops webhook **Record alert**) but **not** in email inbox.
+Until step 4, **Forward email notify** returns **404** (`gosme-alert-notify` not registered — draft Alert Notify). Ops **Executions** still show **Record alert** with the real alert text (after fix above), but **not** Gmail.
+
+**Evidence:** execution **#736** (2026-12-14T07:29:47Z) — forward **404**; pre-fix **Record alert** showed `undefined`; fixed in published version `44716463-…`.
 
 ---
 
