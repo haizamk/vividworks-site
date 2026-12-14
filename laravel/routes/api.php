@@ -25,6 +25,7 @@ use App\Http\Controllers\Api\SiteReleasePublicController;
 use App\Http\Controllers\Api\ShowGenerationController;
 use App\Http\Controllers\Api\ShowProjectController;
 use App\Http\Controllers\Api\StoreProjectController;
+use App\Http\Controllers\Api\TenantProfileController;
 use App\Http\Middleware\AuthenticateDesignCallback;
 use App\Http\Middleware\LimitContactRequests;
 use App\Http\Middleware\RejectOversizedDesignCallback;
@@ -54,6 +55,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
         ->middleware('throttle:6,1');
     Route::post('/onboarding', OnboardingController::class)
         ->middleware(['verified', 'throttle:12,1']);
+    Route::get('/tenant', TenantProfileController::class)
+        ->middleware(['verified', 'throttle:60,1']);
     Route::post('/projects', StoreProjectController::class)
         ->middleware(['verified', 'throttle:12,1']);
     Route::get('/projects', IndexProjectsController::class)

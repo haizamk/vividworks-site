@@ -3,6 +3,7 @@ import { useLocation, useSearchParams } from "react-router-dom";
 import { BackendProjectStatus } from "../../components/studio/BackendProjectStatus.tsx";
 import { EditorPublishModal } from "../../components/studio/EditorPublishModal.tsx";
 import { useBackendProject } from "../../hooks/useBackendProject.ts";
+import { useTenantProfile } from "../../hooks/useTenantProfile.ts";
 import { Monitor, Redo2, Smartphone, Tablet, Undo2 } from "lucide-react";
 import { Button } from "../../components/ui/Button.tsx";
 import { Modal } from "../../components/ui/Modal.tsx";
@@ -66,6 +67,9 @@ export function EditorPage() {
   const active = blocks.find((block) => block.id === selected) ?? blocks[0];
   const apiProject = Boolean(projectId) && laravelIdentityApiBase().length > 0;
   const { state: backendState } = useBackendProject(projectId);
+  const { publishSlug, state: tenantState } = useTenantProfile(apiProject);
+  const publishParentHost =
+    tenantState.kind === "ready" ? tenantState.profile.publish_parent_host ?? null : null;
   const publishGenerationId =
     backendState.kind === "ready" && backendState.generation?.has_sitespec
       ? backendState.generation.generation_id
@@ -170,6 +174,8 @@ export function EditorPage() {
           open={publishOpen}
           generationId={publishGenerationId}
           projectId={projectId}
+          defaultPublishSlug={publishSlug}
+          publishParentHost={publishParentHost}
           onClose={() => setPublishOpen(false)}
         />
       ) : (
