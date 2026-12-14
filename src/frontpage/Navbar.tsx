@@ -34,7 +34,6 @@ export function Navbar() {
   const location = useLocation();
   const locationKey = `${location.pathname}${location.hash}`;
   const [open, setOpen] = useState(false);
-  const [menuLocation, setMenuLocation] = useState(locationKey);
   const [scrolled, setScrolled] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -44,12 +43,11 @@ export function Navbar() {
   const showStudioNav = isGosmeApexHost() && Boolean(session);
   const currentId = currentSection(location.hash);
 
-  if (menuLocation !== locationKey) {
-    setMenuLocation(locationKey);
-    setOpen(false);
-  }
-
   useBodyScrollLock(open);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [locationKey]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 4);
@@ -161,6 +159,7 @@ export function Navbar() {
     </header>
     {open ? (
       <MobileMenu
+        key={locationKey}
         id="menu-frontpage"
         items={frontNav}
         currentId={currentId}
