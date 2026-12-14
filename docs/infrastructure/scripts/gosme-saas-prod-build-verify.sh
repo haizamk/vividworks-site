@@ -27,8 +27,12 @@ for asset in "${assets[@]}"; do
   if printf '%s' "$body" | rg -q 'api\.vividworks\.my'; then
     found_prod_api=1
   fi
-  if printf '%s' "$body" | rg -q 'API production \(W1\)|Penjanaan sedang diproses oleh API production'; then
+  if printf '%s' "$body" | rg -q 'API production \(W1\)|Penjanaan sedang diproses oleh API production|production \(W1\)'; then
     found_prod_w1=1
+  fi
+  if [[ "$asset" == *WizardPage* ]] && printf '%s' "$body" | rg -q 'API staging'; then
+    echo "FAIL: WizardPage chunk still mentions API staging on ${HOST}" >&2
+    found_staging=1
   fi
 done
 
