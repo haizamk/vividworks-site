@@ -1,7 +1,10 @@
 {
   "mcpServers": {
     "curated": {
-      "url": "https://curated.design/api/mcp/"
+      "url": "https://curated.design/api/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${env:CURATED_API_KEY}"
+      }
     }
   }
 }

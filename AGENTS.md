@@ -33,6 +33,7 @@ Environment: `khairul-haizam/vividworks-site` (dashboard Secrets).
 | Staging Postgres (automation) | `VIVIDWORKS_STAGING_POSTGRES_PASSWORD` (canonical) |
 | OVH Restic backup | `OVH_S3_*`, `RESTIC_PASSWORD` |
 | GitHub mirror push | `GITHUB_TOKEN` |
+| Curated MCP (`curated.design`) | `CURATED_API_KEY` (`crd_…` from https://curated.design/dashboard/; interpolated in `.cursor/mcp.json`) |
 
 SSH to Coolify: `.github/scripts/ssh-preview-vps.sh` — **not** `coolify@` (see `docs/operations/COOLIFY-VPS-SSH-ACCESS-2026-12-05.md`).
 
@@ -72,3 +73,4 @@ Marketing preview deploys (`preview-deploy.yml`) and docs-only changes are fine 
 - Prefer **read-only** infrastructure scripts under `docs/infrastructure/scripts/` unless the user requests a change or deploy.
 - After code changes to the marketing app, run `npm test` at minimum; use GUI smoke on `127.0.0.1:4321` for non-trivial UI edits.
 - Do not force-push `main`. Use branch prefix `cursor/<name>-47c7` for agent branches on this environment.
+- Curated MCP: set dashboard secret `CURATED_API_KEY`, then start a **new** Cloud Agent so `.cursor/mcp.json` can send `Authorization: Bearer ${env:CURATED_API_KEY}`. Do not commit the key. A running agent does not pick up a newly added secret.
