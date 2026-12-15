@@ -14,6 +14,35 @@
 
 Default sandbox test price: **USD 1.00** (D2).
 
+## Staging studio (CORS + PayPal return URLs)
+
+| Item | Value |
+|------|--------|
+| Approved Studio origin | `https://app-staging.vividworks.my` |
+| Billing SPA route (committed) | `/studio/langganan` (`AppRoutes.tsx` → `BillingPage.tsx`) |
+| PayPal return query | `?paypal=return` (banner only — **no** entitlement activation) |
+| PayPal cancel query | `?paypal=cancel` |
+
+Set on **staging API** only (`APP_ENV=staging`):
+
+| Variable | Staging value |
+|----------|----------------|
+| `BILLING_PAYPAL_RETURN_URL` | `https://app-staging.vividworks.my/studio/langganan?paypal=return` |
+| `BILLING_PAYPAL_CANCEL_URL` | `https://app-staging.vividworks.my/studio/langganan?paypal=cancel` |
+
+**CORS:** With `APP_ENV=staging`, `laravel/config/cors.php` allows `https://app-staging.vividworks.my` for `GET`/`POST` on:
+
+- `/api/tenant`
+- `/api/billing/grow-monthly/consent`
+- `/api/billing/grow-monthly/checkout`
+
+(plus existing identity/project paths). Headers: `Content-Type`, `Accept`, `Authorization`. Credentials: **off**.
+
+**Staging verification (post-deploy, no PayPal charge required for CORS):**
+
+1. From browser devtools on `https://app-staging.vividworks.my`, `OPTIONS` preflight to `https://api-staging.vividworks.my/api/billing/grow-monthly/consent` with `Origin: https://app-staging.vividworks.my` → `Access-Control-Allow-Origin` echoes staging studio.
+2. Authenticated `GET` consent and `POST` checkout return JSON (checkout may **503** until PayPal plan env is set).
+
 ## API surface
 
 | Method | Path | Auth |

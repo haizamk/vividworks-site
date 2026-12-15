@@ -26,6 +26,10 @@ return [
         'api/projects/*',
         'api/generations/*',
         'api/ai/design-generations',
+        // GOSME M3: Grow Monthly sandbox checkout + post-webhook plan refresh (Studio).
+        'api/tenant',
+        'api/billing/grow-monthly/consent',
+        'api/billing/grow-monthly/checkout',
     ],
 
     'allowed_methods' => ['GET', 'POST', 'OPTIONS'],
