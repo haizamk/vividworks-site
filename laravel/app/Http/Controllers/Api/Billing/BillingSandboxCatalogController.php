@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Services\Billing\BillingCatalogService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
 
 class BillingSandboxCatalogController extends Controller
 {
@@ -37,8 +36,7 @@ class BillingSandboxCatalogController extends Controller
 
     private static function ensureOwnerCatalogBearer(Request $request): ?JsonResponse
     {
-        $expected = (string) env('ADMIN_TOKEN', ''); // pragma: allowlist secret
-
+        $expected = (string) config('services.admin.token', ''); // pragma: allowlist secret
         if ($expected === '') {
             return response()->json(['message' => 'Tidak dijumpai.'], 404);
         }
