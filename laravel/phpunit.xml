@@ -30,6 +30,12 @@
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="DB_URL" value=""/>
         <env name="ADMIN_TOKEN" value="test-admin-token"/>
+        <env name="PAYPAL_SANDBOX_CLIENT_ID" value="test-paypal-client" force="true"/>
+        <env name="PAYPAL_SANDBOX_CLIENT_SECRET" value="test-paypal-secret" force="true"/>
+        <env name="PAYPAL_SANDBOX_WEBHOOK_ID" value="test-webhook-id" force="true"/>
+        <env name="PAYPAL_SANDBOX_PLAN_GROW_MONTHLY_ID" value="P-TEST-GROW-MONTHLY" force="true"/>
+        <env name="BILLING_PAYPAL_RETURN_URL" value="https://vividworks.my/studio/billing?paypal=return" force="true"/>
+        <env name="BILLING_PAYPAL_CANCEL_URL" value="https://vividworks.my/studio/billing?paypal=cancel" force="true"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync" force="true"/>
         <env name="SESSION_DRIVER" value="array" force="true"/>

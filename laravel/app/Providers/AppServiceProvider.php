@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Contracts\Billing\PaymentProviderInterface;
+use App\Services\Billing\PayPal\PayPalHttpClient;
+use App\Services\Billing\PayPal\PayPalSandboxProvider;
 use App\Support\DesignAgent\DesignAgentClient;
 use App\Support\DesignAgent\DesignAgentInvokeConfiguration;
 use App\Support\DesignAgent\DesignInvokeStub;
@@ -18,6 +21,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->singleton(PayPalHttpClient::class);
+        $this->app->bind(PaymentProviderInterface::class, PayPalSandboxProvider::class);
+
         $this->app->bind(DesignAgentClient::class, HttpDesignAgentClient::class);
         $this->app->bind(DesignInvokeStub::class, function ($app): DesignInvokeStub {
             if (DesignAgentInvokeConfiguration::isForwardingEnabled()) {

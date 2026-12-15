@@ -1,0 +1,34 @@
+<?php
+
+return [
+
+    'default_provider' => env('BILLING_DEFAULT_PROVIDER', 'paypal_sandbox'),
+
+    'consent' => [
+        'grow_monthly_text_version' => env('BILLING_CONSENT_GROW_MONTHLY_VERSION', '2026-12-15-m3-v1'),
+        'grow_monthly_text' => <<<'TEXT'
+Anda bersetuju kepada langganan berulang bulanan Grow melalui PayPal. Jumlah akan dicaj secara automatik setiap bulan sehingga anda membatalkan langganan dalam akaun PayPal anda. Ini ialah harga ujian sandbox, bukan harga komersial akhir.
+TEXT,
+    ],
+
+    'sandbox_test_catalog' => [
+        'grow_monthly' => [
+            'plan_code' => 'grow',
+            'interval_unit' => 'MONTH',
+            'interval_count' => 1,
+            'amount' => env('BILLING_SANDBOX_GROW_MONTHLY_AMOUNT', '1.00'),
+            'currency' => env('BILLING_SANDBOX_GROW_MONTHLY_CURRENCY', 'USD'),
+        ],
+    ],
+
+    'paypal_sandbox' => [
+        'api_base' => rtrim((string) env('PAYPAL_SANDBOX_API_BASE', 'https://api-m.sandbox.paypal.com'), '/'),
+        'client_id' => env('PAYPAL_SANDBOX_CLIENT_ID', ''),
+        'client_secret' => env('PAYPAL_SANDBOX_CLIENT_SECRET', ''),
+        'webhook_id' => env('PAYPAL_SANDBOX_WEBHOOK_ID', ''),
+        'plan_grow_monthly_id' => env('PAYPAL_SANDBOX_PLAN_GROW_MONTHLY_ID', ''),
+        'return_url' => env('BILLING_PAYPAL_RETURN_URL', ''),
+        'cancel_url' => env('BILLING_PAYPAL_CANCEL_URL', ''),
+    ],
+
+];
