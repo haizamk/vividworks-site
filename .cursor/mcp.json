@@ -1,3 +1,7 @@
 {
-  "mcpServers": {}
+  "mcpServers": {
+    "curated": {
+      "url": "https://curated.design/api/mcp/"
+    }
+  }
 }
