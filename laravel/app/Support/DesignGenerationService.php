@@ -64,6 +64,11 @@ class DesignGenerationService
             return $this->invalid($errors);
         }
 
+        $conflict = $this->existingGenerationIdentityConflict($input);
+        if ($conflict !== null) {
+            return $conflict;
+        }
+
         $errors = $this->validateEntitlementAndTemplates($input, $tenantId);
         if ($errors !== []) {
             return $this->invalid($errors);
@@ -339,6 +344,34 @@ class DesignGenerationService
         $trimmed = trim($value);
 
         return $trimmed === '' || strlen($trimmed) > $max ? null : $trimmed;
+    }
+
+    /**
+     * F1 identity: duplicate (project_id, request_id) is conflict, not a new generation for quota.
+     */
+    private function existingGenerationIdentityConflict(array $input): ?DesignCallbackResult
+    {
+        $projectId = $this->text($input, 'project_id', 64);
+        $requestId = $this->text($input, 'request_id', 100);
+
+        if ($projectId === null || $requestId === null) {
+            return null;
+        }
+
+        $exists = Generation::query()
+            ->where('project_id', $projectId)
+            ->where('request_id', $requestId)
+            ->exists();
+
+        if (! $exists) {
+            return null;
+        }
+
+        return new DesignCallbackResult(409, [
+            'received' => false,
+            'error_code' => 'identity_conflict',
+            'message' => 'A generation already exists for this project_id and request_id.',
+        ]);
     }
 
     private function isDuplicate(QueryException $exception): bool
