@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\Api\Billing\BillingGrowMonthlyCheckoutController;
+use App\Http\Controllers\Api\Billing\BillingGrowMonthlyConsentController;
+use App\Http\Controllers\Api\Billing\BillingSandboxCatalogController;
+use App\Http\Controllers\Api\Billing\PayPalSandboxWebhookController;
 use App\Http\Controllers\Api\Auth\ForgotPasswordController;
 use App\Http\Controllers\Api\Auth\LoginController;
 use App\Http\Controllers\Api\Auth\LogoutController;
@@ -105,7 +109,17 @@ Route::middleware('auth:sanctum')->group(function (): void {
         ->where('filePath', '.+');
     Route::post('/ai/design-generations', DesignGenerationController::class)
         ->middleware(['verified', 'throttle:12,1']);
+    Route::get('/billing/grow-monthly/consent', BillingGrowMonthlyConsentController::class)
+        ->middleware(['verified', 'throttle:30,1']);
+    Route::post('/billing/grow-monthly/checkout', BillingGrowMonthlyCheckoutController::class)
+        ->middleware(['verified', 'throttle:6,1']);
 });
+
+Route::post('/webhooks/paypal/sandbox', PayPalSandboxWebhookController::class)
+    ->middleware('throttle:120,1');
+
+Route::put('/billing/sandbox-catalog/grow-monthly', [BillingSandboxCatalogController::class, 'upsertGrowMonthly'])
+    ->middleware('throttle:12,1');
 Route::post('/contact', ContactController::class)->middleware(LimitContactRequests::class);
 Route::get('/inquiries', InquiryController::class);
 Route::post('/ai/design-callback', DesignCallbackController::class)->middleware([

@@ -139,10 +139,92 @@ class AuthUiStagingCorsTest extends TestCase
                 'api/projects/*',
                 'api/generations/*',
                 'api/ai/design-generations',
+                'api/tenant',
+                'api/billing/grow-monthly/consent',
+                'api/billing/grow-monthly/checkout',
             ] as $expected
         ) {
             $this->assertContains($expected, $paths, "Missing CORS path: {$expected}");
         }
+    }
+
+    public function test_options_preflight_on_tenant_allows_app_staging_get(): void
+    {
+        $this->applyCorsConfig($this->corsConfigWithAppEnv('staging'));
+
+        $response = $this->preflight(
+            '/api/tenant',
+            'https://app-staging.vividworks.my',
+            'GET',
+            ['authorization', 'accept'],
+        );
+
+        $response->assertNoContent();
+        $response->assertHeader('Access-Control-Allow-Origin', 'https://app-staging.vividworks.my');
+    }
+
+    public function test_production_preflight_on_tenant_does_not_echo_app_staging_origin(): void
+    {
+        $this->applyCorsConfig($this->corsConfigWithAppEnv('production', 'https://vividworks.my'));
+
+        $response = $this->preflight(
+            '/api/tenant',
+            'https://app-staging.vividworks.my',
+            'GET',
+            ['authorization', 'accept'],
+        );
+
+        $this->assertNotSame(
+            'https://app-staging.vividworks.my',
+            $response->headers->get('Access-Control-Allow-Origin'),
+        );
+    }
+
+    public function test_options_preflight_on_billing_consent_allows_app_staging_get(): void
+    {
+        $this->applyCorsConfig($this->corsConfigWithAppEnv('staging'));
+
+        $response = $this->preflight(
+            '/api/billing/grow-monthly/consent',
+            'https://app-staging.vividworks.my',
+            'GET',
+            ['authorization', 'accept'],
+        );
+
+        $response->assertNoContent();
+        $response->assertHeader('Access-Control-Allow-Origin', 'https://app-staging.vividworks.my');
+    }
+
+    public function test_options_preflight_on_billing_checkout_allows_app_staging_post(): void
+    {
+        $this->applyCorsConfig($this->corsConfigWithAppEnv('staging'));
+
+        $response = $this->preflight(
+            '/api/billing/grow-monthly/checkout',
+            'https://app-staging.vividworks.my',
+            'POST',
+            ['authorization', 'content-type', 'accept'],
+        );
+
+        $response->assertNoContent();
+        $response->assertHeader('Access-Control-Allow-Origin', 'https://app-staging.vividworks.my');
+    }
+
+    public function test_options_preflight_on_billing_checkout_rejects_unapproved_origin(): void
+    {
+        $this->applyCorsConfig($this->corsConfigWithAppEnv('staging'));
+
+        $response = $this->preflight(
+            '/api/billing/grow-monthly/checkout',
+            'https://unapproved.example',
+            'POST',
+            ['authorization', 'content-type', 'accept'],
+        );
+
+        $this->assertNotSame(
+            'https://unapproved.example',
+            $response->headers->get('Access-Control-Allow-Origin'),
+        );
     }
 
     public function test_options_preflight_on_projects_allows_app_staging_with_authorization(): void

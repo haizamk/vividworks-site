@@ -23,6 +23,9 @@ class Subscription extends Model
         'status',
         'starts_at',
         'ends_at',
+        'payment_provider',
+        'provider_subscription_id',
+        'provider_plan_id',
     ];
 
     /**

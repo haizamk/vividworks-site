@@ -1,0 +1,168 @@
+<?php
+
+namespace App\Services\Billing\PayPal;
+
+use App\Models\BillingCheckoutSession;
+use App\Models\BillingWebhookEvent;
+use App\Services\Billing\SubscriptionActivationService;
+use Illuminate\Support\Facades\Log;
+
+final class PayPalWebhookProcessor
+{
+    public function __construct(
+        private readonly PayPalSandboxProvider $provider,
+        private readonly SubscriptionActivationService $activation,
+    ) {}
+
+    /**
+     * @param  array<string, string>  $normalizedHeaders
+     * @param  array<string, mixed>  $eventBody
+     */
+    public function handle(array $normalizedHeaders, array $eventBody): bool
+    {
+        $eventId = isset($eventBody['id']) && is_string($eventBody['id']) ? $eventBody['id'] : '';
+        if ($eventId === '') {
+            return false;
+        }
+
+        $eventType = isset($eventBody['event_type']) && is_string($eventBody['event_type'])
+            ? $eventBody['event_type']
+            : null;
+        $transmissionId = $normalizedHeaders['paypal-transmission-id'] ?? null;
+
+        $existing = BillingWebhookEvent::query()
+            ->where('payment_provider', 'paypal_sandbox')
+            ->where('provider_event_id', $eventId)
+            ->first();
+
+        if ($existing !== null && $existing->processing_status === 'processed') {
+            return true;
+        }
+
+        if ($existing === null) {
+            $existing = BillingWebhookEvent::create([
+                'payment_provider' => 'paypal_sandbox',
+                'provider_event_id' => $eventId,
+                'event_type' => $eventType,
+                'transmission_id' => is_string($transmissionId) ? $transmissionId : null,
+                'processing_status' => 'received',
+                'payload_summary' => $this->summarizePayload($eventBody),
+            ]);
+        }
+
+        if (! $this->provider->verifyWebhookSignature($normalizedHeaders, $eventBody)) {
+            $existing->update(['processing_status' => 'invalid_signature']);
+
+            return false;
+        }
+
+        $existing->update(['processing_status' => 'verified']);
+
+        try {
+            $this->dispatchEvent($eventType, $eventBody);
+            $existing->update([
+                'processing_status' => 'processed',
+                'processed_at' => now(),
+            ]);
+        } catch (\Throwable $exception) {
+            Log::error('paypal_webhook_processing_failed', [
+                'event_id' => $eventId,
+                'event_type' => $eventType,
+                'exception' => $exception::class,
+            ]);
+            $existing->update(['processing_status' => 'failed']);
+
+            throw $exception;
+        }
+
+        return true;
+    }
+
+    /**
+     * @param  array<string, mixed>  $eventBody
+     */
+    private function dispatchEvent(?string $eventType, array $eventBody): void
+    {
+        if ($eventType === 'BILLING.SUBSCRIPTION.ACTIVATED') {
+            $this->handleSubscriptionActivated($eventBody);
+
+            return;
+        }
+
+        if ($eventType === 'BILLING.SUBSCRIPTION.CANCELLED') {
+            Log::info('paypal_subscription_cancelled', [
+                'resource_id' => $this->resourceId($eventBody),
+            ]);
+
+            return;
+        }
+
+        if ($eventType === 'BILLING.SUBSCRIPTION.PAYMENT.FAILED') {
+            Log::warning('paypal_subscription_payment_failed', [
+                'resource_id' => $this->resourceId($eventBody),
+            ]);
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $eventBody
+     */
+    private function handleSubscriptionActivated(array $eventBody): void
+    {
+        $subscriptionId = $this->resourceId($eventBody);
+        if ($subscriptionId === null) {
+            return;
+        }
+
+        $session = BillingCheckoutSession::query()
+            ->where('provider_subscription_id', $subscriptionId)
+            ->where('payment_provider', 'paypal_sandbox')
+            ->first();
+
+        if ($session === null) {
+            Log::warning('paypal_activation_no_checkout_session', [
+                'provider_subscription_id' => $subscriptionId,
+            ]);
+
+            return;
+        }
+
+        $planId = '';
+        $resource = $eventBody['resource'] ?? null;
+        if (is_array($resource) && is_string($resource['plan_id'] ?? null)) {
+            $planId = $resource['plan_id'];
+        }
+
+        $this->activation->activateGrowFromCheckoutSession($session, $planId);
+    }
+
+    /**
+     * @param  array<string, mixed>  $eventBody
+     */
+    private function resourceId(array $eventBody): ?string
+    {
+        $resource = $eventBody['resource'] ?? null;
+        if (! is_array($resource)) {
+            return null;
+        }
+
+        $id = $resource['id'] ?? null;
+
+        return is_string($id) && $id !== '' ? $id : null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $eventBody
+     * @return array<string, mixed>
+     */
+    private function summarizePayload(array $eventBody): array
+    {
+        return [
+            'event_type' => $eventBody['event_type'] ?? null,
+            'resource_id' => $this->resourceId($eventBody),
+            'resource_status' => is_array($eventBody['resource'] ?? null)
+                ? ($eventBody['resource']['status'] ?? null)
+                : null,
+        ];
+    }
+}
