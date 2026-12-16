@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\Billing\BillingGrowMonthlyCheckoutController;
 use App\Http\Controllers\Api\Billing\BillingGrowMonthlyConsentController;
 use App\Http\Controllers\Api\Billing\BillingSandboxCatalogController;
+use App\Http\Controllers\Api\Billing\PayPalLiveWebhookController;
 use App\Http\Controllers\Api\Billing\PayPalSandboxWebhookController;
 use App\Http\Controllers\Api\Auth\ForgotPasswordController;
 use App\Http\Controllers\Api\Auth\LoginController;
@@ -116,6 +117,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
 });
 
 Route::post('/webhooks/paypal/sandbox', PayPalSandboxWebhookController::class)
+    ->middleware('throttle:120,1');
+Route::post('/webhooks/paypal/live', PayPalLiveWebhookController::class)
     ->middleware('throttle:120,1');
 
 Route::put('/billing/sandbox-catalog/grow-monthly', [BillingSandboxCatalogController::class, 'upsertGrowMonthly'])

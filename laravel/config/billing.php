@@ -21,12 +21,32 @@ TEXT,
         ],
     ],
 
+    'live_catalog' => [
+        'grow_monthly' => [
+            'plan_code' => 'grow',
+            'interval_unit' => 'MONTH',
+            'interval_count' => 1,
+            'amount' => env('BILLING_LIVE_GROW_MONTHLY_AMOUNT', ''),
+            'currency' => env('BILLING_LIVE_GROW_MONTHLY_CURRENCY', 'MYR'),
+        ],
+    ],
+
     'paypal_sandbox' => [
         'api_base' => rtrim((string) env('PAYPAL_SANDBOX_API_BASE', 'https://api-m.sandbox.paypal.com'), '/'),
         'client_id' => env('PAYPAL_SANDBOX_CLIENT_ID', ''),
         'client_secret' => env('PAYPAL_SANDBOX_CLIENT_SECRET', ''),
         'webhook_id' => env('PAYPAL_SANDBOX_WEBHOOK_ID', ''),
         'plan_grow_monthly_id' => env('PAYPAL_SANDBOX_PLAN_GROW_MONTHLY_ID', ''),
+        'return_url' => env('BILLING_PAYPAL_RETURN_URL', ''),
+        'cancel_url' => env('BILLING_PAYPAL_CANCEL_URL', ''),
+    ],
+
+    'paypal_live' => [
+        'api_base' => rtrim((string) env('PAYPAL_LIVE_API_BASE', 'https://api-m.paypal.com'), '/'),
+        'client_id' => env('PAYPAL_LIVE_CLIENT_ID', ''),
+        'client_secret' => env('PAYPAL_LIVE_CLIENT_SECRET', ''),
+        'webhook_id' => env('PAYPAL_LIVE_WEBHOOK_ID', ''),
+        'plan_grow_monthly_id' => env('PAYPAL_LIVE_PLAN_GROW_MONTHLY_ID', ''),
         'return_url' => env('BILLING_PAYPAL_RETURN_URL', ''),
         'cancel_url' => env('BILLING_PAYPAL_CANCEL_URL', ''),
     ],

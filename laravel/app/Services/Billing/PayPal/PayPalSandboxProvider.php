@@ -62,7 +62,7 @@ final class PayPalSandboxProvider implements PaymentProviderInterface
 
     public function verifyWebhookSignature(array $headers, array $eventBody): bool
     {
-        $webhookId = (string) config('billing.paypal_sandbox.webhook_id');
+        $webhookId = (string) config('billing.'.$this->providerKey().'.webhook_id');
         if ($webhookId === '') {
             return false;
         }

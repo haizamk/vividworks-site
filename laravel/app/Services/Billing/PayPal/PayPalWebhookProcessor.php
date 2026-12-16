@@ -4,13 +4,13 @@ namespace App\Services\Billing\PayPal;
 
 use App\Models\BillingCheckoutSession;
 use App\Models\BillingWebhookEvent;
+use App\Contracts\Billing\PaymentProviderInterface;
 use App\Services\Billing\SubscriptionActivationService;
 use Illuminate\Support\Facades\Log;
 
 final class PayPalWebhookProcessor
 {
     public function __construct(
-        private readonly PayPalSandboxProvider $provider,
         private readonly SubscriptionActivationService $activation,
     ) {}
 
@@ -18,8 +18,12 @@ final class PayPalWebhookProcessor
      * @param  array<string, string>  $normalizedHeaders
      * @param  array<string, mixed>  $eventBody
      */
-    public function handle(array $normalizedHeaders, array $eventBody): bool
-    {
+    public function handle(
+        PaymentProviderInterface $provider,
+        array $normalizedHeaders,
+        array $eventBody,
+    ): bool {
+        $providerKey = $provider->providerKey();
         $eventId = isset($eventBody['id']) && is_string($eventBody['id']) ? $eventBody['id'] : '';
         if ($eventId === '') {
             return false;
@@ -31,7 +35,7 @@ final class PayPalWebhookProcessor
         $transmissionId = $normalizedHeaders['paypal-transmission-id'] ?? null;
 
         $existing = BillingWebhookEvent::query()
-            ->where('payment_provider', 'paypal_sandbox')
+            ->where('payment_provider', $providerKey)
             ->where('provider_event_id', $eventId)
             ->first();
 
@@ -41,7 +45,7 @@ final class PayPalWebhookProcessor
 
         if ($existing === null) {
             $existing = BillingWebhookEvent::create([
-                'payment_provider' => 'paypal_sandbox',
+                'payment_provider' => $providerKey,
                 'provider_event_id' => $eventId,
                 'event_type' => $eventType,
                 'transmission_id' => is_string($transmissionId) ? $transmissionId : null,
@@ -50,7 +54,7 @@ final class PayPalWebhookProcessor
             ]);
         }
 
-        if (! $this->provider->verifyWebhookSignature($normalizedHeaders, $eventBody)) {
+        if (! $provider->verifyWebhookSignature($normalizedHeaders, $eventBody)) {
             $existing->update(['processing_status' => 'invalid_signature']);
 
             return false;
@@ -59,7 +63,7 @@ final class PayPalWebhookProcessor
         $existing->update(['processing_status' => 'verified']);
 
         try {
-            $this->dispatchEvent($eventType, $eventBody);
+            $this->dispatchEvent($provider, $eventType, $eventBody);
             $existing->update([
                 'processing_status' => 'processed',
                 'processed_at' => now(),
@@ -81,10 +85,13 @@ final class PayPalWebhookProcessor
     /**
      * @param  array<string, mixed>  $eventBody
      */
-    private function dispatchEvent(?string $eventType, array $eventBody): void
-    {
+    private function dispatchEvent(
+        PaymentProviderInterface $provider,
+        ?string $eventType,
+        array $eventBody,
+    ): void {
         if ($eventType === 'BILLING.SUBSCRIPTION.ACTIVATED') {
-            $this->handleSubscriptionActivated($eventBody);
+            $this->handleSubscriptionActivated($provider, $eventBody);
 
             return;
         }
@@ -107,8 +114,10 @@ final class PayPalWebhookProcessor
     /**
      * @param  array<string, mixed>  $eventBody
      */
-    private function handleSubscriptionActivated(array $eventBody): void
-    {
+    private function handleSubscriptionActivated(
+        PaymentProviderInterface $provider,
+        array $eventBody,
+    ): void {
         $subscriptionId = $this->resourceId($eventBody);
         if ($subscriptionId === null) {
             return;
@@ -116,7 +125,7 @@ final class PayPalWebhookProcessor
 
         $session = BillingCheckoutSession::query()
             ->where('provider_subscription_id', $subscriptionId)
-            ->where('payment_provider', 'paypal_sandbox')
+            ->where('payment_provider', $provider->providerKey())
             ->first();
 
         if ($session === null) {

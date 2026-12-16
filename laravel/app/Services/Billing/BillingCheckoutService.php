@@ -42,18 +42,27 @@ final class BillingCheckoutService
             ], 422));
         }
 
-        $price = $this->catalog->sandboxGrowMonthlyPrice();
-        $planId = (string) config('billing.paypal_sandbox.plan_grow_monthly_id');
-        $returnUrl = (string) config('billing.paypal_sandbox.return_url');
-        $cancelUrl = (string) config('billing.paypal_sandbox.cancel_url');
+        $providerKey = $this->paymentProvider->providerKey();
+        $providerConfig = config('billing.'.$providerKey);
+        if (! is_array($providerConfig)) {
+            abort(response()->json(['message' => 'Konfigurasi bil belum lengkap.'], 503));
+        }
 
-        if ($planId === '' || $returnUrl === '' || $cancelUrl === '') {
+        $price = $providerKey === 'paypal_live'
+            ? $this->catalog->liveGrowMonthlyPrice()
+            : $this->catalog->sandboxGrowMonthlyPrice();
+        $planId = (string) ($providerConfig['plan_grow_monthly_id'] ?? '');
+        $returnUrl = (string) ($providerConfig['return_url'] ?? '');
+        $cancelUrl = (string) ($providerConfig['cancel_url'] ?? '');
+        $sandboxTestOnly = $providerKey !== 'paypal_live';
+
+        if ($planId === '' || $returnUrl === '' || $cancelUrl === '' || $price['amount'] === '') {
             abort(response()->json([
                 'message' => 'Konfigurasi bil belum lengkap.',
             ], 503));
         }
 
-        return DB::transaction(function () use ($user, $tenant, $price, $planId, $returnUrl, $cancelUrl): array {
+        return DB::transaction(function () use ($user, $tenant, $price, $planId, $returnUrl, $cancelUrl, $sandboxTestOnly): array {
             $now = now();
 
             $snapshot = BillingPriceSnapshot::create([
@@ -63,7 +72,7 @@ final class BillingCheckoutService
                 'amount' => $price['amount'],
                 'currency' => $price['currency'],
                 'catalog_version' => $price['catalog_row_id'] ?? 'config-fallback',
-                'sandbox_test_only' => true,
+                'sandbox_test_only' => $sandboxTestOnly,
                 'created_at' => $now,
             ]);
 

@@ -3,14 +3,18 @@
 namespace App\Http\Controllers\Api\Billing;
 
 use App\Http\Controllers\Controller;
+use App\Services\Billing\PayPal\PayPalSandboxProvider;
 use App\Services\Billing\PayPal\PayPalWebhookProcessor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class PayPalSandboxWebhookController extends Controller
 {
-    public function __invoke(Request $request, PayPalWebhookProcessor $processor): JsonResponse
-    {
+    public function __invoke(
+        Request $request,
+        PayPalWebhookProcessor $processor,
+        PayPalSandboxProvider $provider,
+    ): JsonResponse {
         $body = $request->json()->all();
         if (! is_array($body)) {
             return response()->json(['message' => 'Invalid payload.'], 400);
@@ -18,7 +22,7 @@ class PayPalSandboxWebhookController extends Controller
 
         $headers = $this->normalizePayPalHeaders($request);
 
-        if (! $processor->handle($headers, $body)) {
+        if (! $processor->handle($provider, $headers, $body)) {
             return response()->json(['message' => 'Webhook rejected.'], 400);
         }
 
