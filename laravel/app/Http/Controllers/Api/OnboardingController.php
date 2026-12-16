@@ -90,11 +90,10 @@ class OnboardingController extends Controller
      * Serialize subscription creation per tenant and avoid duplicate active free rows
      * when onboarding is retried or races are serialized via the user row lock.
      */
-    private function hasFreeActiveSubscription(Tenant $tenant): bool
+    private function hasAnyActiveSubscription(Tenant $tenant): bool
     {
         return Subscription::query()
             ->where('tenant_id', $tenant->id)
-            ->where('plan_code', 'free')
             ->where('status', 'active')
             ->exists();
     }
@@ -103,7 +102,7 @@ class OnboardingController extends Controller
     {
         Tenant::query()->whereKey($tenant->id)->lockForUpdate()->first();
 
-        if ($this->hasFreeActiveSubscription($tenant)) {
+        if ($this->hasAnyActiveSubscription($tenant)) {
             return;
         }
 
