@@ -14,6 +14,8 @@
 
 Default sandbox test price: **USD 1.00** (D2).
 
+**Webhooks:** `POST /api/webhooks/paypal/sandbox` (staging); `POST /api/webhooks/paypal/live` (production, Phase 3).
+
 ## Staging studio (CORS + PayPal return URLs)
 
 | Item | Value |

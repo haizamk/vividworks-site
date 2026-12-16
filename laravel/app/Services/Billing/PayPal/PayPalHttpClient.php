@@ -7,19 +7,24 @@ use Illuminate\Support\Facades\Http;
 
 final class PayPalHttpClient
 {
+    /** @param  'paypal_sandbox'|'paypal_live'  $configKey */
+    public function __construct(
+        private readonly string $configKey = 'paypal_sandbox',
+    ) {}
+
     public function apiBase(): string
     {
-        return (string) config('billing.paypal_sandbox.api_base');
+        return (string) config("billing.{$this->configKey}.api_base");
     }
 
     public function accessToken(): string
     {
-        return Cache::remember('billing:paypal_sandbox_token', 3000, function (): string {
-            $clientId = (string) config('billing.paypal_sandbox.client_id');
-            $secret = (string) config('billing.paypal_sandbox.client_secret');
+        return Cache::remember('billing:paypal_token:'.$this->configKey, 3000, function (): string {
+            $clientId = (string) config("billing.{$this->configKey}.client_id");
+            $secret = (string) config("billing.{$this->configKey}.client_secret");
 
             if ($clientId === '' || $secret === '') {
-                throw new \RuntimeException('PayPal sandbox credentials are not configured.');
+                throw new \RuntimeException('PayPal credentials are not configured.');
             }
 
             $response = Http::asForm()

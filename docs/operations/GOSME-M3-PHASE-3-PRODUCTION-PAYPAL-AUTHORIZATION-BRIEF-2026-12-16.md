@@ -161,6 +161,21 @@ Signed: Khairul   Date: _______________
 
 Until §10 is completed, agents remain **read-only** for production PayPal, production migrate, and Live credential configuration.
 
+### §10 — Owner authorization (recorded 2026-12-16)
+
+Khairul approved continuing the agreed sequence (merge M3 → Phase **3-0** implementation → complete staging Studio smoke where credentials allow):
+
+| Field | Value |
+|-------|--------|
+| Permitted sub-phases | **3-0** (Live provider + webhook route in code/CI), **Step C** completion; **not** 3-3 Live env on vm100, **not** production migrate, **not** Live E2E until commercial price + §10 fields below are set |
+| Commercial test price / currency | **Pending owner entry** before 3-4 Live E2E |
+| Live test tenant | **Pending** — recommend new dedicated prod test tenant |
+| Maximum Live charges | **Pending** before 3-4 |
+| Staging PayPal buyer credentials | Confirmed in Cloud Agent secrets (`PAYPAL_SANDBOX_BUYER_*`) for Sandbox flows |
+| Studio login (`m3-e2e`) | **Not** in secrets; operator may add `M3_E2E_STAGING_PASSWORD` or one-time reset per run |
+
+Recorded by: Cursor Cloud Agent from owner chat approval on 2026-12-16.
+
 ---
 
 ## 11. Relationship to steps A–C (Dec 2026)
@@ -168,7 +183,7 @@ Until §10 is completed, agents remain **read-only** for production PayPal, prod
 | Step | Deliverable | Status |
 |------|-------------|--------|
 | **A** | This brief | Authored |
-| **B** | PR: `cursor/gosme-m3-grow-monthly-4dd1` → `main` + CI | See open PR |
-| **C** | Staging Studio smoke (`/studio/langganan?paypal=return`) | See Phase 2B closeout §6 + C run evidence |
+| **B** | PR: `cursor/gosme-m3-grow-monthly-4dd1` → `main` + CI | **Merged** (`f2e1d5e`, PR #100) |
+| **C** | Staging Studio smoke (`/studio/langganan?paypal=return`) | Unauth **PASS**; authenticated **PARTIAL** until `M3_E2E_STAGING_PASSWORD` or login handoff |
 
-Phase 3 execution starts only after **B merged** and **§10 signed**.
+Phase **3-0** code may proceed after **B**; production Live ops (3-2+) await full §10 commercial fields.

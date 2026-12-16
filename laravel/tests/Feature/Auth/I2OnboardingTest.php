@@ -38,6 +38,39 @@ class I2OnboardingTest extends TestCase
         $this->assertSame(1, Tenant::query()->count());
     }
 
+    public function test_onboarding_is_idempotent_when_tenant_has_active_grow_subscription(): void
+    {
+        $user = User::factory()->create();
+        $tenant = Tenant::create([
+            'slug' => 'grow-only',
+            'name' => 'Grow Only',
+            'status' => 'active',
+        ]);
+        TenantMembership::create([
+            'tenant_id' => $tenant->id,
+            'user_id' => $user->id,
+            'role' => 'owner',
+            'joined_at' => now(),
+        ]);
+        Subscription::create([
+            'tenant_id' => $tenant->id,
+            'plan_code' => 'grow',
+            'status' => 'active',
+            'starts_at' => now()->subDay(),
+        ]);
+
+        Sanctum::actingAs($user);
+
+        $this->postJson('/api/onboarding')
+            ->assertOk()
+            ->assertJsonPath('message', 'Onboarding sudah lengkap.');
+
+        $this->assertSame(
+            1,
+            Subscription::query()->where('tenant_id', $tenant->id)->where('status', 'active')->count()
+        );
+    }
+
     public function test_onboarding_is_idempotent_for_same_user(): void
     {
         $user = User::factory()->create();

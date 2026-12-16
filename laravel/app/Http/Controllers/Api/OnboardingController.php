@@ -20,7 +20,7 @@ class OnboardingController extends Controller
         $user = $request->user();
 
         $existing = $resolver->forUser($user);
-        if ($existing !== null && $this->hasFreeActiveSubscription($existing)) {
+        if ($existing !== null && $this->hasAnyActiveSubscription($existing)) {
             return response()->json([
                 'message' => 'Onboarding sudah lengkap.',
                 'tenant_id' => $existing->id,
