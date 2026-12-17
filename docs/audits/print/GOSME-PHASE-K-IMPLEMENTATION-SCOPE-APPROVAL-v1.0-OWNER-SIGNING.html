@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>GOSME Phase K — Implementation Scope Approval v1.0 (Owner signing)</title>
+  <style>
+    body { font-family: Georgia, "Times New Roman", serif; max-width: 820px; margin: 2rem auto; padding: 0 1.5rem; line-height: 1.45; color: #111; }
+    h1 { font-size: 1.35rem; border-bottom: 2px solid #111; padding-bottom: 0.35rem; }
+    h2 { font-size: 1.1rem; margin-top: 1.75rem; }
+    .meta { font-size: 0.9rem; }
+    .warn { background: #fff8e6; border: 1px solid #c9a227; padding: 0.75rem 1rem; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.92rem; }
+    th, td { border: 1px solid #333; padding: 0.4rem 0.5rem; vertical-align: top; }
+    th { background: #f0f0f0; text-align: left; }
+  .sign-box { border: 3px double #111; padding: 1.25rem 1.5rem; margin: 1.5rem 0; page-break-inside: avoid; }
+  .sign-box h2 { margin-top: 0; color: #000; }
+  .sig-line { border-bottom: 1px solid #000; min-height: 2rem; margin: 0.5rem 0 1rem; }
+  .chk { font-size: 1.1rem; }
+  @media print { body { margin: 0.75in; } .warn { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <h1>GOSME ACC — Phase K Implementation Scope Approval</h1>
+  <p class="meta"><strong>Version 1.0</strong> · 16 December 2026 · Owner: Khairul · MDR v1.2 §14</p>
+  <div class="warn"><strong>AWAITING OWNER SIGNATURE — NOT AUTHORIZED UNTIL §6 IS SIGNED AND DATED.</strong><br />
+  Authoritative source: <code>GOSME-PHASE-K-IMPLEMENTATION-SCOPE-APPROVAL-v1.0.md</code>. This PDF is for signing only.</div>
+
+  <h2>1. Purpose</h2>
+  <p>Explicit approval boundary for Phase K <strong>implementation</strong> (K1–K5). Signing approves scope in §3 — <strong>not</strong> production cutover, migration execution, or token retirement.</p>
+
+  <h2>3. In-scope (summary)</h2>
+  <table>
+    <tr><th>WS</th><th>Activity</th></tr>
+    <tr><td><strong>K1</strong></td><td>Security/access remediation PRs; permission matrix conformance</td></tr>
+    <tr><td><strong>K2</strong></td><td>Auth hardening — OQ-6 C (no 2FA); OQ-5 deferred (no allowlist)</td></tr>
+    <tr><td><strong>K3</strong></td><td>Consumer migration per plan; coexistence; no token removal until K-Gate 3</td></tr>
+    <tr><td><strong>K4</strong></td><td>OQ-9 policy implementation; no deletion job without separate engineering auth</td></tr>
+    <tr><td><strong>K5</strong></td><td>Staging verification, browser role-matrix, final report</td></tr>
+  </table>
+
+  <h2>4. Out of scope (summary)</h2>
+  <p>Production <code>LEGACY_BEARER_TOKEN</code> removal · legacy route disable · prod <code>PLATFORM_STAFF_API_ENABLED</code> · prod platform superuser bootstrap · prod shared DB migrate · platform staff SPA prod deploy/DNS · staff allowlist (OQ-5 deferred).</p>
+
+  <h2>5. Gate sequence</h2>
+  <p>K-Gate 0 (this doc + OQs) → K-Gate 1 (inventory/plan) → K-Gate 2 (controlled migration) → K-Gate 3 (retirement) → K-Gate 4 (closure).</p>
+
+  <div class="sign-box">
+    <h2>6. Owner approval — AUTHORITATIVE S7 / G0-5 (SIGN HERE)</h2>
+    <p>Deposit signed scan: <code>docs/audits/evidence/GOSME-PHASE-K-IMPLEMENTATION-SCOPE-APPROVAL-v1.0-SIGNED.pdf</code></p>
+    <p class="chk">☐ <strong>6.1</strong> I approve Phase K implementation scope in §3 of the full v1.0 document, subject to §4 exclusions and §5 gate sequence.</p>
+    <p class="chk">☐ <strong>6.2</strong> I understand repository readiness and local tests do <strong>not</strong> constitute production approval.</p>
+    <p class="chk">☐ <strong>6.3</strong> I understand Phase K remains <strong>NOT COMPLETE</strong> until K-Gate 4.</p>
+    <p><strong>Owner name:</strong> Khairul &nbsp;&nbsp; <strong>Role:</strong> Owner</p>
+    <p><strong>Date:</strong></p>
+    <div class="sig-line"></div>
+    <p><strong>Signature:</strong></p>
+    <div class="sig-line"></div>
+    <p><em>Authorization effective only when both date and signature are completed.</em></p>
+  </div>
+
+  <p class="meta">Full preconditions §2 and references §7: see markdown signing copy in <code>docs/audits/GOSME-PHASE-K-IMPLEMENTATION-SCOPE-APPROVAL-v1.0-OWNER-SIGNING-COPY.md</code></p>
+</body>
+</html>

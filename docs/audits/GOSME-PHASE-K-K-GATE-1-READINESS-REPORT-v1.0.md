@@ -2,15 +2,15 @@
 
 | Field | Value |
 |-------|--------|
-| **Version** | 1.7 |
-| **Date** | 17 December 2026 (RR-03–RR-12 owner ACCEPT + cross-doc alignment **2026-12-17** UTC) |
+| **Version** | 1.8 |
+| **Date** | 17 December 2026 (**Gate reconciliation** + **G1-6 Option A** + owner PDF bundle) |
 | **Owner** | Khairul |
 | **Gate** | **K-Gate 1** — external consumer inventory & migration prerequisites |
-| **Status** | **NOT COMPLETE** |
+| **Status** | **COMPLETE** (documentation reconciliation **v1.0** — **UNKNOWN** preserved) |
 | **Repo baseline** | Branch **`main`** · commit **`d88ad81`** (`d88ad81ec0c000010c9d2b622d8fc8b535510a9e`) — ACC **#103** merged |
 | **Related** | `GOSME-PHASE-K-OWNER-GATE-PREPARATION-v1.0.md` §5, master **v2.7** §6, worksheet **v2.5**, sign-off pack **v1.3** |
 
-Consumer migration, production cutover, `ADMIN_TOKEN` retirement, staging migrate/bootstrap, and `PLATFORM_ADMIN_ENABLED` enablement remain **NOT AUTHORIZED**.
+Consumer migration, production cutover, `LEGACY_BEARER_TOKEN` retirement, staging migrate/bootstrap, and `PLATFORM_STAFF_API_ENABLED` enablement remain **NOT AUTHORIZED**.
 
 ---
 
@@ -22,9 +22,9 @@ Consumer migration, production cutover, `ADMIN_TOKEN` retirement, staging migrat
 | **E6 operator / Termius technical pass** | **Complete** — owner **A1–A8** recorded (sheet **v1.2**); **signature** + **A2/A3** **UNKNOWN** remain |
 | **E5 automation carry-over** | **Partially** closed — **n8n** full inventory **VERIFIED** (no L1/L2); **org/Origin** GH secret **names** **NOT VERIFIED** |
 | **R-01–R-15 register** | Documented — **UNKNOWN** / **NOT VERIFIED** rows remain |
-| **Owner acknowledgement & residual risk** | **RR-01–RR-12** **ACCEPT RISK** recorded (§11) — formal sign **PENDING** |
-| **G1-5 outline** | `GOSME-PHASE-K-G1-5-STAGING-OPS-READINESS-OUTLINE-v1.0.md` (**not ops**) |
-| **G1-6 engineering** | **Partial** — ACC on **`main`**; **Cursor Cloud Agent VM** PHPUnit/npm **CONFIRMED** (§10); **Origin integration CI** **NOT VERIFIED** — criterion remains **NOT COMPLETE** |
+| **Owner acknowledgement & residual risk** | **RR-01–RR-12** ACCEPT · **signed PDF bundle** deposited (manifest **v1.1**) |
+| **G1-5 plan** | `G1-5-STAGING-OPS-PLAN-v1.0` **approved** (signed PDF) — **execution NOT authorized** |
+| **G1-6 engineering** | **Option A** — VM evidence **accepted**; Origin CI **NOT VERIFIED** (preserved) |
 
 ---
 
@@ -32,14 +32,14 @@ Consumer migration, production cutover, `ADMIN_TOKEN` retirement, staging migrat
 
 | ID | Criterion | Technical status | Owner / ops | Blocker? |
 |----|-----------|-------------------|-------------|----------|
-| **G1-1** | External consumer inventory complete **or** residual risks explicitly accepted | Inventories **E1–E12** + R-table; **RR-01–RR-12** **ACCEPT RISK** recorded (§11); **RR-02** provenance includes ChatGPT owner decision history. Underlying **UNKNOWN** / **NOT VERIFIED** **preserved** | **Formal signatures** worksheet §G / master §10.3 **PENDING**; **ACK-E1–E12** **unmarked**; all RR decisions recorded; formal signatures / ACK-E / R-review **PENDING** | **Partial** — RR accepts recorded; formal G1-1 sign-off incomplete |
-| **G1-2** | API compatibility requirements documented | **E7 COMPLETE** (repo contracts) | Acknowledgement **PENDING** | **Yes** (owner) |
-| **G1-3** | Consumer migration sequence agreed | **Prepared** (gate-prep §5.2) | Acknowledgement **PENDING** | **Yes** (owner) |
-| **G1-4** | Rollback requirements documented | **Prepared** (gate-prep §7) | Acknowledgement **PENDING** | **Yes** (owner) |
-| **G1-5** | Staging migrate / bootstrap / flag plan | **Not** authored as ops-ready checklist | Owner scope approval **unsigned** | **Yes** |
-| **G1-6** | Platform + legacy tests green on integration branch | **Integration branch = `main` @ `d88ad81`** (ACC **#103** merged; M3 branches **0** unique commits vs `main`). **VM engineering evidence CONFIRMED** (§10). **Origin PR/merge CI:** **no checks reported** on #103 head — **insufficient** for gate closure | Owner acknowledgement **PENDING**; **integration CI requirement unsatisfied** | **Yes** — **G1-6 NOT COMPLETE** |
+| **G1-1** | External consumer inventory complete **or** residual risks explicitly accepted | Inventories + **RR-01–RR-12** ACCEPT; **UNKNOWN** preserved | **Signed PDFs** — Master, RR worksheet, E6 (`evidence/`) | **Closed** (reconciliation) |
+| **G1-2** | API compatibility requirements documented | **E7 COMPLETE** | **Ack PDF** (Master §10.4 + gate-prep) | **Closed** |
+| **G1-3** | Consumer migration sequence agreed | **Prepared** (gate-prep §5.2) | **Ack PDF** (gate-prep signed) | **Closed** |
+| **G1-4** | Rollback requirements documented | **Prepared** (gate-prep §7) | **Ack PDF** (gate-prep signed) | **Closed** |
+| **G1-5** | Staging migrate / bootstrap / flag plan | `G1-5-STAGING-OPS-PLAN-v1.0` | **Plan approval PDF** | **Closed** (ops separate) |
+| **G1-6** | Platform + legacy tests green on integration branch | **`main` @ `d88ad81`**; VM tests **CONFIRMED** (§10); Origin CI **NOT VERIFIED** | **Option A** accepted (`G1-6-OWNER-DECISION-EVIDENCE-RECORD` **v1.1**) | **Closed** (Option A) |
 
-**K-Gate 1 complete?** **No.** (G1-1: **RR-01–RR-12** ACCEPT recorded; signatures + G1-2–G1-6 still open; G1-6 lacks Origin integration CI evidence.)
+**K-Gate 1 complete?** **Yes** (reconciliation **2026-12-17**). **K-Gate 2** not reached; migration **NOT AUTHORIZED**.
 
 ---
 
@@ -196,7 +196,7 @@ Environment: **`khairul-haizam/vividworks-site`** Cloud Agent VM · **2026-12-17
 | ACC on integration branch (`main`) | **CONFIRMED** |
 | VM PHPUnit + npm (§10.2) | **CONFIRMED** |
 | Origin integration CI | **NOT VERIFIED** — evidence **insufficient** |
-| **G1-6 overall** | **NOT COMPLETE** — do **not** treat VM green as gate closure |
+| **G1-6 overall** | **COMPLETE (Option A)** — VM green accepted in lieu of Origin CI; **Origin CI NOT VERIFIED** preserved |
 
 ---
 
@@ -245,8 +245,8 @@ Environment: **`khairul-haizam/vividworks-site`** Cloud Agent VM · **2026-12-17
 | **G1-2** | Owner acknowledgement of E7 compatibility matrix |
 | **G1-3** | Owner acknowledgement of migration sequence |
 | **G1-4** | Owner acknowledgement of rollback requirements |
-| **G1-5** | Ops-ready staging migrate / bootstrap / **platform staff API enablement** plan — **not authorized** |
-| **G1-6** | **Origin integration CI** (or agreed owner-run log per gate-prep) — VM-only green **insufficient** |
+| **G1-5** | **Plan approved** (PDF) — **staging execution** still **not authorized** |
+| **G1-6** | **Closed (Option A)** — see §10.4; **Origin CI NOT VERIFIED** preserved |
 
 **E5 / E6 / register:** All **UNKNOWN** / **NOT VERIFIED** / **PARTIALLY VERIFIED** rows in §3–§7 **unchanged** by v1.3.
 
@@ -256,6 +256,7 @@ Environment: **`khairul-haizam/vividworks-site`** Cloud Agent VM · **2026-12-17
 
 | Version | Date | Summary |
 |---------|------|---------|
+| **1.8** | 2026-12-17 | **K-Gate 1 COMPLETE** (reconciliation **v1.0**); owner PDF bundle; **G1-6 Option A**; **UNKNOWN** preserved. |
 | **1.7** | 2026-12-17 | **RR-02** ACCEPT via ChatGPT decision history; **RR-01–RR-12** complete register. Signatures / G1-1 **NOT COMPLETE**. |
 | **1.6** | 2026-12-17 | Owner **RR-03–RR-12: ACCEPT RISK** (Tier A); **RR-02 PENDING**. §2, §6 P0, §11 updated. Signatures / G1-1 gate **NOT COMPLETE** unchanged. |
 | **1.5** | 2026-12-17 | Cross-doc alignment: §6 **P0** RR wording (not all RR decided); refs sign-off pack **v1.2**, E6 sheet **v1.2**; §11.2 index. Technical / G1 status **unchanged**. |

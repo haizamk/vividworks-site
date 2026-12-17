@@ -6,7 +6,7 @@
 | **Date** | 16 December 2026 |
 | **Owner** | Khairul |
 | **Baseline** | Master Design Record v1.2 §14 (proposed scope) |
-| **Status** | **AWAITING OWNER SIGNATURE — NOT AUTHORIZED UNTIL SIGNED** |
+| **Status** | **SIGNED (PDF evidence)** — `evidence/GOSME-PHASE-K-IMPLEMENTATION-SCOPE-APPROVAL-v1.0-SIGNED.pdf`; repo §6 **blank**; reconciliation `GOSME-PHASE-K-GATE-DOCUMENTATION-RECONCILIATION-v1.0.md` |
 
 ---
 
@@ -14,7 +14,7 @@
 
 This document is the **explicit approval boundary** for Phase K **implementation** work beyond repository analysis. Signing approves the **scope described below** — not automatic production cutover, migration execution, or token retirement.
 
-**Until signed:** Phase K implementation remains **NOT AUTHORIZED**.
+**Effective:** Owner **§6** signed PDF deposited **2026-12-17** (`GOSME-PHASE-K-S7-IMPLEMENTATION-SCOPE-EVIDENCE-RECORD-v1.0.md`). **K1–K5** engineering scope **authorized**; **K-Gate 2+** and staging/production ops remain separately controlled.
 
 ---
 
@@ -22,11 +22,11 @@ This document is the **explicit approval boundary** for Phase K **implementation
 
 | # | Precondition | Evidence | Owner ☐ |
 |---|--------------|----------|---------|
-| P1 | Phase J accepted | **VERIFIED — APPROVED FOR OWNER REVIEW** | |
-| P2 | K-Gate 0 decisions recorded | OQ-6/7/9 **owner-selected** in addendum + package (signature pending) | ☑ Policy recorded ☐ Signed |
-| P3 | ACC merged or integration branch agreed | PR / CI green | |
-| P4 | Staging migrate + bootstrap plan approved (separate ops gate) | Ticket | |
-| P5 | External consumer inventory reviewed | `GOSME-PHASE-K-EXTERNAL-CONSUMER-INVENTORY-v1.0.md` | |
+| P1 | Phase J accepted | G0-6 PDF + Phase J review | ☑ |
+| P2 | K-Gate 0 decisions recorded | S6 PDF (`OWNER-DECISION-PACKAGE` **v1.1**) | ☑ |
+| P3 | ACC merged or integration branch agreed | `main` @ `d88ad81` merged; **G1-6 Option A** — VM tests accepted; **Origin CI NOT VERIFIED** (`P3-INTEGRATION-CI-EVIDENCE-v1.0.md`) | ☑ (owner policy) |
+| P4 | Staging migrate + bootstrap plan approved (separate ops gate) | `G1-5-STAGING-OPS-PLAN-v1.0-SIGNED.pdf` — **execution NOT authorized** | ☑ plan only |
+| P5 | External consumer inventory reviewed | P5 attestation PDF + inventory v1.0 | ☑ |
 
 ---
 
@@ -48,12 +48,12 @@ Aligned with Master Design Record v1.2 §14 — **K1 through K5**:
 
 | Item | Notes |
 |------|--------|
-| Production `ADMIN_TOKEN` removal | K-Gate 3 explicit approval |
+| Production `LEGACY_BEARER_TOKEN` removal | K-Gate 3 explicit approval |
 | Disabling legacy routes | K-Gate 3 |
-| `PLATFORM_ADMIN_ENABLED=true` on production | Separate ops authorization |
-| Production Super Admin bootstrap | Phase E execution gate |
+| `PLATFORM_STAFF_API_ENABLED=true` on production | Separate ops authorization |
+| Production platform superuser bootstrap | Phase E execution gate |
 | Shared DB migrate on production | Owner-run |
-| Admin SPA production deploy + DNS | Phase I deploy gate |
+| platform staff SPA production deploy + DNS | Phase I deploy gate |
 | Staff email domain allowlist | OQ-5 **DEFERRED** |
 
 ---
@@ -86,6 +86,8 @@ Aligned with Master Design Record v1.2 §14 — **K1 through K5**:
 
 ## 7. References
 
-- `docs/architecture/GOSME-ADMIN-CONTROL-CENTER-PHASE-B-DATA-MODEL-DESIGN.md` v1.2 §14  
+- `docs/architecture/MDR-v1.2-PHASE-B-DATA-MODEL-DESIGN.md` v1.2 §14  
 - `docs/audits/GOSME-PHASE-K-REPOSITORY-READINESS-WORKSTREAMS-v1.0.md`  
-- `docs/audits/GOSME-PHASE-K-OWNER-GATE-PREPARATION-v1.0.md`
+- `docs/audits/GOSME-PHASE-K-OWNER-GATE-PREPARATION-v1.0.md`  
+- `docs/audits/GOSME-PHASE-K-GATE-DOCUMENTATION-RECONCILIATION-v1.0.md`  
+- `docs/audits/GOSME-PHASE-K-OWNER-SIGNED-PDF-EVIDENCE-MANIFEST-v1.0.md` **v1.1**
