@@ -14,4 +14,4 @@ echo "POST platform staff login (empty body) -> $login_code"
 head -c 120 /tmp/g1-5-login.json; echo
 legacy_code=$(curl -sS -o /dev/null -w "%{http_code}" "$base/api/inquiries")
 echo "GET /api/inquiries (no bearer) -> $legacy_code"
-echo "Interpretation: health 200 expected; legacy 401 expected; platform login 404 often means platform API flag off or old image."
+echo "Interpretation: health 200; legacy 401; platform login 422/401 means route live; 404 means flag off or old image."

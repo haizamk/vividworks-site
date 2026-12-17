@@ -29,50 +29,50 @@
 
 | # | Check | Status | Notes |
 |---|-------|--------|-------|
-| B1 | Staging image/commit = approved `main` | ☐ | After Origin **#105** merge — redeploy staging Laravel to merge commit |
-| B2 | Review staging `.env` **key names** | ☐ | Needs Coolify UI or host with container access (preview SSH user: **no docker.sock**) |
-| B3 | Backup policy acknowledged | ☐ | Owner confirms snapshot before migrate |
+| B1 | Staging image/commit = approved `main` | ☑ | `b7e4ac5…` deployed 2026-12-17 |
+| B2 | Review staging `.env` **key names** | ☑ | Platform API enabled key **true** (Coolify `.env`) |
+| B3 | Backup policy acknowledged | ☐ | Hub production dump N/A; staging snapshot optional |
 | B4 | Maintenance window / rollback contact | ☐ | Owner-scheduled |
 | B5 | RR / legacy consumers unchanged | ☑ | No retirement in this window |
 
-**Read-only agent run (2026-12-17):** `./scripts/gosme-g1-5-staging-precheck.sh` — see execution record.
+**Precheck:** `./scripts/gosme-g1-5-staging-precheck.sh` (post-deploy log in execution record v1.1)
 
-| Probe | Result |
-|-------|--------|
-| `GET /api/health` | **200** `storage: postgres` |
-| `GET /api/inquiries` (no bearer) | **401** (legacy route live) |
-| Platform staff login POST | **404** (API not exposed — likely flag off and/or pre–ACC image) |
-
----
-
-## C. Migration (plan §5) — **PENDING**
-
-| Step | Action | Done |
-|------|--------|------|
-| 5.1 | Maintenance note | ☐ |
-| 5.2 | Platform migrations on **staging** DB only | ☐ |
-| 5.3 | `migrate:status` logged | ☐ |
-| 5.4 | Smoke /health before bootstrap | ☐ |
+| Probe | Before | After |
+|-------|--------|-------|
+| Health | **200** | **200** |
+| Legacy inquiries | **401** | **401** |
+| Platform login `{}` | **404** | **422** |
 
 ---
 
-## D. Bootstrap superuser (plan §6) — **PENDING**
+## C. Migration (plan §5) — **DONE** (staging)
 
 | Step | Action | Done |
 |------|--------|------|
-| 6.1 | `gosme:platform-bootstrap-superuser` on staging container | ☐ |
-| 6.2 | Credentials OOB | ☐ |
-| 6.3 | Staff login smoke | ☐ |
+| 5.1 | Maintenance note | ☐ (implicit ops window) |
+| 5.2 | Platform migrations on **staging** DB only | ☑ | 4 migrations (incl. `platform_staff`, `platform_audit_events`, `account_status`) |
+| 5.3 | `migrate:status` logged | ☑ | execution record |
+| 5.4 | Smoke /health before bootstrap | ☑ | **200** |
 
 ---
 
-## E. Feature flag (plan §7) — **PENDING**
+## D. Bootstrap superuser (plan §6) — **DONE** (staging)
 
 | Step | Action | Done |
 |------|--------|------|
-| 7.1 | Platform API `enabled` env **true** on staging only | ☐ |
-| 7.2 | Platform routes + legacy L1/L2 coexistence curls | ☐ |
-| 7.3 | Rollback steps documented in Coolify | ☐ |
+| 6.1 | Bootstrap artisan on staging container | ☑ | `staff_id=01a28633-8db8-72b7-bde5-9d62fd2c83c3` (SUPER_ ops role) |
+| 6.2 | Credentials OOB | ☐ | Staging user created for designated email; password **not** in repo/chat |
+| 6.3 | Staff login smoke | ☑ | Wrong password → **422** (route + auth) |
+
+---
+
+## E. Feature flag (plan §7) — **DONE** (staging)
+
+| Step | Action | Done |
+|------|--------|------|
+| 7.1 | Platform API `enabled` env **true** on staging only | ☑ | Laravel platform enabled config → **on** in container |
+| 7.2 | Platform routes + legacy L1/L2 coexistence curls | ☑ | login **422**; inquiries **401** |
+| 7.3 | Rollback steps documented in Coolify | ☐ | Set enabled **false** + prior image tag per plan §9 |
 
 ---
 

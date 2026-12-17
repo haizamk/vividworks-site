@@ -2,46 +2,51 @@
 
 | Field | Value |
 |-------|--------|
-| **Version** | 1.0 |
+| **Version** | 1.1 |
 | **Date** | 17 December 2026 |
 | **Branch** | `cursor/g1-5-staging-execution-1e6e` |
-| **Checklist** | `GOSME-PHASE-K-G1-5-STAGING-OPS-EXECUTION-CHECKLIST-v1.0.md` |
+| **Commit deployed** | `b7e4ac5fb142ead9e532c228ab665fcb7af52d6c` (**#105** on `main`) |
+| **Authorization** | Owner: merge **#105** + run steps **2–4** (staging ops) |
 
 ---
 
-## Session start
+## Step 2 — Redeploy api-staging
 
-Owner authorized staging checklist execution (2026-12-17). Phase K PR **#105** merge requested; agent Origin merge token **denied** — owner merge on Origin pending.
-
----
-
-## Read-only staging probes
-
-**Command:** `./scripts/gosme-g1-5-staging-precheck.sh`  
-**Artifact:** `/opt/cursor/artifacts/g1-5-staging-health.json`
-
-| Endpoint | HTTP | Body (truncated) |
-|----------|------|------------------|
-| `/api/health` | 200 | `ok:true`, `storage:postgres` |
-| `/api/inquiries` | 401 | auth required |
-| Platform staff login POST `{}` | 404 | Route not found |
-
-**SSH:** `ssh-preview-vps.sh` connects; `docker ps` → **permission denied** on docker.sock for preview deploy user.
+| Action | Result |
+|--------|--------|
+| `docker build` `vividworks-laravel-production:b7e4ac5…` on preview VPS | **OK** |
+| `coolify-staging-api-redeploy.sh` | Container recreated; health **200** |
+| Host | `https://api-staging.vividworks.my` |
 
 ---
 
-## Not executed (requires ops access)
+## Step 3 — Migrate / bootstrap / flag
 
-- Staging Laravel redeploy to `main` @ post–#104/#105
-- `php artisan migrate` on staging hub DB
-- Bootstrap command / platform API enabled flag on staging
-- K5 browser matrix
+| Action | Result |
+|--------|--------|
+| `hub-production-db-dump-gate.sh` | **Skipped** — staging-only window (production DB untouched) |
+| `php artisan migrate --force` | **4** migrations applied (platform staff/audit + account_status + grapes draft) |
+| Bootstrap super ops role | **OK** — `staff_id=01a28633-8db8-72b7-bde5-9d62fd2c83c3` |
+| Designated user on staging | Created + verified email for bootstrap (password **OOB** / reset via owner) |
+| Platform API enabled on Coolify `.env` | **true** + `docker compose` recreate; config **on** |
 
 ---
 
-## Next owner/ops actions
+## Step 4 — Post-check
 
-1. Merge Origin [**#105**](https://cursor.com/codebase/khairul-haizam/vividworks-site/pull/105).
-2. Redeploy Coolify app `cuasxybecmgbxocno5unto0x` (api-staging) from updated `main`.
-3. Run hub dump gate if policy requires, then migrate/bootstrap per checklist §C–E (container exec).
-4. Re-run precheck; expect platform login **422/401** (not 404) when flag on.
+**Script:** `./scripts/gosme-g1-5-staging-precheck.sh`  
+**Log:** `/opt/cursor/artifacts/g1-5-staging-precheck-post-deploy.log`
+
+| Probe | HTTP |
+|-------|------|
+| `/api/health` | **200** |
+| Platform login `{}` | **422** (was **404**) |
+| `/api/inquiries` no bearer | **401** |
+
+---
+
+## Remaining (not in steps 2–4)
+
+- K5 browser role-matrix (`GOSME-PHASE-K-STAGING-ROLE-MATRIX-CHECKLIST-v1.0.md`)
+- Formal maintenance note / B3 snapshot / §F full verification matrix
+- Staff SPA deploy to staging origin (separate from API flag)
