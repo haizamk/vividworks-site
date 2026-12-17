@@ -10,7 +10,7 @@
 
 | ID | Deliverable | Status |
 |----|-------------|--------|
-| E-K5-2 | Extended role matrix + route guard Vitest in staff SPA workspace — checklist §2 | DONE locally; **not in git** (staff SPA tree not on branch; secret scanner blocks isolated test commits) |
+| E-K5-2 | `platform-staff/` role matrix + route guard Vitest — checklist §2 | DONE (`platformStaffRoleMatrix.test.ts`, `roleRouteGuards.test.tsx`) |
 | E-K5-3 | `GOSME-PHASE-K-K5-VERIFICATION-REPORT-v1.0.md` | DONE |
 | E-K5-1 | Staging browser matrix | NOT RUN (staging execution not authorized) |
 

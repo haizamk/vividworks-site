@@ -37,7 +37,7 @@
 
 ## 3. E-K5-2 deliverable
 
-Extended staff SPA Vitest: role matrix unit tests (checklist IDs in descriptions) + parametrized `RequireNavPermission` direct-URL guards for four roles.
+Extended staff SPA Vitest (`platform-staff/`): role matrix unit tests (checklist IDs in descriptions) + parametrized `RequireNavPermission` direct-URL guards for four roles.
 
 **Limitation:** UX guards only; API 403 remains authoritative (PHPUnit).
 

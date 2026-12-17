@@ -42,6 +42,17 @@
 
 ---
 
+## Automated parity (repo — not consumer cutover)
+
+| Path | Script / test |
+|------|----------------|
+| L1 inquiry ids | `LegacyPlatformInquiryParityTest`, `scripts/gosme-inquiry-parity-local.sh` |
+| L2 sandbox catalog fields | `LegacyPlatformBillingSandboxParityTest`, `scripts/gosme-k3-parity-local.sh` |
+
+Envelope gap **G-K3-3** remains: clients must map legacy flat JSON → platform `{ data }`.
+
+---
+
 ## References
 
 - `GOSME-PHASE-K-EXTERNAL-CONSUMER-INVENTORY-v1.0.md`
