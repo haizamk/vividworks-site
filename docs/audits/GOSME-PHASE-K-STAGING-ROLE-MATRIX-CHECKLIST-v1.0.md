@@ -123,4 +123,4 @@ Store under ops ticket — not in git.
 
 ## 6. Automated substitutes (already run — not browser VERIFIED)
 
-Repository agent VM (2026-12-16): PHPUnit role tests + Admin Vitest `platformAdminRoleMatrix.test.ts` (32 tests). These **do not** replace this checklist for staging sign-off.
+Repository agent VM: PHPUnit role tests + staff SPA Vitest (`platformStaffRoleMatrix`, K1 canonical fixture). These **do not** replace this checklist for staging sign-off.

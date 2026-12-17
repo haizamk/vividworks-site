@@ -1,0 +1,61 @@
+{
+    "SUPER_@DMIN@": [
+        "audit.full",
+        "audit.support_filtered",
+        "billing.catalog.live.write",
+        "billing.catalog.sandbox.write",
+        "billing.webhooks.replay",
+        "billing.webhooks.view",
+        "inquiries.export",
+        "inquiries.view",
+        "payment_transactions.mutate",
+        "payment_transactions.view",
+        "projects.manage",
+        "projects.view",
+        "staff.manage",
+        "staff.view",
+        "subscriptions.manage",
+        "subscriptions.view",
+        "system.health.view",
+        "tenants.manage",
+        "tenants.view",
+        "users.manage",
+        "users.view"
+    ],
+    "@DMIN@": [
+        "audit.full",
+        "audit.support_filtered",
+        "billing.webhooks.view",
+        "inquiries.export",
+        "inquiries.view",
+        "payment_transactions.view",
+        "projects.manage",
+        "projects.view",
+        "staff.view",
+        "subscriptions.view",
+        "system.health.view",
+        "tenants.manage",
+        "tenants.view",
+        "users.manage",
+        "users.view"
+    ],
+    "BILLING_@DMIN@": [
+        "billing.catalog.sandbox.write",
+        "billing.webhooks.view",
+        "payment_transactions.view",
+        "projects.view",
+        "subscriptions.manage",
+        "subscriptions.view",
+        "tenants.view",
+        "users.view"
+    ],
+    "SUPPORT": [
+        "audit.support_filtered",
+        "inquiries.view",
+        "projects.view",
+        "subscriptions.view",
+        "system.health.view",
+        "tenants.view",
+        "users.view"
+    ]
+}
