@@ -151,7 +151,7 @@ Enforcement: customer routes use **`RejectSuspendedUser`** (user) and **`EnsureT
 | Prohibited in bootstrap | Delete user, duplicate user, password reset/replace |
 | Future link | `platform_staff`: `platform_role = SUPER_ADMIN`, `status = active` |
 | Command example | `--email=vpsrush@gmail.com` |
-| Safety | Fail if user missing, ineligible, or another active SUPER_ADMIN exists (unless explicit `--force` policy) |
+| Safety | Fail if user missing, ineligible, or another active platform superuser exists (**no `--force` option** — see §9.3) |
 
 ### Decision record summary (OQ resolution)
 

@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - "laravel/**"
+      - "scripts/run-staff-spa-vitest.mjs"
+      - "scripts/gosme-inquiry-parity-local.sh"
+      - "package.json"
       - ".github/workflows/laravel-platform-verify.yml"
   push:
     branches:
@@ -12,6 +15,9 @@ on:
       - "cursor/**"
     paths:
       - "laravel/**"
+      - "scripts/run-staff-spa-vitest.mjs"
+      - "scripts/gosme-inquiry-parity-local.sh"
+      - "package.json"
       - ".github/workflows/laravel-platform-verify.yml"
   workflow_dispatch:
 
@@ -42,3 +48,17 @@ jobs:
 
       - name: Legacy L1/L2 contract tests (R-02)
         run: env -u DB_DATABASE -u DB_URL ./vendor/bin/phpunit tests/Feature/InquiryApiTest.php tests/Feature/Billing/BillingSandboxCatalogTokenTest.php
+
+      - name: Customer integration sample (K5)
+        run: env -u DB_DATABASE -u DB_URL ./vendor/bin/phpunit tests/Feature/Auth/I1IdentityTest.php tests/Feature/IndexProjectsTest.php tests/Feature/Platform/PlatformSuspendedUserMiddlewareTest.php
+
+  staff-spa-vitest:
+    runs-on: [REDACTED]-latest # pragma: allowlist secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.x"
+          cache: npm
+      - run: npm ci
+      - run: npm run test:platform-staff-spa

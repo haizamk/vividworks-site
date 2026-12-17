@@ -30,6 +30,9 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Staff SPA Vitest
+        run: npm run test:platform-staff-spa
+
       - name: Typecheck
         run: npm run typecheck
 

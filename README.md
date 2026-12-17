@@ -56,11 +56,13 @@ This branch is local only. Do not deploy it to preview.vividworks.my until that 
 | --- | --- | --- |
 | `GET` | `/api/health` | Reports storage mode. Returns 503 if Postgres cannot be reached. |
 | `POST` | `/api/contact` | Validates and stores one inquiry. Does not send email. |
-| `GET` | `/api/inquiries` | Last 100 inquiries. Requires `Authorization: Bearer <ADMIN_TOKEN>`. Hidden when the token is unset. |
+| `GET` | `/api/inquiries` | **Express only:** preview filesystem inquiries (optional Postgres). Legacy bearer — `laravel/.env.example`. Hidden when unset. Hub/Central PG lists use the Laravel API host (below). |
+
+See `docs/operations/GOSME-EXPRESS-VS-LARAVEL-L1-INQUIRIES.md` for Express vs Laravel L1.
 
 ## Laravel API (Fasa B1)
 
-`laravel/` is an isolated Laravel 13 app with the same three API routes. It does not replace the Express server, and it is not wired to the preview site. The React app still talks to Express on port 8787.
+`laravel/` is the **authoritative** API for hub inquiries, billing, and platform staff when deployed with Central PG. It does not replace the Express server on the marketing preview container; local dev still proxies the React app to Express on port **8787**.
 
 PostgreSQL settings live in `laravel/.env` (see `laravel/.env.example`). Do not commit that file, and do not run `php artisan migrate` against the preview database. The inquiries migration does nothing when `inquiries` already exists, and its `down()` method does not drop the table.
 
@@ -118,14 +120,23 @@ The GitHub repository secret `VIVIDPREVIEW_SSH_KEY` must be the full OpenSSH pri
 
 First-time host setup: `deploy/preview/bootstrap-server.sh` on the VPS.
 
-Preview inquiries are stored in the container filesystem (`storage: file` in `/api/health`) unless you add `DATABASE_URL` to the container environment later. Do not commit `ADMIN_TOKEN`, `DATABASE_URL`, or `data/inquiries.json`.
+Preview inquiries are stored in the container filesystem (`storage: file` in `/api/health`) unless you add `DATABASE_URL` to the container environment later. Do not commit legacy bearer tokens, `DATABASE_URL`, or `data/inquiries.json`.
 
-`GET /api/health` is the deploy health check. When `ADMIN_TOKEN` is set on the server, list inquiries with:
+`GET /api/health` on the marketing preview:
 
 ```bash
 curl -s https://preview.vividworks.my/api/health
-curl -H "Authorization: Bearer $ADMIN_TOKEN" https://preview.vividworks.my/api/inquiries
 ```
+
+**Listing inquiries:** the curl above reads **Express preview storage only**. For **Laravel / staging hub** data (legacy L1 on the API host), use the staging API base, for example:
+
+```bash
+export API_BASE=https://api-staging.vividworks.my
+# Export legacy bearer from Laravel env before curling (see laravel/.env.example).
+curl -s -H "Authorization: Bearer ${INQUIRIES_LEGACY_BEARER:?set from env}" "$API_BASE/api/inquiries"
+```
+
+Platform staff (Sanctum) listing: `GET $API_BASE/api/platform/staff/inquiries` — see staff SPA package README and `docs/operations/GOSME-M3-GROW-MONTHLY-RUNBOOK.md` for platform sandbox catalog PUT.
 
 ## Future actions
 
