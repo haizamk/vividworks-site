@@ -25,6 +25,17 @@ function resolveStaffSpaDir() {
 }
 
 const staffSpaDir = resolveStaffSpaDir();
+const vitestEntry = path.join(staffSpaDir, "node_modules", "vitest", "vitest.mjs");
+if (!fs.existsSync(vitestEntry)) {
+  const install = spawnSync("npm", ["ci"], {
+    cwd: staffSpaDir,
+    stdio: "inherit",
+    shell: false,
+  });
+  if (install.status !== 0) {
+    process.exit(install.status ?? 1);
+  }
+}
 const result = spawnSync("npm", ["test", "--", "--run"], {
   cwd: staffSpaDir,
   stdio: "inherit",
