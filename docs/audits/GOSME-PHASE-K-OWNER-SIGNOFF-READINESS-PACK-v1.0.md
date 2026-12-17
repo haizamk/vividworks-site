@@ -2,89 +2,72 @@
 
 | Field | Value |
 |-------|--------|
-| **Version** | 1.3 |
-| **Date** | 17 December 2026 (**RR-02** correction; **RR-01–RR-12** ACCEPT recorded) |
+| **Version** | 1.4 |
+| **Date** | 17 December 2026 (**post PDF bundle** + gate reconciliation) |
 | **Owner** | Khairul |
-| **Purpose** | Satu indeks untuk **tandatangan dan pengakuan** yang tinggal — **bukan** kebenaran implementasi |
+| **Purpose** | Indeks **tandatangan** — kebenaran skop K1–K5 via PDF S7 §6; **bukan** staging/migrasi |
 | **Prepared by** | Cursor (dokumentasi sahaja) |
-| **Source of truth** | Worksheet **v2.5** · Master pakej **v2.7** · K-Gate report **v1.7** |
+| **Source of truth** | Master **v3.0** · K-Gate report **v1.8** · Manifest **v1.1** · `GOSME-PHASE-K-GATE-DOCUMENTATION-RECONCILIATION-v1.0.md` |
 
 ---
 
-## 1. Apa yang sudah siap (keputusan / rekod)
+## 1. Apa yang sudah siap (PDF + rekod repo)
 
-| Item | Status | Dokumen |
-|------|--------|---------|
-| **RR-01 – RR-12** | Setiap satu **ACCEPT RISK** (2026-12-17) · Tandatangan **PENDING** | Worksheet **v2.5** §G (**RR-02**: ChatGPT owner decision + transcript **5096**) |
-| Salinan daftar RR | Diselaraskan | Master **§6** **v2.7** |
-| **E6 A1–A8 / OQ-E6** | Direkod (**A2/A3** **UNKNOWN**) | E6 sheet **v1.2** |
-| Audit teknikal E1–E12 | Laporan terkini | `docs/audits/GOSME-PHASE-K-*` |
-| **MDR v1.2** | **Tidak diubah** | — |
+| Item | Status | Bukti |
+|------|--------|-------|
+| **S6** OQ-5–OQ-9d | **SIGNED (PDF)** | `evidence/GOSME-PHASE-K-S6-OWNER-DECISION-PACKAGE-v1.1-SIGNED.pdf` |
+| **S7 §6** skop K1–K5 | **SIGNED (PDF)** | `evidence/GOSME-PHASE-K-IMPLEMENTATION-SCOPE-APPROVAL-v1.0-SIGNED.pdf` |
+| **G0-6 / P1** | **SIGNED (PDF)** | `evidence/…-G0-6-…-SIGNED.pdf` |
+| **G1-1** RR + Master + E6 | **SIGNED (PDF)** | Master, RR worksheet, E6 PDFs (manifest) |
+| **G1-2–G1-4** | **SIGNED (PDF)** | Gate preparation PDF |
+| **G1-5** plan | **SIGNED (PDF)** | G1-5 plan PDF — **pelaksanaan TIDAK dibenarkan** |
+| **P5** | **SIGNED (PDF)** | P5 attestation PDF |
+| **G1-6** | **Option A (PDF + chat)** | `G1-6-OWNER-DECISION-SIGNED.pdf`; Origin CI **NOT VERIFIED** |
+| **RR-01–RR-12** | **ACCEPT RISK** direkod + **PDF** | Repo §10 / worksheet; ChatGPT/Cursor bukan ganti PDF |
 
-**Penting:** **ACCEPT RISK** tidak memboleh migrasi, bootstrap, **pembolehubaran API platform staff (G1-5)**, pensaraan token, atau deploy. **G1-1 tidak lengkap** tanpa tandatangan + **ACK-E1–E12** + R-review.
-
----
-
-## 2. Apa yang pemilik perlu tandatangani / lengkapkan
-
-| # | Tindakan | Lokasi | Status |
-|---|----------|--------|--------|
-| **S1** | Tandatangan **RR-01 – RR-12** (sahkan keputusan direkod) | Worksheet **v2.5** §G atau master **v2.7** §10.3 | Keputusan ☑ · Tandatangan ☐ |
-| **S2** | **ACK-E1 – ACK-E12** | Master **v2.7** §4 | ☐ **PENDING** |
-| **S3** | **R-01 – R-15** | Master §10.2 | ☐ PENDING |
-| **S4** | **E6** A1–A8 | E6 sheet **v1.2** | Respons ☑ · Tandatangan ☐ |
-| **S5** | **G1-2 – G1-4** | Master §10.4 | ☐ PENDING |
-| **S6** | **OQ-5 – OQ-9d** | Master §7 | Direkod ☑ · Sign ☐ |
-| **S7** | **G0-5** | Implementation scope §6 | ☐ PENDING |
-
-**G1-1:** **NOT COMPLETE** — **S1 + S2 + S3** minimum; lihat K-Gate **v1.7** §2.
+**Repo:** Blok tandatangan markdown (**§6** Implementation Scope, Master §10, dll.) **sengaja kosong** — jejak imu ialah PDF.
 
 ---
 
-## 3. Matriks keputusan RR
+## 2. Tindakan pemilik yang tinggal (bukan tandatangan formal)
 
-| ID | Decision | Date | Signature |
-|----|----------|------|-----------|
-| RR-01 | **ACCEPT RISK** | 2026-12-17 | **PENDING** |
-| RR-02 | **ACCEPT RISK** | 2026-12-17 | **PENDING** |
-| RR-03 | **ACCEPT RISK** | 2026-12-17 | **PENDING** |
-| RR-04 | **ACCEPT RISK** | 2026-12-17 | **PENDING** |
-| RR-05 | **ACCEPT RISK** | 2026-12-17 | **PENDING** |
-| RR-06 | **ACCEPT RISK** | 2026-12-17 | **PENDING** |
-| RR-07 | **ACCEPT RISK** | 2026-12-17 | **PENDING** |
-| RR-08 | **ACCEPT RISK** | 2026-12-17 | **PENDING** |
-| RR-09 | **ACCEPT RISK** | 2026-12-17 | **PENDING** |
-| RR-10 | **ACCEPT RISK** | 2026-12-17 | **PENDING** |
-| RR-11 | **ACCEPT RISK** | 2026-12-17 | **PENDING** |
-| RR-12 | **ACCEPT RISK** | 2026-12-17 | **PENDING** |
+| # | Tindakan | Lokasi |
+|---|----------|--------|
+| **V1** | **Visual reconcile** semua PDF | `GOSME-PHASE-K-OWNER-PDF-VISUAL-RECONCILE-CHECKLIST-v1.0.md` |
+| **V2** | Sahkan manifest SHA-256 selepas muat naik baru | `GOSME-PHASE-K-OWNER-SIGNED-PDF-EVIDENCE-MANIFEST-v1.0.md` |
+| **V3** | (Pilihan) Adopt interpretation v1.1 | `GOSME-PHASE-K-S7-INTERPRETATION-DISPOSITION-v1.0.md` — **default: tidak adopt** |
+| **V4** | (Pilihan) OQ-9a storage tier | Hanya jika ops perlukan |
+| **V5** | Jawab Q1–Q10 terbuka | Master §5 |
 
 ---
 
-## 4. Status gate
+## 3. Status gate (selepas reconciliation 2026-12-17)
 
 | Gate / kriteria | Status |
 |-----------------|--------|
-| **K-Gate 0** | **NOT COMPLETE** |
-| **G1-1** | **NOT COMPLETE** — semua RR **ACCEPT** direkod; tandatangan + **ACK-E1–E12** + R-review **PENDING** |
-| **G1-2 – G1-4** | Pengakuan **PENDING** |
-| **G1-5** | **NOT COMPLETE** |
-| **G1-6** | **NOT COMPLETE** — VM tests **CONFIRMED**; Origin integration CI **NOT VERIFIED** |
-| **K-Gate 1** | **NOT COMPLETE** |
+| **K-Gate 0** | **COMPLETE** |
+| **K-Gate 1** (G1-1–G1-6) | **COMPLETE** (**UNKNOWN** / **NOT VERIFIED** dikekalkan) |
+| **Skop K1–K5** (kejuruteraan repo) | **AUTHORIZED** |
+| **K-Gate 2** | **NOT REACHED** — migrasi **NOT AUTHORIZED** |
+| **Pelaksanaan staging** | **NOT AUTHORIZED** |
+| **K-Gate 3 / 4** | **NOT REACHED** |
+| **Phase K keseluruhan** | **NOT COMPLETE** (menunggu K-Gate 4) |
 
 ---
 
-## 5. UNKNOWN / NOT VERIFIED (contoh — tidak dibersihkan oleh ACCEPT RR)
+## 4. UNKNOWN / NOT VERIFIED (tidak dibersihkan oleh PDF)
 
-**RR-02:** pihak ketiga L2 **UNKNOWN**; log L2 90+ hari **NOT VERIFIED**. **A2/A3** **UNKNOWN**; org/Origin secrets **NOT VERIFIED**; operator deploy **UNKNOWN** / **NOT VERIFIED**.
+Sama seperti Master **v3.0** §6 / inventori **v1.1** §7 — contoh: R-04–R-07 **UNKNOWN**, E6 **A2/A3** **UNKNOWN**, Origin CI **NOT VERIFIED** (G1-6 ditutup via **Option A** sahaja).
 
 ---
 
-## 6. Change history (pack)
+## 5. Change history (pack)
 
 | Version | Summary |
 |---------|---------|
-| **1.3** | **RR-02** ACCEPT (ChatGPT provenance); **RR-01–RR-12** complete matrix |
+| **1.4** | Selaraskan dengan PDF bundle + reconciliation; tandatangan → checklist visual |
+| 1.3 | RR-02 / RR-01–RR-12 ACCEPT matrix |
 | 1.2 | RR-03–RR-12 Cursor ACCEPT |
 | 1.1 | Provenance audit alignment |
 
-**Integriti:** Dokumentasi sahaja; tiada kod, DB, deploy, atau commit dalam tugas ini.
+**Integriti:** Dokumentasi sahaja; tiada kod, DB, deploy, atau pensaraan token dalam kemas kini pack ini.

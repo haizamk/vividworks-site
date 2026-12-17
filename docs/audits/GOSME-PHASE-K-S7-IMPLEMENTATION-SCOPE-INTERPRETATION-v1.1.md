@@ -7,7 +7,7 @@
 | **Date** | 17 December 2026 |
 | **Owner** | Khairul |
 | **Prepared by** | Cursor (dokumentasi sahaja) |
-| **Status** | **DRAFT — FOR OWNER REVIEW ONLY** |
+| **Status** | **DRAFT — NOT ADOPTED** (informational only; see `GOSME-PHASE-K-S7-INTERPRETATION-DISPOSITION-v1.0.md`) |
 | **Supersedes (for review)** | `GOSME-PHASE-K-S7-IMPLEMENTATION-SCOPE-INTERPRETATION-v1.0.md` (v1.0 kekal sebagai draf sejarah, tidak diubah) |
 
 ---

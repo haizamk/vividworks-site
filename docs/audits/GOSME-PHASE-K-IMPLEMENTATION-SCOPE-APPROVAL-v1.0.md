@@ -20,13 +20,13 @@ This document is the **explicit approval boundary** for Phase K **implementation
 
 ## 2. Preconditions (must be true before implementation starts)
 
-| # | Precondition | Evidence | Owner ☐ |
-|---|--------------|----------|---------|
-| P1 | Phase J accepted | G0-6 PDF + Phase J review | ☑ |
-| P2 | K-Gate 0 decisions recorded | S6 PDF (`OWNER-DECISION-PACKAGE` **v1.1**) | ☑ |
-| P3 | ACC merged or integration branch agreed | `main` @ `d88ad81` merged; **G1-6 Option A** — VM tests accepted; **Origin CI NOT VERIFIED** (`P3-INTEGRATION-CI-EVIDENCE-v1.0.md`) | ☑ (owner policy) |
-| P4 | Staging migrate + bootstrap plan approved (separate ops gate) | `G1-5-STAGING-OPS-PLAN-v1.0-SIGNED.pdf` — **execution NOT authorized** | ☑ plan only |
-| P5 | External consumer inventory reviewed | P5 attestation PDF + inventory v1.0 | ☑ |
+| # | Precondition | Evidence (traceability) | Met? |
+|---|--------------|-------------------------|------|
+| P1 | Phase J accepted | PDF: `evidence/…-G0-6-…-SIGNED.pdf` · `GOSME-PHASE-K-G0-6-PHASE-J-RECONFIRMATION-v1.0.md` · `GOSME-PHASE-K-PHASE-J-MAIN-BASELINE-RECONCILIATION-v1.0.md` | ☑ |
+| P2 | K-Gate 0 decisions recorded | PDF: S6 v1.1 · `GOSME-PHASE-K-S6-FORMAL-SIGNOFF-EVIDENCE-RECORD-v1.0.md` **v1.1** | ☑ |
+| P3 | ACC merged or integration branch agreed | `main` @ `d88ad81` · `GOSME-PHASE-K-P3-INTEGRATION-CI-EVIDENCE-v1.0.md` · **G1-6 Option A** (`G1-6-OWNER-DECISION-EVIDENCE-RECORD` **v1.1**); **Origin CI NOT VERIFIED** preserved | ☑ |
+| P4 | Staging migrate + bootstrap plan approved (separate ops gate) | PDF: `G1-5-STAGING-OPS-PLAN-v1.0-SIGNED.pdf` · plan doc §10 — **execution NOT authorized** | ☑ (plan only) |
+| P5 | External consumer inventory reviewed | PDF: P5 attestation · `GOSME-PHASE-K-EXTERNAL-CONSUMER-INVENTORY-v1.0.md` | ☑ |
 
 ---
 
@@ -91,3 +91,5 @@ Aligned with Master Design Record v1.2 §14 — **K1 through K5**:
 - `docs/audits/GOSME-PHASE-K-OWNER-GATE-PREPARATION-v1.0.md`  
 - `docs/audits/GOSME-PHASE-K-GATE-DOCUMENTATION-RECONCILIATION-v1.0.md`  
 - `docs/audits/GOSME-PHASE-K-OWNER-SIGNED-PDF-EVIDENCE-MANIFEST-v1.0.md` **v1.1**
+- `docs/audits/GOSME-PHASE-K-OWNER-PDF-VISUAL-RECONCILE-CHECKLIST-v1.0.md`
+- `docs/audits/GOSME-PHASE-K-S7-INTERPRETATION-DISPOSITION-v1.0.md` (v1.1 interpretation **not adopted** as binding)

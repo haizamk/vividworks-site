@@ -9,6 +9,8 @@
 
 **Not performed:** application code, staging ops, production changes, markdown signature transcription, gate closure for **K-Gate 2+**.
 
+**Follow-up (A-series doc hygiene, same date):** `COMPLETE-OWNER-SIGNOFF-INVENTORY` **v1.1**, Stage A report **v1.1**, Sign-off pack **v1.4**, `OWNER-PDF-VISUAL-RECONCILE-CHECKLIST-v1.0`, `S7-INTERPRETATION-DISPOSITION-v1.0`, Implementation Scope §2 traceability.
+
 ---
 
 ## Evidence inputs (canonical)
