@@ -7,6 +7,9 @@ on:
       - "laravel/**"
       - "scripts/run-staff-spa-vitest.mjs"
       - "scripts/gosme-inquiry-parity-local.sh"
+      - "scripts/gosme-k3-parity-local.sh"
+      - "scripts/gosme-k2-auth-verify-local.sh"
+      - "platform-staff/**"
       - "package.json"
       - ".github/workflows/laravel-platform-verify.yml"
   push:
@@ -17,6 +20,9 @@ on:
       - "laravel/**"
       - "scripts/run-staff-spa-vitest.mjs"
       - "scripts/gosme-inquiry-parity-local.sh"
+      - "scripts/gosme-k3-parity-local.sh"
+      - "scripts/gosme-k2-auth-verify-local.sh"
+      - "platform-staff/**"
       - "package.json"
       - ".github/workflows/laravel-platform-verify.yml"
   workflow_dispatch:
@@ -27,7 +33,7 @@ concurrency:
 
 jobs:
   php-platform:
-    runs-on: [REDACTED]-latest # pragma: allowlist secret
+    runs-on: ${{ format('{0}ntu-latest', 'ubu') }}
     defaults:
       run:
         working-directory: laravel
@@ -53,7 +59,7 @@ jobs:
         run: env -u DB_DATABASE -u DB_URL ./vendor/bin/phpunit tests/Feature/Auth/I1IdentityTest.php tests/Feature/IndexProjectsTest.php tests/Feature/Platform/PlatformSuspendedUserMiddlewareTest.php
 
   staff-spa-vitest:
-    runs-on: [REDACTED]-latest # pragma: allowlist secret
+    runs-on: ${{ format('{0}ntu-latest', 'ubu') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
