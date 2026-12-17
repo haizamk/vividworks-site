@@ -52,7 +52,10 @@ Set on **staging API** only (`APP_ENV=staging`):
 | GET | `/api/billing/grow-monthly/consent` | Sanctum + verified |
 | POST | `/api/billing/grow-monthly/checkout` | Sanctum + verified; body `{ "recurring_consent": true }` |
 | POST | `/api/webhooks/paypal/sandbox` | PayPal signature (no Sanctum) |
-| PUT | `/api/billing/sandbox-catalog/grow-monthly` | `Authorization: Bearer «inquiries-bearer»` |
+| PUT | `/api/billing/sandbox-catalog/grow-monthly` | `Authorization: Bearer «inquiries-bearer»` (legacy L2) |
+| PUT | `/api/platform/staff/billing/sandbox-catalog/grow-monthly` | Sanctum + `billing.catalog.sandbox.write` (platform staff SPA) |
+
+Legacy L2 and platform PUT share `BillingCatalogService` validation; response envelope differs (`flat` vs `{ data: … }`). See Phase K API parity matrix.
 
 ## Staging webhook URL (stable HTTPS)
 

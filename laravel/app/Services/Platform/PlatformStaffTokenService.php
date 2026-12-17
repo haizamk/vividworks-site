@@ -34,4 +34,12 @@ class PlatformStaffTokenService
             ->where('name', 'like', self::TOKEN_PREFIX.'%')
             ->delete();
     }
+
+    /**
+     * K2 hardening (Phase K): staff deactivation invalidates all Sanctum tokens for the user.
+     */
+    public function revokeAllSanctumTokensForUser(User $user): void
+    {
+        $user->tokens()->delete();
+    }
 }

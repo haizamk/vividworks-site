@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|--------|
-| **Version** | 1.1 |
-| **Date** | 17 December 2026 |
+| **Version** | 1.2 |
+| **Date** | 17 December 2026 (RR provenance cross-doc alignment) |
 | **Owner** | Khairul |
 | **Purpose** | Consolidated sign-off for **E6** operator / Termius / manual-tool workflows |
 | **Authority** | `GOSME-PHASE-K-TERMIUS-OPERATOR-WORKFLOW-VERIFICATION-v1.0.md` (E6) §4–§5 |
-| **Related** | `GOSME-PHASE-K-OWNER-ACKNOWLEDGEMENT-AND-RESIDUAL-RISK-ACCEPTANCE-v1.0.md` §4–§5 |
+| **Related** | Master **v2.7** §4–§5; RR worksheet **v2.5**; sign-off pack **v1.3**; K-Gate report **v1.7** |
 
 **Rules**
 
@@ -70,4 +70,14 @@ I have reviewed E6 v1.3 technical findings and the owner-provided responses abov
 |------|------|------|-----------|
 | Khairul | Owner | | _Pending formal signature_ |
 
-**E6 workstream status after responses (2026-12-17):** **PARTIALLY VERIFIED — NOT COMPLETE** — owner rows **recorded**; **RR-01–RR-12 ACCEPT RISK** recorded separately (worksheet v2.2). Formal **signature** here + sign-off pack `GOSME-PHASE-K-OWNER-SIGNOFF-READINESS-PACK-v1.0.md`. **A2/A3** UNKNOWN unchanged.
+**E6 workstream status after responses (2026-12-17):** **PARTIALLY VERIFIED — NOT COMPLETE** — owner **A1–A8** rows **recorded**; formal **signature** here **PENDING**. Residual risks **RR-01–RR-12** on worksheet **v2.5** / master **v2.7** §6: all **ACCEPT RISK** recorded (2026-12-17); all RR signatures **PENDING**. Sign-off pack **v1.3**. **A2/A3** **UNKNOWN** unchanged; **ACK-E1–E12** not inferred from this sheet.
+
+---
+
+## Change history
+
+| Version | Date | Summary |
+|---------|------|---------|
+| **1.2** | 2026-12-17 | RR cross-refs (worksheet **v2.5**, master **v2.7**, pack **v1.3**; **RR-01–RR-12 ACCEPT**). §A–F technical baseline **unchanged**. |
+| 1.1 | 2026-12-17 | Owner A1–A8 and OQ-E6 responses recorded |
+| 1.0 | 2026-12-16 | Initial E6 acknowledgement sheet |

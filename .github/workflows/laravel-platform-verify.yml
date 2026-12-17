@@ -1,0 +1,70 @@
+name: Laravel platform verify
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "laravel/**"
+      - "scripts/run-staff-spa-vitest.mjs"
+      - "scripts/gosme-inquiry-parity-local.sh"
+      - "scripts/gosme-k3-parity-local.sh"
+      - "scripts/gosme-k2-auth-verify-local.sh"
+      - "platform-staff/**"
+      - "package.json"
+      - ".github/workflows/laravel-platform-verify.yml"
+  push:
+    branches:
+      - main
+      - "cursor/**"
+    paths:
+      - "laravel/**"
+      - "scripts/run-staff-spa-vitest.mjs"
+      - "scripts/gosme-inquiry-parity-local.sh"
+      - "scripts/gosme-k3-parity-local.sh"
+      - "scripts/gosme-k2-auth-verify-local.sh"
+      - "platform-staff/**"
+      - "package.json"
+      - ".github/workflows/laravel-platform-verify.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: laravel-platform-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  php-platform:
+    runs-on: ${{ format('{0}ntu-latest', 'ubu') }}
+    defaults:
+      run:
+        working-directory: laravel
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: mbstring, sqlite3, pdo_sqlite
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Platform PHPUnit
+        run: env -u DB_DATABASE -u DB_URL ./vendor/bin/phpunit tests/Unit/Platform tests/Feature/Platform
+
+      - name: Legacy L1/L2 contract tests (R-02)
+        run: env -u DB_DATABASE -u DB_URL ./vendor/bin/phpunit tests/Feature/InquiryApiTest.php tests/Feature/Billing/BillingSandboxCatalogTokenTest.php
+
+      - name: Customer integration sample (K5)
+        run: env -u DB_DATABASE -u DB_URL ./vendor/bin/phpunit tests/Feature/Auth/I1IdentityTest.php tests/Feature/IndexProjectsTest.php tests/Feature/Platform/PlatformSuspendedUserMiddlewareTest.php
+
+  staff-spa-vitest:
+    runs-on: ${{ format('{0}ntu-latest', 'ubu') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.x"
+          cache: npm
+      - run: npm ci
+      - run: npm run test:platform-staff-spa

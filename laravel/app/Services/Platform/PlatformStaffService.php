@@ -125,7 +125,7 @@ class PlatformStaffService
 
             $user = $staff->user;
             if ($user !== null) {
-                $this->tokenService->revokeAllPlatformTokensForUser($user);
+                $this->tokenService->revokeAllSanctumTokensForUser($user);
             }
 
             $this->auditRecorder->recordStaffDeactivated($actor, $staff);

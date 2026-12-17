@@ -115,6 +115,10 @@ Store under ops ticket — not in git.
 
 **K5 closure:** Browser matrix contributes to K5 only when overall **VERIFIED** with evidence.
 
+**Automated pre-check (repo, no staging):** Staff SPA Vitest (role matrix + route guard tests, K5 labels) covers nav + direct-URL guards mapped to §2 rows — run via `npm run test:platform-staff-spa`. Does **not** replace this checklist on staging.
+
+**Report:** `GOSME-PHASE-K-K5-VERIFICATION-REPORT-v1.0.md`
+
 ---
 
 ## 6. Automated substitutes (already run — not browser VERIFIED)
