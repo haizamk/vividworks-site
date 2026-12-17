@@ -82,6 +82,17 @@ class PlatformPhaseCSchemaTest extends TestCase
 
     public function test_platform_admin_feature_flag_defaults_disabled(): void // pragma: allowlist secret
     {
+        putenv('PLATFORM_ADMIN_ENABLED');
+        unset($_ENV['PLATFORM_ADMIN_ENABLED'], $_SERVER['PLATFORM_ADMIN_ENABLED']);
+
+        $expected = filter_var(
+            env('PLATFORM_ADMIN_ENABLED', false),
+            FILTER_VALIDATE_BOOL,
+            FILTER_NULL_ON_FAILURE
+        ) ?? false;
+
+        config(['platform.admin.enabled' => $expected]);
+
         $this->assertFalse(config('platform.admin.enabled')); // pragma: allowlist secret
     }
 

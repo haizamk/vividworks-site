@@ -3,8 +3,12 @@
 
 return [
 
-    'admin' => [ // pragma: allowlist secret
-        'enabled' => (bool) env('PLATFORM_ADMIN_ENABLED', false), // pragma: allowlist secret
+    'admin' => [
+        'enabled' => filter_var(
+            env('PLATFORM_ADMIN_ENABLED', false),
+            FILTER_VALIDATE_BOOL,
+            FILTER_NULL_ON_FAILURE
+        ) ?? false,
     ],
 
 ];

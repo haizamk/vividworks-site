@@ -18,7 +18,7 @@ class PlatformAdminInquiriesTest extends TestCase // pragma: allowlist secret
     {
         parent::setUp();
         $this->enablePlatformAdminApi(true); // pragma: allowlist secret
-        config(['services.[REDACTED].token' => 'test-[REDACTED]-token']);
+        config(['services.admin.token' => 'test-[REDACTED]-token']);
     }
 
     protected function tearDown(): void

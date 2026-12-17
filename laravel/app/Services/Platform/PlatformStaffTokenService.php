@@ -14,7 +14,7 @@ class PlatformStaffTokenService
     {
         $device = is_string($deviceName) && trim($deviceName) !== ''
             ? trim($deviceName)
-            : '[REDACTED]-api';
+            : 'admin-api';
 
         return self::TOKEN_PREFIX.$device;
     }

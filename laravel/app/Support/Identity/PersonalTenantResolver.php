@@ -4,6 +4,7 @@
 namespace App\Support\Identity;
 
 use App\Models\Tenant;
+use App\Models\TenantMembership;
 use App\Models\User;
 
 final class PersonalTenantResolver

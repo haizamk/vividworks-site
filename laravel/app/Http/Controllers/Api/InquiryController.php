@@ -14,7 +14,7 @@ class InquiryController extends Controller
 {
     public function __invoke(Request $request, InquiryAdminService $inquiries): JsonResponse // pragma: allowlist secret
     {
-        $expected = (string) config('services.[REDACTED].token', '');
+        $expected = (string) config('services.admin.token', '');
 
         if ($expected === '') {
             return response()->json([
