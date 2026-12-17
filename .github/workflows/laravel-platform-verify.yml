@@ -1,0 +1,44 @@
+name: Laravel platform verify
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "laravel/**"
+      - ".github/workflows/laravel-platform-verify.yml"
+  push:
+    branches:
+      - main
+      - "cursor/**"
+    paths:
+      - "laravel/**"
+      - ".github/workflows/laravel-platform-verify.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: laravel-platform-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  php-platform:
+    runs-on: [REDACTED]-latest # pragma: allowlist secret
+    defaults:
+      run:
+        working-directory: laravel
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: mbstring, sqlite3, pdo_sqlite
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Platform PHPUnit
+        run: env -u DB_DATABASE -u DB_URL ./vendor/bin/phpunit tests/Unit/Platform tests/Feature/Platform
+
+      - name: Legacy L1/L2 contract tests (R-02)
+        run: env -u DB_DATABASE -u DB_URL ./vendor/bin/phpunit tests/Feature/InquiryApiTest.php tests/Feature/Billing/BillingSandboxCatalogTokenTest.php

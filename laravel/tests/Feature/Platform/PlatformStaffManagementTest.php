@@ -56,8 +56,7 @@ class PlatformStaffManagementTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.status', 'inactive');
 
-        $this->assertSame(0, PersonalAccessToken::query()->where('tokenable_id', $target->id)
-            ->where('name', 'like', PlatformStaffTokenService::TOKEN_PREFIX.'%')->count());
+        $this->assertSame(0, PersonalAccessToken::query()->where('tokenable_id', $target->id)->count());
         $this->assertGreaterThan(0, PersonalAccessToken::query()->where('tokenable_id', $superAdmin->id)->count()); // pragma: allowlist secret
 
         $this->withHeaders($this->platformAdminHeaders($token)) // pragma: allowlist secret
@@ -153,6 +152,29 @@ class PlatformStaffManagementTest extends TestCase
                 'platform_role' => 'ADMIN', // pragma: allowlist secret
             ])
             ->assertUnprocessable();
+    }
+
+
+    public function test_deactivate_staff_revokes_non_platform_sanctum_tokens(): void
+    {
+        [, $token] = $this->createPlatformStaffUser('SUPER_ADMIN'); // pragma: allowlist secret
+        $target = User::factory()->create();
+        $this->withHeaders($this->platformAdminHeaders($token)) // pragma: allowlist secret
+            ->postJson('/api/platform/admin/staff', [ // pragma: allowlist secret
+                'email' => $target->email,
+                'platform_role' => 'SUPPORT',
+            ])
+            ->assertCreated();
+
+        $staff = PlatformStaff::query()->where('user_id', $target->id)->firstOrFail();
+        $target->createToken('customer-mobile-session');
+        $target->createToken(app(PlatformStaffTokenService::class)->tokenName('second-device'));
+
+        $this->withHeaders($this->platformAdminHeaders($token)) // pragma: allowlist secret
+            ->postJson('/api/platform/admin/staff/'.$staff->id.'/deactivate') // pragma: allowlist secret
+            ->assertOk();
+
+        $this->assertSame(0, PersonalAccessToken::query()->where('tokenable_id', $target->id)->count());
     }
 
     public function test_cannot_deactivate_last_active_super_admin(): void // pragma: allowlist secret

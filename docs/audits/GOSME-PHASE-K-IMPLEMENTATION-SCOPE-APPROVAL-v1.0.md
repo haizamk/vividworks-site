@@ -93,3 +93,4 @@ Aligned with Master Design Record v1.2 §14 — **K1 through K5**:
 - `docs/audits/GOSME-PHASE-K-OWNER-SIGNED-PDF-EVIDENCE-MANIFEST-v1.0.md` **v1.1**
 - `docs/audits/GOSME-PHASE-K-OWNER-PDF-VISUAL-RECONCILE-CHECKLIST-v1.0.md`
 - `docs/audits/GOSME-PHASE-K-S7-INTERPRETATION-DISPOSITION-v1.0.md` (v1.1 interpretation **not adopted** as binding)
+- `docs/audits/GOSME-PHASE-K-B-WORKSTREAM-EXECUTION-RECORD-v1.0.md`
