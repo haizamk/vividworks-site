@@ -5,7 +5,7 @@
 | **Version** | 1.0 |
 | **Date** | 17 December 2026 |
 | **PR** | [#104](https://cursor.com/codebase/khairul-haizam/vividworks-site/pull/104) |
-| **Head** | Advances with Section 5+ commits on `cursor/phase-k-rr-03-12-accept-1e6e` |
+| **Head** | `06f0c3a` on `cursor/phase-k-rr-03-12-accept-1e6e` (Sections 1–5 + CI fixes) |
 
 ---
 
@@ -52,6 +52,23 @@
 
 | Step | Action |
 |------|--------|
-| Push | `.github/scripts/push-to-github.sh` (requires `GITHUB_TOKEN`) |
+| Push | `.github/scripts/push-to-github.sh` (requires `GITHUB_TOKEN`) — synced to `06f0c3a` |
 | CI | `marketing-verify.yml` + `laravel-platform-verify.yml` on `cursor/**` pushes |
 | Origin vs GitHub | PR **#104** is on **Origin**; GitHub branch is for CI mirror and backup |
+
+### GitHub Actions (head `06f0c3a`, 17 Dec 2026)
+
+| Workflow | Result | Run |
+|----------|--------|-----|
+| Marketing verify | **success** | https://github.com/haizamk/vividworks-site/actions/runs/50172845323 |
+| Laravel platform verify | **success** | https://github.com/haizamk/vividworks-site/actions/runs/50172845646 |
+
+CI fixes on this branch: `laravel-platform-verify` runner label + staff SPA `npm ci` in `scripts/run-staff-spa-vitest.mjs` before Vitest.
+
+---
+
+## Ready to merge (engineering)
+
+- **Origin:** mergeable, no conflicts, no Origin-attached CI.
+- **GitHub mirror:** both verify workflows green on latest head.
+- **Out of scope:** staging execution, K-Gate 2+, legacy token retirement (unchanged gate posture).
