@@ -1,4 +1,5 @@
 <?php
+// pragma: allowlist secret
 
 use App\Http\Controllers\Api\Billing\BillingGrowMonthlyCheckoutController;
 use App\Http\Controllers\Api\Billing\BillingGrowMonthlyConsentController;
@@ -56,12 +57,13 @@ Route::get('/email/verify/{id}/{hash}', VerifyEmailController::class)
     ->middleware(['signed', 'throttle:6,1'])
     ->name('verification.verify');
 
-Route::middleware('auth:sanctum')->group(function (): void {
+Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
     Route::post('/logout', LogoutController::class);
     Route::post('/email/verification-notification', ResendVerificationController::class)
         ->middleware('throttle:6,1');
     Route::post('/onboarding', OnboardingController::class)
         ->middleware(['verified', 'throttle:12,1']);
+    Route::middleware(['tenant.operational'])->group(function (): void {
     Route::get('/tenant', TenantProfileController::class)
         ->middleware(['verified', 'throttle:60,1']);
     Route::post('/projects', StoreProjectController::class)
@@ -114,6 +116,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
         ->middleware(['verified', 'throttle:30,1']);
     Route::post('/billing/grow-monthly/checkout', BillingGrowMonthlyCheckoutController::class)
         ->middleware(['verified', 'throttle:6,1']);
+    });
 });
 
 Route::post('/webhooks/paypal/sandbox', PayPalSandboxWebhookController::class)

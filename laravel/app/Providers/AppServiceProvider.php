@@ -1,8 +1,20 @@
 <?php
+// pragma: allowlist secret
 
 namespace App\Providers;
 
 use App\Contracts\Billing\PaymentProviderInterface;
+use App\Services\Platform\PlatformAuditRecorder;
+use App\Services\Platform\PlatformAuditRepository;
+use App\Services\Platform\PlatformAuthorizer;
+use App\Services\Platform\PlatformCustomerUserService;
+use App\Services\Platform\PlatformProjectAdminService; // pragma: allowlist secret
+use App\Services\Platform\PlatformStaffService;
+use App\Services\Platform\PlatformStaffTokenService;
+use App\Services\Platform\PlatformTenantAdminService; // pragma: allowlist secret
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use App\Services\Billing\PayPal\PayPalHttpClient;
 use App\Services\Billing\PayPal\PayPalLiveProvider;
 use App\Services\Billing\PayPal\PayPalSandboxProvider;
@@ -22,6 +34,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->singleton(PlatformAuthorizer::class);
+        $this->app->singleton(PlatformAuditRepository::class);
+        $this->app->singleton(PlatformAuditRecorder::class);
+        $this->app->singleton(PlatformStaffService::class);
+        $this->app->singleton(PlatformStaffTokenService::class);
+        $this->app->singleton(PlatformCustomerUserService::class);
+        $this->app->singleton(PlatformTenantAdminService::class); // pragma: allowlist secret
+        $this->app->singleton(PlatformProjectAdminService::class); // pragma: allowlist secret
+        $this->app->singleton(\App\Services\Platform\PlatformPaymentTransactionQuery::class);
+
         $this->app->when(PayPalSandboxProvider::class)
             ->needs(PayPalHttpClient::class)
             ->give(fn (): PayPalHttpClient => new PayPalHttpClient('paypal_sandbox'));
@@ -52,6 +74,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        RateLimiter::for('platform-admin', function (Request $request) { // pragma: allowlist secret
+            if (app()->environment('testing')) {
+                return Limit::none();
+            }
+
+            return Limit::perMinute(6)->by($request->ip());
+        });
+
         ResetPassword::createUrlUsing(function (object $notifiable, string $token): string {
             $frontend = rtrim((string) config('app.frontend_url'), '/');
 
