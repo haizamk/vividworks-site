@@ -13,7 +13,9 @@
 SUPPORT role may list audit events only for actions in `PlatformAuditFilter::supportAllowlist()`. New `platform_audit_events.action` values exposed to SUPPORT **must** be added to the allowlist **and** covered by unit tests.
 
 **Code:** `laravel/app/Support/Platform/PlatformAuditFilter.php`  
-**Tests:** `laravel/tests/Unit/Platform/PlatformAuditFilterTest.php`, `PlatformAuditEventsApiTest.php`
+**Tests:** `laravel/tests/Unit/Platform/PlatformAuditFilterTest.php`, `PlatformAuditSupportAllowlistCompletenessTest.php`, `PlatformAuditEventsApiTest.php`, `PlatformAuditRepositoryTest.php`
+
+**Inventory:** `GOSME-PHASE-K-K4-AUDIT-ACTION-INVENTORY-v1.0.md`
 
 ---
 

@@ -33,4 +33,11 @@ class PlatformAuditFilterTest extends TestCase
 
         $this->assertSame(['inquiry.viewed', 'support.tenant.viewed'], $resolved);
     }
+
+    public function test_is_support_allowlisted_is_exact_match_only(): void
+    {
+        $this->assertTrue(PlatformAuditFilter::isSupportAllowlisted('inquiry.viewed'));
+        $this->assertFalse(PlatformAuditFilter::isSupportAllowlisted('inquiry.viewed.extra'));
+        $this->assertFalse(PlatformAuditFilter::isSupportAllowlisted('platform_staff.deactivated'));
+    }
 }
