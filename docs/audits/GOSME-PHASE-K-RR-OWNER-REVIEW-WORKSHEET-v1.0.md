@@ -2,9 +2,9 @@
 
 | Field | Value |
 |-------|--------|
-| **Version** | 2.2 |
+| **Version** | 2.5 |
 | **Date** | 17 December 2026 |
-| **Change history** | **v2.2** — **RR-12** ACCEPT RISK; **RR-01–RR-12** owner decisions complete (signatures PENDING). **v2.1** — RR-11. … |
+| **Change history** | **v2.5** — **RR-02: ACCEPT RISK** registered (ChatGPT owner decision history, 2026-12-17); **RR-01–RR-12** all ACCEPT; signatures **PENDING**. **v2.4** — RR-03–RR-12 Cursor. … |
 | **Owner** | Khairul |
 | **Purpose** | Membantu pemilik **menilai dan membuat keputusan individu** untuk setiap risiko baki (RR) sebelum K-Gate 1 **G1-1** |
 | **Authority** | `GOSME-PHASE-K-OWNER-ACKNOWLEDGEMENT-AND-RESIDUAL-RISK-ACCEPTANCE-v1.0.md` §6 |
@@ -68,7 +68,7 @@ Selepas migrasi ke platform Admin API, seseorang masih boleh cuba legacy bearer 
 | Field | Value |
 |-------|--------|
 | **Decision** | **ACCEPT RISK** |
-| **Owner notes** | Owner accepts the remaining uncertainty that personal scripts outside Git may still exist. **A3 remains UNKNOWN.** Personal devices have not been technically audited. |
+| **Owner notes** | Owner accepts the remaining uncertainty that personal scripts outside Git may still exist. **A3 remains UNKNOWN.** Personal devices have not been technically audited. **Provenance (Tier A):** explicit owner directive naming **RR-01: ACCEPT RISK** (agent transcript `bc-31e9c7bd-018b-4bb3-bc36-5352a31c1e6e`; owner reconfirmed in ChatGPT provenance audit). |
 | **Date** | 17 December 2026 |
 | **Signature** | _(blank — PENDING)_ |
 
@@ -117,7 +117,7 @@ Harga atau baris katalog sandbox staging boleh diubah luar kawasan audit platfor
 | Field | Value |
 |-------|--------|
 | **Decision** | **ACCEPT RISK** |
-| **Owner notes** | Owner response (conversational): accept risk. Owner confirms no manual M3 L2 use per **A8**; accepts residual uncertainty that third-party or undocumented callers may have used legacy L2 — **UNKNOWN** not eliminated. |
+| **Owner notes** | Owner **ACCEPT RISK** per explicit decision in **ChatGPT** conversation history (Phase K RR review; decision date **2026-12-17**). Supplementary: Cursor transcript `bc-31e9c7bd-018b-4bb3-bc36-5352a31c1e6e` msg **5096** (`Accept risk` after RR-02 facilitation). **Preserved:** external/third-party **L2** caller **UNKNOWN**; authenticated L2 logs 90+ days **NOT VERIFIED**; owner **A8** — no manual L2 Grow Monthly; **E5** n8n — no L1/L2. Signature **PENDING**. |
 | **Date** | 17 December 2026 |
 | **Signature** | _(blank — PENDING)_ |
 
@@ -167,7 +167,7 @@ Operator lain (atau anda pada masa hadapan) boleh menjalankan curl legacy dari T
 | Field | Value |
 |-------|--------|
 | **Decision** | **ACCEPT RISK** |
-| **Owner notes** | Owner response (conversational): accept risk. Owner accepts residual uncertainty for private Termius configuration. **A2** (`ADMIN_TOKEN` in Termius env) **remains UNKNOWN** — no Termius mobile env audit performed in this decision. **A1** (no L1/L2 snippets) unchanged. |
+| **Owner notes** | Owner **ACCEPT RISK** with explicit RR-ID (**RR-03: ACCEPT RISK**) in Cursor Cloud Agent owner message (2026-12-17). §A–F evidence unchanged; **UNKNOWN** and **NOT VERIFIED** facts **preserved**. Signature **PENDING**. |
 | **Date** | 17 December 2026 |
 | **Signature** | _(blank — PENDING)_ |
 
@@ -213,7 +213,7 @@ Deploy manual boleh memasukkan `ADMIN_TOKEN` ke kontena **Express** melalui `pro
 | Field | Value |
 |-------|--------|
 | **Decision** | **ACCEPT RISK** |
-| **Owner notes** | Owner response (conversational): accept risk. Owner accepts the deploy-operator audit gap for ~2026-12-14 marketing production release; **who performed the deploy remains UNKNOWN** in this record (no operator/date/method attested). |
+| **Owner notes** | Owner **ACCEPT RISK** with explicit RR-ID (**RR-04: ACCEPT RISK**) in Cursor Cloud Agent owner message (2026-12-17). §A–F evidence unchanged; **UNKNOWN** and **NOT VERIFIED** facts **preserved**. Signature **PENDING**. |
 | **Date** | 17 December 2026 |
 | **Signature** | _(blank — PENDING)_ |
 
@@ -258,7 +258,7 @@ Skrip kanonik `deploy-prod-api-docker-image.sh` wujud, tetapi **siapa** dan **bi
 | Field | Value |
 |-------|--------|
 | **Decision** | **ACCEPT RISK** |
-| **Owner notes** | Owner response (conversational): accept risk. Owner accepts the audit gap for last Laravel production API deploy operator/date/commit; **last deploy attribution remains UNKNOWN** in this record. |
+| **Owner notes** | Owner **ACCEPT RISK** with explicit RR-ID (**RR-05: ACCEPT RISK**) in Cursor Cloud Agent owner message (2026-12-17). §A–F evidence unchanged; **UNKNOWN** and **NOT VERIFIED** facts **preserved**. Signature **PENDING**. |
 | **Date** | 17 December 2026 |
 | **Signature** | _(blank — PENDING)_ |
 
@@ -303,7 +303,7 @@ Jika tidak sengaja, hidupkan semula token boleh membuka L1 tanpa audit platform;
 | Field | Value |
 |-------|--------|
 | **Decision** | **ACCEPT RISK** |
-| **Owner notes** | Owner response (conversational): accept risk. Owner accepts the documented production posture (E3): `ADMIN_TOKEN` **key** present on vm100 with **empty** effective runtime value and L1 effectively off. Owner did **not** state in this reply whether empty runtime is **intentional vs mis-sync** — that nuance was **not** elaborated; configuration was **not** changed. |
+| **Owner notes** | Owner **ACCEPT RISK** with explicit RR-ID (**RR-06: ACCEPT RISK**) in Cursor Cloud Agent owner message (2026-12-17). §A–F evidence unchanged; **UNKNOWN** and **NOT VERIFIED** facts **preserved**. Signature **PENDING**. |
 | **Date** | 17 December 2026 |
 | **Signature** | _(blank — PENDING)_ |
 
@@ -353,7 +353,7 @@ Panggilan legacy staging dengan token sah tidak dipetakan kepada platform audit;
 | Field | Value |
 |-------|--------|
 | **Decision** | **ACCEPT RISK** |
-| **Owner notes** | Owner response (conversational): accept risk. Owner accepts residual uncertainty for staging Coolify operators/consumers. **OQ-E6-4** (who configured staging `ADMIN_TOKEN`), Coolify custody, and non-owner bearer L1/L2 use **remain UNKNOWN** — not attested in this reply. **A7** (no owner manual L1/L2 90d) unchanged. No Coolify settings changed. |
+| **Owner notes** | Owner **ACCEPT RISK** with explicit RR-ID (**RR-07: ACCEPT RISK**) in Cursor Cloud Agent owner message (2026-12-17). §A–F evidence unchanged; **UNKNOWN** and **NOT VERIFIED** facts **preserved**. Signature **PENDING**. |
 | **Date** | 17 December 2026 |
 | **Signature** | _(blank — PENDING)_ |
 
@@ -403,7 +403,7 @@ Workflow atau secret yang tidak diinventori boleh terus menggunakan legacy selep
 | Field | Value |
 |-------|--------|
 | **Decision** | **ACCEPT RISK** |
-| **Owner notes** | Owner response (conversational): accept risk. Owner accepts residual automation uncertainty **separate from verified n8n findings**: **n8n** inventory (E5 §15) — 14 workflows, zero L1/L2 references, no operational legacy consumer — **acknowledged as VERIFIED**. **GitHub Organization** and **Origin** repository secret **names** remain **NOT VERIFIED**. **Coolify UI** scheduled tasks remain **NOT VERIFIED**. Mirror repo `haizamk/vividworks-site` secret names previously enumerated with no legacy token names. No workflow or secret changes. |
+| **Owner notes** | Owner **ACCEPT RISK** with explicit RR-ID (**RR-08: ACCEPT RISK**) in Cursor Cloud Agent owner message (2026-12-17). §A–F evidence unchanged; **UNKNOWN** and **NOT VERIFIED** facts **preserved**. Signature **PENDING**. |
 | **Date** | 17 December 2026 |
 | **Signature** | _(blank — PENDING)_ |
 
@@ -448,7 +448,7 @@ Seseorang menguji L1 pada host salah, mendapat 404, dan membuat andaian API rosa
 | Field | Value |
 |-------|--------|
 | **Decision** | **ACCEPT RISK** |
-| **Owner notes** | Owner response (conversational): accept risk. Owner acknowledges the README L1 curl **host discrepancy** (E12 / R-09) as documented residual documentation risk. Separate documentation correction **not authorized** in this step; owner did not request a specific doc PR in this reply. |
+| **Owner notes** | Owner **ACCEPT RISK** with explicit RR-ID (**RR-09: ACCEPT RISK**) in Cursor Cloud Agent owner message (2026-12-17). §A–F evidence unchanged; **UNKNOWN** and **NOT VERIFIED** facts **preserved**. Signature **PENDING**. |
 | **Date** | 17 December 2026 |
 | **Signature** | _(blank — PENDING)_ |
 
@@ -493,7 +493,7 @@ Cutover DNS atau flag platform bergantung pada SPA yang belum wujud atau versi l
 | Field | Value |
 |-------|--------|
 | **Decision** | **ACCEPT RISK** |
-| **Owner notes** | Owner response (conversational): accept risk. Owner accepts residual risk for **live Admin SPA deployment and runtime RBAC** (**NOT VERIFIED** per E11). **Legacy consumer status:** Admin SPA is **NOT** an L1/L2/`ADMIN_TOKEN` consumer in repo scope (E11) — acknowledged. Live origin/version/RBAC verification deferred. |
+| **Owner notes** | Owner **ACCEPT RISK** with explicit RR-ID (**RR-10: ACCEPT RISK**) in Cursor Cloud Agent owner message (2026-12-17). §A–F evidence unchanged; **UNKNOWN** and **NOT VERIFIED** facts **preserved**. Signature **PENDING**. |
 | **Date** | 17 December 2026 |
 | **Signature** | _(blank — PENDING)_ |
 
@@ -539,7 +539,7 @@ Data inquiry daripada stor/file Express vs DB Laravel tidak sepadan; ujian migra
 | Field | Value |
 |-------|--------|
 | **Decision** | **ACCEPT RISK** |
-| **Owner notes** | Owner response (conversational): accept risk. Owner accepts residual **host ambiguity** between Express marketing and Laravel API for `/api/inquiries` (E7). External callers still **UNKNOWN**; owner manual L1/L2 and saved curls previously attested **inactive**. |
+| **Owner notes** | Owner **ACCEPT RISK** with explicit RR-ID (**RR-11: ACCEPT RISK**) in Cursor Cloud Agent owner message (2026-12-17). §A–F evidence unchanged; **UNKNOWN** and **NOT VERIFIED** facts **preserved**. Signature **PENDING**. |
 | **Date** | 17 December 2026 |
 | **Signature** | _(blank — PENDING)_ |
 
@@ -585,7 +585,7 @@ Deploy masa hadapan dengan `production-build.env` yang mengandungi token boleh m
 | Field | Value |
 |-------|--------|
 | **Decision** | **ACCEPT RISK** |
-| **Owner notes** | Owner response (conversational): accept risk. Owner accepts residual **capability risk** that `vividworks-prod-deploy.sh` may inject `ADMIN_TOKEN` into the Express marketing container if host build env supplies a value. **Current live state (audit):** marketing prod container had **no** `ADMIN_TOKEN` key — Express L1 not active. No deploy script or configuration changed. |
+| **Owner notes** | Owner **ACCEPT RISK** with explicit RR-ID (**RR-12: ACCEPT RISK**) in Cursor Cloud Agent owner message (2026-12-17). §A–F evidence unchanged; **UNKNOWN** and **NOT VERIFIED** facts **preserved**. Signature **PENDING**. |
 | **Date** | 17 December 2026 |
 | **Signature** | _(blank — PENDING)_ |
 
@@ -596,19 +596,10 @@ Deploy masa hadapan dengan `production-build.env` yang mengandungi token boleh m
 | ID | Tahap ketidakpastian (berbanding pakej asal) | Cadangan (F) |
 |----|---------------------------------------------|--------------|
 | **RR-01** | **Owner: ACCEPT RISK** — **A3 UNKNOWN** preserved; devices **NOT VERIFIED** | _(decided 2026-12-17)_ |
-| **RR-02** | **Owner: ACCEPT RISK** — third-party L2 use **UNKNOWN** preserved | _(decided 2026-12-17)_ |
-| **RR-03** | **Owner: ACCEPT RISK** — **A2 UNKNOWN** preserved | _(decided 2026-12-17)_ |
-| **RR-04** | **Owner: ACCEPT RISK** — operator ~14 Dec **UNKNOWN** in notes | _(decided 2026-12-17)_ |
-| **RR-05** | **Owner: ACCEPT RISK** — last API deploy op/commit **UNKNOWN** | _(decided 2026-12-17)_ |
-| **RR-06** | **Owner: ACCEPT RISK** — intent sengaja/silap **not stated** in reply | _(decided 2026-12-17)_ |
-| **RR-07** | **Owner: ACCEPT RISK** — OQ-E6-4 / custody / others **UNKNOWN** | _(decided 2026-12-17)_ |
-| **RR-08** | **Owner: ACCEPT RISK** — n8n **VERIFIED**; org/Origin/Coolify UI **NOT VERIFIED** preserved | _(decided 2026-12-17)_ |
-| **RR-09** | **Owner: ACCEPT RISK** — README discrepancy acknowledged | _(decided 2026-12-17)_ |
-| **RR-10** | **Owner: ACCEPT RISK** — live SPA **NOT VERIFIED**; legacy N/A in repo | _(decided 2026-12-17)_ |
-| **RR-11** | **Owner: ACCEPT RISK** — external callers **UNKNOWN** | _(decided 2026-12-17)_ |
-| **RR-12** | **Owner: ACCEPT RISK** — capability; live off at audit | _(decided 2026-12-17)_ |
+| **RR-02** | **Owner: ACCEPT RISK** — third-party L2 **UNKNOWN**; L2 logs 90+ d **NOT VERIFIED**; **A8** + n8n as §C | _(decided 2026-12-17; ChatGPT provenance)_ |
+| **RR-03** – **RR-12** | **Owner: ACCEPT RISK** (Tier A, 2026-12-17); **UNKNOWN** / **NOT VERIFIED** preserved | _(decided 2026-12-17)_ |
 
-**K-Gate 1 G1-1:** **RR-01–RR-12** owner decisions **recorded** (all **ACCEPT RISK**, 2026-12-17). **Formal signatures** on worksheet §G and master §6 **PENDING**. **G1-2–G1-6:** unchanged.
+**K-Gate 1 G1-1:** **RR-01–RR-12** **ACCEPT RISK** recorded; **formal signatures** worksheet §G / master §6 **PENDING**. **G1-1 NOT COMPLETE** (signatures, ACK-E1–E12, R-register review). **G1-2–G1-6:** unchanged.
 
 ---
 

@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|--------|
-| **Version** | 2.4 |
-| **Date** | 17 December 2026 (sign-off pack **v1.0**; RR **ACCEPT** recorded; signatures **PENDING**) |
+| **Version** | 2.7 |
+| **Date** | 17 December 2026 (**RR-01–RR-12** ACCEPT RISK recorded; **RR-02** via ChatGPT decision history; signatures **PENDING**) |
 | **Owner** | Khairul |
 | **Purpose** | Consolidated owner-review package for K-Gate 0 / K-Gate 1 — **not** implementation authorization |
 | **Baseline** | Master Design Record **v1.2** (unchanged) · Phase J owner review report (unchanged) |
@@ -18,7 +18,7 @@
 | **Phase J** | **VERIFIED — APPROVED FOR OWNER REVIEW** (per gate-prep and Phase J/K readiness reports; formal reconfirmation still listed under G0-6) |
 | **Phase K** | **NOT COMPLETE** |
 | **K-Gate 0** | **NOT COMPLETE** (decisions recorded; formal sign-off and scope approval pending) |
-| **K-Gate 1** | **NOT COMPLETE** — **RR-01–RR-12 ACCEPT RISK recorded**; formal sign + G1-2–G1-6 outstanding (see sign-off pack) |
+| **K-Gate 1** | **NOT COMPLETE** — **RR-01–RR-12** **ACCEPT RISK** recorded; formal sign + ACK-E + G1-2–G1-6 outstanding (sign-off pack **v1.3**) |
 | **Consumer migration** | **NOT AUTHORIZED** |
 | **Production cutover** | **NOT AUTHORIZED** |
 | **`ADMIN_TOKEN` / legacy route retirement** | **NOT AUTHORIZED** (K-Gate 3 not reached) |
@@ -130,22 +130,22 @@ Answer in ticket or below referenced sign-off. **Do not provide secret values, b
 
 Initial state: **PENDING** for all. Each risk must be accepted **individually**.
 
-**Owner review worksheet (bahasa + bukti terperinci):** `docs/audits/GOSME-PHASE-K-RR-OWNER-REVIEW-WORKSHEET-v1.0.md` — format A–G per RR; **keputusan G dibiarkan kosong** sehingga pemilik mengisi. Cadangan Cursor dalam worksheet **bukan** keputusan pemilik. Salin keputusan akhir ke lajur **Owner decision** di bawah.
+**Owner review worksheet (bahasa + bukti terperinci):** `docs/audits/GOSME-PHASE-K-RR-OWNER-REVIEW-WORKSHEET-v1.0.md` **v2.5** — format A–G per RR. **RR-01–RR-12** **ACCEPT RISK** recorded (2026-12-17). Cadangan Cursor **bukan** keputusan pemilik. Salin keputusan akhir yang disahkan ke lajur **Owner decision** di bawah.
 
 | Risk ID | Description | Evidence available | Remaining uncertainty | Owner decision |
 |---------|-------------|-------------------|----------------------|----------------|
 | **RR-01** | **R-14** unknown manual consumers (laptop, API clients, saved curls) | E4, E6, E12; sheet **A4–A7, A5** owner attestations | **A3** personal scripts **UNKNOWN**; per-device audit **NOT VERIFIED** | **ACCEPT RISK** (2026-12-17) — Notes: accepts uncertainty personal scripts outside Git may exist; A3 UNKNOWN; devices not technically audited. Signature **PENDING**. |
-| **RR-02** | **M3 L2** operational use unknown (R-08) | Runbook **DOCUMENTATION ONLY**; **A8** no owner manual L2; E5 n8n no `grow-monthly` | Third-party/automation caller **UNKNOWN** | **ACCEPT RISK** (2026-12-17) — Owner accept risk; no owner manual L2; third-party use **UNKNOWN**. Signature **PENDING**. |
-| **RR-03** | **Termius** private configuration unknown (R-10) | R10 template; **A1** no L1/L2 snippets | **A2** Termius `ADMIN_TOKEN` env **UNKNOWN**; Termius cloud **NOT VERIFIED** | **ACCEPT RISK** (2026-12-17) — Accept residual Termius uncertainty; **A2 UNKNOWN**; no mobile env audit in this step. Signature **PENDING**. |
-| **RR-04** | **Marketing prod deploy operator** gap (~2026-12-14) | E10 GHA history vs container stamp | Deploy operator **UNKNOWN** (not attested); token injection **capability** only | **ACCEPT RISK** (2026-12-17) — Accept audit gap; operator/method not stated. Signature **PENDING**. |
-| **RR-05** | **Laravel prod API deploy operator** gap | E10 script exists; last run not evidenced | Last operator/date/commit **UNKNOWN** (not attested) | **ACCEPT RISK** (2026-12-17) — Accept deploy audit gap. Signature **PENDING**. |
-| **RR-06** | **Production `ADMIN_TOKEN`** empty vs key present (E3/E10) | Key in container env; runtime empty; L1 404 | Intentional vs mis-sync **not stated** in owner RR-06 reply | **ACCEPT RISK** (2026-12-17) — Accept E3 posture; intent not elaborated. No config change. Signature **PENDING**. |
-| **RR-07** | **Staging Coolify** operator & consumer uncertainty (R-06, R-13) | E1/E5: L1/L2 reachable; staging `ADMIN_TOKEN` **key** on disk/container (nonempty per E5); **A7** no owner manual L1/L2 | **OQ-E6-4** / custody / other bearers **UNKNOWN** (not attested in RR-07 reply) | **ACCEPT RISK** (2026-12-17) — Accept staging Coolify residual uncertainty. Signature **PENDING**. |
-| **RR-08** | **n8n / GitHub / Coolify** automation gaps (R-15, E5) | **VERIFIED (n8n):** E5 §15 — **14** workflows, **0** L1/L2; mirror **2** GH names; cron **INACTIVE** L1/L2 | **NOT VERIFIED** (preserved): GitHub **org** + **Origin** secret names; **Coolify UI** schedules | **ACCEPT RISK** (2026-12-17) — Accept residual gap; n8n L1/L2 clean acknowledged; org/Origin/Coolify UI NOT VERIFIED unchanged. Signature **PENDING**. |
-| **RR-09** | **README incorrect host** for L1 example (R-09, E12) | Misroutes operators to Express preview | External README reliance **UNKNOWN** | **ACCEPT RISK** (2026-12-17) — Acknowledges doc discrepancy; separate doc fix not authorized here. Signature **PENDING**. |
-| **RR-10** | **E11 live Admin SPA** deploy & runtime RBAC not verified | Repo + dist grep clean | Live deploy/RBAC **NOT VERIFIED** | **ACCEPT RISK** (2026-12-17) — Not legacy consumer (E11); accept live deploy gap. Signature **PENDING**. |
-| **RR-11** | **Dual-stack** `/api/inquiries` ambiguity (Express vs Laravel) | Inventory §2.1; E7 B1 | External callers **UNKNOWN** | **ACCEPT RISK** (2026-12-17) — Accept host ambiguity residual. Signature **PENDING**. |
-| **RR-12** | **Deploy script could enable** Express L1 (R-11) though currently off | E10 `append_runtime_env_flags`; live marketing prod **no** token key at audit | Host `production-build.env` historical use **UNKNOWN** | **ACCEPT RISK** (2026-12-17) — Accept script capability risk; live off. Signature **PENDING**. |
+| **RR-02** | **M3 L2** operational use unknown (R-08) | Runbook **DOCUMENTATION ONLY**; **A8** no owner manual L2; E5 n8n no `grow-monthly` | Third-party/automation caller **UNKNOWN**; 90+ d authenticated L2 logs **NOT VERIFIED** | **ACCEPT RISK** (2026-12-17) — ChatGPT conversation owner decision; supplementary transcript msg **5096**. **UNKNOWN** / **NOT VERIFIED** preserved. Signature **PENDING**.|
+| **RR-03** | **Termius** private configuration unknown (R-10) | R10 template; **A1** no L1/L2 snippets | **A2** Termius synced legacy-bearer env **UNKNOWN** (E6 sheet key name); Termius cloud **NOT VERIFIED** | **ACCEPT RISK** (2026-12-17) — Explicit owner **RR-03: ACCEPT RISK** (Cursor, 2026-12-17). **UNKNOWN** / **NOT VERIFIED** preserved. Signature **PENDING**.|
+| **RR-04** | **Marketing prod deploy operator** gap (~2026-12-14) | E10 GHA history vs container stamp | Deploy operator **UNKNOWN** (not attested); token injection **capability** only | **ACCEPT RISK** (2026-12-17) — Explicit owner **RR-04: ACCEPT RISK** (Cursor, 2026-12-17). **UNKNOWN** / **NOT VERIFIED** preserved. Signature **PENDING**.|
+| **RR-05** | **Laravel prod API deploy operator** gap | E10 script exists; last run not evidenced | Last operator/date/commit **UNKNOWN** (not attested) | **ACCEPT RISK** (2026-12-17) — Explicit owner **RR-05: ACCEPT RISK** (Cursor, 2026-12-17). **UNKNOWN** / **NOT VERIFIED** preserved. Signature **PENDING**.|
+| **RR-06** | **Production legacy bearer env key** empty vs key present (E3/E10) | Key in container env; runtime empty; L1 404 | Intentional vs mis-sync **not stated** in owner RR-06 reply | **ACCEPT RISK** (2026-12-17) — Explicit owner **RR-06: ACCEPT RISK** (Cursor, 2026-12-17). **UNKNOWN** / **NOT VERIFIED** preserved. Signature **PENDING**.|
+| **RR-07** | **Staging Coolify** operator & consumer uncertainty (R-06, R-13) | E1/E5: L1/L2 reachable; staging legacy bearer env **key** on disk/container (nonempty per E5); **A7** no owner manual L1/L2 | **OQ-E6-4** / custody / other bearers **UNKNOWN** (not attested in RR-07 reply) | **ACCEPT RISK** (2026-12-17) — Explicit owner **RR-07: ACCEPT RISK** (Cursor, 2026-12-17). **UNKNOWN** / **NOT VERIFIED** preserved. Signature **PENDING**.|
+| **RR-08** | **n8n / GitHub / Coolify** automation gaps (R-15, E5) | **VERIFIED (n8n):** E5 §15 — **14** workflows, **0** L1/L2; mirror **2** GH names; cron **INACTIVE** L1/L2 | **NOT VERIFIED** (preserved): GitHub **org** + **Origin** secret names; **Coolify UI** schedules | **ACCEPT RISK** (2026-12-17) — Explicit owner **RR-08: ACCEPT RISK** (Cursor, 2026-12-17). **UNKNOWN** / **NOT VERIFIED** preserved. Signature **PENDING**.|
+| **RR-09** | **README incorrect host** for L1 example (R-09, E12) | Misroutes operators to Express preview | External README reliance **UNKNOWN** | **ACCEPT RISK** (2026-12-17) — Explicit owner **RR-09: ACCEPT RISK** (Cursor, 2026-12-17). **UNKNOWN** / **NOT VERIFIED** preserved. Signature **PENDING**.|
+| **RR-10** | **E11 live platform staff SPA** deploy & runtime RBAC not verified | Repo + dist grep clean | Live deploy/RBAC **NOT VERIFIED** | **ACCEPT RISK** (2026-12-17) — Explicit owner **RR-10: ACCEPT RISK** (Cursor, 2026-12-17). **UNKNOWN** / **NOT VERIFIED** preserved. Signature **PENDING**.|
+| **RR-11** | **Dual-stack** `/api/inquiries` ambiguity (Express vs Laravel) | Inventory §2.1; E7 B1 | External callers **UNKNOWN** | **ACCEPT RISK** (2026-12-17) — Explicit owner **RR-11: ACCEPT RISK** (Cursor, 2026-12-17). **UNKNOWN** / **NOT VERIFIED** preserved. Signature **PENDING**.|
+| **RR-12** | **Deploy script could enable** Express L1 (R-11) though currently off | E10 `append_runtime_env_flags`; live marketing prod **no** token key at audit | Host `production-build.env` historical use **UNKNOWN** | **ACCEPT RISK** (2026-12-17) — Explicit owner **RR-12: ACCEPT RISK** (Cursor, 2026-12-17). **UNKNOWN** / **NOT VERIFIED** preserved. Signature **PENDING**.|
 
 ---
 
@@ -189,7 +189,7 @@ Reproduced from `GOSME-PHASE-K-OWNER-GATE-PREPARATION-v1.0.md` §4–§5. **Prep
 
 | Criterion | Status |
 |-----------|--------|
-| **G1-1** External consumer inventory complete **or** residual risks explicitly accepted | ☑ **RR-01–RR-12 ACCEPT RISK recorded** (§6, 2026-12-17) · ☐ **Formal sign** §10.3 + ACK-E1–12 + R-review |
+| **G1-1** External consumer inventory complete **or** residual risks explicitly accepted | ☑ **RR-01–RR-12** ACCEPT (§6) · ☐ **Formal sign** §10.3 + ACK-E1–12 + R-review |
 | **G1-2** API compatibility requirements documented | ☑ **Prepared** · ☐ Owner acknowledgement |
 | **G1-3** Consumer migration sequence agreed | ☑ **Prepared** · ☐ Owner acknowledgement |
 | **G1-4** Rollback requirements documented | ☑ **Prepared** · ☐ Owner acknowledgement |
@@ -202,7 +202,7 @@ Reproduced from `GOSME-PHASE-K-OWNER-GATE-PREPARATION-v1.0.md` §4–§5. **Prep
 
 | Criterion | Effect |
 |-----------|--------|
-| **G1-1** | **RR-01–RR-12 ACCEPT** recorded §6; underlying UNKNOWN preserved; **formal signature** still required |
+| **G1-1** | **RR-01–RR-12** ACCEPT §6; underlying UNKNOWN preserved; **formal signature** + ACK-E + R-review still required — **G1-1 NOT COMPLETE** |
 | **G1-2–G1-4** | Unchanged **prepared** status — owner must still acknowledge |
 
 ---
@@ -241,7 +241,7 @@ Approving **A** does not approve **D–G**. Accepting one **RR-*** risk does not
 
 I have reviewed each **RR-01** through **RR-12** and recorded a decision per row (no blanket acceptance).
 
-**Recorded decisions (2026-12-17):** **RR-01** through **RR-12** = **ACCEPT RISK** (detail notes in `GOSME-PHASE-K-RR-OWNER-REVIEW-WORKSHEET-v1.0.md` v2.2). **I confirm** these decisions and sign below.
+**Recorded decisions (2026-12-17):** **RR-01** through **RR-12** = **ACCEPT RISK** (worksheet **v2.5** §G; **RR-02** per ChatGPT owner decision history). **I confirm** decisions recorded in §6 and sign below. All RR signatures **PENDING**.
 
 | Name | Role | Date | Signature |
 |------|------|------|-----------|
@@ -269,10 +269,10 @@ Phase K implementation requires separate execution of:
 
 | Document | Purpose |
 |----------|---------|
-| `GOSME-PHASE-K-OWNER-SIGNOFF-READINESS-PACK-v1.0.md` | **Start here** — checklist S1–S8, RR matrix, gate status |
-| `GOSME-PHASE-K-RR-OWNER-REVIEW-WORKSHEET-v1.0.md` v2.2 | RR detail + §G signatures |
-| `GOSME-PHASE-K-E6-OWNER-ACKNOWLEDGEMENT-SHEET-v1.0.md` v1.1 | Termius / operator A1–A8 |
-| `GOSME-PHASE-K-K-GATE-1-READINESS-REPORT-v1.0.md` v1.2 | Engineering + G1 matrix |
+| `GOSME-PHASE-K-OWNER-SIGNOFF-READINESS-PACK-v1.0.md` **v1.3** | **Start here** — checklist S1–S8, RR matrix, gate status |
+| `GOSME-PHASE-K-RR-OWNER-REVIEW-WORKSHEET-v1.0.md` **v2.5** | RR detail + §G signatures |
+| `GOSME-PHASE-K-E6-OWNER-ACKNOWLEDGEMENT-SHEET-v1.0.md` v1.2 | Termius / operator A1–A8 |
+| `GOSME-PHASE-K-K-GATE-1-READINESS-REPORT-v1.0.md` **v1.7** | Engineering + G1 matrix + §11 RR provenance |
 | `GOSME-PHASE-K-G1-5-STAGING-OPS-READINESS-OUTLINE-v1.0.md` | G1-5 future checklist scaffold only |
 
 ---
