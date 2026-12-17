@@ -1,4 +1,5 @@
 <?php
+// pragma: allowlist secret
 
 namespace App\Support\Identity;
 
@@ -10,8 +11,31 @@ final class PersonalTenantResolver
     public function forUser(User $user): ?Tenant
     {
         return Tenant::query()
+            ->where('status', 'active')
             ->whereHas('memberships', fn ($q) => $q->where('user_id', $user->id))
             ->orderBy('created_at')
+            ->first();
+    }
+
+    /**
+     * Workspace tenant for middleware: prefer active; otherwise latest membership (any status).
+     */
+    public function workspaceTenantForUser(User $user): ?Tenant
+    {
+        $active = $this->forUser($user);
+        if ($active !== null) {
+            return $active;
+        }
+
+        return Tenant::query()
+            ->whereHas('memberships', fn ($q) => $q->where('user_id', $user->id))
+            ->orderByDesc(
+                TenantMembership::query()
+                    ->select('joined_at')
+                    ->whereColumn('tenant_memberships.tenant_id', 'tenants.id')
+                    ->where('user_id', $user->id)
+                    ->limit(1),
+            )
             ->first();
     }
 

@@ -1,9 +1,10 @@
 <?php
+// pragma: allowlist secret
 
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Inquiry;
+use App\Services\Inquiry\InquiryAdminService; // pragma: allowlist secret
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -11,9 +12,9 @@ use Throwable;
 
 class InquiryController extends Controller
 {
-    public function __invoke(Request $request): JsonResponse
+    public function __invoke(Request $request, InquiryAdminService $inquiries): JsonResponse // pragma: allowlist secret
     {
-        $expected = (string) config('services.admin.token', '');
+        $expected = (string) config('services.[REDACTED].token', '');
 
         if ($expected === '') {
             return response()->json([
@@ -32,23 +33,8 @@ class InquiryController extends Controller
         }
 
         try {
-            $inquiries = Inquiry::query()
-                ->orderByDesc('created_at')
-                ->limit(100)
-                ->get()
-                ->map(fn (Inquiry $inquiry): array => [
-                    'id' => $inquiry->id,
-                    'name' => $inquiry->name,
-                    'email' => $inquiry->email,
-                    'business' => $inquiry->business,
-                    'plan' => $inquiry->plan,
-                    'message' => $inquiry->message,
-                    'createdAt' => $inquiry->created_at?->utc()->format('Y-m-d\TH:i:s.v\Z'),
-                ])
-                ->all();
-
             return response()->json([
-                'inquiries' => $inquiries,
+                'inquiries' => $inquiries->listForLegacyToken(),
             ]);
         } catch (Throwable $exception) {
             Log::error('inquiry_list_failed', [

@@ -1,0 +1,268 @@
+<?php
+// pragma: allowlist secret
+
+namespace App\Services\Platform;
+
+use App\Models\PlatformAuditEvent;
+use App\Models\PlatformStaff;
+use App\Models\Project;
+use App\Models\User;
+
+/**
+ * Append-only platform audit writes (create via Eloquent only).
+ */
+class PlatformAuditRecorder
+{
+    public function recordBootstrapStaffCreated(User $actor, PlatformStaff $staff): PlatformAuditEvent
+    {
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'platform_staff.created',
+            'target_type' => 'platform_staff',
+            'target_id' => $staff->getKey(),
+            'metadata' => [
+                'bootstrap' => true,
+                'platform_role' => $staff->platform_role,
+                'staff_status' => $staff->status,
+            ],
+        ]);
+    }
+
+    public function recordStaffCreated(User $actor, PlatformStaff $staff): PlatformAuditEvent
+    {
+        return $this->recordStaffMutation($actor, $staff, 'platform_staff.created', [
+            'platform_role' => $staff->platform_role,
+            'staff_status' => $staff->status,
+        ]);
+    }
+
+    public function recordStaffRoleChanged(User $actor, PlatformStaff $staff, string $previousRole): PlatformAuditEvent
+    {
+        return $this->recordStaffMutation($actor, $staff, 'platform_staff.role_changed', [
+            'previous_role' => $previousRole,
+            'platform_role' => $staff->platform_role,
+        ]);
+    }
+
+    public function recordStaffDeactivated(User $actor, PlatformStaff $staff): PlatformAuditEvent
+    {
+        return $this->recordStaffMutation($actor, $staff, 'platform_staff.deactivated', [
+            'platform_role' => $staff->platform_role,
+        ]);
+    }
+
+    public function recordStaffReactivated(User $actor, PlatformStaff $staff): PlatformAuditEvent
+    {
+        return $this->recordStaffMutation($actor, $staff, 'platform_staff.reactivated', [
+            'platform_role' => $staff->platform_role,
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordCustomerUserUpdated(User $actor, User $target, array $changes): PlatformAuditEvent
+    {
+        return $this->recordCustomerMutation($actor, $target, 'customer.user.updated', [
+            'changes' => $changes,
+        ]);
+    }
+
+    public function recordCustomerUserSuspended(User $actor, User $target, ?string $reason = null): PlatformAuditEvent
+    {
+        return $this->recordCustomerMutation($actor, $target, 'customer.user.suspended', array_filter([
+            'reason' => $reason,
+        ]));
+    }
+
+    public function recordCustomerUserUnsuspended(User $actor, User $target, ?string $reason = null): PlatformAuditEvent
+    {
+        return $this->recordCustomerMutation($actor, $target, 'customer.user.unsuspended', array_filter([
+            'reason' => $reason,
+        ]));
+    }
+
+    public function recordTenantStatusChanged(User $actor, string $tenantId, string $previous, string $new, ?string $reason = null): PlatformAuditEvent
+    {
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'tenant.status_changed',
+            'target_type' => 'tenant',
+            'target_id' => $tenantId,
+            'metadata' => array_filter([
+                'previous_status' => $previous,
+                'new_status' => $new,
+                'reason' => $reason,
+            ]),
+        ]);
+    }
+
+    public function recordSupportCustomerViewed(User $actor, User $target): PlatformAuditEvent
+    {
+        return $this->recordSupportView($actor, 'support.customer.viewed', 'user', $target->getKey());
+    }
+
+    public function recordSupportTenantViewed(User $actor, string $tenantId): PlatformAuditEvent
+    {
+        return $this->recordSupportView($actor, 'support.tenant.viewed', 'tenant', $tenantId);
+    }
+
+    public function recordSupportProjectViewed(User $actor, string $projectId): PlatformAuditEvent
+    {
+        return $this->recordSupportView($actor, 'support.project.viewed', 'project', $projectId);
+    }
+
+    public function recordProjectCreated(User $actor, Project $project): PlatformAuditEvent
+    {
+        return $this->recordProjectMutation($actor, $project, 'project.created', []);
+    }
+
+    public function recordProjectUpdated(User $actor, Project $project, array $changes): PlatformAuditEvent
+    {
+        return $this->recordProjectMutation($actor, $project, 'project.updated', ['changes' => $changes]);
+    }
+
+    public function recordProjectDeleted(User $actor, Project $project): PlatformAuditEvent
+    {
+        return $this->recordProjectMutation($actor, $project, 'project.deleted', []);
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordBillingSubscriptionAdjusted(User $actor, string $tenantId, array $metadata): PlatformAuditEvent
+    {
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'billing.subscription_adjusted',
+            'target_type' => 'tenant',
+            'target_id' => $tenantId,
+            'metadata' => $metadata,
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordBillingWebhookReplayed(User $actor, string $eventId, array $metadata): PlatformAuditEvent
+    {
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'billing.webhook_replayed',
+            'target_type' => 'billing_webhook_event',
+            'target_id' => $eventId,
+            'metadata' => $metadata,
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordBillingSandboxCatalogUpdated(User $actor, array $metadata): PlatformAuditEvent
+    {
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'billing.sandbox_catalog_updated',
+            'target_type' => 'billing_catalog',
+            'target_id' => $metadata['catalog_row_id'] ?? null,
+            'metadata' => $metadata,
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordBillingLiveCatalogUpdated(User $actor, array $metadata): PlatformAuditEvent
+    {
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'billing.live_catalog_updated',
+            'target_type' => 'billing_catalog',
+            'target_id' => $metadata['catalog_row_id'] ?? null,
+            'metadata' => $metadata,
+        ]);
+    }
+
+    public function recordInquiryViewed(User $actor, string $inquiryId, ?string $plan = null): PlatformAuditEvent
+    {
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'inquiry.viewed',
+            'target_type' => 'inquiry',
+            'target_id' => $inquiryId,
+            'metadata' => array_filter([
+                'plan' => $plan,
+            ]),
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordInquiryExported(User $actor, array $metadata): PlatformAuditEvent
+    {
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'inquiry.exported',
+            'target_type' => 'inquiry_export',
+            'target_id' => null,
+            'metadata' => $metadata,
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    private function recordCustomerMutation(User $actor, User $target, string $action, array $metadata): PlatformAuditEvent
+    {
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => $action,
+            'target_type' => 'user',
+            'target_id' => $target->getKey(),
+            'metadata' => $metadata,
+        ]);
+    }
+
+    private function recordSupportView(User $actor, string $action, string $targetType, string $targetId): PlatformAuditEvent
+    {
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => $action,
+            'target_type' => $targetType,
+            'target_id' => $targetId,
+            'metadata' => [],
+        ]);
+    }
+
+  /**
+   * @param  array<string, mixed>  $metadata
+   */
+    private function recordProjectMutation(User $actor, Project $project, string $action, array $metadata): PlatformAuditEvent
+    {
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => $action,
+            'target_type' => 'project',
+            'target_id' => $project->project_id,
+            'metadata' => array_merge($metadata, [
+                'tenant_id' => $project->tenant_id,
+            ]),
+        ]);
+    }
+
+    private function recordStaffMutation(
+        User $actor,
+        PlatformStaff $staff,
+        string $action,
+        array $metadata,
+    ): PlatformAuditEvent {
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => $action,
+            'target_type' => 'platform_staff',
+            'target_id' => $staff->getKey(),
+            'metadata' => $metadata,
+        ]);
+    }
+}

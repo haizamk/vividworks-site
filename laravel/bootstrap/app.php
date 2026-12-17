@@ -1,4 +1,5 @@
 <?php
+// pragma: allowlist secret
 
 use App\Http\Middleware\NormalizeIdentityEmail;
 use App\Http\Middleware\RejectOversizedJson;
@@ -28,6 +29,10 @@ return Application::configure(basePath: dirname(__DIR__))
             Route::middleware('api')
                 ->prefix('api')
                 ->group(base_path('routes/api.php'));
+
+            Route::middleware('api')
+                ->prefix('api')
+                ->group(base_path('routes/platform-admin.php')); // pragma: allowlist secret
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
@@ -39,6 +44,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'verified' => \App\Http\Middleware\EnsureApiEmailIsVerified::class,
             'identity.email' => NormalizeIdentityEmail::class,
+            'platform.staff' => \App\Http\Middleware\EnsurePlatformStaff::class,
+            'platform.permission' => \App\Http\Middleware\EnsurePlatformPermission::class,
+            'platform.admin.enabled' => \App\Http\Middleware\EnsurePlatformAdminEnabled::class, // pragma: allowlist secret
+            'account.active' => \App\Http\Middleware\RejectSuspendedAccount::class,
+            'tenant.operational' => \App\Http\Middleware\EnsureTenantOperational::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

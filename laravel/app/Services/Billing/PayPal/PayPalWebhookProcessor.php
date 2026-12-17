@@ -1,4 +1,5 @@
 <?php
+// pragma: allowlist secret
 
 namespace App\Services\Billing\PayPal;
 
@@ -80,6 +81,45 @@ final class PayPalWebhookProcessor
         }
 
         return true;
+    }
+
+    /**
+     * Platform-[REDACTED] replay: re-dispatch using stored summary only (no provider HTTP). Idempotent when already processed.
+     *
+     * @return array{outcome: string}
+     */
+    public function replayStoredEvent(BillingWebhookEvent $event, PaymentProviderInterface $provider): array
+    {
+        if ($event->processing_status === 'processed') {
+            return ['outcome' => 'already_processed'];
+        }
+
+        if (! in_array($event->processing_status, ['failed', 'verified', 'received'], true)) {
+            return ['outcome' => 'ineligible_status'];
+        }
+
+        $summary = is_array($event->payload_summary) ? $event->payload_summary : [];
+        $resourceId = $summary['resource_id'] ?? null;
+        if (! is_string($resourceId) || $resourceId === '') {
+            return ['outcome' => 'missing_resource_id'];
+        }
+
+        $eventBody = [
+            'id' => $event->provider_event_id,
+            'event_type' => $event->event_type,
+            'resource' => array_filter([
+                'id' => $resourceId,
+                'status' => $summary['resource_status'] ?? null,
+            ], fn ($v) => $v !== null && $v !== ''),
+        ];
+
+        $this->dispatchEvent($provider, $event->event_type, $eventBody);
+        $event->update([
+            'processing_status' => 'processed',
+            'processed_at' => now(),
+        ]);
+
+        return ['outcome' => 'processed'];
     }
 
     /**

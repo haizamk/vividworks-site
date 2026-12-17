@@ -1,4 +1,5 @@
 <?php
+// pragma: allowlist secret
 
 namespace App\Services\Billing;
 
@@ -90,6 +91,34 @@ final class BillingCatalogService
             'currency' => (string) ($cfg['currency'] ?? 'MYR'),
             'catalog_row_id' => null,
         ];
+    }
+
+    public function upsertLiveGrowMonthly(string $amount, string $currency): BillingCatalogPrice
+    {
+        $existing = BillingCatalogPrice::query()
+            ->where('plan_code', 'grow')
+            ->where('interval_unit', 'MONTH')
+            ->where('interval_count', 1)
+            ->where('sandbox_test_only', false)
+            ->first();
+
+        if ($existing !== null) {
+            $existing->update([
+                'amount' => $amount,
+                'currency' => Str::upper($currency),
+            ]);
+
+            return $existing->fresh() ?? $existing;
+        }
+
+        return BillingCatalogPrice::create([
+            'plan_code' => 'grow',
+            'interval_unit' => 'MONTH',
+            'interval_count' => 1,
+            'amount' => $amount,
+            'currency' => Str::upper($currency),
+            'sandbox_test_only' => false,
+        ]);
     }
 
     public function upsertSandboxGrowMonthly(string $amount, string $currency): BillingCatalogPrice

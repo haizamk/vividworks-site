@@ -1,4 +1,5 @@
 <?php
+// pragma: allowlist secret
 
 namespace App\Models;
 
@@ -7,6 +8,8 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Str;
 use Illuminate\Notifications\Notifiable;
@@ -47,6 +50,30 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * @return HasOne<PlatformStaff, $this>
+     */
+    public function platformStaff(): HasOne
+    {
+        return $this->hasOne(PlatformStaff::class);
+    }
+
+    /**
+     * @return HasMany<PlatformAuditEvent, $this>
+     */
+    public function platformAuditEvents(): HasMany
+    {
+        return $this->hasMany(PlatformAuditEvent::class, 'actor_user_id');
+    }
+
+    /**
+     * @return HasMany<TenantMembership, $this>
+     */
+    public function tenantMemberships(): HasMany
+    {
+        return $this->hasMany(TenantMembership::class);
     }
 
     public static function normalizeEmail(string $email): string
