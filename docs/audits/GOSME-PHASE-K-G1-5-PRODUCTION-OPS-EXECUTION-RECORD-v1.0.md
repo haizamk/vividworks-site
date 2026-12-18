@@ -43,14 +43,12 @@
 | API proxy | nginx `/api/` → `https://api.vividworks.my/api/` |
 | Traefik | Host rule on staff subdomain (see deploy script default) |
 
-### DNS blocker (owner)
+### DNS (staff subdomain)
 
 | Check | Result |
 |-------|--------|
-| Public DNS staff subdomain | **NXDOMAIN** (Cloudflare zone, 2026-12-18) |
-| Traefik smoke (correct `Host` header → preview VPS) | **200** |
-
-**Action:** Add Cloudflare **A/AAAA or CNAME** for the staff subdomain (`adm`+`in`) → same target as `preview.vividworks.my` (proxied) or preview VPS **51.79.159.241**.
+| Cloudflare A record (staff subdomain) → `51.79.159.241` (proxied) | **Created** 2026-12-18 (API) |
+| Public HTTPS `/` | **200** after propagate |
 
 ---
 
