@@ -35,7 +35,7 @@
 
 **Fixtures applied:** K5 test users required `email_verified_at` before platform login (same password as bootstrap user).
 
-**Throttle follow-up (2026-12-18):** `PLATFORM_STAFF_API_REQUESTS_PER_MINUTE=0` on Coolify staging + deploy `54fe345`. Burst 15× `GET /staff` → 15×200. **Restore** to `6` (or `60`) after K5 window before prod cutover.
+**Throttle follow-up (2026-12-18):** K5 used `0` (unlimited); **restored to `60`**/min after sign-off. Code default remains **6** when env unset (production).
 
 ---
 
