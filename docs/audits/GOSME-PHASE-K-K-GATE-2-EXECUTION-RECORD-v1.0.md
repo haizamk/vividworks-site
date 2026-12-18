@@ -2,10 +2,10 @@
 
 | Field | Value |
 |-------|--------|
-| **Version** | 1.1 |
+| **Version** | 1.2 |
 | **Date** | 18 December 2026 |
 | **Owner authorization** | Khairul — execute K-Gate 2; close W1 + continue W2 (2026-12-18) |
-| **Scope** | **W0–W2** — staging, docs, preview inventory — **no** K-Gate 3, **no** production |
+| **Scope** | **W0–W3 prep** + K-Gate 2 sign-off — **no** prod mutation, **no** K-Gate 3 |
 
 ---
 
@@ -16,6 +16,7 @@
 | **W0** | R-06, R-13 | `api-staging.vividworks.my` | **COMPLETE** |
 | **W1** | R-08, R-09 | Operator docs | **CLOSED** |
 | **W2** | **R-04** | `preview.vividworks.my` / `vividpreview-site` | **COMPLETE** |
+| **W3** | R-07, R-11 | `api.vividworks.my` / vm100 | **PREP COMPLETE** (read-only) |
 
 **Not in scope:** R-07 prod, R-15 automation, legacy retirement (K-Gate 3).
 
@@ -66,10 +67,30 @@ Legacy L1/L2 remain on **staging Laravel**. Platform API enabled on staging. Pre
 
 ---
 
-## 6. Next (K-Gate 2 remaining)
+## 6. W3 — production inventory (R-07, R-11 prep)
 
-| Wave | Consumers | Status |
-|------|-----------|--------|
-| **W3** | R-07, R-11 | **NOT STARTED** — owner gate + prod checklist |
-| **W4** | R-01–R-03 | Repo/test path (optional) |
-| **K-Gate 3** | Legacy retirement | **NOT AUTHORIZED** |
+**Tool:** `scripts/gosme-k-gate2-w3-production-inventory.sh`  
+**Artifact:** `k-gate2-w3-production-inventory.log`  
+**Baseline:** E3 report (2026-12-16)
+
+| Finding | 2026-12-18 |
+|---------|------------|
+| Health | **200** postgres |
+| Public legacy L1 / platform / L2 (unauth) | **404** |
+| Runtime flags (container bin) | **no** / **no** when bin present; image `b9d4761` may omit bin — **HTTP 404** + E3 agree |
+| Container | `vividworks-laravel-production:b9d4761` healthy |
+| R-11 deploy path | `docs/infrastructure/scripts/deploy-prod-api-docker-image.sh` (unchanged) |
+
+**W3 decision:** Production **ACC cutover** is a **future gate** (image, dump gate, migrate, bootstrap, flag). K-Gate 2 does **not** require prod platform enablement.
+
+---
+
+## 7. K-Gate 2 sign-off
+
+See **`GOSME-PHASE-K-K-GATE-2-SIGNOFF-v1.0.md`** — status **COMPLETE** for §1 scope.
+
+| Follow-up | Status |
+|-----------|--------|
+| W4 repo/test consumers | Optional |
+| K-Gate 3 legacy retirement | **NOT AUTHORIZED** |
+| Production ACC enablement | Separate checklist |
