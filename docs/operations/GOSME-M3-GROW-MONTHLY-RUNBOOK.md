@@ -68,7 +68,7 @@ Legacy L2 and platform PUT share `BillingCatalogService` validation; response en
 | Redeploy SPA | `./docs/infrastructure/scripts/deploy-prod-platform-staff-spa.sh` `<commit>` |
 | Smoke | `docs/audits/GOSME-PHASE-K-G1-5-PRODUCTION-SMOKE-CHECKLIST-v1.0.md` |
 
-Use Sanctum platform staff sessions from the SPA for catalog and inquiries on **production**; legacy L2/L1 on prod remain **off** until tokens are explicitly set (K-Gate 3 retires legacy deliberately).
+Use Sanctum platform staff sessions from the SPA for catalog and inquiries on **production**. **K-Gate 3 (18 Dec 2026):** legacy L1/L2 bearer cleared on staging + production — see `GOSME-PHASE-K-K-GATE-3-EXECUTION-RECORD-v1.0.md`. PayPal **Live** on prod: `gosme-m3-paypal-live-prod-env.sh` + `GOSME-M3-PHASE-3-EXECUTION-RECORD-2026-12-18.md`.
 
 ## Staging webhook URL (stable HTTPS)
 

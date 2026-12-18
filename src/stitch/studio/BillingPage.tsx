@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { pricingDisclaimer, pricingPlans } from "../../data/pricing.ts";
+import { pricingDisclaimer } from "../../data/pricing.ts";
+import { useMarketingPricing } from "../../context/MarketingPricingContext.tsx";
 import { Button } from "../../components/ui/Button.tsx";
 import { Modal } from "../../components/ui/Modal.tsx";
 import { cx } from "../../lib/cx.ts";
@@ -9,6 +10,7 @@ import { fetchTenantProfile, type TenantProfile } from "../../lib/identityApi.ts
 import { StudioShell } from "./Shell.tsx";
 
 export function BillingPage() {
+  const { plans } = useMarketingPricing();
   const [searchParams] = useSearchParams();
   const paypalState = searchParams.get("paypal");
 
@@ -87,8 +89,8 @@ export function BillingPage() {
         </p>
       </section>
       <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-        {pricingPlans.map((plan) => (
-          <article key={plan.id} className={cx("flex flex-col rounded-3xl border bg-white p-4", plan.id === "professional" ? "border-fp-indigo" : "border-fp-line")}>
+        {plans.map((plan) => (
+          <article key={plan.id} className={cx("flex flex-col rounded-3xl border bg-white p-4", plan.id === "starter" ? "border-fp-indigo" : "border-fp-line")}>
             <h3 className="text-lg font-bold">{plan.name}</h3>
             <p className="mt-2 text-xl font-extrabold">{plan.price.display}</p>
             <p className="mt-2 flex-1 text-sm leading-6 text-fp-muted">{plan.price.note}</p>
@@ -96,7 +98,7 @@ export function BillingPage() {
               <p className="mt-4 text-sm font-semibold text-fp-indigo">
                 {tenant?.plan_code === "free" || !tenant?.plan_code ? "Pelan semasa" : "Termasuk dalam sejarah pelan"}
               </p>
-            ) : plan.id === "professional" ? (
+            ) : plan.id === "starter" ? (
               tenant?.plan_code === "grow" ? (
                 <p className="mt-4 text-sm font-semibold text-fp-indigo">Pelan semasa</p>
               ) : (
@@ -109,6 +111,8 @@ export function BillingPage() {
                   Naik taraf Grow (sandbox)
                 </button>
               )
+            ) : plan.id === "business" ? (
+              <p className="mt-4 text-sm text-fp-muted">Custom — hubungi jualan.</p>
             ) : (
               <p className="mt-4 text-sm text-fp-muted">Belum tersedia dalam MVP M3.</p>
             )}

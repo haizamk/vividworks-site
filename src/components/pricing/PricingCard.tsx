@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Check } from "lucide-react";
-import { pricingPlans } from "../../data/pricing.ts";
 import type { PricingPlan } from "../../data/pricing.ts";
+import { useMarketingPricing } from "../../context/MarketingPricingContext.tsx";
 import { futureTarget } from "../../lib/actions.ts";
 import { cx } from "../../lib/cx.ts";
 import { Button } from "../ui/Button.tsx";
@@ -97,9 +97,10 @@ export function PricingCard({ plan }: { plan: PricingPlan }) {
 }
 
 export function PricingGrid() {
+  const { plans } = useMarketingPricing();
   return (
     <div className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-4">
-      {pricingPlans.map((plan) => (
+      {plans.map((plan) => (
         <PricingCard key={plan.id} plan={plan} />
       ))}
     </div>

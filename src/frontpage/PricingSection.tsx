@@ -2,11 +2,12 @@ import { Check } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "../components/ui/Button.tsx";
 import { Container } from "../components/layout/Container.tsx";
-import { pricingPlans } from "../data/pricing.ts";
+import { useMarketingPricing } from "../context/MarketingPricingContext.tsx";
 import { futureTarget } from "../lib/actions.ts";
 import { cx } from "../lib/cx.ts";
 
 export function PricingSection() {
+  const { plans } = useMarketingPricing();
   const start = futureTarget("bina-website");
 
   return (
@@ -19,11 +20,11 @@ export function PricingSection() {
               Empat pakej, satu harga yang dinyatakan
             </h2>
             <p className="mt-3 text-sm leading-6 text-fp-muted sm:text-base">
-              Hanya Starter mempunyai harga yang dinyatakan (RM0, spesifikasi dirancang). Grow, Pro dan Elite belum mempunyai harga atau had. Laman ini tidak memproses bayaran.
+              Starter, Grow dan Pro diselaraskan dengan katalog operasi. Elite ialah custom mengikut projek. Laman pemasaran tidak memproses bayaran.
             </p>
           </div>
           <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            {pricingPlans.map((plan) => {
+            {plans.map((plan) => {
               const featured = plan.id === "free";
               return (
                 <article

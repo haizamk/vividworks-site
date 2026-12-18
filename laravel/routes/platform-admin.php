@@ -141,6 +141,14 @@ Route::prefix('platform/admin') // pragma: allowlist secret
                 ->whereUuid('id')
                 ->name('billing.webhook-events.replay');
 
+            Route::get('/billing/catalog/plans', [PlatformAdminBillingController::class, 'showPlanCatalog']) // pragma: allowlist secret
+                ->middleware('platform.permission:subscriptions.view')
+                ->name('billing.catalog.plans.index');
+
+            Route::put('/billing/catalog/plans/{planCode}', [PlatformAdminBillingController::class, 'updatePlanCatalog']) // pragma: allowlist secret
+                ->where('planCode', '[a-z0-9_]+')
+                ->name('billing.catalog.plans.upsert');
+
             Route::put('/billing/sandbox-catalog/grow-monthly', [PlatformAdminBillingController::class, 'upsertSandboxGrowMonthly']) // pragma: allowlist secret
                 ->middleware('platform.permission:billing.catalog.sandbox.write')
                 ->name('billing.sandbox-catalog.grow-monthly');

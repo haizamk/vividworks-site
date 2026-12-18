@@ -1,6 +1,8 @@
-import { comparisonRows, comparisonValue, pricingPlans } from "../../data/pricing.ts";
+import { comparisonRows, comparisonValue } from "../../data/pricing.ts";
+import { useMarketingPricing } from "../../context/MarketingPricingContext.tsx";
 
 export function ComparisonTable() {
+  const { plans } = useMarketingPricing();
   return (
     <div>
       <p className="text-sm text-muted xl:hidden">Leret jadual ke tepi untuk melihat semua pakej.</p>
@@ -14,7 +16,7 @@ export function ComparisonTable() {
               <th scope="col" className="sticky left-0 bg-surface px-4 py-3 font-semibold">
                 Ciri
               </th>
-              {pricingPlans.map((plan) => (
+              {plans.map((plan) => (
                 <th key={plan.id} scope="col" className="px-4 py-3 font-semibold">
                   {plan.name}
                 </th>
@@ -27,7 +29,7 @@ export function ComparisonTable() {
                 <th scope="row" className="sticky left-0 bg-white px-4 py-3 font-medium text-navy">
                   {row.label}
                 </th>
-                {pricingPlans.map((plan) => {
+                {plans.map((plan) => {
                   const cell = comparisonValue(plan, row.id);
                   return (
                     <td key={plan.id} className="px-4 py-3 align-top leading-6 text-ink">

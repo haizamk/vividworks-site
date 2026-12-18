@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Logo } from "../brand/Logo.tsx";
 import { legalLinks, navigation, site } from "../../data/site.ts";
-import { pricingPlans } from "../../data/pricing.ts";
+import { useMarketingPricing } from "../../context/MarketingPricingContext.tsx";
 import { Container } from "./Container.tsx";
 
 const channels = [
@@ -11,6 +11,7 @@ const channels = [
 ];
 
 export function Footer() {
+  const { plans } = useMarketingPricing();
   return (
     <footer className="border-t border-white/10 bg-navy text-white">
       <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
@@ -35,7 +36,7 @@ export function Footer() {
         <div>
           <h2 className="text-sm font-semibold">Pakej</h2>
           <ul className="mt-4 space-y-2">
-            {pricingPlans.map((plan) => (
+            {plans.map((plan) => (
               <li key={plan.id}>
                 <Link to={`/pricing#${plan.id}`} className="text-sm text-[#c5d0e0] hover:text-white">
                   {plan.name}

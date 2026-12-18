@@ -1,7 +1,8 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
-import { pricingPlans, planById } from "../data/pricing.ts";
+import { planById } from "../data/pricing.ts";
+import { useMarketingPricing } from "../context/MarketingPricingContext.tsx";
 import { site } from "../data/site.ts";
 import { contactSummary, mailtoHref, validateContact } from "../lib/contact.ts";
 import type { ContactDraft, ContactErrors } from "../lib/contact.ts";
@@ -30,6 +31,7 @@ type SubmitState =
   | { kind: "error"; message: string };
 
 export default function ContactPage() {
+  const { plans } = useMarketingPricing();
   const [params] = useSearchParams();
   const requestedPlan = planById(params.get("pakej"))?.id ?? "";
   const [draft, setDraft] = useState<ContactDraft>({ ...emptyDraft, plan: requestedPlan });
@@ -197,7 +199,7 @@ export default function ContactPage() {
                 onChange={(event) => update("plan", event.target.value)}
               >
                 <option value="">Belum pasti</option>
-                {pricingPlans.map((plan) => (
+                {plans.map((plan) => (
                   <option key={plan.id} value={plan.id}>
                     {plan.name}
                   </option>

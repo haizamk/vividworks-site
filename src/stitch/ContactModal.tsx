@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { pricingPlans } from "../data/pricing.ts";
+import { useMarketingPricing } from "../context/MarketingPricingContext.tsx";
 import { validateContact } from "../lib/contact.ts";
 import type { ContactDraft, ContactErrors } from "../lib/contact.ts";
 import { Button } from "../components/ui/Button.tsx";
@@ -15,6 +15,7 @@ type ContactModalProps = {
 };
 
 export function ContactModal({ open, onClose }: ContactModalProps) {
+  const { plans } = useMarketingPricing();
   const [draft, setDraft] = useState<ContactDraft>(emptyDraft);
   const [errors, setErrors] = useState<ContactErrors>({});
   const [status, setStatus] = useState("");
@@ -91,7 +92,7 @@ export function ContactModal({ open, onClose }: ContactModalProps) {
             className="mt-2 h-12 w-full rounded-xl border border-fp-line bg-white px-3 text-sm"
           >
             <option value="">Belum pasti</option>
-            {pricingPlans.map((plan) => (
+            {plans.map((plan) => (
               <option key={plan.id} value={plan.id}>
                 {plan.name}
               </option>

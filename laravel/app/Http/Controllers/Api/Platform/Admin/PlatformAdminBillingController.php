@@ -17,6 +17,7 @@ use App\Support\Platform\PlatformPermission;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class PlatformAdminBillingController extends Controller // pragma: allowlist secret
 {
@@ -126,6 +127,82 @@ class PlatformAdminBillingController extends Controller // pragma: allowlist sec
         });
 
         return response()->json(['data' => $result]);
+    }
+
+    public function showPlanCatalog(Request $request, BillingCatalogService $catalog): JsonResponse
+    {
+        $catalogScope = (string) $request->query('catalog', 'live');
+        if (! in_array($catalogScope, ['sandbox', 'live'], true)) {
+            return response()->json(['message' => 'Katalog tidak sah.'], 422);
+        }
+
+        return response()->json([
+            'data' => $catalog->listOperatorPlanCatalog($catalogScope === 'sandbox'),
+            'meta' => [
+                'catalog' => $catalogScope,
+            ],
+        ]);
+    }
+
+    public function updatePlanCatalog(
+        Request $request,
+        string $planCode,
+        BillingCatalogService $catalog,
+        PlatformAuditRecorder $audit,
+        PlatformAuthorizer $authorizer,
+    ): JsonResponse {
+        $catalogScope = (string) $request->query('catalog', 'live');
+        if (! in_array($catalogScope, ['sandbox', 'live'], true)) {
+            return response()->json(['message' => 'Katalog tidak sah.'], 422);
+        }
+        $sandbox = $catalogScope === 'sandbox';
+        $authorizer->authorize(
+            $request->user(),
+            $sandbox ? PlatformPermission::BillingCatalogSandboxWrite : PlatformPermission::BillingCatalogLiveWrite,
+        );
+
+        $validated = $request->validate([
+            'display_name' => ['required', 'string', 'max:120'],
+            'currency' => ['sometimes', 'string', 'size:3'],
+            'prices' => ['required', 'array'],
+            'prices.monthly' => ['nullable', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'prices.yearly' => ['nullable', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'prices.two_years' => ['nullable', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'prices.three_years' => ['nullable', 'regex:/^\d+(\.\d{1,2})?$/'],
+        ]);
+
+        $currency = Str::upper((string) ($validated['currency'] ?? ($sandbox ? 'MYR' : config('billing.operator_catalog_currency_live', 'MYR'))));
+
+        $result = DB::transaction(function () use ($catalog, $planCode, $validated, $currency, $sandbox, $audit, $request): array {
+            $result = $catalog->upsertOperatorPlanCatalog(
+                $planCode,
+                (string) $validated['display_name'],
+                (array) $validated['prices'],
+                $currency,
+                $sandbox,
+            );
+            $payload = [
+                'plan_code' => $planCode,
+                'display_name' => $result['display_name'],
+                'currency' => $currency,
+                'updated_price_keys' => $result['updated_price_keys'],
+                'sandbox_test_only' => $sandbox,
+            ];
+            if ($sandbox) {
+                $audit->recordBillingSandboxCatalogUpdated($request->user(), $payload);
+            } else {
+                $audit->recordBillingLiveCatalogUpdated($request->user(), $payload);
+            }
+
+            return $result;
+        });
+
+        $plans = $catalog->listOperatorPlanCatalog($sandbox);
+        $row = collect($plans)->firstWhere('plan_code', $planCode);
+
+        return response()->json([
+            'data' => $row ?? $result,
+        ]);
     }
 
     public function upsertSandboxGrowMonthly(

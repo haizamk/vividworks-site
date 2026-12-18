@@ -8,7 +8,7 @@ import { Seo } from "../components/seo/Seo.tsx";
 import { CtaSection } from "../sections/CtaSection.tsx";
 
 const description =
-  "Bandingkan Starter RM0 yang dirancang dengan Grow, Pro dan Elite. Harga yang belum diumumkan dipaparkan dengan jelas.";
+  "Bandingkan Starter, Grow dan Pro (selaraskan dengan katalog operasi). Elite ialah custom mengikut projek.";
 
 export default function PricingPage() {
   return (

@@ -120,5 +120,44 @@ class PlatformAdminBillingTest extends TestCase // pragma: allowlist secret
 
         $this->assertTrue(BillingCatalogPrice::query()->where('sandbox_test_only', false)->exists());
         $this->assertTrue(PlatformAuditEvent::query()->where('action', 'billing.live_catalog_updated')->exists());
+
+        $getUri = '/'.(string) collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())
+            ->first(fn ($route) => str_contains($route->uri(), 'catalog/plans') && in_array('GET', $route->methods(), true))
+            ?->uri();
+        $putUri = '/'.str_replace(
+            '{planCode}',
+            'grow',
+            (string) collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())
+                ->first(fn ($route) => str_contains($route->uri(), 'catalog/plans/{planCode}'))
+                ?->uri(),
+        );
+
+        $this->withHeaders($this->platformAdminHeadersForRequest($super)) // pragma: allowlist secret
+            ->getJson($getUri.'?catalog=live') // pragma: allowlist secret
+            ->assertOk()
+            ->assertJsonPath('data.0.plan_code', 'starter');
+
+        $this->withHeaders($this->platformAdminHeadersForRequest($super)) // pragma: allowlist secret
+            ->putJson($putUri.'?catalog=live', [ // pragma: allowlist secret
+                'display_name' => 'Grow Plus',
+                'currency' => 'MYR',
+                'prices' => [
+                    'monthly' => '49.00',
+                    'yearly' => '499.00',
+                    'two_years' => '899.00',
+                    'three_years' => '1199.00',
+                ],
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.display_name', 'Grow Plus')
+            ->assertJsonPath('data.prices.monthly', '49.00');
+
+        $this->assertDatabaseHas('billing_plans', ['plan_code' => 'grow', 'display_name' => 'Grow Plus']);
+        $this->assertDatabaseHas('billing_catalog_prices', [
+            'plan_code' => 'grow',
+            'interval_unit' => 'YEAR',
+            'interval_count' => 3,
+            'sandbox_test_only' => false,
+        ]);
     }
 }

@@ -176,6 +176,20 @@ Khairul approved continuing the agreed sequence (merge M3 → Phase **3-0** impl
 
 Recorded by: Cursor Cloud Agent from owner chat approval on 2026-12-16.
 
+### §10 — Owner authorization extension (recorded 2026-12-18)
+
+Khairul authorized **production Live ops execution** in the same session as K-Gate 3 («selesaikan m3 paypal live»).
+
+| Field | Value |
+|-------|--------|
+| Permitted sub-phases | **3-2** hub/env discipline, **3-3** Live env on vm100, **3-4** controlled Live E2E when secrets + commercial fields are set |
+| Commercial test price / currency | **Still required in secrets** before E2E — not stated in chat |
+| Live test tenant | **Pending** |
+| Maximum Live charges | **Pending** |
+| Agent outcome | Consent/catalog fix in repo; `gosme-m3-paypal-live-prod-env.sh` added; **blocked** on `PAYPAL_LIVE_*` not in Cloud Agent environment (18 Dec 2026) |
+
+See `GOSME-M3-PHASE-3-EXECUTION-RECORD-2026-12-18.md`.
+
 ---
 
 ## 11. Relationship to steps A–C (Dec 2026)

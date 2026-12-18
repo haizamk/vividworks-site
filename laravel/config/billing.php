@@ -4,10 +4,83 @@ return [
 
     'default_provider' => env('BILLING_DEFAULT_PROVIDER', 'paypal_sandbox'),
 
+    /**
+     * Operator catalog (staff SPA). plan_code is billing SKU; marketing_id maps to pricing.ts card ids.
+     * Elite is excluded — custom per project (see marketing_elite).
+     */
+    'operator_plan_catalog' => [
+        [
+            'plan_code' => 'starter',
+            'display_name' => 'Starter',
+            'marketing_id' => 'free',
+            'sort_order' => 5,
+            'is_free' => true,
+        ],
+        [
+            'plan_code' => 'grow',
+            'display_name' => 'Grow',
+            'marketing_id' => 'starter',
+            'sort_order' => 10,
+        ],
+        [
+            'plan_code' => 'pro',
+            'display_name' => 'Pro',
+            'marketing_id' => 'professional',
+            'sort_order' => 20,
+        ],
+    ],
+
+    'marketing_elite' => [
+        'marketing_id' => 'business',
+        'display_name' => 'Elite',
+        'price_label' => 'Custom — harga mengikut projek',
+        'summary' => 'Elite ialah pakej berperingkat mengikut skop projek. Harga tidak disenaraikan dalam katalog; hubungi kami untuk sebut harga.',
+    ],
+
+    'operator_catalog_currency_live' => 'MYR',
+
+    /**
+     * Seed / display fallback for operator catalog (MYR). Staff edits persist in billing_catalog_prices.
+     */
+    'operator_plan_default_prices' => [
+        'live' => [
+            'grow' => [
+                'monthly' => '49.90',
+                'yearly' => '490.00',
+                'two_years' => '900.00',
+                'three_years' => '1500.00',
+            ],
+            'pro' => [
+                'monthly' => '99.90',
+                'yearly' => '999.00',
+                'two_years' => '1800.00',
+                'three_years' => '2500.00',
+            ],
+        ],
+        'sandbox' => [
+            'grow' => [
+                'monthly' => '49.90',
+                'yearly' => '490.00',
+                'two_years' => '900.00',
+                'three_years' => '1500.00',
+            ],
+            'pro' => [
+                'monthly' => '99.90',
+                'yearly' => '999.00',
+                'two_years' => '1800.00',
+                'three_years' => '2500.00',
+            ],
+        ],
+    ],
+
     'consent' => [
         'grow_monthly_text_version' => env('BILLING_CONSENT_GROW_MONTHLY_VERSION', '2026-12-15-m3-v1'),
         'grow_monthly_text' => <<<'TEXT'
 Anda bersetuju kepada langganan berulang bulanan Grow melalui PayPal. Jumlah akan dicaj secara automatik setiap bulan sehingga anda membatalkan langganan dalam akaun PayPal anda. Ini ialah harga ujian sandbox, bukan harga komersial akhir.
+TEXT,
+        'grow_monthly_live_text_version' => env('BILLING_CONSENT_GROW_MONTHLY_LIVE_VERSION', '2026-12-18-m3-live-v1'),
+        'grow_monthly_live_text' => <<<'TEXT'
+Anda bersetuju kepada langganan berulang bulanan Grow melalui PayPal. Jumlah akan dicaj secara automatik setiap bulan mengikut harga yang dipaparkan sehingga anda membatalkan langganan dalam akaun PayPal anda.
 TEXT,
     ],
 
@@ -26,7 +99,7 @@ TEXT,
             'plan_code' => 'grow',
             'interval_unit' => 'MONTH',
             'interval_count' => 1,
-            'amount' => env('BILLING_LIVE_GROW_MONTHLY_AMOUNT', ''),
+            'amount' => env('BILLING_LIVE_GROW_MONTHLY_AMOUNT', '49.90'),
             'currency' => env('BILLING_LIVE_GROW_MONTHLY_CURRENCY', 'MYR'),
         ],
     ],
