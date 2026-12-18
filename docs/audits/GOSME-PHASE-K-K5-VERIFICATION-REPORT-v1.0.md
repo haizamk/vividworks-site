@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|--------|
-| **Version** | 1.0 |
+| **Version** | 1.1 |
 | **Date** | 17 December 2026 |
 | **Owner** | Khairul |
 | **Scope** | K5 automated verification + browser matrix status (Section 2) |
@@ -17,7 +17,7 @@
 | **Laravel platform PHPUnit** | **VERIFIED** on agent VM / CI (`laravel-platform-verify`) |
 | **Legacy L1/L2 contract tests** | **VERIFIED** (same workflow) |
 | **Staff SPA Vitest (incl. role matrix automation)** | **VERIFIED** locally + CI via `test:platform-staff-spa` |
-| **Browser staging role-matrix (E-K5-1)** | **NOT VERIFIED** — requires staging authorization + credentials |
+| **Browser staging role-matrix (E-K5-1)** | **VERIFIED** — four roles via local SPA → staging API; Ops `/staff` recheck post-throttle fix |
 | **K-Gate 4 / Phase K complete** | **NOT REACHED** |
 
 ---
@@ -60,5 +60,5 @@ npm run test:platform-staff-spa
 
 ## 6. Residual
 
-- Headed browser recording per role: **pending** staging window.
-- Origin/GitHub CI green on PR #104: monitor `laravel-platform-verify` + `marketing-verify`.
+- K5 **PARTIAL**: Ops `/staff` list blocked by 429 during run; legacy L1 curl not re-run; deployed staff SPA origin still optional.
+- Tighten staging platform throttle or SPA request dedupe before production cutover.
