@@ -99,17 +99,21 @@ export const pricingPlans: PricingPlan[] = [
   {
     id: "business",
     name: "Elite",
-    nameStatus: "proposed",
-    badge: "Harga belum diumumkan",
-    price: { display: "Harga Akan Diumumkan", confirmed: false, note: "Tiada harga atau had penggunaan." },
-    summary: "Nama pakej telah ditetapkan. Butiran lain belum diumumkan.",
+    nameStatus: "confirmed",
+    badge: "Custom",
+    price: {
+      display: "Custom — harga mengikut projek",
+      confirmed: true,
+      note: "Tidak disenaraikan dalam katalog operasi. Hubungi kami untuk sebut harga.", // pragma: allowlist secret
+    },
+    summary: "Pakej berperingkat mengikut skop projek; harga ditentukan per projek.",
     features: [],
-    cta: { label: "Tanya butiran", intent: "contact" },
+    cta: { label: "Hubungi kami", intent: "contact" },
   },
 ];
 
 export const pricingDisclaimer =
-  "Starter ialah spesifikasi RM0 yang dirancang dan belum dilancarkan. Grow, Pro dan Elite belum mempunyai harga atau had penggunaan. Laman ini tidak memproses bayaran.";
+  "Harga Starter, Grow dan Pro diselaraskan dengan katalog operasi (API langsung). Elite ialah pakej custom — harga mengikut projek. Laman pemasaran tidak memproses bayaran.";
 
 export function planById(id: string | null | undefined): PricingPlan | undefined {
   return pricingPlans.find((plan) => plan.id === id);

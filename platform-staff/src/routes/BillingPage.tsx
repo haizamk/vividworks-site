@@ -459,8 +459,8 @@ function PlanCatalogSection({
     <section className="mb-8 rounded-lg border bg-white p-4 shadow-sm">
       <h2 className="text-lg font-medium">Katalog pelan & harga (pentadbir)</h2>
       <p className="mt-1 text-xs text-slate-600">
-        Simpan nama pelan dan harga dalam <strong>RM (MYR)</strong> untuk tempoh 1 bulan, 1 tahun, 2 tahun dan 3 tahun.
-        Rekod ini dalam pangkalan data tempatan — penyelarasan PayPal/checkout berbilang tempoh akan datang kemudian.
+        Simpan nama pelan dan harga dalam <strong>RM (MYR)</strong> untuk Starter, Grow dan Pro (1 bulan, 1 tahun, 2 tahun, 3 tahun).
+        Halaman pemasaran <code>/pricing</code> memuat API <code>/api/public/marketing-pricing</code> (katalog Live). Elite tidak disenaraikan — custom per projek.
       </p>
       <div className="mt-3 flex gap-2">
         {canEditLive || !canEditSandbox ? (

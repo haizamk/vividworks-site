@@ -13,8 +13,20 @@ vi.mock("@/lib/platformStaffApi", () => ({
     get: vi.fn().mockResolvedValue({
       data: [
         {
+          plan_code: "starter",
+          display_name: "Starter",
+          currency: "MYR",
+          prices: { monthly: "0.00", yearly: null, two_years: null, three_years: null },
+        },
+        {
           plan_code: "grow",
           display_name: "Grow",
+          currency: "MYR",
+          prices: { monthly: null, yearly: null, two_years: null, three_years: null },
+        },
+        {
+          plan_code: "pro",
+          display_name: "Pro",
           currency: "MYR",
           prices: { monthly: null, yearly: null, two_years: null, three_years: null },
         },

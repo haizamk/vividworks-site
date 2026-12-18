@@ -4,11 +4,37 @@ return [
 
     'default_provider' => env('BILLING_DEFAULT_PROVIDER', 'paypal_sandbox'),
 
-    /** Platform staff catalog UI — subscription plan codes (not marketing contact-form ids). */
+    /**
+     * Operator catalog (staff SPA). plan_code is billing SKU; marketing_id maps to pricing.ts card ids.
+     * Elite is excluded — custom per project (see marketing_elite).
+     */
     'operator_plan_catalog' => [
-        ['plan_code' => 'grow', 'display_name' => 'Grow', 'sort_order' => 10],
-        ['plan_code' => 'pro', 'display_name' => 'Pro', 'sort_order' => 20],
-        ['plan_code' => 'elite', 'display_name' => 'Elite', 'sort_order' => 30],
+        [
+            'plan_code' => 'starter',
+            'display_name' => 'Starter',
+            'marketing_id' => 'free',
+            'sort_order' => 5,
+            'is_free' => true,
+        ],
+        [
+            'plan_code' => 'grow',
+            'display_name' => 'Grow',
+            'marketing_id' => 'starter',
+            'sort_order' => 10,
+        ],
+        [
+            'plan_code' => 'pro',
+            'display_name' => 'Pro',
+            'marketing_id' => 'professional',
+            'sort_order' => 20,
+        ],
+    ],
+
+    'marketing_elite' => [
+        'marketing_id' => 'business',
+        'display_name' => 'Elite',
+        'price_label' => 'Custom — harga mengikut projek',
+        'summary' => 'Elite ialah pakej berperingkat mengikut skop projek. Harga tidak disenaraikan dalam katalog; hubungi kami untuk sebut harga.',
     ],
 
     'operator_catalog_currency_live' => 'MYR',

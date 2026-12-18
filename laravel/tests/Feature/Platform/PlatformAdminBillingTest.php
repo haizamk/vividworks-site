@@ -135,7 +135,7 @@ class PlatformAdminBillingTest extends TestCase // pragma: allowlist secret
         $this->withHeaders($this->platformAdminHeadersForRequest($super)) // pragma: allowlist secret
             ->getJson($getUri.'?catalog=live') // pragma: allowlist secret
             ->assertOk()
-            ->assertJsonPath('data.0.plan_code', 'grow');
+            ->assertJsonPath('data.0.plan_code', 'starter');
 
         $this->withHeaders($this->platformAdminHeadersForRequest($super)) // pragma: allowlist secret
             ->putJson($putUri.'?catalog=live', [ // pragma: allowlist secret

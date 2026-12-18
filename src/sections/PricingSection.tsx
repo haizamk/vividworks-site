@@ -11,7 +11,7 @@ export function PricingSection() {
         <SectionHeading
           eyebrow="Pakej"
           title="Mulakan dengan skop yang jelas"
-          description="Starter ialah spesifikasi RM0 yang dirancang. Grow, Pro dan Elite belum mempunyai harga atau had."
+          description="Starter, Grow dan Pro diselaraskan dengan katalog operasi. Elite ialah custom per projek."
           titleId="pakej-tajuk"
         />
         <div className="mt-12">

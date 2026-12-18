@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\ContactController;
 use App\Http\Controllers\Api\DesignCallbackController;
 use App\Http\Controllers\Api\DesignGenerationController;
 use App\Http\Controllers\Api\HealthController;
+use App\Http\Controllers\Api\PublicMarketingPricingController;
 use App\Http\Controllers\Api\IndexProjectsController;
 use App\Http\Controllers\Api\InquiryController;
 use App\Http\Controllers\Api\OnboardingController;
@@ -40,6 +41,9 @@ use App\Http\Middleware\RejectOversizedDesignCallback;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthController::class);
+
+Route::get('/public/marketing-pricing', PublicMarketingPricingController::class)
+    ->middleware('throttle:120,1');
 
 Route::get('/site-releases/{releaseId}', [SiteReleasePublicController::class, 'meta'])
     ->where('releaseId', '[0-9a-f-]{36}')
