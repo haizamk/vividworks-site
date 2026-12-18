@@ -29,13 +29,13 @@
 | Role | Login | Nav / guards | Evidence |
 |------|-------|--------------|----------|
 | SUPER | PASS | All routes sampled PASS | `k5-staging-role-matrix-super-demo.mp4`, `k5/k5-super-*.png` |
-| OPS role | PASS | Staff read-only UI; `/staff` list 429 throttled | k5r-ops-screens |
+| OPS role | PASS | Staff read-only UI; `/staff` 4 rows after `PLATFORM_STAFF_API_REQUESTS_PER_MINUTE=0` | `k5-ops-staff-after-throttle-fix.mp4` |
 | BILLING | PASS | Nav excludes staff/audit/inquiries; direct URL blocked | `k5r-billing-*.png` |
 | SUPPORT | PASS | Read inquiries; no export button; filtered audit | `k5r-support-*.png`, restricted demo mp4 |
 
 **Fixtures applied:** K5 test users required `email_verified_at` before platform login (same password as bootstrap user).
 
-**Residual:** Staging `throttle:platform-*` caused 429 during navigation; pace with 75s backoff. SPA dev double-fetch may amplify calls.
+**Throttle follow-up (2026-12-18):** `PLATFORM_STAFF_API_REQUESTS_PER_MINUTE=0` on Coolify staging + deploy `54fe345`. Burst 15× `GET /staff` → 15×200. **Restore** to `6` (or `60`) after K5 window before prod cutover.
 
 ---
 
@@ -45,6 +45,7 @@
 |----------|------|
 | SUPER demo video | `/opt/cursor/artifacts/k5-staging-role-matrix-super-demo.mp4` |
 | Restricted roles video | `/opt/cursor/artifacts/k5-staging-role-matrix-restricted-demo.mp4` |
+| Ops staff recheck (post-throttle) | `/opt/cursor/artifacts/k5-ops-staff-after-throttle-fix.mp4` |
 | Screenshots | `/opt/cursor/artifacts/k5/`, `/opt/cursor/artifacts/k5/k5r-*` |
 
 ---
