@@ -27,7 +27,7 @@
 |------|-------------|-----------------|-----------|
 | **W0** | Staging API only | **R-06**, **R-13** (same host) | Platform flag + staff already live; legacy L1 verified |
 | **W1** | Operator / docs | **R-08**, **R-09**, **R-10**, **R-14** | Human procedures → platform URLs + Sanctum tokens |
-| **W2** | Preview marketing stack | **R-04** | Express vs Laravel ambiguity; confirm env keys before switch |
+| **W2** | Preview marketing stack | **R-04** | **COMPLETE** — legacy L1 inactive on preview; see execution record §4 |
 | **W3** | Production API | **R-07**, **R-11** | vm100 + deploy scripts; **hub dump gate** + explicit prod checklist |
 | **W4** | Repo / CI | **R-01**, **R-02**, **R-03** | Dev + PHPUnit dual-path retirement prep (no prod touch) |
 | **Deferred** | Automation | **R-15** | n8n / GH org secrets — close E5/E6 unknowns first |
