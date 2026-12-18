@@ -235,7 +235,8 @@ final class BillingCatalogService
             $display = (string) ($nameByCode[$code] ?? $def['display_name'] ?? $code);
             $prices = [];
             foreach (BillingCatalogIntervals::priceKeys() as $key) {
-                $prices[$key] = $amountsByPlan[$code][$key] ?? null;
+                $prices[$key] = $amountsByPlan[$code][$key]
+                    ?? $this->defaultOperatorPlanPrice($code, $key, $sandboxTestOnly);
             }
             $out[] = [
                 'plan_code' => $code,
@@ -309,5 +310,24 @@ final class BillingCatalogService
             'currency' => $currency,
             'updated_price_keys' => $updatedKeys,
         ];
+    }
+
+    private function defaultOperatorPlanPrice(string $planCode, string $priceKey, bool $sandboxTestOnly): ?string
+    {
+        $scope = $sandboxTestOnly ? 'sandbox' : 'live';
+        $catalog = config('billing.operator_plan_default_prices.'.$scope, []);
+        if (! is_array($catalog)) {
+            return null;
+        }
+        $plan = $catalog[$planCode] ?? null;
+        if (! is_array($plan)) {
+            return null;
+        }
+        $amount = $plan[$priceKey] ?? null;
+        if ($amount === null || $amount === '') {
+            return null;
+        }
+
+        return (string) $amount;
     }
 }

@@ -39,6 +39,40 @@ return [
 
     'operator_catalog_currency_live' => 'MYR',
 
+    /**
+     * Seed / display fallback for operator catalog (MYR). Staff edits persist in billing_catalog_prices.
+     */
+    'operator_plan_default_prices' => [
+        'live' => [
+            'grow' => [
+                'monthly' => '49.90',
+                'yearly' => '490.00',
+                'two_years' => '900.00',
+                'three_years' => '1500.00',
+            ],
+            'pro' => [
+                'monthly' => '99.90',
+                'yearly' => '999.00',
+                'two_years' => '1800.00',
+                'three_years' => '2500.00',
+            ],
+        ],
+        'sandbox' => [
+            'grow' => [
+                'monthly' => '49.90',
+                'yearly' => '490.00',
+                'two_years' => '900.00',
+                'three_years' => '1500.00',
+            ],
+            'pro' => [
+                'monthly' => '99.90',
+                'yearly' => '999.00',
+                'two_years' => '1800.00',
+                'three_years' => '2500.00',
+            ],
+        ],
+    ],
+
     'consent' => [
         'grow_monthly_text_version' => env('BILLING_CONSENT_GROW_MONTHLY_VERSION', '2026-12-15-m3-v1'),
         'grow_monthly_text' => <<<'TEXT'
@@ -65,7 +99,7 @@ TEXT,
             'plan_code' => 'grow',
             'interval_unit' => 'MONTH',
             'interval_count' => 1,
-            'amount' => env('BILLING_LIVE_GROW_MONTHLY_AMOUNT', ''),
+            'amount' => env('BILLING_LIVE_GROW_MONTHLY_AMOUNT', '49.90'),
             'currency' => env('BILLING_LIVE_GROW_MONTHLY_CURRENCY', 'MYR'),
         ],
     ],
