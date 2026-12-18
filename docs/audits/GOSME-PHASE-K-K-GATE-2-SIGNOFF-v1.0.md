@@ -52,8 +52,8 @@ This closes **K-Gate 2 controlled migration** for the **authorized non-productio
 | Legacy L1 (no bearer) | **404** |
 | Platform login / inquiries (no bearer) | **404** |
 | L2 PUT (no auth) | **404** |
-| Container `legacy_token_nonempty` | **no** |
-| Container `platform_api_enabled` | **no** |
+| `platform_routes_live` (HTTP login probe) | **no** (404) |
+| Container legacy token (bin helper when deployed) | E3 **no**; bin on image after next deploy |
 | Image (live) | `vividworks-laravel-production:b9d4761` healthy |
 
 **Next production gate (not K-Gate 2):** deploy ACC image, hub dump gate, migrations, bootstrap, `PLATFORM_*` enabled — separate owner checklist (I2+ / prod ops).
