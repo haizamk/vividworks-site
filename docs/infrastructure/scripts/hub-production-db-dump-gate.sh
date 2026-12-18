@@ -20,7 +20,7 @@ SSH_KEY="${CURSOR_CENTRAL_PG_SSH_KEY:?}" "$VW_SITE/.github/scripts/write-ssh-key
 TARGET="${CURSOR_CENTRAL_PG_SSH_USER:?}@${CURSOR_CENTRAL_PG_SSH_HOST:?}"
 
 echo "[hub-dump] ${BASENAME}"
-ssh -i "$KEY" -o BatchMode=yes "$TARGET" bash -s <<REMOTE
+ssh -i "$KEY" -o BatchMode=yes -o StrictHostKeyChecking=accept-new "$TARGET" bash -s <<REMOTE
 set -euo pipefail
 TMP="/tmp/${BASENAME}"
 DEST="/var/backups/vividworks/${BASENAME}"
