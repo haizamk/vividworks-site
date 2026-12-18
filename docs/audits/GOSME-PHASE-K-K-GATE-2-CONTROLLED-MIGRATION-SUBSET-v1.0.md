@@ -4,7 +4,7 @@
 |-------|--------|
 | **Version** | 1.0 |
 | **Date** | 18 December 2026 |
-| **Status** | **PLAN ONLY — NOT AUTHORIZED** to cut over live consumers |
+| **Status** | **EXECUTION** — owner authorized 2026-12-18 (W0/W1 subset A); see `GOSME-PHASE-K-K-GATE-2-EXECUTION-RECORD-v1.0.md` |
 | **Inputs** | `GOSME-PHASE-K-EXTERNAL-CONSUMER-INVENTORY-v1.0.md`, `GOSME-PHASE-K-K3-CONSUMER-MIGRATION-ENGINEERING-CHECKLIST-v1.0.md`, G1-5 staging baseline |
 
 ---
@@ -17,7 +17,7 @@
 | K1–K5 engineering + staging K5 | **DELIVERED** (`main` post #106) |
 | Legacy L1/L2 on staging | **COEXIST** — anon **401**, configured bearer **200** (spot-check 2026-12-18) |
 | Platform API on staging | **ENABLED**; throttle **60**/min (restored from K5 window) |
-| **K-Gate 2 execution** | **NOT AUTHORIZED** until owner signs subset + environment list |
+| **K-Gate 2 execution** | **AUTHORIZED** — W0/W1 subset A (staging + docs); prod **NOT** in scope |
 
 ---
 
