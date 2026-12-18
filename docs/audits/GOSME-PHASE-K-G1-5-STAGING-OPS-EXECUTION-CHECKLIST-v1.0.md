@@ -76,9 +76,13 @@
 
 ---
 
-## F. Verification (plan §8) — **PENDING**
+## F. Verification (plan §8) — **DONE** (staging, 2026-12-18)
 
-Platform auth sample, legacy coexistence, K5 browser matrix deferred until E complete.
+| Check | Result |
+|-------|--------|
+| Platform auth / K5 matrix | ☑ see `GOSME-PHASE-K-K5-STAGING-BROWSER-EXECUTION-RECORD-v1.0.md` |
+| Legacy L1 coexistence | ☑ `./scripts/gosme-g1-5-staging-legacy-coexistence.sh` — anon **401**; bearer **200** |
+| Throttle restored | ☑ `PLATFORM_STAFF_API_REQUESTS_PER_MINUTE=60` on Coolify staging |
 
 ---
 

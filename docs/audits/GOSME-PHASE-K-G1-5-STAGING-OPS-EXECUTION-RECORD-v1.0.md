@@ -32,6 +32,15 @@
 
 ---
 
+## Post-G1-5 hygiene (2026-12-18)
+
+| Action | Result |
+|--------|--------|
+| Restore platform rate limit | `PLATFORM_STAFF_API_REQUESTS_PER_MINUTE=**60**` (was `0` for K5) |
+| Legacy L1 spot-check | `scripts/gosme-g1-5-staging-legacy-coexistence.sh` |
+
+---
+
 ## Step 4 — Post-check
 
 **Script:** `./scripts/gosme-g1-5-staging-precheck.sh`  

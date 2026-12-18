@@ -55,6 +55,7 @@ Envelope gap **G-K3-3** remains: clients must map legacy flat JSON → platform 
 
 ## References
 
+- `GOSME-PHASE-K-K-GATE-2-CONTROLLED-MIGRATION-SUBSET-v1.0.md` (waves + subset A)
 - `GOSME-PHASE-K-EXTERNAL-CONSUMER-INVENTORY-v1.0.md`
 - `GOSME-PHASE-K-INTERNAL-LARAVEL-LEGACY-CONSUMER-VERIFICATION-v1.0.md`
 - `GOSME-PHASE-K-OWNER-GATE-PREPARATION-v1.0.md` §5–§7
