@@ -17,7 +17,7 @@
 | **Laravel platform PHPUnit** | **VERIFIED** on agent VM / CI (`laravel-platform-verify`) |
 | **Legacy L1/L2 contract tests** | **VERIFIED** (same workflow) |
 | **Staff SPA Vitest (incl. role matrix automation)** | **VERIFIED** locally + CI via `test:platform-staff-spa` |
-| **Browser staging role-matrix (E-K5-1)** | **PARTIAL VERIFIED** — four roles via local SPA → staging API; see `GOSME-PHASE-K-K5-STAGING-BROWSER-EXECUTION-RECORD-v1.0.md` |
+| **Browser staging role-matrix (E-K5-1)** | **VERIFIED** — four roles via local SPA → staging API; Ops `/staff` recheck post-throttle fix |
 | **K-Gate 4 / Phase K complete** | **NOT REACHED** |
 
 ---

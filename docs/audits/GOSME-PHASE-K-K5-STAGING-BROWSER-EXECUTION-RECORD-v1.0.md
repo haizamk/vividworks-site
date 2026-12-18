@@ -6,7 +6,7 @@
 | **Date** | 17 December 2026 |
 | **Mode** | Staff SPA **local** (`127.0.0.1:4322`) proxying `/api` → `https://api-staging.vividworks.my` |
 | **Authorization** | G1-5 staging API enabled + owner temp-password choice |
-| **Overall** | **PARTIAL VERIFIED** (four roles; throttle limited Ops `/staff` table load) |
+| **Overall** | **VERIFIED** (four roles; Ops `/staff` recheck after throttle env `0`) |
 
 ---
 
