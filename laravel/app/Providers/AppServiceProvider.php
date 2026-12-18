@@ -79,7 +79,12 @@ class AppServiceProvider extends ServiceProvider
                 return Limit::none();
             }
 
-            return Limit::perMinute(6)->by($request->ip());
+            $perMinute = (int) config('platform.api_requests_per_minute', 6);
+            if ($perMinute <= 0) {
+                return Limit::none();
+            }
+
+            return Limit::perMinute($perMinute)->by($request->ip());
         });
 
         ResetPassword::createUrlUsing(function (object $notifiable, string $token): string {
