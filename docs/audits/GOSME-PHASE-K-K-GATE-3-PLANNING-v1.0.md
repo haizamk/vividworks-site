@@ -4,7 +4,7 @@
 |-------|--------|
 | **Version** | 1.0 |
 | **Date** | 18 December 2026 |
-| **Status** | **PLANNING ONLY — NOT AUTHORIZED** |
+| **Status** | **SUPERSEDED** — execution: `GOSME-PHASE-K-K-GATE-3-EXECUTION-RECORD-v1.0.md` |
 | **Prerequisite** | G1-5 production ACC **live**; K-Gate 2 sign-off **complete** |
 
 ---
@@ -62,11 +62,11 @@ Define the **owner-gated** path to retire Laravel legacy L1/L2 (`LEGACY_BEARER_T
 
 ## 6. Owner approval (execution — future)
 
-K-Gate 3 execution remains **NOT AUTHORIZED** until §2 satisfied and a dated owner instruction is recorded.
+**Authorization recorded:** owner message «authorize K-Gate 3 execution» (18 Dec 2026). Execution record v1.0.
 
 | Owner | Khairul |
-| Date | __________________ |
-| Authorize K-Gate 3 execution | ☐ |
+| Date | 18 December 2026 |
+| Authorize K-Gate 3 execution | ☑ |
 
 ---
 

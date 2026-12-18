@@ -84,7 +84,9 @@ final class BillingCheckoutService
                 'interval_count' => $price['interval_count'],
                 'amount' => $price['amount'],
                 'currency' => $price['currency'],
-                'consent_text_version' => (string) config('billing.consent.grow_monthly_text_version'),
+                'consent_text_version' => $sandboxTestOnly
+                    ? (string) config('billing.consent.grow_monthly_text_version')
+                    : (string) config('billing.consent.grow_monthly_live_text_version'),
                 'accepted_at' => $now,
             ]);
 

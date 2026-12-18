@@ -9,6 +9,10 @@ return [
         'grow_monthly_text' => <<<'TEXT'
 Anda bersetuju kepada langganan berulang bulanan Grow melalui PayPal. Jumlah akan dicaj secara automatik setiap bulan sehingga anda membatalkan langganan dalam akaun PayPal anda. Ini ialah harga ujian sandbox, bukan harga komersial akhir.
 TEXT,
+        'grow_monthly_live_text_version' => env('BILLING_CONSENT_GROW_MONTHLY_LIVE_VERSION', '2026-12-18-m3-live-v1'),
+        'grow_monthly_live_text' => <<<'TEXT'
+Anda bersetuju kepada langganan berulang bulanan Grow melalui PayPal. Jumlah akan dicaj secara automatik setiap bulan mengikut harga yang dipaparkan sehingga anda membatalkan langganan dalam akaun PayPal anda.
+TEXT,
     ],
 
     'sandbox_test_catalog' => [
