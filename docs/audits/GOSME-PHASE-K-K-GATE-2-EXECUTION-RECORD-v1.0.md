@@ -49,7 +49,7 @@ Owner: W1 closed — operators should prefer platform paths on staging; legacy r
 | Finding | Value |
 |---------|--------|
 | Runtime | Node Express `vividpreview-site` (`storage: file`) |
-| Legacy bearer env on container | **Absent** (`legacy_inquiries_env_key_present=0`) |
+| Legacy bearer env on container | **Absent** (`token_env_keys` empty on container) |
 | `GET preview…/api/inquiries` (no bearer) | **404** (route hidden) |
 | `GET api-staging…/api/inquiries` (no bearer) | **401** (Laravel legacy live) |
 | `VITE_LARAVEL_API_URL` (build env host) | `api-staging.vividworks.my` |
