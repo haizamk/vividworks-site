@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|--------|
-| **Version** | 1.0 |
+| **Version** | 1.1 |
 | **Date** | 18 December 2026 |
 | **Authorization** | Owner (2026-12-18): production ACC — dump gate, migrate, bootstrap, platform API, staff SPA; **no** legacy retirement |
 | **Superuser** | `vpsrush@gmail.com` (password set by owner OOB) |
@@ -30,6 +30,17 @@
 | Health | **200** |
 | Platform login `{}` | **422** |
 | Legacy L1 (no bearer) | **404** (unchanged posture) |
+| Staff API throttle | `PLATFORM_STAFF_API_REQUESTS_PER_MINUTE=60` (2026-12-18) |
+
+---
+
+## 2b. Owner verification (post-login)
+
+| Item | Result |
+|------|--------|
+| Password reset + login (staff SPA) | **Pass** — owner 2026-12-18 |
+| Browser smoke S2–S6 | Checklist open — `GOSME-PHASE-K-G1-5-PRODUCTION-SMOKE-CHECKLIST-v1.0.md` |
+| Owner attestation | ☐ Khairul confirms §2–3 |
 
 ---
 
@@ -52,11 +63,16 @@
 
 ---
 
-## 4. Automated precheck
+## 4. Automated precheck / smoke
 
 ```bash
 ./scripts/gosme-g1-5-production-precheck.sh
+./scripts/gosme-g1-5-production-smoke-readonly.sh
 ```
+
+## 4b. Staging hygiene (K5)
+
+Rotate or deactivate K5 fixture users and temp passwords on **api-staging** when matrix testing is complete; keep `PLATFORM_STAFF_API_REQUESTS_PER_MINUTE=60` on staging Coolify.
 
 ---
 
