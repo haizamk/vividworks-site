@@ -53,6 +53,8 @@ export function BillingPage() {
   const readCheckout = hasPermission(me, "payment_transactions.view");
   const readWebhooks = hasPermission(me, "billing.webhooks.view");
   const canViewSubs = hasPermission(me, "subscriptions.view");
+  const canViewCatalog = canViewSubs;
+  const canEditCatalog = canSandbox || canLive;
 
   return (
     <div>
@@ -61,8 +63,9 @@ export function BillingPage() {
       {canViewSubs ? <SubscriptionsSection canAdjust={canAdjust} /> : null}
       {readCheckout ? <CheckoutSessionsPanel /> : null}
       {readWebhooks ? <WebhookPanel canReplay={canReplay} /> : null}
-      {canSandbox ? <CatalogPanel mode="sandbox" /> : null}
-      {canLive ? <CatalogPanel mode="live" /> : null}
+      {canViewCatalog ? (
+        <PlanCatalogSection canEditSandbox={canSandbox} canEditLive={canLive} canEdit={canEditCatalog} />
+      ) : null}
     </div>
   );
 }
@@ -383,62 +386,207 @@ function WebhookPanel({ canReplay }: { canReplay: boolean }) {
   );
 }
 
-function CatalogPanel({ mode }: { mode: "sandbox" | "live" }) {
-  const [amount, setAmount] = useState("9.00");
-  const [currency, setCurrency] = useState(mode === "sandbox" ? "USD" : "MYR");
-  const [result, setResult] = useState<Record<string, unknown> | null>(null);
+type PlanCatalogPriceKey = "monthly" | "yearly" | "two_years" | "three_years";
+
+type PlanCatalogRow = {
+  plan_code: string;
+  display_name: string;
+  currency: string;
+  prices: Record<PlanCatalogPriceKey, string | null>;
+};
+
+const PRICE_COLUMNS: { key: PlanCatalogPriceKey; label: string }[] = [
+  { key: "monthly", label: "1 bulan (RM)" },
+  { key: "yearly", label: "1 tahun (RM)" },
+  { key: "two_years", label: "2 tahun (RM)" },
+  { key: "three_years", label: "3 tahun (RM)" },
+];
+
+function emptyDraft(row: PlanCatalogRow): PlanCatalogRow {
+  return {
+    ...row,
+    prices: {
+      monthly: row.prices.monthly ?? "",
+      yearly: row.prices.yearly ?? "",
+      two_years: row.prices.two_years ?? "",
+      three_years: row.prices.three_years ?? "",
+    },
+  };
+}
+
+function PlanCatalogSection({
+  canEditSandbox,
+  canEditLive,
+  canEdit,
+}: {
+  canEditSandbox: boolean;
+  canEditLive: boolean;
+  canEdit: boolean;
+}) {
+  const defaultMode: "live" | "sandbox" = canEditLive || !canEditSandbox ? "live" : "sandbox";
+  const [mode, setMode] = useState<"live" | "sandbox">(defaultMode);
+  const [rows, setRows] = useState<PlanCatalogRow[]>([]);
+  const [drafts, setDrafts] = useState<Record<string, PlanCatalogRow>>({});
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const path =
-    mode === "sandbox" ? "/billing/sandbox-catalog/grow-monthly" : "/billing/live-catalog/grow-monthly";
+  const [saving, setSaving] = useState<string | null>(null);
+  const [savedMsg, setSavedMsg] = useState<string | null>(null);
+
+  const canEditMode = mode === "sandbox" ? canEditSandbox : canEditLive;
+
+  const load = useCallback(() => {
+    setLoading(true);
+    setError(null);
+    void platformStaffApi
+      .get<{ data: PlanCatalogRow[] }>(`/billing/catalog/plans?catalog=${mode}`)
+      .then((r) => {
+        setRows(r.data);
+        const next: Record<string, PlanCatalogRow> = {};
+        for (const row of r.data) {
+          next[row.plan_code] = emptyDraft(row);
+        }
+        setDrafts(next);
+      })
+      .catch((e: ApiError) => setError(e.message))
+      .finally(() => setLoading(false));
+  }, [mode]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   return (
     <section className="mb-8 rounded-lg border bg-white p-4 shadow-sm">
-      <h2 className="text-lg font-medium">{mode === "sandbox" ? "Sandbox" : "Live"} catalog (local DB)</h2>
-      <p className="mt-1 text-xs text-slate-600">Upsert grow-monthly price in database only.</p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <input className="rounded-md border px-2 py-1" value={amount} onChange={(e) => setAmount(e.target.value)} />
-        <input
-          className="rounded-md border px-2 py-1"
-          value={currency}
-          onChange={(e) => setCurrency(e.target.value)}
-          maxLength={3}
-        />
-        <button
-          type="button"
-          disabled={busy}
-          className="rounded-md bg-slate-900 px-3 py-1 text-white disabled:opacity-50"
-          onClick={() => {
-            setBusy(true);
-            setError(null);
-            void platformStaffApi
-              .put<{ data: Record<string, unknown> }>(path, { amount, currency })
-              .then((r) => setResult(r.data))
-              .catch((e: ApiError) => setError(e.message))
-              .finally(() => setBusy(false));
-          }}
-        >
-          Upsert grow monthly
-        </button>
+      <h2 className="text-lg font-medium">Katalog pelan & harga (pentadbir)</h2>
+      <p className="mt-1 text-xs text-slate-600">
+        Simpan nama pelan dan harga dalam <strong>RM (MYR)</strong> untuk tempoh 1 bulan, 1 tahun, 2 tahun dan 3 tahun.
+        Rekod ini dalam pangkalan data tempatan — penyelarasan PayPal/checkout berbilang tempoh akan datang kemudian.
+      </p>
+      <div className="mt-3 flex gap-2">
+        {canEditLive || !canEditSandbox ? (
+          <button
+            type="button"
+            className={`rounded-md px-3 py-1 text-sm ${mode === "live" ? "bg-slate-900 text-white" : "border"}`}
+            onClick={() => setMode("live")}
+          >
+            Live (prod)
+          </button>
+        ) : null}
+        {canEditSandbox ? (
+          <button
+            type="button"
+            className={`rounded-md px-3 py-1 text-sm ${mode === "sandbox" ? "bg-slate-900 text-white" : "border"}`}
+            onClick={() => setMode("sandbox")}
+          >
+            Sandbox
+          </button>
+        ) : null}
       </div>
+      {loading ? <LoadingState /> : null}
       {error ? <ErrorState message={error} /> : null}
-      {result ? (
-        <dl className="mt-3 grid gap-2 rounded border bg-slate-50 p-3 text-sm sm:grid-cols-2">
-          <div>
-            <dt className="text-slate-500">Plan</dt>
-            <dd className="font-mono">{String(result.plan_code ?? "—")}</dd>
-          </div>
-          <div>
-            <dt className="text-slate-500">Amount</dt>
-            <dd>{String(result.amount ?? "—")}</dd>
-          </div>
-          <div>
-            <dt className="text-slate-500">Currency</dt>
-            <dd>{String(result.currency ?? "—")}</dd>
-          </div>
-        </dl>
+      {savedMsg ? <p className="mt-2 text-sm text-green-800">{savedMsg}</p> : null}
+      {!loading && !error && rows.length > 0 ? (
+        <div className="mt-4 overflow-x-auto">
+          <table className="min-w-full text-sm">
+            <thead className="bg-slate-50 text-left">
+              <tr>
+                <th className="px-3 py-2">Kod</th>
+                <th className="px-3 py-2">Nama pelan</th>
+                {PRICE_COLUMNS.map((c) => (
+                  <th key={c.key} className="px-3 py-2 whitespace-nowrap">
+                    {c.label}
+                  </th>
+                ))}
+                <th className="px-3 py-2" />
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => {
+                const draft = drafts[row.plan_code] ?? emptyDraft(row);
+                return (
+                  <tr key={row.plan_code} className="border-t align-top">
+                    <td className="px-3 py-2 font-mono text-xs">{row.plan_code}</td>
+                    <td className="px-3 py-2">
+                      <input
+                        className="w-full min-w-[8rem] rounded-md border px-2 py-1"
+                        value={draft.display_name}
+                        disabled={!canEditMode}
+                        onChange={(e) =>
+                          setDrafts((d) => ({
+                            ...d,
+                            [row.plan_code]: { ...draft, display_name: e.target.value },
+                          }))
+                        }
+                      />
+                    </td>
+                    {PRICE_COLUMNS.map((c) => (
+                      <td key={c.key} className="px-3 py-2">
+                        <input
+                          className="w-24 rounded-md border px-2 py-1"
+                          inputMode="decimal"
+                          placeholder="—"
+                          disabled={!canEditMode}
+                          value={draft.prices[c.key] ?? ""}
+                          onChange={(e) =>
+                            setDrafts((d) => ({
+                              ...d,
+                              [row.plan_code]: {
+                                ...draft,
+                                prices: { ...draft.prices, [c.key]: e.target.value },
+                              },
+                            }))
+                          }
+                        />
+                      </td>
+                    ))}
+                    <td className="px-3 py-2 text-right">
+                      {canEditMode ? (
+                        <button
+                          type="button"
+                          disabled={saving === row.plan_code}
+                          className="text-blue-700 hover:underline disabled:opacity-50"
+                          onClick={() => {
+                            setSaving(row.plan_code);
+                            setSavedMsg(null);
+                            const body = {
+                              display_name: draft.display_name,
+                              currency: "MYR",
+                              prices: {
+                                monthly: draft.prices.monthly || null,
+                                yearly: draft.prices.yearly || null,
+                                two_years: draft.prices.two_years || null,
+                                three_years: draft.prices.three_years || null,
+                              },
+                            };
+                            void platformStaffApi
+                              .put<{ data: PlanCatalogRow }>(
+                                `/billing/catalog/plans/${row.plan_code}?catalog=${mode}`,
+                                body,
+                              )
+                              .then(() => {
+                                setSavedMsg(`Disimpan: ${row.plan_code} (${mode})`);
+                                void load();
+                              })
+                              .catch((e: ApiError) => setError(e.message))
+                              .finally(() => setSaving(null));
+                          }}
+                        >
+                          {saving === row.plan_code ? "Menyimpan…" : "Simpan"}
+                        </button>
+                      ) : (
+                        <span className="text-xs text-slate-500">Lihat sahaja</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       ) : null}
-      {result ? <JsonDiagnostic label="Raw catalog response" value={result} /> : null}
+      {!canEdit ? (
+        <p className="mt-2 text-xs text-slate-500">Anda tidak mempunyai kebenaran sunting katalog.</p>
+      ) : null}
     </section>
   );
 }

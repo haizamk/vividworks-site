@@ -4,6 +4,15 @@ return [
 
     'default_provider' => env('BILLING_DEFAULT_PROVIDER', 'paypal_sandbox'),
 
+    /** Platform staff catalog UI — subscription plan codes (not marketing contact-form ids). */
+    'operator_plan_catalog' => [
+        ['plan_code' => 'grow', 'display_name' => 'Grow', 'sort_order' => 10],
+        ['plan_code' => 'pro', 'display_name' => 'Pro', 'sort_order' => 20],
+        ['plan_code' => 'elite', 'display_name' => 'Elite', 'sort_order' => 30],
+    ],
+
+    'operator_catalog_currency_live' => 'MYR',
+
     'consent' => [
         'grow_monthly_text_version' => env('BILLING_CONSENT_GROW_MONTHLY_VERSION', '2026-12-15-m3-v1'),
         'grow_monthly_text' => <<<'TEXT'

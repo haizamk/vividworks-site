@@ -10,6 +10,16 @@ vi.mock("@/lib/platformStaffApi", () => ({
       data: [],
       meta: { current_page: 1, last_page: 1, per_page: 10, total: 0 },
     }),
+    get: vi.fn().mockResolvedValue({
+      data: [
+        {
+          plan_code: "grow",
+          display_name: "Grow",
+          currency: "MYR",
+          prices: { monthly: null, yearly: null, two_years: null, three_years: null },
+        },
+      ],
+    }),
     post: vi.fn(),
     put: vi.fn(),
   },
@@ -41,23 +51,24 @@ import { BillingPage } from "./BillingPage";
 describe("BillingPage role gates", () => {
   afterEach(() => cleanup());
 
-  it("SUPER_ADMIN sees Live catalog section", () => { // pragma: allowlist secret
+  it("SUPER_ADMIN sees plan catalog section with Live tab", () => { // pragma: allowlist secret
     setRole("SUPER_ADMIN"); // pragma: allowlist secret
     render(<BillingPage />);
-    expect(screen.getByText(/Live catalog \(local DB\)/i)).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /Katalog pelan & harga/i })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Live \(prod\)/i })).toBeTruthy();
   });
 
-  it("BILLING_ADMIN sees Sandbox but not Live catalog", () => { // pragma: allowlist secret
+  it("BILLING_ADMIN sees Sandbox tab for catalog edit", () => { // pragma: allowlist secret
     setRole("BILLING_ADMIN"); // pragma: allowlist secret
     render(<BillingPage />);
-    expect(screen.getByRole("heading", { name: /Sandbox catalog \(local DB\)/i })).toBeTruthy();
-    expect(screen.queryByText(/Live catalog \(local DB\)/i)).toBeNull();
+    expect(screen.getByRole("button", { name: /^Sandbox$/i })).toBeTruthy();
   });
 
-  it("ops role has read-only billing (no live write permission)", () => {
+  it("ops role has read-only billing (no live write permission)", async () => {
     setRole("ADMIN"); // pragma: allowlist secret
     render(<BillingPage />);
-    expect(screen.queryByText(/Live catalog \(local DB\)/i)).toBeNull();
+    expect(await screen.findByRole("heading", { name: /Katalog pelan & harga/i })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Simpan$/i })).toBeNull();
     expect(screen.queryByText(/end_active \(local only\)/i)).toBeNull();
   });
 });
