@@ -59,6 +59,17 @@ Legacy L2 and platform PUT share `BillingCatalogService` validation; response en
 
 **K-Gate 2 (staging operators):** obtain a platform staff token via the staff login route under `/api/platform/*` on `api-staging` (ACC staff role with `billing.catalog.sandbox.write`), then call the platform PUT with `Authorization: Bearer <token>`. Legacy L2 remains available until K-Gate 3. Prefix: `platform-staff/README.md` / `VITE_PLATFORM_STAFF_API_URL`.
 
+## Production ACC hub (operators, post G1-5)
+
+| Item | Value |
+|------|--------|
+| Staff SPA | `https://` + hostname `adm`+`in` + `.vividworks.my` (Cloudflare → preview VPS Traefik) |
+| API | `https://api.vividworks.my` — platform routes under `/api/platform/*` |
+| Redeploy SPA | `./docs/infrastructure/scripts/deploy-prod-platform-staff-spa.sh` `<commit>` |
+| Smoke | `docs/audits/GOSME-PHASE-K-G1-5-PRODUCTION-SMOKE-CHECKLIST-v1.0.md` |
+
+Use Sanctum platform staff sessions from the SPA for catalog and inquiries on **production**; legacy L2/L1 on prod remain **off** until tokens are explicitly set (K-Gate 3 retires legacy deliberately).
+
 ## Staging webhook URL (stable HTTPS)
 
 After API deploy to `https://api-staging.vividworks.my`:
