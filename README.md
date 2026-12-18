@@ -136,7 +136,7 @@ export API_BASE=https://api-staging.vividworks.my
 curl -s -H "Authorization: Bearer ${INQUIRIES_LEGACY_BEARER:?set from env}" "$API_BASE/api/inquiries"
 ```
 
-Platform staff (Sanctum) listing: `GET $API_BASE/api/platform/staff/inquiries` — see staff SPA package README and `docs/operations/GOSME-M3-GROW-MONTHLY-RUNBOOK.md` for platform sandbox catalog PUT.
+Platform staff (Sanctum) listing (after platform staff login under `/api/platform/*`): `GET $API_BASE/api/platform/<prefix>/inquiries` — prefix matches `VITE_PLATFORM_STAFF_API_URL` in `platform-staff/`. Response `{ "data": …, "meta": … }` vs legacy flat `inquiries`.
 
 ## Future actions
 

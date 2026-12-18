@@ -53,9 +53,11 @@ Set on **staging API** only (`APP_ENV=staging`):
 | POST | `/api/billing/grow-monthly/checkout` | Sanctum + verified; body `{ "recurring_consent": true }` |
 | POST | `/api/webhooks/paypal/sandbox` | PayPal signature (no Sanctum) |
 | PUT | `/api/billing/sandbox-catalog/grow-monthly` | `Authorization: Bearer «inquiries-bearer»` (legacy L2) |
-| PUT | `/api/platform/staff/billing/sandbox-catalog/grow-monthly` | Sanctum + `billing.catalog.sandbox.write` (platform staff SPA) |
+| PUT | `/api/platform/<staff-prefix>/billing/sandbox-catalog/grow-monthly` | Sanctum platform staff + `billing.catalog.sandbox.write` (K-Gate 2 preferred on staging) |
 
 Legacy L2 and platform PUT share `BillingCatalogService` validation; response envelope differs (`flat` vs `{ data: … }`). See Phase K API parity matrix.
+
+**K-Gate 2 (staging operators):** obtain a platform staff token via the staff login route under `/api/platform/*` on `api-staging` (ACC staff role with `billing.catalog.sandbox.write`), then call the platform PUT with `Authorization: Bearer <token>`. Legacy L2 remains available until K-Gate 3. Prefix: `platform-staff/README.md` / `VITE_PLATFORM_STAFF_API_URL`.
 
 ## Staging webhook URL (stable HTTPS)
 
