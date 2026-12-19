@@ -40,6 +40,23 @@ Set on **staging API** only (`APP_ENV=staging`):
 
 (plus existing identity/project paths). Headers: `Content-Type`, `Accept`, `Authorization`. Credentials: **off**.
 
+## Production studio (PayPal Live return URLs, OD-2)
+
+| Item | Value |
+|------|--------|
+| Canonical SaaS host | `https://gosme.my` (marketing remains `vividworks.my`) |
+| Billing SPA route | `/studio/langganan` |
+| Production API CORS | `https://gosme.my` (+ `FRONTEND_URL` / `vividworks.my` when set) |
+
+On **production API** (`APP_ENV=production`):
+
+| Variable | Production value |
+|----------|------------------|
+| `BILLING_PAYPAL_RETURN_URL` | `https://gosme.my/studio/langganan?paypal=return` |
+| `BILLING_PAYPAL_CANCEL_URL` | `https://gosme.my/studio/langganan?paypal=cancel` |
+
+Apply via `gosme-m3-paypal-live-prod-env.sh` (defaults match the table above).
+
 **Staging verification (post-deploy, no PayPal charge required for CORS):**
 
 1. From browser devtools on `https://app-staging.vividworks.my`, `OPTIONS` preflight to `https://api-staging.vividworks.my/api/billing/grow-monthly/consent` with `Origin: https://app-staging.vividworks.my` → `Access-Control-Allow-Origin` echoes staging studio.
