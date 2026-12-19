@@ -46,10 +46,12 @@ PAYPAL_LIVE_API_BASE="${PAYPAL_LIVE_API_BASE:-https://api-m.paypal.com}"
 VM_KEY="$(mktemp)"
 trap 'rm -f "$VM_KEY"' EXIT
 SSH_KEY="${CURSOR_VM100_SSH_KEY:?}" "$VW_SITE/.github/scripts/write-ssh-key.sh" "$VM_KEY"
+SSH_OPTS=(-i "$VM_KEY" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new)
+VM_TARGET="${CURSOR_VM100_SSH_USER:?}@${CURSOR_VM100_SSH_HOST:?}"
 
 apply_remote() {
   local env_file="$1"
-  ssh -i "$VM_KEY" -o BatchMode=yes "${CURSOR_VM100_SSH_USER:?}@${CURSOR_VM100_SSH_HOST:?}" \
+  ssh "${SSH_OPTS[@]}" "$VM_TARGET" \
     "ENV_FILE='$env_file'" \
     BILLING_DEFAULT_PROVIDER="$BILLING_DEFAULT_PROVIDER" \
     BILLING_CONSENT_GROW_MONTHLY_LIVE_VERSION="$BILLING_CONSENT_GROW_MONTHLY_LIVE_VERSION" \
@@ -92,7 +94,7 @@ REMOTE
 }
 
 apply_remote "$LARAVEL_ENV_REMOTE"
-ssh -i "$VM_KEY" -o BatchMode=yes "${CURSOR_VM100_SSH_USER}@${CURSOR_VM100_SSH_HOST}" \
+ssh "${SSH_OPTS[@]}" "$VM_TARGET" \
   "ENV_FILE=\$HOME/vividworks-api-docker/.env" \
   BILLING_DEFAULT_PROVIDER="$BILLING_DEFAULT_PROVIDER" \
   BILLING_CONSENT_GROW_MONTHLY_LIVE_VERSION="$BILLING_CONSENT_GROW_MONTHLY_LIVE_VERSION" \
@@ -133,7 +135,7 @@ set_kv PAYPAL_LIVE_PLAN_GROW_MONTHLY_ID "${PAYPAL_LIVE_PLAN_GROW_MONTHLY_ID}"
 echo "[remote] patched $ENV_FILE"
 REMOTE
 
-ssh -i "$VM_KEY" -o BatchMode=yes "${CURSOR_VM100_SSH_USER}@${CURSOR_VM100_SSH_HOST}" bash -s <<'REMOTE'
+ssh "${SSH_OPTS[@]}" "$VM_TARGET" bash -s <<'REMOTE'
 set -euo pipefail
 if [[ -d "$HOME/vividworks-api-docker" ]]; then
   export VIVIDWORKS_LARAVEL_IMAGE=$(docker inspect vividworks-laravel-production --format '{{.Config.Image}}' 2>/dev/null || true)
