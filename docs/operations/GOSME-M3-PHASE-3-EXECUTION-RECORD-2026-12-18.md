@@ -109,6 +109,7 @@ When E2E completes, fill **§6** below and set **3-4** to **Complete**.
 
 ## 7. References
 
+- `CHATGPT-HANDOFF-M3-PAYPAL-LIVE-PHASE3-2026-12-19.md` — audit lengkap untuk ChatGPT/Guru
 - `GOSME-M3-GROW-MONTHLY-RUNBOOK.md`
 - `GOSME-M3-PHASE-3-LIVE-E2E-CHECKLIST-2026-12-19.md`
 - `GOSME-M3-PHASE-2B-CLOSEOUT-2026-12-16.md`
