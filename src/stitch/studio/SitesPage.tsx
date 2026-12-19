@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Alert } from "../../components/ui/Alert.tsx";
+import { Badge, type BadgeTone } from "../../components/ui/Badge.tsx";
 import { Button } from "../../components/ui/Button.tsx";
+import { Card } from "../../components/ui/Card.tsx";
 import { useBackendProjectList } from "../../hooks/useBackendProjectList.ts";
 import { generationStatusLabel, type ProjectListItem } from "../../lib/projectApi.ts";
 import { rememberStudioProject, studioEditorPath, studioPreviewPathForGeneration } from "../../lib/studioProjectRoutes.ts";
@@ -24,20 +26,23 @@ function templatePreviewSrc(templateId: string | null): string {
   return "/templates/minimal-clean-desktop.svg";
 }
 
-function projectStatusBadge(project: ProjectListItem): string {
+function projectStatusMeta(project: ProjectListItem): { label: string; tone: BadgeTone } {
   const generation = project.latest_generation;
-  if (!generation) return "baru";
-  if (generation.has_sitespec) return "SiteSpec";
-  if (generation.status === "completed") return "Selesai";
-  if (generation.status === "failed") return "Gagal";
-  if (generation.status === "invoking" || generation.status === "pending_invoke") return "Diproses";
-  return generation.status;
+  if (!generation) return { label: "Baru", tone: "neutral" };
+  if (generation.has_sitespec) return { label: "SiteSpec", tone: "success" };
+  if (generation.status === "completed") return { label: "Selesai", tone: "success" };
+  if (generation.status === "failed") return { label: "Gagal", tone: "danger" };
+  if (generation.status === "invoking" || generation.status === "pending_invoke") {
+    return { label: "Diproses", tone: "warning" };
+  }
+  return { label: generation.status, tone: "gosme" };
 }
 
 function ProjectCard({ project }: { project: ProjectListItem }) {
   const statusText = project.latest_generation
     ? generationStatusLabel(project.latest_generation)
     : "Tiada penjanaan direkodkan untuk projek ini.";
+  const badge = projectStatusMeta(project);
 
   function openEditor() {
     rememberStudioProject(project.project_id);
@@ -47,51 +52,43 @@ function ProjectCard({ project }: { project: ProjectListItem }) {
     project.latest_generation?.has_sitespec === true ? project.latest_generation.generation_id : null;
 
   return (
-    <article className="rounded-3xl border border-fp-line bg-white p-5">
+    <Card as="article">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold">{project.display_name}</h2>
-          <p className="text-sm text-fp-muted">{project.project_id}</p>
+        <div className="min-w-0">
+          <h2 className="text-xl font-bold tracking-tight text-vivid-navy">{project.display_name}</h2>
+          <p className="mt-0.5 font-mono text-xs text-muted">{project.project_id}</p>
           {project.selected_template_id ? (
-            <p className="mt-1 text-xs text-fp-muted">Templat: {project.selected_template_id}</p>
+            <p className="mt-1 text-xs text-muted">Templat: {project.selected_template_id}</p>
           ) : null}
         </div>
-        <span className="rounded-full bg-fp-indigo-soft px-3 py-1 text-xs font-semibold text-fp-indigo">
-          {projectStatusBadge(project)}
-        </span>
+        <Badge tone={badge.tone} dot>
+          {badge.label}
+        </Badge>
       </div>
       <img
         src={templatePreviewSrc(project.selected_template_id)}
         alt=""
-        className="mt-4 aspect-[16/7] w-full rounded-2xl border border-fp-line object-cover object-top"
+        className="mt-4 aspect-[16/7] w-full rounded-2xl border border-line object-cover object-top"
       />
-      <p className="mt-4 text-sm leading-6 text-fp-muted">{statusText}</p>
+      <p className="mt-4 text-sm leading-6 text-muted">{statusText}</p>
       {project.latest_generation?.status === "invoking" && project.latest_generation.has_sitespec !== true ? (
-        <p className="mt-2 text-xs leading-5 text-fp-muted">
+        <p className="mt-2 text-xs leading-5 text-muted">
           {isProductionLaravelApi() && !isProductionW1Enabled()
             ? "Pada production, penjanaan AI tidak menghubungi W1 (Mode B). Untuk SiteSpec AI, gunakan persekitaran staging; terbitan URL production untuk kandungan yang sudah ada."
             : "Jika status kekal lama tanpa SiteSpec, cipta penjanaan baharu melalui wizard (tunggu sehingga ~3 minit pada W1)."}
         </p>
       ) : null}
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-        <Link
-          to={studioEditorPath(project.project_id)}
-          onClick={openEditor}
-          className="inline-flex h-11 items-center justify-center rounded-xl bg-fp-indigo px-4 text-sm font-semibold text-white"
-        >
+        <Button href={studioEditorPath(project.project_id)} variant="gosme" onClick={openEditor}>
           Buka editor
-        </Link>
+        </Button>
         {generationId ? (
-          <Link
-            to={studioPreviewPathForGeneration(generationId)}
-            onClick={openEditor}
-            className="inline-flex h-11 items-center justify-center rounded-xl border border-fp-line bg-white px-4 text-sm font-semibold text-fp-ink"
-          >
+          <Button href={studioPreviewPathForGeneration(generationId)} variant="gosmeSecondary" onClick={openEditor}>
             Pratonton dalam Studio
-          </Link>
+          </Button>
         ) : null}
       </div>
-    </article>
+    </Card>
   );
 }
 
@@ -114,25 +111,29 @@ export function SitesPage() {
 
   return (
     <StudioShell title="Laman web saya">
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-fp-muted">
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-muted">
           {showApiList ? projectsListIntro() : "Satu kad demo. Tiada senarai laman dari pelayan."}
         </p>
-        <Button href="/wizard?new=1" variant="indigo">
+        <Button href="/wizard?new=1" variant="gosme">
           Bina laman baharu
         </Button>
       </div>
 
       {showApiList && state.kind === "loading" ? (
-        <p className="text-sm text-fp-muted">Memuatkan projek…</p>
+        <p className="text-sm text-muted">Memuatkan projek…</p>
       ) : null}
 
       {showApiList && hasInProgress ? (
-        <p className="mb-3 text-xs text-fp-muted">Status diproses dikemas kini automatik setiap 12 saat.</p>
+        <Alert tone="info" className="mb-4">
+          Status diproses dikemas kini automatik setiap 12 saat.
+        </Alert>
       ) : null}
 
       {showApiList && state.kind === "error" ? (
-        <p className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{state.message}</p>
+        <Alert tone="danger" className="mb-4">
+          {state.message}
+        </Alert>
       ) : null}
 
       {showApiList && state.kind === "ready" && state.result.data.length > 0 ? (
@@ -140,79 +141,79 @@ export function SitesPage() {
           {state.result.data.map((project) => (
             <ProjectCard key={project.project_id} project={project} />
           ))}
-          <div className="flex flex-col gap-3 border-t border-fp-line pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-fp-muted">
+          <div className="flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="vw-tabular-nums text-xs text-muted">
               {meta
                 ? `Halaman ${meta.current_page} / ${meta.last_page} · ${meta.total} projek (${perPage} setiap halaman)`
                 : null}
             </p>
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
+              <Button
+                variant="gosmeSecondary"
+                size="sm"
                 disabled={!showPagination || page <= 1}
                 onClick={() => setPage((current) => Math.max(1, current - 1))}
-                className="inline-flex h-10 items-center justify-center rounded-xl border border-fp-line px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Sebelumnya
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="gosmeSecondary"
+                size="sm"
                 disabled={!showPagination || (meta !== null && page >= meta.last_page)}
                 onClick={() => setPage((current) => current + 1)}
-                className="inline-flex h-10 items-center justify-center rounded-xl border border-fp-line px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Seterusnya
-              </button>
-              <button
-                type="button"
-                onClick={() => void refresh()}
-                className="inline-flex h-10 items-center justify-center rounded-xl border border-fp-indigo/30 bg-fp-indigo-soft px-4 text-sm font-semibold text-fp-indigo"
-              >
+              </Button>
+              <Button variant="gosmeGhost" size="sm" onClick={() => void refresh()}>
                 Muat semula
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       ) : null}
 
       {showApiList && state.kind === "ready" && state.result.data.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-fp-indigo bg-white px-4 py-6 text-sm leading-6 text-fp-muted">
-          Tiada projek lagi. Gunakan wizard untuk mencipta projek pertama anda.
-        </p>
+        <Card variant="outlined" className="border-dashed border-gosme/40 bg-white">
+          <p className="text-sm leading-6 text-muted">
+            Tiada projek lagi. Gunakan wizard untuk mencipta projek pertama anda di GOSME.
+          </p>
+          <div className="mt-4">
+            <Button href="/wizard?new=1" variant="gosme" size="sm">
+              Mulakan wizard
+            </Button>
+          </div>
+        </Card>
       ) : null}
 
       {!showApiList ? (
-        <article className="rounded-3xl border border-fp-line bg-white p-5">
+        <Card as="article">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-xl font-bold">{demoUser.business}</h2>
-              <p className="text-sm text-fp-muted">{demoUser.host}</p>
+              <h2 className="text-xl font-bold text-vivid-navy">{demoUser.business}</h2>
+              <p className="font-mono text-xs text-muted">{demoUser.host}</p>
             </div>
-            <span className="rounded-full bg-fp-indigo-soft px-3 py-1 text-xs font-semibold text-fp-indigo">Draf demo</span>
+            <Badge tone="gosme">Draf demo</Badge>
           </div>
           <img
             src="/templates/food-restaurant-desktop.svg"
             alt=""
-            className="mt-4 aspect-[16/7] w-full rounded-2xl border border-fp-line object-cover object-top"
+            className="mt-4 aspect-[16/7] w-full rounded-2xl border border-line object-cover object-top"
           />
-          <p role="status" className="mt-4 text-sm text-fp-muted">
+          <p role="status" className="mt-4 text-sm text-muted">
             {note}
           </p>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-            <Button variant="indigoSecondary" onClick={copy}>
+            <Button variant="gosmeSecondary" onClick={copy}>
               Salin URL contoh
             </Button>
-            <Button variant="indigoSecondary" onClick={() => setNote("Lawatan dibatalkan. Laman demo belum diterbitkan.")}>
+            <Button variant="gosmeSecondary" onClick={() => setNote("Lawatan dibatalkan. Laman demo belum diterbitkan.")}>
               Lawati
             </Button>
-            <Link
-              to="/studio/editor"
-              className="inline-flex h-11 items-center justify-center rounded-xl bg-fp-indigo px-4 text-sm font-semibold text-white"
-            >
+            <Button href="/studio/editor" variant="gosme">
               Buka editor
-            </Link>
+            </Button>
           </div>
-        </article>
+        </Card>
       ) : null}
     </StudioShell>
   );

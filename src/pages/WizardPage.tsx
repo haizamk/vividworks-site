@@ -21,16 +21,20 @@ import {
 } from "../lib/projectSession.ts";
 import { createOrResumeWizardProject } from "../lib/wizardProjectFlow.ts";
 import { startOrResumeDesignGeneration } from "../lib/wizardGenerationFlow.ts";
+import { Logo } from "../components/brand/Logo.tsx";
 import { Seo } from "../components/seo/Seo.tsx";
+import { Alert } from "../components/ui/Alert.tsx";
+import { Button } from "../components/ui/Button.tsx";
+import { Card } from "../components/ui/Card.tsx";
 import { DemoBanner } from "../stitch/DemoBanner.tsx";
 import { demoUser } from "../stitch/demo.ts";
 
 const steps = ["Maklumat asas", "Templat & palet", "Struktur seksyen", "WhatsApp"] as const;
 
 const palettes = [
-  { id: "indigo", name: "Modern Indigo", swatch: "bg-fp-indigo" },
-  { id: "amber", name: "Warm Amber", swatch: "bg-[#d97706]" },
-  { id: "emerald", name: "Emerald Green", swatch: "bg-[#059669]" },
+  { id: "indigo", name: "GOSME Jade", swatch: "bg-gosme" },
+  { id: "amber", name: "Warm Terracotta", swatch: "bg-gosme-accent" },
+  { id: "emerald", name: "Midnight Navy", swatch: "bg-vivid-navy" },
 ] as const;
 
 const sectionOptions = [
@@ -128,7 +132,7 @@ export default function WizardPage() {
     try {
       let attempt = wizardAttempt;
       const projectResult = await createOrResumeWizardProject(attempt, {
-        display_name: business.trim() || "Projek VividWorks",
+        display_name: business.trim() || "Projek GOSME",
         selected_template_id: templateId,
       });
       attempt = projectResult.attempt;
@@ -182,15 +186,17 @@ export default function WizardPage() {
         path="/wizard"
         noIndex
       />
-      <header className="border-b border-fp-line bg-white">
+      <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4">
-          <Link to="/" className="font-bold">VividWorks</Link>
-          <p className="hidden text-sm text-fp-muted sm:block">Langkah {step + 1} daripada {steps.length}</p>
+          <Link to="/" className="rounded-lg" aria-label="gosme.my, halaman utama">
+            <Logo size="sm" />
+          </Link>
+          <p className="hidden text-sm font-medium text-muted sm:block">Langkah {step + 1} daripada {steps.length}</p>
           <div className="flex items-center gap-3">
-            <button type="button" className="text-sm font-semibold text-fp-indigo" onClick={saveDraft}>
+            <button type="button" className="cursor-pointer text-sm font-semibold text-gosme hover:text-gosme-dark" onClick={saveDraft}>
               Simpan draf
             </button>
-            <button type="button" className="text-sm font-semibold text-fp-muted underline-offset-4 hover:underline" onClick={beginNewProjectSession}>
+            <button type="button" className="cursor-pointer text-sm font-semibold text-muted underline-offset-4 hover:underline" onClick={beginNewProjectSession}>
               Projek baharu
             </button>
           </div>
@@ -202,20 +208,18 @@ export default function WizardPage() {
           <p className="mt-2 text-sm text-fp-muted">{wizardIntroParagraph(apiConfigured)}</p>
           <div className="mt-4">
             {apiConfigured ? (
-              <p className="flex items-start gap-2 rounded-2xl border border-fp-indigo/20 bg-fp-indigo-soft px-4 py-3 text-sm leading-6 text-fp-ink">
-                <span>
-                  <span className="font-semibold">{wizardBanner.label}</span> {wizardBanner.body}
-                </span>
-              </p>
+              <Alert tone="gosme" title={wizardBanner.label}>
+                {wizardBanner.body}
+              </Alert>
             ) : (
               <DemoBanner />
             )}
           </div>
           <div className="mt-4">
-            <div className="h-2 overflow-hidden rounded-full bg-white">
-              <div className="h-full bg-fp-indigo" style={{ width: `${progress}%` }} />
+            <div className="h-2 overflow-hidden rounded-full bg-white ring-1 ring-line">
+              <div className="h-full rounded-full bg-gosme transition-[width] duration-200" style={{ width: `${progress}%` }} />
             </div>
-            <p className="mt-2 text-sm text-fp-muted">{progress}% paparan langkah</p>
+            <p className="vw-tabular-nums mt-2 text-xs font-medium text-muted">{progress}% paparan langkah</p>
           </div>
           <ol className="mt-4 grid gap-2 sm:grid-cols-4">
             {steps.map((label, index) => (
@@ -224,7 +228,12 @@ export default function WizardPage() {
                   type="button"
                   aria-current={index === step ? "step" : undefined}
                   onClick={() => setStep(index)}
-                  className={cx("w-full rounded-xl px-3 py-2 text-left text-sm font-semibold", index === step ? "bg-fp-indigo text-white" : "bg-white")}
+                  className={cx(
+                    "min-h-11 w-full cursor-pointer rounded-xl px-3 py-2 text-left text-sm font-semibold transition-colors",
+                    index === step
+                      ? "bg-gosme text-white shadow-xs"
+                      : "border border-line bg-white text-ink hover:bg-gosme-soft",
+                  )}
                 >
                   {index + 1}. {label}
                 </button>
@@ -233,16 +242,16 @@ export default function WizardPage() {
           </ol>
 
           {step === 0 ? (
-            <fieldset className="mt-4 grid gap-4 rounded-3xl border border-fp-line bg-white p-5">
-              <legend className="px-1 font-semibold">Maklumat asas</legend>
-              <label className="text-sm font-semibold" htmlFor="wizard-bisnes">Nama perniagaan
-                <input id="wizard-bisnes" value={business} onChange={(event) => setBusiness(event.target.value)} className="mt-2 h-12 w-full rounded-xl border border-fp-line px-3 font-normal" />
+            <fieldset className="mt-4 grid gap-4 rounded-2xl border border-line bg-white p-5 shadow-card">
+              <legend className="px-1 font-semibold text-vivid-navy">Maklumat asas</legend>
+              <label className="text-sm font-semibold text-vivid-navy" htmlFor="wizard-bisnes">Nama perniagaan
+                <input id="wizard-bisnes" value={business} onChange={(event) => setBusiness(event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-border-strong/75 bg-white px-3.5 py-2.5 text-base font-normal text-ink shadow-xs focus-visible:border-gosme focus-visible:ring-3 focus-visible:ring-gosme/20 focus-visible:outline-none sm:text-sm" />
               </label>
-              <label className="text-sm font-semibold" htmlFor="wizard-tagline">Tagline
-                <input id="wizard-tagline" value={tagline} onChange={(event) => setTagline(event.target.value)} className="mt-2 h-12 w-full rounded-xl border border-fp-line px-3 font-normal" />
+              <label className="text-sm font-semibold text-vivid-navy" htmlFor="wizard-tagline">Tagline
+                <input id="wizard-tagline" value={tagline} onChange={(event) => setTagline(event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-border-strong/75 bg-white px-3.5 py-2.5 text-base font-normal text-ink shadow-xs focus-visible:border-gosme focus-visible:ring-3 focus-visible:ring-gosme/20 focus-visible:outline-none sm:text-sm" />
               </label>
-              <label className="text-sm font-semibold" htmlFor="wizard-lokasi">Lokasi
-                <input id="wizard-lokasi" value={location} onChange={(event) => setLocation(event.target.value)} className="mt-2 h-12 w-full rounded-xl border border-fp-line px-3 font-normal" />
+              <label className="text-sm font-semibold text-vivid-navy" htmlFor="wizard-lokasi">Lokasi
+                <input id="wizard-lokasi" value={location} onChange={(event) => setLocation(event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-border-strong/75 bg-white px-3.5 py-2.5 text-base font-normal text-ink shadow-xs focus-visible:border-gosme focus-visible:ring-3 focus-visible:ring-gosme/20 focus-visible:outline-none sm:text-sm" />
               </label>
             </fieldset>
           ) : null}
@@ -306,23 +315,19 @@ export default function WizardPage() {
 
           {draftNote ? <p role="status" className="mt-3 text-sm text-fp-muted">{draftNote}</p> : null}
           {flowError ? (
-            <p role="alert" className="mt-3 text-sm text-[#9f1239]">
+            <Alert tone="danger" className="mt-4">
               {flowError}
-            </p>
+            </Alert>
           ) : null}
-          {generationNote ? <p className="mt-2 text-sm text-fp-muted">{generationNote}</p> : null}
-          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-            <button type="button" className="h-12 rounded-xl border border-fp-line bg-white px-4 text-sm font-semibold disabled:opacity-40" disabled={step === 0} onClick={() => setStep((value) => value - 1)}>
+          {generationNote ? <p className="mt-2 text-sm text-muted">{generationNote}</p> : null}
+          <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+            <Button type="button" variant="gosmeSecondary" size="lg" disabled={step === 0} onClick={() => setStep((value) => value - 1)}>
               Kembali
-            </button>
-            <button type="button" className="h-12 rounded-xl border border-fp-line bg-white px-4 text-sm font-semibold" onClick={saveDraft}>
+            </Button>
+            <Button type="button" variant="gosmeSecondary" size="lg" onClick={saveDraft}>
               Simpan draf
-            </button>
-            <button
-              type="submit"
-              className="h-12 rounded-xl bg-fp-indigo px-4 text-sm font-semibold text-white disabled:opacity-60"
-              disabled={generating}
-            >
+            </Button>
+            <Button type="submit" variant="gosme" size="lg" loading={generating} disabled={generating}>
               {step === steps.length - 1
                 ? generating
                   ? "Memproses API…"
@@ -330,22 +335,22 @@ export default function WizardPage() {
                     ? "Cipta projek & jana"
                     : "Jana (API tidak dikonfigurasi)"
                 : "Seterusnya"}
-            </button>
+            </Button>
           </div>
         </div>
-        <aside className="rounded-3xl border border-fp-line bg-white p-4">
-          <p className="text-xs font-semibold text-fp-muted">Pratonton tempatan</p>
-          <p className="mt-1 font-bold">{business}</p>
-          <p className="text-sm text-fp-muted">{tagline}</p>
-          <img src={chosen?.image} alt={chosen?.alt ?? ""} className="mt-3 aspect-[16/10] w-full rounded-2xl border border-fp-line object-cover object-top" />
-          <p className="mt-3 text-sm text-fp-muted">{location}</p>
-          <p className="mt-1 text-sm">Palet: {palettes.find((item) => item.id === palette)?.name}</p>
-          <p className="mt-3 inline-flex rounded-full bg-[#16a34a] px-3 py-2 text-xs font-semibold text-white">{buttonText}</p>
-          <p className="mt-2 text-xs text-fp-muted">
+        <Card as="aside" padding="sm" className="h-fit lg:sticky lg:top-22">
+          <p className="text-xs font-semibold tracking-wide text-muted uppercase">Pratonton tempatan</p>
+          <p className="mt-1.5 font-bold text-vivid-navy">{business}</p>
+          <p className="text-sm text-muted">{tagline}</p>
+          <img src={chosen?.image} alt={chosen?.alt ?? ""} className="mt-3 aspect-[16/10] w-full rounded-xl border border-line object-cover object-top" />
+          <p className="mt-3 text-sm text-muted">{location}</p>
+          <p className="mt-1 text-sm text-ink">Palet: {palettes.find((item) => item.id === palette)?.name}</p>
+          <p className="mt-3 inline-flex rounded-full bg-gosme px-3.5 py-1.5 text-xs font-semibold text-white">{buttonText}</p>
+          <p className="mt-2 text-xs text-muted">
             {phone}
             {apiConfigured ? " · paparan pratonton" : " · tidak dihantar"}
           </p>
-        </aside>
+        </Card>
       </form>
       {generating ? (
         <div className="fixed inset-0 z-50 grid place-items-center bg-fp-ink/45 px-4" role="status">

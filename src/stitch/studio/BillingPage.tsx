@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { Alert } from "../../components/ui/Alert.tsx";
+import { Badge } from "../../components/ui/Badge.tsx";
+import { Button } from "../../components/ui/Button.tsx";
+import { Card } from "../../components/ui/Card.tsx";
+import { Modal } from "../../components/ui/Modal.tsx";
 import { pricingDisclaimer } from "../../data/pricing.ts";
 import { useMarketingPricing } from "../../context/MarketingPricingContext.tsx";
-import { Button } from "../../components/ui/Button.tsx";
-import { Modal } from "../../components/ui/Modal.tsx";
 import { cx } from "../../lib/cx.ts";
 import { fetchGrowMonthlyConsent, startGrowMonthlyCheckout, type GrowMonthlyConsent } from "../../lib/billingApi.ts";
 import { fetchTenantProfile, type TenantProfile } from "../../lib/identityApi.ts";
@@ -110,87 +113,127 @@ export function BillingPage() {
   return (
     <StudioShell title="Langganan dan bil">
       {paypalState === "return" ? (
-        <p className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          Kelulusan PayPal diterima. Pelan Grow diaktifkan selepas pengesahan server — muat semula halaman ini sebentar lagi.
-        </p>
+        <Alert tone="warning" title="Kelulusan PayPal diterima" className="mb-4">
+          Pelan Grow diaktifkan selepas pengesahan server — muat semula halaman ini sebentar lagi.
+        </Alert>
       ) : null}
       {paypalState === "cancel" ? (
-        <p className="mb-4 rounded-2xl border border-fp-line bg-white px-4 py-3 text-sm text-fp-muted">
+        <Alert tone="info" className="mb-4">
           Checkout PayPal dibatalkan. Tiada caj dibuat.
-        </p>
+        </Alert>
       ) : null}
       {error ? (
-        <p className="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>
+        <Alert tone="danger" className="mb-4">
+          {error}
+        </Alert>
       ) : null}
-      <section className="rounded-3xl border border-fp-line bg-white p-5">
-        <p className="text-sm font-semibold text-fp-indigo">Pelan semasa</p>
-        <h2 className="mt-1 text-2xl font-bold">{currentPlanLabel}</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-fp-muted">{planSummary}</p>
-      </section>
-      <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-        {plans.map((plan) => (
-          <article key={plan.id} className={cx("flex flex-col rounded-3xl border bg-white p-4", plan.id === "starter" ? "border-fp-indigo" : "border-fp-line")}>
-            <h3 className="text-lg font-bold">{plan.name}</h3>
-            <p className="mt-2 text-xl font-extrabold">{plan.price.display}</p>
-            <p className="mt-2 flex-1 text-sm leading-6 text-fp-muted">{plan.price.note}</p>
-            {plan.id === "free" ? (
-              <p className="mt-4 text-sm font-semibold text-fp-indigo">
-                {tenant?.plan_code === "free" || !tenant?.plan_code ? "Pelan semasa" : "Termasuk dalam sejarah pelan"}
+
+      <Card as="section" variant="gosme">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Badge tone={tenant?.plan_code === "grow" ? "success" : "gosme"} dot>
+            Pelan semasa
+          </Badge>
+          {consent !== null ? (
+            <Badge tone={isLiveBilling ? "success" : "warning"} size="sm">
+              {isLiveBilling ? "PayPal Live" : "PayPal Sandbox"}
+            </Badge>
+          ) : null}
+        </div>
+        <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-vivid-navy">{currentPlanLabel}</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-ink/90">{planSummary}</p>
+      </Card>
+
+      <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        {plans.map((plan) => {
+          const isGrowCard = plan.id === "starter";
+          const isCurrentPlan =
+            (plan.id === "free" && (tenant?.plan_code === "free" || !tenant?.plan_code)) ||
+            (isGrowCard && tenant?.plan_code === "grow");
+          return (
+            <Card
+              as="article"
+              key={plan.id}
+              padding="md"
+              className={cx(
+                "flex flex-col",
+                isGrowCard && "border-gosme ring-1 ring-gosme/30",
+              )}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="text-lg font-bold text-vivid-navy">{plan.name}</h3>
+                {isCurrentPlan ? <Badge tone="gosme" size="sm">Aktif</Badge> : null}
+              </div>
+              <p className="vw-tabular-nums mt-3 text-2xl font-extrabold tracking-tight text-vivid-navy">
+                {plan.price.display}
               </p>
-            ) : plan.id === "starter" ? (
-              tenant?.plan_code === "grow" ? (
-                <p className="mt-4 text-sm font-semibold text-fp-indigo">Pelan semasa</p>
-              ) : (
-                <button
-                  type="button"
-                  className="mt-4 h-11 rounded-xl bg-fp-indigo text-sm font-semibold text-white disabled:opacity-50"
-                  disabled={!tenant?.onboarded}
-                  onClick={() => void loadConsent()}
-                >
-                  {upgradeButtonLabel}
-                </button>
-              )
-            ) : plan.id === "business" ? (
-              <p className="mt-4 text-sm text-fp-muted">Custom — hubungi jualan.</p>
-            ) : (
-              <p className="mt-4 text-sm text-fp-muted">Belum tersedia dalam MVP M3.</p>
-            )}
-          </article>
-        ))}
+              <p className="mt-2 flex-1 text-sm leading-6 text-muted">{plan.price.note}</p>
+              <div className="mt-5 border-t border-line pt-4">
+                {plan.id === "free" ? (
+                  <p className="text-sm font-semibold text-gosme-dark">
+                    {tenant?.plan_code === "free" || !tenant?.plan_code ? "Pelan semasa" : "Termasuk dalam sejarah pelan"}
+                  </p>
+                ) : isGrowCard ? (
+                  tenant?.plan_code === "grow" ? (
+                    <p className="text-sm font-semibold text-gosme-dark">Pelan semasa</p>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="gosme"
+                      fullWidth
+                      disabled={!tenant?.onboarded}
+                      onClick={() => void loadConsent()}
+                    >
+                      {upgradeButtonLabel}
+                    </Button>
+                  )
+                ) : plan.id === "business" ? (
+                  <p className="text-sm text-muted">Custom — hubungi jualan.</p>
+                ) : (
+                  <p className="text-sm text-muted">Belum tersedia dalam MVP M3.</p>
+                )}
+              </div>
+            </Card>
+          );
+        })}
       </div>
-      <p className="mt-4 text-sm leading-6 text-fp-muted">{pricingDisclaimer}</p>
-      <Link to="/pricing" className="mt-2 inline-flex text-sm font-semibold text-fp-indigo">
+
+      <p className="mt-5 text-sm leading-6 text-muted">{pricingDisclaimer}</p>
+      <Link to="/pricing" className="mt-2 inline-flex text-sm font-semibold text-gosme underline-offset-4 hover:underline">
         Bandingkan di halaman harga
       </Link>
+
       <Modal
         open={open}
+        size="md"
         title={checkoutModalTitle}
         description={checkoutModalDescription}
         onClose={() => !busy && setOpen(false)}
       >
         {consent ? (
-          <div className="space-y-4 text-left text-sm leading-6 text-fp-muted">
-            <p className="whitespace-pre-wrap">{consent.consent_text}</p>
-            <label className="flex cursor-pointer items-start gap-2">
+          <div className="space-y-4 text-left text-sm leading-6 text-muted">
+            <p className="rounded-xl border border-line bg-surface p-4 whitespace-pre-wrap text-ink">
+              {consent.consent_text}
+            </p>
+            <label className="flex cursor-pointer items-start gap-2.5 text-ink">
               <input
                 type="checkbox"
-                className="mt-1"
+                className="mt-1 size-4 accent-gosme"
                 checked={consentChecked}
                 onChange={(e) => setConsentChecked(e.target.checked)}
               />
               <span>Saya bersetuju dengan langganan berulang bulanan seperti diterangkan di atas.</span>
             </label>
-            <div className="flex flex-wrap gap-2">
-              <Button variant="indigo" disabled={!consentChecked || busy} onClick={() => void confirmCheckout()}>
+            <div className="flex flex-wrap gap-2 pt-2">
+              <Button variant="gosme" loading={busy} disabled={!consentChecked || busy} onClick={() => void confirmCheckout()}>
                 {busy ? "Menghubungkan PayPal…" : "Teruskan ke PayPal"}
               </Button>
-              <Button variant="ghost" disabled={busy} onClick={() => setOpen(false)}>
+              <Button variant="gosmeGhost" disabled={busy} onClick={() => setOpen(false)}>
                 Batal
               </Button>
             </div>
           </div>
         ) : (
-          <Button variant="indigo" onClick={() => setOpen(false)}>
+          <Button variant="gosme" onClick={() => setOpen(false)}>
             Tutup
           </Button>
         )}

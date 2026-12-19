@@ -7,7 +7,7 @@ export const demoUser = {
   phone: "+60 12-345 6789",
   location: "Seksyen 7, Shah Alam, Selangor",
   tagline: "Kopi artisanal segar dan masakan fusion Melayu moden",
-  host: "kafe-farhan.demo.vividworks.my",
+  host: "kafe-farhan.demo.gosme.my",
 } as const;
 
 export const demoNotice =

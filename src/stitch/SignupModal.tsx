@@ -77,7 +77,7 @@ export function SignupModal({ open, onClose }: SignupModalProps) {
 
 function SuccessBody({ name, onClose }: { name: string; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
-  const link = "https://contoh.vividworks.my/demo";
+  const link = "https://contoh.gosme.my/demo";
 
   async function copy() {
     try {

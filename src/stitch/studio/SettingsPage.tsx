@@ -32,7 +32,7 @@ export function SettingsPage() {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = "vividworks-tetapan-demo.json";
+    anchor.download = "gosme-tetapan-demo.json";
     anchor.click();
     URL.revokeObjectURL(url);
     setStatus("Fail JSON demo dimuat turun pada peranti anda.");
@@ -67,7 +67,7 @@ export function SettingsPage() {
           <div className="space-y-4 text-sm leading-6">
             {tenantState.kind === "loading" ? <p className="text-fp-muted">Memuatkan slug tenant…</p> : null}
             {tenantState.kind === "error" ? (
-              <p className="text-[#9f1239]" role="alert">
+              <p className="text-danger" role="alert">
                 {tenantState.message}
               </p>
             ) : null}
