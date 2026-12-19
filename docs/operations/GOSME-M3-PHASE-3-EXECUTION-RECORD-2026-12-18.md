@@ -2,9 +2,10 @@
 
 | Field | Value |
 |-------|--------|
-| **Date** | 18 December 2026 |
+| **Date opened** | 18 December 2026 |
 | **Owner authorization** | «selesaikan m3 paypal live» with K-Gate 3 authorization same session |
 | **Brief** | `GOSME-M3-PHASE-3-PRODUCTION-PAYPAL-AUTHORIZATION-BRIEF-2026-12-16.md` |
+| **Live E2E checklist** | `GOSME-M3-PHASE-3-LIVE-E2E-CHECKLIST-2026-12-19.md` |
 
 ---
 
@@ -12,59 +13,99 @@
 
 | Item | Status |
 |------|--------|
-| `paypal_live` provider + webhook route on `main` | **Present** (Phase 3-0) |
-| Consent endpoint respects `BILLING_DEFAULT_PROVIDER` | **Added** 18 Dec 2026 — live catalog + `grow_monthly_live_text` |
-| Prod billing migration (M3 tables) | **Already applied** during G1-5 ACC migrate (batch 7) |
-
-Deploy API image **after merge** of consent fix commit before Live E2E.
+| `paypal_live` provider + webhook route on `main` | **Done** (Phase 3-0) |
+| Consent endpoint respects `BILLING_DEFAULT_PROVIDER` | **Done** (18 Dec 2026) |
+| Prod billing migration (M3 tables) | **Done** (G1-5 ACC migrate, batch 7) |
+| Studio billing copy from `sandbox_test_only` | **Done** — `21f084d` |
+| PayPal return/cancel defaults → `gosme.my` | **Done** — `cc1102f` |
 
 ---
 
-## 2. Production host state (18 Dec 2026)
+## 2. Production host & deploy state
+
+### 18 Dec 2026 (initial)
 
 | Check | Result |
 |-------|--------|
-| `PAYPAL_*` / `BILLING_*` keys on vm100 `.env` | **None configured** |
-| Cursor Cloud Agent env `PAYPAL_LIVE_*` | **Not bound** on agent VM this run |
-| `gosme-m3-paypal-live-prod-env.sh` dry run | **Exit 1** — missing required secret names |
+| `PAYPAL_*` / `BILLING_*` on vm100 | **Not configured** — blocked on secrets |
 
-**Blocker:** Operator must add to **Cloud Agents → Environment secrets** (names from `laravel/.env.example` §M3 Live), start a **new** agent, run:
+### 19 Dec 2026 (agent + owner session)
+
+| Check | Result |
+|-------|--------|
+| `HUB_DUMP=1` + `gosme-m3-paypal-live-prod-env.sh` | **Done** — pre-m3-paypal-live dump; env patched; `billing_provider=paypal_live` |
+| PayPal Live secrets on vm100 + docker `.env` | **Done** (plan, webhook, MYR amount, client — not logged here) |
+| `BILLING_PAYPAL_RETURN_URL` / `CANCEL_URL` | **Done** — `https://gosme.my/studio/langganan?paypal=return\|cancel` (re-applied `cc1102f`) |
+| Marketing prod (`vividworks.my`) | **Done** — release `20261219T050336Z` @ `21f084d` |
+| SaaS prod (`gosme.my`) | **Done** — `gosme-saas-prod:20261219T054748Z` @ `21f084d` |
+| PayPal Developer **Live** webhook | **Done** (owner) — `https://api.vividworks.my/api/webhooks/paypal/live` |
+| PayPal **Website preferences** auto-return (optional) | Owner may set Return URL → `https://gosme.my/studio/langganan?paypal=return` (subscriptions still use API `return_url`; activation = webhook) |
+| SSH `accept-new` on m3 env script | **Done** — PR #115 / `d14f061` |
+
+**Infra scripts (reference):**
 
 ```bash
 HUB_DUMP=1 ./docs/infrastructure/scripts/gosme-m3-paypal-live-prod-env.sh
-./docs/infrastructure/scripts/deploy-prod-api-docker-image.sh <commit-with-consent-fix>
+./docs/infrastructure/scripts/vividworks-marketing-prod-deploy-remote.sh <sha>
+./docs/infrastructure/scripts/gosme-saas-apex-deploy-remote.sh <sha>
 ```
-
-Then register PayPal Live webhook → `https://api.vividworks.my/api/webhooks/paypal/live`.
 
 ---
 
-## 3. §10 commercial fields (owner to confirm in dashboard)
+## 3. §10 commercial fields (owner)
 
 | Field | Recorded |
 |-------|----------|
-| Commercial amount / currency | **Pending** — set `BILLING_LIVE_GROW_MONTHLY_AMOUNT` + `CURRENCY` in secrets (MYR typical per `.env.example`) |
-| Live test tenant | **Pending** — dedicated prod test user recommended |
-| Maximum Live charges | **Pending** — owner cap before E2E |
-
-Until secrets + commercial fields are set, **3-4 Live E2E** remains **NOT RUN**.
+| Commercial amount / currency | **Set on vm100** — MYR live grow monthly (env; match PayPal plan) |
+| Live test tenant | **Deferred** — owner runs E2E when ready |
+| Maximum Live charges | **Deferred** — owner discretion before wider testing |
 
 ---
 
-## 4. Closeout checklist (remaining)
+## 4. Closeout checklist
 
-| Step | Done |
-|------|------|
-| Hub dump before env change | Via script `HUB_DUMP=1` |
-| Live env on vm100 | **Pending** secrets |
-| API redeploy with consent fix | **Pending** merge + deploy |
-| PayPal dashboard webhook | **Pending** |
+| Step | Status |
+|------|--------|
+| Hub dump before env change | **Done** |
+| Live env on vm100 | **Done** |
+| API container recycles with Live config | **Done** (env script + compose) |
+| Studio SPA Live copy on gosme.my | **Done** |
+| PayPal Live webhook registered | **Done** (owner dashboard) |
+| Return/cancel URLs → gosme.my | **Done** |
+| **3-4 Live E2E** (charge + `plan_code=grow`) | **Deferred** — owner will run later; use `GOSME-M3-PHASE-3-LIVE-E2E-CHECKLIST-2026-12-19.md` |
 | Masked subscription / webhook idempotency proof | **Pending** E2E |
-| `GET /api/tenant` → grow for test tenant | **Pending** E2E |
+| Authenticated `?paypal=return` banner on gosme.my | **Done** (owner visual, 19 Dec 2026) |
 
 ---
 
-## 5. References
+## 5. Phase 3 status (summary)
 
-- `GOSME-M3-GROW-MONTHLY-RUNBOOK.md` (prod ACC section)
+| Gate | State |
+|------|--------|
+| **3-0–3-3** infra + config + dashboard webhook | **Complete** |
+| **3-4 Live E2E proof** | **Outstanding** — intentionally skipped in agent session; owner to report outcome |
+
+When E2E completes, fill **§6** below and set **3-4** to **Complete**.
+
+---
+
+## 6. Live E2E outcome (fill after owner checkout)
+
+| Field | Value |
+|-------|--------|
+| **Run date** | _pending_ |
+| **Operator** | Owner |
+| **Result** | _pending — PASS / FAIL_ |
+| **Test user (masked)** | |
+| **`tenant_id`** | |
+| **`plan_code` before → after** | |
+| **PayPal subscription id (masked)** | |
+| **Notes** | |
+
+---
+
+## 7. References
+
+- `GOSME-M3-GROW-MONTHLY-RUNBOOK.md`
+- `GOSME-M3-PHASE-3-LIVE-E2E-CHECKLIST-2026-12-19.md`
 - `GOSME-M3-PHASE-2B-CLOSEOUT-2026-12-16.md`
