@@ -1,4 +1,5 @@
 // pragma: allowlist secret
+import { ArrowUpRight, ShieldCheck, Store, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { usePlatformStaffAuth } from "@/app/auth/PlatformStaffAuthProvider";
@@ -39,39 +40,97 @@ export function OverviewPage() {
 
   return (
     <div>
-      <PageHeader title="Overview" subtitle="Platform control center snapshot" />
+      <PageHeader
+        title="Overview"
+        subtitle="VividWorks Central Control Center — live operations snapshot for GOSME"
+      />
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="text-sm font-medium text-slate-500">Signed in as</h2>
-          <p className="mt-2 text-lg font-semibold text-slate-900">{me?.user.email}</p>
-          <p className="text-sm text-slate-600">Role: {me?.staff.platform_role}</p>
+        <div className="rounded-2xl border border-line bg-white p-5 shadow-card">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-semibold tracking-wide text-muted uppercase">Signed in as</h2>
+            <span className="grid size-8 place-items-center rounded-lg bg-vivid-blue-soft text-vivid-blue">
+              <ShieldCheck size={16} aria-hidden="true" />
+            </span>
+          </div>
+          <p className="mt-3 truncate text-lg font-bold text-vivid-navy">{me?.user.email}</p>
+          <span className="mt-2 inline-flex rounded-full border border-vivid-blue/20 bg-vivid-blue-soft px-2.5 py-0.5 text-xs font-semibold text-vivid-blue-dark">
+            Role: {me?.staff.platform_role}
+          </span>
         </div>
+
         {loading ? <LoadingState label="Loading counts…" /> : null}
         {error ? <ErrorState message={error} /> : null}
+
         {stats?.users !== undefined ? (
-          <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="text-sm font-medium text-slate-500">Customers (users)</h2>
-            <p className="mt-2 text-3xl font-semibold">{stats.users}</p>
-            <Link to="/users" className="mt-2 inline-block text-sm text-blue-700 hover:underline">
+          <div className="rounded-2xl border border-line bg-white p-5 shadow-card">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-semibold tracking-wide text-muted uppercase">Customers (users)</h2>
+              <span className="grid size-8 place-items-center rounded-lg bg-gosme-soft text-gosme">
+                <Users size={16} aria-hidden="true" />
+              </span>
+            </div>
+            <p className="vw-tabular-nums mt-3 text-3xl font-extrabold tracking-tight text-vivid-navy">
+              {stats.users}
+            </p>
+            <Link
+              to="/users"
+              className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-vivid-blue hover:underline"
+            >
               View users
+              <ArrowUpRight size={14} aria-hidden="true" />
             </Link>
           </div>
         ) : null}
+
         {stats?.tenants !== undefined ? (
-          <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="text-sm font-medium text-slate-500">Tenants</h2>
-            <p className="mt-2 text-3xl font-semibold">{stats.tenants}</p>
-            <Link to="/tenants" className="mt-2 inline-block text-sm text-blue-700 hover:underline">
+          <div className="rounded-2xl border border-line bg-white p-5 shadow-card">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-semibold tracking-wide text-muted uppercase">Tenants</h2>
+              <span className="grid size-8 place-items-center rounded-lg bg-gosme-soft text-gosme">
+                <Store size={16} aria-hidden="true" />
+              </span>
+            </div>
+            <p className="vw-tabular-nums mt-3 text-3xl font-extrabold tracking-tight text-vivid-navy">
+              {stats.tenants}
+            </p>
+            <Link
+              to="/tenants"
+              className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-vivid-blue hover:underline"
+            >
               View tenants
+              <ArrowUpRight size={14} aria-hidden="true" />
             </Link>
           </div>
         ) : null}
+
         {!loading && !error && stats && stats.users === undefined && stats.tenants === undefined ? (
-          <div className="rounded-lg border border-slate-200 bg-white p-5 text-slate-600">
+          <div className="rounded-2xl border border-line bg-white p-5 text-sm text-muted shadow-card">
             Overview data unavailable for your role.
           </div>
         ) : null}
       </div>
+
+      <section className="mt-6 rounded-2xl border border-line bg-white p-5 shadow-card">
+        <h2 className="text-sm font-bold text-vivid-navy">Connected Architecture</h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-xl border border-line bg-surface p-3.5">
+            <p className="text-[11px] font-semibold tracking-wide text-muted uppercase">Customer SaaS</p>
+            <p className="mt-1 font-mono text-xs font-semibold text-gosme">gosme.my</p>
+          </div>
+          <div className="rounded-xl border border-line bg-surface p-3.5">
+            <p className="text-[11px] font-semibold tracking-wide text-muted uppercase">Admin Console</p>
+            <p className="mt-1 font-mono text-xs font-semibold text-vivid-blue-dark">admin.vividworks.my</p>
+          </div>
+          <div className="rounded-xl border border-line bg-surface p-3.5">
+            <p className="text-[11px] font-semibold tracking-wide text-muted uppercase">Production API</p>
+            <p className="mt-1 font-mono text-xs font-semibold text-vivid-navy">api.vividworks.my</p>
+          </div>
+          <div className="rounded-xl border border-line bg-surface p-3.5">
+            <p className="text-[11px] font-semibold tracking-wide text-muted uppercase">Published Sites</p>
+            <p className="mt-1 font-mono text-xs font-semibold text-vivid-navy">*.gosme.my</p>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

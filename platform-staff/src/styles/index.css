@@ -1,6 +1,33 @@
 @import "tailwindcss";
 
+@theme {
+  --color-canvas: #fafaf8;
+  --color-surface: #f3f2ee;
+  --color-ink: #141923;
+  --color-muted: #4e5663;
+  --color-subtle: #616a78;
+  --color-line: #dcd9d0;
+  --color-border-strong: #7d7a72;
+
+  /* VividWorks corporate control center palette */
+  --color-vivid-navy: #0d1b2a;
+  --color-vivid-blue: #1b4fd8;
+  --color-vivid-blue-dark: #153eb0;
+  --color-vivid-blue-soft: #edf2fe;
+
+  /* Product accent for GOSME references */
+  --color-gosme: #0f6b54;
+  --color-gosme-soft: #eaf5f0;
+
+  --shadow-card: 0 1px 3px 0 rgb(13 27 42 / 0.06), 0 10px 28px -20px rgb(13 27 42 / 0.25);
+  --shadow-elevated: 0 6px 20px -8px rgb(13 27 42 / 0.14), 0 2px 6px -2px rgb(13 27 42 / 0.06);
+}
+
 :focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid #1b4fd8;
   outline-offset: 2px;
+}
+
+.vw-tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
