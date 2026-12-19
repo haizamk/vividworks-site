@@ -17,10 +17,10 @@ export function SectionHeading({
 }: SectionHeadingProps) {
   return (
     <div className={cx(align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-2xl")}>
-      {eyebrow ? <p className="text-sm font-semibold text-brand">{eyebrow}</p> : null}
+      {eyebrow ? <p className="text-sm font-semibold text-gosme">{eyebrow}</p> : null}
       <h2
         id={titleId}
-        className="mt-2 text-3xl font-semibold tracking-tight text-navy sm:text-4xl"
+        className="mt-2 text-3xl font-bold tracking-tight text-vivid-navy sm:text-4xl"
       >
         {title}
       </h2>

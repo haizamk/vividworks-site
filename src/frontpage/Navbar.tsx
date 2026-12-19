@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
+import { Logo } from "../components/brand/Logo.tsx";
 import { Button } from "../components/ui/Button.tsx";
 import { useBodyScrollLock } from "../hooks/useBodyScrollLock.ts";
 import { futureTarget } from "../lib/actions.ts";
@@ -19,15 +20,7 @@ function currentSection(hash: string): string {
 }
 
 function Mark() {
-  return (
-    <span className="inline-flex items-center gap-2.5">
-      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-        <rect width="32" height="32" rx="10" fill="#4F46E5" />
-        <path d="M8.8 8.4h3.7L16 18.6l3.5-10.2h3.7L17.2 23.6h-2.4L8.8 8.4z" fill="#FFFFFF" />
-      </svg>
-      <span className="text-[1.05rem] font-bold tracking-tight text-fp-ink">VividWorks</span>
-    </span>
-  );
+  return <Logo size="md" />;
 }
 
 export function Navbar() {
@@ -101,7 +94,7 @@ export function Navbar() {
       )}
     >
       <div className="mx-auto flex h-[4.25rem] w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <NavLink to="/#utama" aria-label="VividWorks, halaman utama" className="shrink-0 rounded-lg">
+        <NavLink to="/#utama" aria-label="gosme.my, halaman utama" className="shrink-0 rounded-lg">
           <Mark />
         </NavLink>
 
@@ -128,7 +121,7 @@ export function Navbar() {
           <Button
             href={showStudioNav ? "/studio" : login.href}
             external={showStudioNav ? false : login.external}
-            variant="indigoGhost"
+            variant="gosmeGhost"
             shape="full"
           >
             {showStudioNav ? "Papan pemuka" : "Log Masuk"}
@@ -136,7 +129,7 @@ export function Navbar() {
           <Button
             href={showStudioNav ? "/wizard" : start.href}
             external={showStudioNav ? false : start.external}
-            variant="indigo"
+            variant="gosme"
             shape="full"
           >
             {showStudioNav ? "Bina laman baharu" : "Bina Website Percuma"}

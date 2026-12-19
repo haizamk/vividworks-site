@@ -9,7 +9,7 @@ export const faqs: FaqItem[] = [
     id: "coding",
     question: "Adakah saya perlu tahu coding?",
     answer:
-      "Tidak. vividworks.my dirancang supaya anda menerangkan perniagaan, menyemak cadangan reka bentuk dan mengubah kandungan melalui editor visual, tanpa menulis kod. Aliran ini masih dalam pembangunan dan belum dibuka sebagai perkhidmatan langsung di laman ini.",
+      "Tidak. gosme.my direka supaya anda menerangkan perniagaan, menyemak cadangan reka bentuk dan mengubah kandungan melalui editor visual, tanpa menulis kod.",
   },
   {
     id: "pakej-free",
@@ -49,15 +49,15 @@ export const faqs: FaqItem[] = [
   },
   {
     id: "preview",
-    question: "Apakah perbezaan antara vividworks.my dan preview.vividworks.my?",
+    question: "Apakah perbezaan antara gosme.my dan laman pratonton demo?",
     answer:
-      "Kedua-duanya ialah laman pemasaran yang sama dari segi produk: tiada pembina, editor atau penerbitan langsung. preview.vividworks.my ialah salinan pratonton untuk semakan dalaman atau demonstrasi sebelum perubahan diterbitkan ke domain utama. Ia bukan persekitaran pelanggan dan bukan sandbox editor.",
+      "gosme.my ialah platform rasmi untuk membina dan menerbitkan laman web perniagaan anda ke subdomain {slug}.gosme.my. Salinan pratonton atau demo hanya digunakan untuk semakan reka bentuk sebelum diterbitkan.",
   },
   {
     id: "borang-hubungi",
     question: "Apa yang berlaku selepas saya menghantar borang Hubungi Kami?",
     answer:
-      "Mesej disimpan pada pelayan laman ini (fail atau pangkalan data, bergantung pada konfigurasi pelayan). Tiada e-mel automatik dihantar kepada anda atau kepada pasukan vividworks. Anda boleh menyalin ringkasan mesej selepas ia disimpan. Saluran e-mel atau telefon rasmi belum disahkan pada halaman hubungi.",
+      "Mesej disimpan pada pelayan laman ini (fail atau pangkalan data, bergantung pada konfigurasi pelayan). Tiada e-mel automatik dihantar kepada anda atau kepada pasukan gosme.my. Anda boleh menyalin ringkasan mesej selepas ia disimpan. Saluran e-mel atau telefon rasmi belum disahkan pada halaman hubungi.",
   },
   {
     id: "nama-pakej",

@@ -1,6 +1,6 @@
 import { saasBridgeFromEnv } from "../lib/saasBridge.ts";
 
-const siteUrl = (import.meta.env.VITE_SITE_URL?.trim() || "https://vividworks.my").replace(
+const siteUrl = (import.meta.env.VITE_SITE_URL?.trim() || "https://gosme.my").replace(
   /\/$/,
   "",
 );
@@ -9,24 +9,22 @@ const saasEnv = import.meta.env;
 const saasBaseOverride =
   typeof saasEnv.VITE_SAAS_APP_BASE_URL === "string" && saasEnv.VITE_SAAS_APP_BASE_URL.trim() !== ""
     ? saasEnv
-    : siteUrl.includes("vividworks.my")
-      ? { ...saasEnv, VITE_SAAS_APP_BASE_URL: "https://gosme.my" }
-      : saasEnv;
+    : { ...saasEnv, VITE_SAAS_APP_BASE_URL: siteUrl };
 const saasBridge = saasBridgeFromEnv(saasBaseOverride);
 
 export const site = {
-  name: "vividworks.my",
+  name: "gosme.my",
   url: siteUrl,
   locale: "ms-MY",
   ogLocale: "ms_MY",
   year: 2026,
   description:
-    "Bina website profesional dengan AI untuk perniagaan Malaysia — tanpa kod. Laman ini memaparkan arah produk vividworks.my; daftar dan bina laman di gosme.my apabila disambungkan.",
+    "Bina website profesional dengan AI untuk perniagaan Malaysia — tanpa kod. Daftar, pilih templat dan terbitkan laman web perniagaan anda di gosme.my.",
   footerDescription:
-    "Platform AI Website Builder untuk individu dan perniagaan kecil di Malaysia. Laman ini ialah laman pemasaran VividWorks; aplikasi pelanggan GOSME di gosme.my.",
+    "Platform AI Website Builder untuk individu dan perniagaan kecil di Malaysia. Bina, sunting dan terbitkan laman web profesional di gosme.my.",
   marketingNotice: saasBridge.live
-    ? "Butang daftar dan bina website membawa anda ke gosme.my (aplikasi GOSME). API identiti kekal di api.vividworks.my."
-    : "Pembina website AI, editor visual dan penerbitan belum dibuka. Butang daftar atau bina website membawa ke halaman Akan Datang sehingga platform disepadukan.",
+    ? "Daftar akaun Starter RM0 di gosme.my untuk mula membina laman web perniagaan anda bersama AI."
+    : "Pembina website AI, editor visual dan penerbitan sedang disiapkan. Butang daftar atau bina website membawa ke halaman Akan Datang sehingga dibuka.",
   contact: {
     email: import.meta.env.VITE_CONTACT_EMAIL?.trim() || "",
     phone: "",

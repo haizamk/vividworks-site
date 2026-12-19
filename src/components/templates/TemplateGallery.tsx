@@ -191,7 +191,7 @@ export function TemplateGallery({ showFilters = true }: { showFilters?: boolean 
                 <span className="size-2 rounded-full bg-line" />
                 <span className="size-2 rounded-full bg-line" />
                 <span className="size-2 rounded-full bg-line" />
-                <p className="truncate text-[11px] text-muted">contoh.vividworks.my/{active.id}</p>
+                <p className="truncate font-mono text-[11px] text-muted">contoh.gosme.my/{active.id}</p>
               </div>
               <PreviewImage
                 src={preview.src}
@@ -205,10 +205,10 @@ export function TemplateGallery({ showFilters = true }: { showFilters?: boolean 
 
             <p className="mt-4 text-sm leading-6 text-muted">{active.description}</p>
             <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-              <Button href={selectTarget.href} external={selectTarget.external}>
+              <Button href={selectTarget.href} external={selectTarget.external} variant="gosme" shape="full">
                 Pilih template ini
               </Button>
-              <Button variant="secondary" onClick={() => setActive(null)}>
+              <Button variant="gosmeSecondary" shape="full" onClick={() => setActive(null)}>
                 Tutup
               </Button>
             </div>

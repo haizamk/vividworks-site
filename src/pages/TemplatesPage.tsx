@@ -5,7 +5,7 @@ import { Seo } from "../components/seo/Seo.tsx";
 import { TemplateGallery } from "../components/templates/TemplateGallery.tsx";
 
 const description =
-  "Galeri pratonton reka bentuk vividworks.my untuk enam kategori. Pratonton ini ialah konsep, bukan pustaka template yang telah dilancarkan.";
+  "Galeri pratonton reka bentuk gosme.my untuk enam kategori perniagaan Malaysia.";
 
 export default function TemplatesPage() {
   return (

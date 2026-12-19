@@ -13,7 +13,7 @@ export function contactSummary(draft: ContactDraft): string {
 
 export function mailtoHref(email: string, draft: ContactDraft): string {
   const subject = draft.plan
-    ? `Pertanyaan vividworks.my — ${draft.plan}`
-    : "Pertanyaan vividworks.my";
+    ? `Pertanyaan gosme.my — ${draft.plan}`
+    : "Pertanyaan gosme.my";
   return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(contactSummary(draft))}`;
 }

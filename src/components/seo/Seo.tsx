@@ -52,7 +52,7 @@ export function Seo({ title, description, path, noIndex = false, jsonLd }: SeoPr
     upsertMeta("name", "twitter:image", absoluteUrl("/og.svg"));
     upsertLink("canonical", canonical);
 
-    const scriptId = "vividworks-jsonld";
+    const scriptId = "gosme-jsonld";
     const existing = document.getElementById(scriptId);
     if (!serialized) {
       existing?.remove();

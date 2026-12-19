@@ -16,17 +16,17 @@ export function PricingCard({ plan }: { plan: PricingPlan }) {
     <article
       id={plan.id}
       className={cx(
-        "flex h-full flex-col rounded-2xl border bg-white p-5 shadow-[0_16px_40px_-32px_rgba(10,23,48,0.7)]",
-        confirmed ? "border-brand" : "border-line",
+        "flex h-full flex-col rounded-2xl border bg-white p-5 shadow-card",
+        confirmed ? "border-gosme ring-1 ring-gosme/30" : "border-line",
       )}
     >
       <div className="flex items-start justify-between gap-3">
-        <h3 className="text-lg font-semibold text-navy">{plan.name}</h3>
-        <p className={cx("rounded-full px-2.5 py-1 text-[11px] font-semibold", confirmed ? "bg-[#e8efff] text-brand-dark" : "bg-surface text-muted")}>
+        <h3 className="text-lg font-semibold text-vivid-navy">{plan.name}</h3>
+        <p className={cx("rounded-full px-2.5 py-1 text-[11px] font-semibold", confirmed ? "bg-gosme-soft text-gosme-dark" : "bg-surface text-muted")}>
           {plan.badge}
         </p>
       </div>
-      <p className="mt-4 text-3xl font-semibold tracking-tight text-navy">{plan.price.display}</p>
+      <p className="vw-tabular-nums mt-4 text-3xl font-extrabold tracking-tight text-vivid-navy">{plan.price.display}</p>
       {plan.price.note ? <p className="mt-2 text-xs leading-5 text-muted">{plan.price.note}</p> : null}
       <p className="mt-4 text-sm leading-6 text-muted">{plan.summary}</p>
 
@@ -34,7 +34,7 @@ export function PricingCard({ plan }: { plan: PricingPlan }) {
         <ul className="mt-5 space-y-3">
           {plan.features.map((feature) => (
             <li key={feature.id} className="flex gap-2.5 text-sm leading-6 text-ink">
-              <Check size={16} className="mt-1 shrink-0 text-brand" />
+              <Check size={16} className="mt-1 shrink-0 text-gosme" aria-hidden="true" />
               <span>{feature.value}</span>
             </li>
           ))}
@@ -84,10 +84,10 @@ export function PricingCard({ plan }: { plan: PricingPlan }) {
           </div>
         </dl>
         <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-          <Button href="/pricing#perbandingan" onClick={() => setOpen(false)}>
+          <Button href="/pricing#perbandingan" variant="gosme" shape="full" onClick={() => setOpen(false)}>
             Lihat perbandingan
           </Button>
-          <Button href="/contact" variant="secondary" onClick={() => setOpen(false)}>
+          <Button href="/contact" variant="gosmeSecondary" shape="full" onClick={() => setOpen(false)}>
             Hubungi Kami
           </Button>
         </div>

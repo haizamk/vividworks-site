@@ -65,17 +65,17 @@ export function ProductConcept() {
       <div className="relative lg:pb-20">
         <div
           aria-hidden="true"
-          className="absolute -inset-6 -z-10 rounded-[2rem] bg-[radial-gradient(circle_at_85%_8%,rgba(101,88,224,0.18),transparent_34%),radial-gradient(circle_at_8%_92%,rgba(21,84,224,0.14),transparent_36%)]"
+          className="absolute -inset-6 -z-10 rounded-[2rem] bg-[radial-gradient(circle_at_85%_8%,rgba(15,107,84,0.18),transparent_34%),radial-gradient(circle_at_8%_92%,rgba(179,77,36,0.12),transparent_36%)]"
         />
         <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-[0_24px_60px_-32px_rgba(10,23,48,0.45)]">
           <div className="flex items-center gap-2 border-b border-line px-3 py-2.5 sm:px-4">
             <span className="size-2.5 rounded-full bg-line" />
             <span className="size-2.5 rounded-full bg-line" />
             <span className="size-2.5 rounded-full bg-line" />
-            <p className="ml-2 min-w-0 flex-1 truncate rounded-md bg-surface px-3 py-1 text-[11px] text-muted">
-              contoh.vividworks.my
+            <p className="ml-2 min-w-0 flex-1 truncate rounded-md bg-surface px-3 py-1 font-mono text-[11px] text-muted">
+              contoh.gosme.my
             </p>
-            <p className="rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold tracking-wide text-brand uppercase">
+            <p className="rounded-full bg-gosme-soft px-2 py-0.5 text-[10px] font-semibold tracking-wide text-gosme-dark uppercase">
               Konsep
             </p>
           </div>

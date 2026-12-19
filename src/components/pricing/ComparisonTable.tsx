@@ -9,7 +9,7 @@ export function ComparisonTable() {
       <div className="mt-3 overflow-x-auto rounded-2xl border border-line">
         <table className="w-full min-w-[760px] border-collapse text-left text-sm">
           <caption className="sr-only">
-            Perbandingan pakej vividworks.my. Sel yang belum disahkan ditulis sebagai Akan disahkan.
+            Perbandingan pakej gosme.my. Sel yang belum disahkan ditulis sebagai Akan disahkan.
           </caption>
           <thead className="bg-surface text-navy">
             <tr>

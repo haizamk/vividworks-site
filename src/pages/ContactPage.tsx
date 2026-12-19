@@ -215,7 +215,7 @@ export default function ContactPage() {
               />
             </div>
             <div className="mt-5">
-              <Button type="submit" disabled={submit.kind === "saving"}>
+              <Button type="submit" variant="gosme" shape="full" size="lg" loading={submit.kind === "saving"}>
                 {submit.kind === "saving" ? "Sedang menyimpan…" : "Hantar mesej"}
               </Button>
             </div>
@@ -239,7 +239,7 @@ export default function ContactPage() {
                 ) : null}
               </div>
               {copyFailed ? (
-                <p className="mt-3 text-sm text-[#9f1239]" role="alert">
+                <p className="mt-3 text-sm font-medium text-danger" role="alert">
                   Tidak dapat menyalin secara automatik. Pilih teks di atas dan salin secara manual.
                 </p>
               ) : null}
@@ -247,7 +247,7 @@ export default function ContactPage() {
           ) : null}
 
           {submit.kind === "error" ? (
-            <p className="mt-4 rounded-xl border border-[#fecdd3] bg-[#fff1f2] px-4 py-3 text-sm leading-6 text-[#9f1239]" role="alert">
+            <p className="mt-4 rounded-xl border border-danger-border bg-danger-soft px-4 py-3 text-sm leading-6 text-danger" role="alert">
               {submit.message}
             </p>
           ) : null}

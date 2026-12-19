@@ -11,22 +11,22 @@ export function FinalCTA() {
   return (
     <section id="mula" aria-labelledby="mula-tajuk" className="scroll-mt-24">
       <Container className="py-16 sm:py-20">
-        <div className="overflow-hidden rounded-[2rem] bg-fp-indigo-dark px-6 py-12 text-center sm:px-12 sm:py-16">
-          <p className="text-sm font-semibold text-[#c7d2fe]">
+        <div className="overflow-hidden rounded-[2rem] bg-gosme-dark px-6 py-12 text-center shadow-elevated sm:px-12 sm:py-16">
+          <p className="text-sm font-semibold text-[#A7E8D0]">
             {bridgeLive ? "Pendaftaran di gosme.my" : "Pendaftaran belum dibuka"}
           </p>
           <h2 id="mula-tajuk" className="mx-auto mt-3 max-w-2xl text-3xl font-bold tracking-tight text-white sm:text-4xl">
             Sedia Membina Website Pertama Anda?
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-[#e0e7ff] sm:text-base">
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-[#E6F6F0] sm:text-base">
             {bridgeLive
               ? "Butang di bawah membuka aplikasi GOSME untuk daftar akaun Starter RM0 dan mulakan pembina laman."
               : "Butang di bawah membawa ke halaman Akan Datang. Tiada akaun dicipta. Jika anda mahu dihubungi apabila platform dibuka, gunakan borang minat."}
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Button href={start.href} external={start.external} variant="onIndigo" shape="full" size="lg">
+            <Button href={start.href} external={start.external} variant="onGosme" shape="full" size="lg">
               Bina Website Percuma
-              <ArrowRight size={18} />
+              <ArrowRight size={18} aria-hidden="true" />
             </Button>
             <Link
               to="/contact"

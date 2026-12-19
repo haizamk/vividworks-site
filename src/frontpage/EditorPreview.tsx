@@ -8,11 +8,11 @@ export function EditorPreview() {
       <div className="relative lg:grid lg:grid-cols-[minmax(0,1fr)_11rem] lg:items-end lg:gap-5">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-10 right-0 -z-10 h-64 w-64 rounded-full bg-[radial-gradient(circle,#c4b5fd_0%,rgba(79,70,229,0.18)_42%,transparent_70%)] blur-2xl"
+        className="pointer-events-none absolute -top-10 right-0 -z-10 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(15,107,84,0.22)_0%,rgba(179,77,36,0.12)_48%,transparent_72%)] blur-2xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-8 left-4 -z-10 h-48 w-48 rounded-full bg-[radial-gradient(circle,rgba(79,70,229,0.22),transparent_68%)]"
+        className="pointer-events-none absolute -bottom-8 left-4 -z-10 h-48 w-48 rounded-full bg-[radial-gradient(circle,rgba(15,107,84,0.18),transparent_68%)]"
       />
 
       <div className="overflow-hidden rounded-[1.4rem] border border-fp-line bg-white shadow-[0_30px_70px_-36px_rgba(15,23,42,0.55)]">
@@ -20,8 +20,8 @@ export function EditorPreview() {
           <span className="size-2.5 rounded-full bg-[#fecaca]" />
           <span className="size-2.5 rounded-full bg-[#fde68a]" />
           <span className="size-2.5 rounded-full bg-[#bbf7d0]" />
-          <p className="ml-2 min-w-0 flex-1 truncate rounded-md bg-white px-3 py-1 text-[11px] text-fp-muted">
-            konsep-editor.vividworks.my
+          <p className="ml-2 min-w-0 flex-1 truncate rounded-md bg-white px-3 py-1 font-mono text-[11px] text-muted">
+            kedai-anda.gosme.my
           </p>
           <p className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold tracking-wide text-fp-indigo uppercase">
             Konsep

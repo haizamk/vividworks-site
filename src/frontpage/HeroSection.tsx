@@ -28,33 +28,34 @@ export function HeroSection() {
     <section id="utama" aria-labelledby="utama-tajuk" className="scroll-mt-24 overflow-hidden">
       <Container className="grid items-center gap-12 py-14 sm:py-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:py-20">
         <div>
-          <p className="inline-flex rounded-full bg-fp-indigo-soft px-3 py-1 text-xs font-semibold text-fp-indigo">
-            AI Website Builder untuk pasaran Malaysia
+          <p className="inline-flex items-center gap-2 rounded-full border border-gosme/20 bg-gosme-soft px-3.5 py-1 text-xs font-semibold text-gosme-dark">
+            <span className="size-1.5 rounded-full bg-gosme" aria-hidden="true" />
+            AI Website Builder untuk PKS Malaysia
           </p>
-          <h1 id="utama-tajuk" className="mt-4 max-w-xl text-[2rem] leading-[1.15] font-extrabold tracking-tight text-fp-ink min-[390px]:text-4xl sm:text-5xl lg:text-[3.25rem] lg:leading-[1.08]">
-            Bina Website Profesional <span className="text-fp-indigo">dengan AI</span>
+          <h1 id="utama-tajuk" className="mt-4 max-w-xl text-[2rem] leading-[1.14] font-extrabold tracking-tight text-vivid-navy xs:text-4xl sm:text-5xl lg:text-[3.25rem] lg:leading-[1.08]">
+            Bina Website Profesional <span className="text-gosme">dengan AI</span>
           </h1>
-          <p className="mt-5 max-w-xl text-base leading-7 text-fp-muted sm:text-lg">
-            VividWorks membantu individu dan perniagaan kecil membina website profesional tanpa perlu tahu kod.
+          <p className="mt-5 max-w-xl text-base leading-7 text-muted sm:text-lg">
+            GOSME membantu usahawan dan perniagaan kecil di Malaysia membina laman web profesional dengan pantas tanpa perlu tahu kod.
           </p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             {loggedInOnGosme ? (
               <>
-                <Button href="/studio" variant="indigo" shape="full" size="lg">
+                <Button href="/studio" variant="gosme" shape="full" size="lg">
                   Papan pemuka
-                  <ArrowRight size={18} />
+                  <ArrowRight size={18} aria-hidden="true" />
                 </Button>
-                <Button href="/studio/laman" variant="indigoSecondary" shape="full" size="lg">
+                <Button href="/studio/laman" variant="gosmeSecondary" shape="full" size="lg">
                   Laman Web Saya
                 </Button>
               </>
             ) : (
               <>
-                <Button href={start.href} external={start.external} variant="indigo" shape="full" size="lg">
+                <Button href={start.href} external={start.external} variant="gosme" shape="full" size="lg">
                   Bina Website Percuma
-                  <ArrowRight size={18} />
+                  <ArrowRight size={18} aria-hidden="true" />
                 </Button>
-                <Button href="/#templat" variant="indigoSecondary" shape="full" size="lg">
+                <Button href="/#templat" variant="gosmeSecondary" shape="full" size="lg">
                   Lihat Templat
                 </Button>
               </>

@@ -2,7 +2,7 @@ import { privacySections } from "../data/content.ts";
 import { LegalPage } from "./LegalPage.tsx";
 
 const description =
-  "Draf dasar privasi vividworks.my untuk semakan. Bukan dokumen undang-undang muktamad.";
+  "Draf dasar privasi gosme.my untuk semakan. Bukan dokumen undang-undang muktamad.";
 
 export default function PrivacyPage() {
   return (

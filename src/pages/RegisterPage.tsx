@@ -1,7 +1,9 @@
 import { type FormEvent, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { IdentityApiError, laravelIdentityApiBase, postRegister } from "../lib/identityApi.ts";
+import { Alert } from "../components/ui/Alert.tsx";
 import { Button } from "../components/ui/Button.tsx";
+import { Card } from "../components/ui/Card.tsx";
 import { Container } from "../components/layout/Container.tsx";
 import { PageHeader } from "../components/layout/PageHeader.tsx";
 import { Seo } from "../components/seo/Seo.tsx";
@@ -24,7 +26,7 @@ export default function RegisterPage() {
   const [formState, setFormState] = useState<FormState>({ kind: "idle" });
 
   const description = useMemo(
-    () => "Daftar akaun untuk mengakses studio dan onboarding VividWorks.",
+    () => "Daftar akaun percuma untuk mula membina laman web anda di Studio GOSME.",
     [],
   );
 
@@ -111,61 +113,64 @@ export default function RegisterPage() {
             <p>Halaman ini belum disambung ke API identiti pada build ini.</p>
           </div>
         ) : (
-          <form onSubmit={onSubmit} className="mt-8 max-w-xl space-y-6" noValidate>
-            <TextField
-              id="register-name"
-              name="name"
-              label="Nama"
-              autoComplete="name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              error={fieldErrors.name}
-              disabled={formState.kind === "saving"}
-            />
-            <IdentityEmailField
-              id="register-email"
-              value={email}
-              onValueChange={setEmail}
-              error={fieldErrors.email}
-              disabled={formState.kind === "saving"}
-            />
-            <TextField
-              id="register-password"
-              name="password"
-              label="Kata laluan"
-              type="password"
-              autoComplete="new-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              error={fieldErrors.password}
-              disabled={formState.kind === "saving"}
-            />
-            <TextField
-              id="register-password-confirmation"
-              name="password_confirmation"
-              label="Sahkan kata laluan"
-              type="password"
-              autoComplete="new-password"
-              value={passwordConfirmation}
-              onChange={(event) => setPasswordConfirmation(event.target.value)}
-              error={fieldErrors.password_confirmation}
-              disabled={formState.kind === "saving"}
-            />
-            {formState.kind === "error" ? (
-              <p role="alert" className="text-sm text-[#9f1239]">
-                {formState.message}
+          <Card as="div" padding="lg" className="mt-8 max-w-xl">
+            <form onSubmit={onSubmit} className="space-y-5" noValidate>
+              <TextField
+                id="register-name"
+                name="name"
+                label="Nama"
+                tone="gosme"
+                autoComplete="name"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                error={fieldErrors.name}
+                disabled={formState.kind === "saving"}
+              />
+              <IdentityEmailField
+                id="register-email"
+                value={email}
+                onValueChange={setEmail}
+                error={fieldErrors.email}
+                disabled={formState.kind === "saving"}
+              />
+              <TextField
+                id="register-password"
+                name="password"
+                label="Kata laluan"
+                type="password"
+                tone="gosme"
+                autoComplete="new-password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                error={fieldErrors.password}
+                disabled={formState.kind === "saving"}
+              />
+              <TextField
+                id="register-password-confirmation"
+                name="password_confirmation"
+                label="Sahkan kata laluan"
+                type="password"
+                tone="gosme"
+                autoComplete="new-password"
+                value={passwordConfirmation}
+                onChange={(event) => setPasswordConfirmation(event.target.value)}
+                error={fieldErrors.password_confirmation}
+                disabled={formState.kind === "saving"}
+              />
+              {formState.kind === "error" ? (
+                <Alert tone="danger">{formState.message}</Alert>
+              ) : null}
+              <Button type="submit" variant="gosme" size="lg" fullWidth loading={formState.kind === "saving"}>
+                {formState.kind === "saving" ? "Sedang mendaftar…" : "Daftar akaun GOSME"}
+              </Button>
+              <p className="border-t border-line pt-4 text-sm text-muted">
+                Sudah ada akaun?{" "}
+                <Link to="/login" className="font-semibold text-gosme underline-offset-4 hover:underline">
+                  Log masuk
+                </Link>
               </p>
-            ) : null}
-            <Button type="submit" variant="primary" size="lg" disabled={formState.kind === "saving"}>
-              {formState.kind === "saving" ? "Sedang mendaftar…" : "Daftar"}
-            </Button>
-            <p className="text-sm text-muted">
-              Sudah ada akaun?{" "}
-              <Link to="/login" className="font-semibold text-navy underline-offset-4 hover:underline">
-                Log masuk
-              </Link>
-            </p>
-          </form>
+            </form>
+          </Card>
         )}
       </Container>
     </>

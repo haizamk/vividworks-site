@@ -13,7 +13,7 @@ const channels = [
 export function Footer() {
   const { plans } = useMarketingPricing();
   return (
-    <footer className="border-t border-white/10 bg-navy text-white">
+    <footer className="border-t border-white/10 bg-vivid-navy text-white">
       <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div className="sm:col-span-2 lg:col-span-1">
           <Logo tone="light" />
@@ -64,7 +64,7 @@ export function Footer() {
 
       <div className="border-t border-white/10">
         <Container className="flex flex-col gap-3 py-5 text-sm text-[#c5d0e0] sm:flex-row sm:items-center sm:justify-between">
-          <p>© {site.year} vividworks.my. Hak cipta terpelihara.</p>
+          <p>© {site.year} gosme.my. Hak cipta terpelihara.</p>
           <ul className="flex flex-wrap gap-x-4 gap-y-2">
             {legalLinks.map((item) => (
               <li key={item.href}>

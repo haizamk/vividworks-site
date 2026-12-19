@@ -2,7 +2,9 @@ import { type FormEvent, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { completeLoginNavigation } from "../lib/authFlow.ts";
 import { IdentityApiError, laravelIdentityApiBase, postLogin } from "../lib/identityApi.ts";
+import { Alert } from "../components/ui/Alert.tsx";
 import { Button } from "../components/ui/Button.tsx";
+import { Card } from "../components/ui/Card.tsx";
 import { Container } from "../components/layout/Container.tsx";
 import { PageHeader } from "../components/layout/PageHeader.tsx";
 import { Seo } from "../components/seo/Seo.tsx";
@@ -24,7 +26,7 @@ export default function LoginPage() {
   const [formState, setFormState] = useState<FormState>({ kind: "idle" });
 
   const description = useMemo(
-    () => "Log masuk dengan e-mel dan kata laluan akaun VividWorks anda.",
+    () => "Log masuk dengan e-mel dan kata laluan akaun GOSME anda.",
     [],
   );
 
@@ -85,48 +87,49 @@ export default function LoginPage() {
             </p>
           </div>
         ) : (
-          <form onSubmit={onSubmit} className="mt-8 max-w-xl space-y-6" noValidate>
-            {from ? (
-              <p className="text-sm text-muted">Sila log masuk untuk meneruskan ke {from}.</p>
-            ) : null}
-            <IdentityEmailField
-              id="login-email"
-              value={email}
-              onValueChange={setEmail}
-              error={fieldErrors.email}
-              disabled={formState.kind === "saving"}
-            />
-            <TextField
-              id="login-password"
-              name="password"
-              label="Kata laluan"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              error={fieldErrors.password}
-              disabled={formState.kind === "saving"}
-            />
-            {formState.kind === "error" ? (
-              <p role="alert" className="text-sm text-[#9f1239]">
-                {formState.message}
-              </p>
-            ) : null}
-            <Button type="submit" variant="primary" size="lg" disabled={formState.kind === "saving"}>
-              {formState.kind === "saving" ? "Sedang log masuk…" : "Log masuk"}
-            </Button>
-            <p className="text-sm text-muted">
-              <Link to="/forgot-password" className="font-semibold text-navy underline-offset-4 hover:underline">
-                Lupa kata laluan?
-              </Link>
-            </p>
-            <p className="text-sm text-muted">
-              Belum ada akaun?{" "}
-              <Link to="/register" className="font-semibold text-navy underline-offset-4 hover:underline">
-                Daftar
-              </Link>
-            </p>
-          </form>
+          <Card as="div" padding="lg" className="mt-8 max-w-xl">
+            <form onSubmit={onSubmit} className="space-y-5" noValidate>
+              {from ? (
+                <Alert tone="info">Sila log masuk untuk meneruskan ke {from}.</Alert>
+              ) : null}
+              <IdentityEmailField
+                id="login-email"
+                value={email}
+                onValueChange={setEmail}
+                error={fieldErrors.email}
+                disabled={formState.kind === "saving"}
+              />
+              <TextField
+                id="login-password"
+                name="password"
+                label="Kata laluan"
+                type="password"
+                tone="gosme"
+                autoComplete="current-password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                error={fieldErrors.password}
+                disabled={formState.kind === "saving"}
+              />
+              {formState.kind === "error" ? (
+                <Alert tone="danger">{formState.message}</Alert>
+              ) : null}
+              <Button type="submit" variant="gosme" size="lg" fullWidth loading={formState.kind === "saving"}>
+                {formState.kind === "saving" ? "Sedang log masuk…" : "Log masuk"}
+              </Button>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-sm text-muted">
+                <Link to="/forgot-password" className="font-semibold text-gosme underline-offset-4 hover:underline">
+                  Lupa kata laluan?
+                </Link>
+                <span>
+                  Belum ada akaun?{" "}
+                  <Link to="/register" className="font-semibold text-gosme underline-offset-4 hover:underline">
+                    Daftar
+                  </Link>
+                </span>
+              </div>
+            </form>
+          </Card>
         )}
       </Container>
     </>

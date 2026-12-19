@@ -2,7 +2,7 @@ import { termsSections } from "../data/content.ts";
 import { LegalPage } from "./LegalPage.tsx";
 
 const description =
-  "Draf terma perkhidmatan vividworks.my untuk semakan. Bukan dokumen undang-undang muktamad.";
+  "Draf terma perkhidmatan gosme.my untuk semakan. Bukan dokumen undang-undang muktamad.";
 
 export default function TermsPage() {
   return (

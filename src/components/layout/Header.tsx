@@ -77,7 +77,7 @@ export function Header() {
       )}
     >
       <div className="mx-auto flex h-[4.25rem] w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <NavLink to="/" end aria-label="vividworks.my, halaman utama" className="shrink-0 rounded-lg">
+        <NavLink to="/" end aria-label="gosme.my, halaman utama" className="shrink-0 rounded-lg">
           <Logo />
         </NavLink>
 
@@ -89,8 +89,8 @@ export function Header() {
               end={item.href === "/"}
               className={({ isActive }) =>
                 cx(
-                  "rounded-lg px-2.5 py-2 text-[13.5px] font-medium text-muted hover:bg-surface hover:text-navy",
-                  isActive && "bg-surface text-navy",
+                  "rounded-lg px-2.5 py-2 text-[13.5px] font-medium text-muted transition-colors hover:bg-gosme-soft hover:text-vivid-navy",
+                  isActive && "bg-gosme-soft font-semibold text-gosme-dark",
                 )
               }
             >
@@ -100,10 +100,10 @@ export function Header() {
         </nav>
 
         <div className="hidden items-center gap-2 xl:flex">
-          <Button href={login.href} external={login.external} variant="ghost">
+          <Button href={login.href} external={login.external} variant="gosmeGhost" shape="full">
             Log Masuk
           </Button>
-          <Button href={start.href} external={start.external}>
+          <Button href={start.href} external={start.external} variant="gosme" shape="full">
             Bina Website Percuma
           </Button>
         </div>
@@ -139,10 +139,10 @@ export function Header() {
               </NavLink>
             ))}
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              <Button href={login.href} external={login.external} variant="secondary" className="w-full">
+              <Button href={login.href} external={login.external} variant="gosmeSecondary" shape="full" className="w-full">
                 Log Masuk
               </Button>
-              <Button href={start.href} external={start.external} className="w-full">
+              <Button href={start.href} external={start.external} variant="gosme" shape="full" className="w-full">
                 Bina Website Percuma
               </Button>
             </div>
