@@ -3,17 +3,18 @@ import type { KeyboardEvent } from "react";
 import { ChevronDown } from "lucide-react";
 import { cx } from "../../lib/cx.ts";
 
-type AccordionItem = {
+export type AccordionItem = {
   id: string;
   question: string;
   answer: string;
 };
 
-type AccordionProps = {
+export type AccordionProps = {
   items: AccordionItem[];
+  tone?: "vivid" | "gosme";
 };
 
-export function Accordion({ items }: AccordionProps) {
+export function Accordion({ items, tone = "vivid" }: AccordionProps) {
   const [openId, setOpenId] = useState<string | null>(items[0]?.id ?? null);
 
   function moveFocus(index: number) {
@@ -39,7 +40,7 @@ export function Accordion({ items }: AccordionProps) {
   }
 
   return (
-    <div className="divide-y divide-line rounded-2xl border border-line bg-white">
+    <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-card">
       {items.map((item, index) => {
         const open = openId === item.id;
         const panelId = `jawapan-${item.id}`;
@@ -50,7 +51,10 @@ export function Accordion({ items }: AccordionProps) {
               <button
                 id={buttonId}
                 type="button"
-                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-navy hover:bg-surface/80"
+                className={cx(
+                  "flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-vivid-navy transition-colors hover:bg-surface/80 focus-visible:outline-2 focus-visible:-outline-offset-2",
+                  tone === "gosme" ? "focus-visible:outline-gosme" : "focus-visible:outline-vivid-blue",
+                )}
                 aria-expanded={open}
                 aria-controls={panelId}
                 onClick={() => setOpenId(open ? null : item.id)}
@@ -59,7 +63,12 @@ export function Accordion({ items }: AccordionProps) {
                 <span>{item.question}</span>
                 <ChevronDown
                   size={18}
-                  className={cx("shrink-0 text-brand transition-transform duration-200", open && "rotate-180")}
+                  aria-hidden="true"
+                  className={cx(
+                    "shrink-0 transition-transform duration-200",
+                    tone === "gosme" ? "text-gosme" : "text-vivid-blue",
+                    open && "rotate-180",
+                  )}
                 />
               </button>
             </h3>

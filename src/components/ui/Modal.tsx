@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock.ts";
+import { cx } from "../../lib/cx.ts";
 
 const focusableSelector = [
   "a[href]",
@@ -13,15 +14,25 @@ const focusableSelector = [
   "[tabindex]:not([tabindex='-1'])",
 ].join(", ");
 
-type ModalProps = {
+export type ModalSize = "sm" | "md" | "lg" | "xl";
+
+export type ModalProps = {
   open: boolean;
   title: string;
   description?: string;
+  size?: ModalSize;
   onClose: () => void;
   children: ReactNode;
 };
 
-export function Modal({ open, title, description, onClose, children }: ModalProps) {
+const modalSizes: Record<ModalSize, string> = {
+  sm: "max-w-md",
+  md: "max-w-xl",
+  lg: "max-w-4xl",
+  xl: "max-w-5xl",
+};
+
+export function Modal({ open, title, description, size = "lg", onClose, children }: ModalProps) {
   const titleId = useId();
   const descriptionId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -35,8 +46,7 @@ export function Modal({ open, title, description, onClose, children }: ModalProp
     if (!open) return;
     const previous = document.activeElement;
     const dialog = dialogRef.current;
-    const items = () =>
-      dialog ? [...dialog.querySelectorAll<HTMLElement>(focusableSelector)] : [];
+    const items = () => (dialog ? [...dialog.querySelectorAll<HTMLElement>(focusableSelector)] : []);
     items()[0]?.focus();
 
     function onKeyDown(event: KeyboardEvent) {
@@ -73,7 +83,7 @@ export function Modal({ open, title, description, onClose, children }: ModalProp
     <div className="fixed inset-0 z-[70] flex items-end justify-center p-3 sm:items-center sm:p-6">
       <button
         type="button"
-        className="absolute inset-0 bg-navy/55"
+        className="absolute inset-0 bg-vivid-navy/60 backdrop-blur-[2px]"
         aria-label="Tutup dialog"
         onClick={onClose}
       />
@@ -83,11 +93,14 @@ export function Modal({ open, title, description, onClose, children }: ModalProp
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
-        className="relative z-10 flex max-h-[min(92vh,860px)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-[0_30px_80px_-30px_rgba(10,23,48,0.55)]"
+        className={cx(
+          "relative z-10 flex max-h-[min(92vh,860px)] w-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-modal",
+          modalSizes[size],
+        )}
       >
         <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4 sm:px-6">
-          <div>
-            <h2 id={titleId} className="text-lg font-semibold text-navy">
+          <div className="min-w-0">
+            <h2 id={titleId} className="text-lg font-semibold tracking-tight text-vivid-navy">
               {title}
             </h2>
             {description ? (
@@ -98,11 +111,11 @@ export function Modal({ open, title, description, onClose, children }: ModalProp
           </div>
           <button
             type="button"
-            className="grid size-10 shrink-0 place-items-center rounded-xl text-navy hover:bg-surface"
+            className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl text-vivid-navy transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vivid-blue"
             onClick={onClose}
             aria-label="Tutup"
           >
-            <X size={18} />
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
         <div className="overflow-y-auto px-5 py-5 sm:px-6">{children}</div>

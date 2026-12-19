@@ -1,49 +1,85 @@
 import type { ReactNode } from "react";
+import { Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cx } from "../../lib/cx.ts";
 
-type ButtonVariant =
+export type ButtonVariant =
   | "primary"
   | "secondary"
   | "ghost"
   | "light"
   | "outlineLight"
+  | "gosme"
+  | "gosmeSecondary"
+  | "gosmeGhost"
+  | "onGosme"
+  | "danger"
+  | "dangerGhost"
+  /* Legacy aliases mapped onto GOSME tokens for F2–F4 compatibility */
   | "indigo"
   | "indigoSecondary"
   | "indigoGhost"
   | "onIndigo";
-type ButtonSize = "md" | "lg";
 
-type ButtonProps = {
+export type ButtonSize = "sm" | "md" | "lg";
+
+export type ButtonProps = {
   children: ReactNode;
   href?: string;
   external?: boolean;
   variant?: ButtonVariant;
   size?: ButtonSize;
   shape?: "xl" | "full";
+  fullWidth?: boolean;
+  loading?: boolean;
   className?: string;
-  type?: "button" | "submit";
+  type?: "button" | "submit" | "reset";
   onClick?: () => void;
   disabled?: boolean;
+  ariaLabel?: string;
   ariaExpanded?: boolean;
   ariaControls?: string;
 };
 
+const gosmePrimary =
+  "bg-gosme text-white shadow-xs hover:bg-gosme-dark focus-visible:outline-gosme";
+const gosmeSecondary =
+  "border border-line bg-white text-ink shadow-xs hover:border-gosme/40 hover:bg-gosme-soft focus-visible:outline-gosme";
+const gosmeGhost =
+  "bg-transparent text-ink hover:bg-gosme-soft focus-visible:outline-gosme";
+const onGosme =
+  "bg-white text-gosme-dark shadow-xs hover:bg-gosme-soft focus-visible:outline-white";
+
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-brand text-white hover:bg-brand-dark",
-  secondary: "border border-line bg-white text-navy hover:border-[#c9d4e6] hover:bg-surface",
-  ghost: "bg-transparent text-navy hover:bg-surface",
-  light: "bg-white text-brand hover:bg-surface",
-  outlineLight: "border border-white/45 bg-transparent text-white hover:bg-white/10",
-  indigo: "bg-fp-indigo text-white shadow-sm hover:bg-fp-indigo-dark",
-  indigoSecondary: "border border-fp-line bg-white text-fp-ink hover:border-fp-indigo/30 hover:bg-fp-indigo-soft",
-  indigoGhost: "bg-transparent text-fp-ink hover:bg-fp-indigo-soft",
-  onIndigo: "bg-white text-fp-indigo hover:bg-fp-indigo-soft",
+  primary:
+    "bg-vivid-blue text-white shadow-xs hover:bg-vivid-blue-dark focus-visible:outline-vivid-blue",
+  secondary:
+    "border border-line bg-white text-vivid-navy shadow-xs hover:border-border-strong/60 hover:bg-surface focus-visible:outline-vivid-blue",
+  ghost:
+    "bg-transparent text-vivid-navy hover:bg-surface focus-visible:outline-vivid-blue",
+  light:
+    "bg-white text-vivid-blue-dark shadow-xs hover:bg-vivid-blue-soft focus-visible:outline-white",
+  outlineLight:
+    "border border-white/50 bg-transparent text-white hover:bg-white/12 focus-visible:outline-white",
+  gosme: gosmePrimary,
+  gosmeSecondary,
+  gosmeGhost,
+  onGosme,
+  danger:
+    "bg-danger text-white shadow-xs hover:bg-danger/90 focus-visible:outline-danger",
+  dangerGhost:
+    "bg-transparent text-danger hover:bg-danger-soft focus-visible:outline-danger",
+  /* Legacy frontpage/studio variants now inherit GOSME jade tokens */
+  indigo: gosmePrimary,
+  indigoSecondary: gosmeSecondary,
+  indigoGhost: gosmeGhost,
+  onIndigo: onGosme,
 };
 
 const sizes: Record<ButtonSize, string> = {
-  md: "h-11 px-4 text-sm",
-  lg: "h-12 px-5 text-[15px]",
+  sm: "min-h-10 px-3.5 py-2 text-sm",
+  md: "min-h-11 px-4 py-2.5 text-sm",
+  lg: "min-h-12 px-5 py-3 text-[15px]",
 };
 
 export function Button({
@@ -53,40 +89,52 @@ export function Button({
   variant = "primary",
   size = "md",
   shape = "xl",
+  fullWidth = false,
+  loading = false,
   className,
   type = "button",
   onClick,
   disabled = false,
+  ariaLabel,
   ariaExpanded,
   ariaControls,
 }: ButtonProps) {
+  const isDisabled = disabled || loading;
   const classes = cx(
-    "inline-flex items-center justify-center gap-2 text-center font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60",
+    "inline-flex cursor-pointer items-center justify-center gap-2 text-center font-semibold tracking-[-0.005em] transition-[background-color,border-color,color,box-shadow,transform] duration-150 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100",
     shape === "full" ? "rounded-full" : "rounded-xl",
     variants[variant],
     sizes[size],
+    fullWidth && "w-full",
     className,
   );
 
-  if (href && !disabled) {
+  const content = (
+    <>
+      {loading ? <Loader2 size={16} className="shrink-0 animate-spin" aria-hidden="true" /> : null}
+      {children}
+    </>
+  );
+
+  if (href && !isDisabled) {
     if (external || href.startsWith("http://") || href.startsWith("https://") || href.startsWith("mailto:")) {
       return (
-        <a href={href} className={classes} onClick={onClick}>
-          {children}
+        <a href={href} className={classes} onClick={onClick} aria-label={ariaLabel}>
+          {content}
           {external ? <span className="sr-only"> (pautan luaran)</span> : null}
         </a>
       );
     }
     if (href.startsWith("#")) {
       return (
-        <a href={href} className={classes} onClick={onClick}>
-          {children}
+        <a href={href} className={classes} onClick={onClick} aria-label={ariaLabel}>
+          {content}
         </a>
       );
     }
     return (
-      <Link to={href} className={classes} onClick={onClick}>
-        {children}
+      <Link to={href} className={classes} onClick={onClick} aria-label={ariaLabel}>
+        {content}
       </Link>
     );
   }
@@ -96,11 +144,13 @@ export function Button({
       type={type}
       className={classes}
       onClick={onClick}
-      disabled={disabled}
+      disabled={isDisabled}
+      aria-label={ariaLabel}
+      aria-busy={loading || undefined}
       aria-expanded={ariaExpanded}
       aria-controls={ariaControls}
     >
-      {children}
+      {content}
     </button>
   );
 }
