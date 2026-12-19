@@ -1,12 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#F4F7FB"/>
-  <rect x="80" y="70" width="1040" height="490" rx="32" fill="#FFFFFF"/>
-  <rect x="120" y="120" width="56" height="56" rx="14" fill="#0A1730"/>
-  <path d="M132 136h8l8 18 8-18h8l-12 32h-8l-12-32z" fill="#FFFFFF"/>
-  <text x="196" y="158" fill="#0A1730" font-family="ui-sans-serif, system-ui, sans-serif" font-size="32" font-weight="700">vividworks.my</text>
-  <text x="120" y="280" fill="#0A1730" font-family="ui-sans-serif, system-ui, sans-serif" font-size="54" font-weight="700">Bina website profesional</text>
-  <text x="120" y="348" fill="#0A1730" font-family="ui-sans-serif, system-ui, sans-serif" font-size="54" font-weight="700">dengan AI dalam minit.</text>
-  <text x="120" y="420" fill="#46566C" font-family="ui-sans-serif, system-ui, sans-serif" font-size="24">Laman pemasaran untuk perniagaan Malaysia.</text>
-  <rect x="120" y="470" width="220" height="48" rx="12" fill="#1554E0"/>
-  <text x="230" y="501" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700" text-anchor="middle">vividworks.my</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#FAFAF8"/>
+  <rect x="64" y="56" width="1072" height="518" rx="28" fill="#FFFFFF" stroke="#DCD9D0" stroke-width="2"/>
+  <g transform="translate(120, 118) scale(1.6)">
+    <rect x="1" y="1" width="38" height="38" rx="11" fill="#0F6B54"/>
+    <path d="M22.6 10.35A10 10 0 1 0 30 20H21.2" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M29.4 7.8L30.45 10.45L33.1 11.5L30.45 12.55L29.4 15.2L28.35 12.55L25.7 11.5L28.35 10.45L29.4 7.8Z" fill="#F4A261"/>
+  </g>
+  <text x="204" y="162" fill="#0D1B2A" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, sans-serif" font-size="38" font-weight="800" letter-spacing="-1">gosme<tspan fill="#0F6B54">.my</tspan></text>
+  <text x="120" y="274" fill="#0D1B2A" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, sans-serif" font-size="56" font-weight="800" letter-spacing="-1.5">Bina Website Profesional</text>
+  <text x="120" y="344" fill="#0F6B54" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, sans-serif" font-size="56" font-weight="800" letter-spacing="-1.5">dengan AI untuk PKS Malaysia</text>
+  <text x="120" y="408" fill="#4E5663" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, sans-serif" font-size="25" font-weight="500">Jana reka bentuk, pilih templat dan terbitkan laman web perniagaan anda tanpa kod.</text>
+  <rect x="120" y="458" width="236" height="58" rx="14" fill="#0F6B54"/>
+  <text x="238" y="495" fill="#FFFFFF" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, sans-serif" font-size="20" font-weight="700" text-anchor="middle">gosme.my</text>
+  <rect x="374" y="458" width="268" height="58" rx="14" fill="#EAF5F0" stroke="#0F6B54" stroke-opacity="0.22"/>
+  <text x="508" y="495" fill="#0B5542" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, sans-serif" font-size="19" font-weight="700" text-anchor="middle">AI Website Builder</text>
 </svg>

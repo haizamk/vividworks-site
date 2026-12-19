@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 600 160" fill="none">
+  <title>GOSME — Horizontal Logo (White / Dark Background)</title>
+  <g id="gosme-mark" transform="translate(24, 24) scale(2.8)">
+    <rect id="mark-tile" x="1" y="1" width="38" height="38" rx="11" fill="#FFFFFF"/>
+    <path id="mark-g" d="M22.6 10.35A10 10 0 1 0 30 20H21.2" stroke="#0F6B54" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="mark-spark" d="M29.4 7.8L30.45 10.45L33.1 11.5L30.45 12.55L29.4 15.2L28.35 12.55L25.7 11.5L28.35 10.45L29.4 7.8Z" fill="#B34D24"/>
+  </g>
+  <g id="gosme-wordmark">
+    <text x="164" y="92" fill="#FFFFFF" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="70" font-weight="800" letter-spacing="-2.2">gosme<tspan fill="#8CD6BE" font-weight="700">.my</tspan></text>
+    <text x="167" y="136" fill="#CBD5E1" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="15" font-weight="600" letter-spacing="2.4">AI WEBSITE BUILDER MALAYSIA</text>
+  </g>
+</svg>

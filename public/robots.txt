@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://vividworks.my/sitemap.xml
+Sitemap: https://gosme.my/sitemap.xml

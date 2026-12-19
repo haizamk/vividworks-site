@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 400 400" fill="none">
+  <title>GOSME — Stacked Vertical Logo (Full Colour)</title>
+  <g id="gosme-mark" transform="translate(116, 48) scale(4.2)">
+    <rect id="mark-tile" x="1" y="1" width="38" height="38" rx="11" fill="#0F6B54"/>
+    <path id="mark-g" d="M22.6 10.35A10 10 0 1 0 30 20H21.2" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="mark-spark" d="M29.4 7.8L30.45 10.45L33.1 11.5L30.45 12.55L29.4 15.2L28.35 12.55L25.7 11.5L28.35 10.45L29.4 7.8Z" fill="#F4A261"/>
+  </g>
+  <g id="gosme-wordmark">
+    <text x="200" y="290" text-anchor="middle" fill="#0D1B2A" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="64" font-weight="800" letter-spacing="-2">gosme<tspan fill="#0F6B54" font-weight="700">.my</tspan></text>
+    <text x="200" y="336" text-anchor="middle" fill="#4E5663" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="17" font-weight="600" letter-spacing="2.4">AI WEBSITE BUILDER</text>
+  </g>
+</svg>

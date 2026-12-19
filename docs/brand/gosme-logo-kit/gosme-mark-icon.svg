@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 40 40" fill="none">
+  <title>GOSME — Standalone Brand Mark (Icon / Avatar / Sticker)</title>
+  <g id="gosme-mark">
+    <rect id="mark-tile" x="1" y="1" width="38" height="38" rx="11" fill="#0F6B54"/>
+    <path id="mark-g" d="M22.6 10.35A10 10 0 1 0 30 20H21.2" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="mark-spark" d="M29.4 7.8L30.45 10.45L33.1 11.5L30.45 12.55L29.4 15.2L28.35 12.55L25.7 11.5L28.35 10.45L29.4 7.8Z" fill="#F4A261"/>
+  </g>
+</svg>
