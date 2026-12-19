@@ -57,6 +57,8 @@ On **production API** (`APP_ENV=production`):
 
 Apply via `gosme-m3-paypal-live-prod-env.sh` (defaults match the table above).
 
+**Production Live E2E (owner, real charge):** `GOSME-M3-PHASE-3-LIVE-E2E-CHECKLIST-2026-12-19.md` — status in `GOSME-M3-PHASE-3-EXECUTION-RECORD-2026-12-18.md` §4–§6.
+
 **Staging verification (post-deploy, no PayPal charge required for CORS):**
 
 1. From browser devtools on `https://app-staging.vividworks.my`, `OPTIONS` preflight to `https://api-staging.vividworks.my/api/billing/grow-monthly/consent` with `Origin: https://app-staging.vividworks.my` → `Access-Control-Allow-Origin` echoes staging studio.
