@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const brand = fs.readFileSync(new URL("../src/data/brand.ts", import.meta.url), "utf8");
 
@@ -287,9 +288,9 @@ const files = {
   "creative-tech-mobile.svg": techMobile(),
 };
 
-const output = new URL("../public/templates/", import.meta.url);
-fs.mkdirSync(output, { recursive: true });
+const outputDir = fileURLToPath(new URL("../public/templates/", import.meta.url));
+fs.mkdirSync(outputDir, { recursive: true });
 for (const [name, contents] of Object.entries(files)) {
-  fs.writeFileSync(path.join(output.pathname, name), contents);
+  fs.writeFileSync(path.join(outputDir, name), contents);
 }
 console.log(`Wrote ${Object.keys(files).length} template previews.`);
