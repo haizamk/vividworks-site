@@ -57,8 +57,8 @@ HUB_DUMP=1 ./docs/infrastructure/scripts/gosme-m3-paypal-live-prod-env.sh
 | Field | Recorded |
 |-------|----------|
 | Commercial amount / currency | **Set on vm100** — MYR live grow monthly (env; match PayPal plan) |
-| Live test tenant | **Deferred** — owner runs E2E when ready |
-| Maximum Live charges | **Deferred** — owner discretion before wider testing |
+| Live test tenant | **Done** — owner E2E §6 (`01a2748e-…`, Grow active) |
+| Maximum Live charges | **Owner discretion** for further Live tests |
 
 ---
 
@@ -72,8 +72,8 @@ HUB_DUMP=1 ./docs/infrastructure/scripts/gosme-m3-paypal-live-prod-env.sh
 | Studio SPA Live copy on gosme.my | **Done** |
 | PayPal Live webhook registered | **Done** (owner dashboard) |
 | Return/cancel URLs → gosme.my | **Done** |
-| **3-4 Live E2E** (charge + `plan_code=grow`) | **Deferred** — owner will run later; use `GOSME-M3-PHASE-3-LIVE-E2E-CHECKLIST-2026-12-19.md` |
-| Masked subscription / webhook idempotency proof | **Pending** E2E |
+| **3-4 Live E2E** (charge + `plan_code=grow`) | **Done** — §6 |
+| Masked subscription / webhook idempotency proof | **Partial** — ACTIVATED processed; idempotency resend not recorded |
 | Authenticated `?paypal=return` banner on gosme.my | **Done** (owner visual, 19 Dec 2026) |
 
 ---

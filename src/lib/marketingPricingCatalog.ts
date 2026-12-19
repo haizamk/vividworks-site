@@ -1,4 +1,5 @@
 import { pricingPlans, type PricingPlan } from "../data/pricing.ts";
+import { laravelIdentityApiBase } from "./identityApi.ts";
 
 export type MarketingCatalogPriceKey = "monthly" | "yearly" | "two_years" | "three_years";
 
@@ -99,9 +100,17 @@ export function applyMarketingCatalog(base: PricingPlan[], payload: MarketingPri
   return merged;
 }
 
+function marketingPricingCatalogUrl(): string {
+  const apiBase = laravelIdentityApiBase();
+  if (apiBase) {
+    return `${apiBase}/api/public/marketing-pricing`;
+  }
+  return "/api/public/marketing-pricing";
+}
+
 export async function fetchMarketingPricingCatalog(): Promise<MarketingPricingApiPayload | null> {
   try {
-    const response = await fetch("/api/public/marketing-pricing", {
+    const response = await fetch(marketingPricingCatalogUrl(), {
       headers: { Accept: "application/json" },
     });
     if (!response.ok) return null;
