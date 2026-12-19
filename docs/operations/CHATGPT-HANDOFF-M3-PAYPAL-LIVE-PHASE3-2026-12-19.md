@@ -16,6 +16,7 @@
 | Brief & gates Phase 3 | `GOSME-M3-PHASE-3-PRODUCTION-PAYPAL-AUTHORIZATION-BRIEF-2026-12-16.md` |
 | Runbook Grow bulanan | `GOSME-M3-GROW-MONTHLY-RUNBOOK.md` |
 | Spesifikasi teknikal GOSME (konteks lebar) | `GOSME-CHATGPT-FULL-TECHNICAL-SPEC-2026-12-14.md` |
+| Redesign UI (Google Antigravity) | `ANTIGRAVITY-REDESIGN-HANDOFF-2026-12-19.md` |
 | Phase 2B closeout (sandbox) | `GOSME-M3-PHASE-2B-CLOSEOUT-2026-12-16.md` |
 
 ---
