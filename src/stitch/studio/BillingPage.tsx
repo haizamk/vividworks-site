@@ -27,12 +27,55 @@ export function BillingPage() {
       .catch(() => setTenant(null));
   }, []);
 
+  useEffect(() => {
+    void fetchGrowMonthlyConsent()
+      .then(setConsent)
+      .catch(() => {
+        /* Labels stay neutral until checkout; button click refetches. */
+      });
+  }, []);
+
+  const isLiveBilling = consent?.sandbox_test_only === false;
+
   const currentPlanLabel = useMemo(() => {
     const code = tenant?.plan_code;
     if (code === "grow") return "Grow";
     if (code === "free") return "Starter";
     return "Starter";
   }, [tenant?.plan_code]);
+
+  const planSummary = useMemo(() => {
+    if (tenant?.plan_code === "grow") {
+      return isLiveBilling
+        ? "Langganan Grow bulanan aktif melalui PayPal."
+        : "Langganan Grow bulanan aktif (sandbox) melalui PayPal.";
+    }
+    if (consent && isLiveBilling) {
+      return `Starter (Free) — naik taraf ke Grow bulanan (${consent.amount} ${consent.currency}/bulan) melalui PayPal Live.`;
+    }
+    if (consent && !isLiveBilling) {
+      return `Starter (Free) — naik taraf ke Grow bulanan tersedia dengan harga ujian sandbox ${consent.amount} ${consent.currency}.`;
+    }
+    return "Starter (Free) — naik taraf ke Grow bulanan tersedia melalui PayPal selepas onboarding siap.";
+  }, [tenant?.plan_code, consent, isLiveBilling]);
+
+  const upgradeButtonLabel = useMemo(() => {
+    if (consent === null) {
+      return "Naik taraf Grow";
+    }
+    return isLiveBilling ? "Naik taraf Grow" : "Naik taraf Grow (sandbox)";
+  }, [consent, isLiveBilling]);
+
+  const checkoutModalTitle = isLiveBilling
+    ? "Langganan Grow bulanan (PayPal Live)"
+    : "Langganan Grow bulanan (PayPal Sandbox)";
+
+  const checkoutModalDescription =
+    consent === null
+      ? "Memuatkan…"
+      : isLiveBilling
+        ? `${consent.amount} ${consent.currency} — langganan bulanan dicaj melalui PayPal.`
+        : `${consent.amount} ${consent.currency} — harga ujian, bukan harga komersial.`;
 
   const loadConsent = useCallback(async () => {
     setError(null);
@@ -82,11 +125,7 @@ export function BillingPage() {
       <section className="rounded-3xl border border-fp-line bg-white p-5">
         <p className="text-sm font-semibold text-fp-indigo">Pelan semasa</p>
         <h2 className="mt-1 text-2xl font-bold">{currentPlanLabel}</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-fp-muted">
-          {tenant?.plan_code === "grow"
-            ? "Langganan Grow bulanan aktif (sandbox) melalui PayPal."
-            : "Starter (Free) — naik taraf ke Grow bulanan tersedia dengan harga ujian sandbox USD 1.00."}
-        </p>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-fp-muted">{planSummary}</p>
       </section>
       <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         {plans.map((plan) => (
@@ -108,7 +147,7 @@ export function BillingPage() {
                   disabled={!tenant?.onboarded}
                   onClick={() => void loadConsent()}
                 >
-                  Naik taraf Grow (sandbox)
+                  {upgradeButtonLabel}
                 </button>
               )
             ) : plan.id === "business" ? (
@@ -125,8 +164,8 @@ export function BillingPage() {
       </Link>
       <Modal
         open={open}
-        title="Langganan Grow bulanan (PayPal Sandbox)"
-        description={consent ? `${consent.amount} ${consent.currency} — harga ujian, bukan harga komersial.` : "Memuatkan…"}
+        title={checkoutModalTitle}
+        description={checkoutModalDescription}
         onClose={() => !busy && setOpen(false)}
       >
         {consent ? (
