@@ -83,7 +83,7 @@ HUB_DUMP=1 ./docs/infrastructure/scripts/gosme-m3-paypal-live-prod-env.sh
 | Gate | State |
 |------|--------|
 | **3-0–3-3** infra + config + dashboard webhook | **Complete** |
-| **3-4 Live E2E proof** | **Outstanding** — intentionally skipped in agent session; owner to report outcome |
+| **3-4 Live E2E proof** | **Complete** (owner checkout, 19 Dec 2026 MYT) |
 
 When E2E completes, fill **§6** below and set **3-4** to **Complete**.
 
@@ -93,14 +93,17 @@ When E2E completes, fill **§6** below and set **3-4** to **Complete**.
 
 | Field | Value |
 |-------|--------|
-| **Run date** | _pending_ |
-| **Operator** | Owner |
-| **Result** | _pending — PASS / FAIL_ |
-| **Test user (masked)** | |
-| **`tenant_id`** | |
-| **`plan_code` before → after** | |
-| **PayPal subscription id (masked)** | |
-| **Notes** | |
+| **Run date** | 2026-12-19 ~21:00 MYT (return `?paypal=return` on gosme.my) |
+| **Operator** | Owner (haizamk) |
+| **Result** | **PASS** |
+| **Test user (masked)** | owner prod account |
+| **`tenant_id`** | `01a2748e-bd51-7043-9cd9-c4f74655d58f` |
+| **`plan_code` before → after** | starter/free → **grow** (`GET /api/tenant` / DB active subscription) |
+| **PayPal subscription id** | `I-JV2WGTE75PCD` |
+| **Checkout session** | `billing_checkout_sessions.status=completed` |
+| **Webhook** | `BILLING.SUBSCRIPTION.ACTIVATED` → **processed** (same subscription id) |
+| **Return URL** | `https://gosme.my/studio/langganan?paypal=return` (+ PayPal query params) |
+| **Notes** | UI may still show Starter until hard refresh; server already **grow**. `PAYMENT.SALE.COMPLETED` event logged **invalid_signature** (non-blocking for activation; investigate if payment-ledger features need it). |
 
 ---
 
