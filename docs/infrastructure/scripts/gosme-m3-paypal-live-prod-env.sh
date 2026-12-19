@@ -39,8 +39,8 @@ fi
 
 BILLING_DEFAULT_PROVIDER="${BILLING_DEFAULT_PROVIDER:-paypal_live}"
 BILLING_CONSENT_GROW_MONTHLY_LIVE_VERSION="${BILLING_CONSENT_GROW_MONTHLY_LIVE_VERSION:-2026-12-18-m3-live-v1}"
-BILLING_PAYPAL_RETURN_URL="${BILLING_PAYPAL_RETURN_URL:-https://vividworks.my/studio/langganan?paypal=return}"
-BILLING_PAYPAL_CANCEL_URL="${BILLING_PAYPAL_CANCEL_URL:-https://vividworks.my/studio/langganan?paypal=cancel}"
+BILLING_PAYPAL_RETURN_URL="${BILLING_PAYPAL_RETURN_URL:-https://gosme.my/studio/langganan?paypal=return}"
+BILLING_PAYPAL_CANCEL_URL="${BILLING_PAYPAL_CANCEL_URL:-https://gosme.my/studio/langganan?paypal=cancel}"
 PAYPAL_LIVE_API_BASE="${PAYPAL_LIVE_API_BASE:-https://api-m.paypal.com}"
 
 VM_KEY="$(mktemp)"

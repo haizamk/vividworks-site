@@ -72,7 +72,7 @@ Do **not** assume a pure env-variable flip without code review of provider selec
 | `PAYPAL_LIVE_WEBHOOK_ID` | Live webhook object for signature verify |
 | `PAYPAL_LIVE_PLAN_GROW_MONTHLY_ID` | Live subscription plan |
 | `PAYPAL_LIVE_API_BASE` | Default `https://api-m.paypal.com` |
-| `BILLING_PAYPAL_RETURN_URL` / `CANCEL_URL` | Production Studio (`vividworks.my` or canonical host) |
+| `BILLING_PAYPAL_RETURN_URL` / `CANCEL_URL` | Production Studio (`https://gosme.my/studio/langganan`, OD-2) |
 | Commercial amount/currency | **Not** `BILLING_SANDBOX_*` — new config or catalog (D2 decision) |
 
 **Forbidden:** Pointing production `DB_*` at staging DB; reusing Sandbox webhook id on Live; committing secret values.
