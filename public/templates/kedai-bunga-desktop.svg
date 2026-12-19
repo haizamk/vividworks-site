@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" role="img">
+  <rect width="960" height="600" fill="#FBF8F6"/>
+  <rect x="0" y="0" width="960" height="82" fill="#FFFFFF"/>
+  <rect x="0" y="82" width="960" height="1" fill="#E7DFD8"/>
+  <rect x="44" y="24" width="34" height="34" rx="10" fill="#B45309"/>
+  <text x="61" y="47" fill="#FFFFFF" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="800" text-anchor="middle">M</text>
+  <text x="90" y="47" fill="#211E1B" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="18" font-weight="700">Mekar Flora</text>
+  <text x="650" y="47" fill="#5E554F" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13" font-weight="500">Utama</text>
+  <text x="720" y="47" fill="#5E554F" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13" font-weight="500">Servis</text>
+  <text x="790" y="47" fill="#5E554F" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13" font-weight="500">Galeri</text>
+  <rect x="844" y="25" width="76" height="32" rx="16" fill="#B45309"/>
+  <text x="882" y="45" fill="#FFFFFF" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" text-anchor="middle">Hubungi</text>
+
+  <rect x="56" y="114" width="160" height="26" rx="13" fill="#FEF3E2"/>
+  <text x="136" y="131" fill="#B45309" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1.2">FLORIS &amp; HADIAH</text>
+
+  <text x="56" y="198" fill="#211E1B" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="42" font-weight="800" letter-spacing="-1">Gubahan segar</text>
+  <text x="56" y="250" fill="#B45309" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="42" font-weight="800" letter-spacing="-1">setiap hari istimewa.</text>
+  <text x="56" y="294" fill="#5E554F" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="500">Jambangan bunga segar, hadiah konvokesyen dan penghantaran hari sama.</text>
+
+  <rect x="56" y="330" width="184" height="48" rx="24" fill="#B45309"/>
+  <text x="148" y="360" fill="#FFFFFF" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" text-anchor="middle">Pesan Sekarang</text>
+  <rect x="254" y="330" width="150" height="48" rx="24" fill="#FFFFFF" stroke="#E7DFD8"/>
+  <text x="329" y="360" fill="#211E1B" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" text-anchor="middle">WhatsApp</text>
+
+  <rect x="612" y="122" width="292" height="278" rx="22" fill="#FEF3E2" stroke="#E7DFD8"/>
+  <circle cx="758" cy="240" r="56" fill="#B45309" opacity="0.16"/>
+  <circle cx="758" cy="240" r="30" fill="#B45309" opacity="0.28"/>
+  <text x="758" y="346" fill="#211E1B" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="15" font-weight="700" text-anchor="middle">Koleksi Jambangan Bunga</text>
+  <text x="758" y="368" fill="#5E554F" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12" text-anchor="middle">Ruang imej &amp; foto perniagaan</text>
+
+  <rect x="56" y="444" width="270" height="106" rx="16" fill="#FFFFFF" stroke="#E7DFD8"/>
+<rect x="76" y="466" width="32" height="6" rx="3" fill="#B45309"/>
+<text x="76" y="502" fill="#211E1B" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">Bunga Segar</text>
+<text x="76" y="526" fill="#5E554F" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12" font-weight="500">Penghantaran seluruh bandar</text>
+<rect x="342" y="444" width="270" height="106" rx="16" fill="#FFFFFF" stroke="#E7DFD8"/>
+<rect x="362" y="466" width="32" height="6" rx="3" fill="#B45309"/>
+<text x="362" y="502" fill="#211E1B" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">Kotak Hadiah</text>
+<text x="362" y="526" fill="#5E554F" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12" font-weight="500">Penghantaran seluruh bandar</text>
+<rect x="628" y="444" width="270" height="106" rx="16" fill="#FFFFFF" stroke="#E7DFD8"/>
+<rect x="648" y="466" width="32" height="6" rx="3" fill="#B45309"/>
+<text x="648" y="502" fill="#211E1B" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">Majlis &amp; Hiasan</text>
+<text x="648" y="526" fill="#5E554F" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12" font-weight="500">Penghantaran seluruh bandar</text>
+</svg>

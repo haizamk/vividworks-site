@@ -17,6 +17,20 @@ const OFFICIAL_TEMPLATE_PREVIEWS = new Set([
   "corporate-pro",
   "food-restaurant",
   "creative-tech",
+  "klinik-kesihatan",
+  "salon-kecantikan",
+  "bengkel-automotif",
+  "hartanah-ejen",
+  "homestay-penginapan",
+  "tuisyen-pendidikan",
+  "katering-kenduri",
+  "fesyen-muslimah",
+  "gim-kecergasan",
+  "servis-aircond",
+  "guaman-akaun",
+  "pelancongan-umrah",
+  "kedai-bunga",
+  "fotografi-kreatif",
 ]);
 
 function templatePreviewSrc(templateId: string | null): string {

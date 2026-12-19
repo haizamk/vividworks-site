@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" role="img">
+  <rect width="960" height="600" fill="#FAF7F4"/>
+  <rect x="0" y="0" width="960" height="82" fill="#FFFFFF"/>
+  <rect x="0" y="82" width="960" height="1" fill="#E7DAE0"/>
+  <rect x="44" y="24" width="34" height="34" rx="10" fill="#7E2252"/>
+  <text x="61" y="47" fill="#FFFFFF" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="800" text-anchor="middle">S</text>
+  <text x="90" y="47" fill="#23191D" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="18" font-weight="700">Butik Seroja KL</text>
+  <text x="650" y="47" fill="#635158" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13" font-weight="500">Utama</text>
+  <text x="720" y="47" fill="#635158" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13" font-weight="500">Servis</text>
+  <text x="790" y="47" fill="#635158" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13" font-weight="500">Galeri</text>
+  <rect x="844" y="25" width="76" height="32" rx="16" fill="#7E2252"/>
+  <text x="882" y="45" fill="#FFFFFF" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" text-anchor="middle">Hubungi</text>
+
+  <rect x="56" y="114" width="160" height="26" rx="13" fill="#F7EAF1"/>
+  <text x="136" y="131" fill="#7E2252" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1.2">FESYEN &amp; BUTIK</text>
+
+  <text x="56" y="198" fill="#23191D" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="42" font-weight="800" letter-spacing="-1">Gaya sopan moden</text>
+  <text x="56" y="250" fill="#7E2252" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="42" font-weight="800" letter-spacing="-1">untuk setiap detik.</text>
+  <text x="56" y="294" fill="#635158" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="500">Koleksi baju kurung, tudung eksklusif dan busana raya terkini.</text>
+
+  <rect x="56" y="330" width="184" height="48" rx="24" fill="#7E2252"/>
+  <text x="148" y="360" fill="#FFFFFF" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" text-anchor="middle">Lihat Koleksi</text>
+  <rect x="254" y="330" width="150" height="48" rx="24" fill="#FFFFFF" stroke="#E7DAE0"/>
+  <text x="329" y="360" fill="#23191D" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" text-anchor="middle">WhatsApp</text>
+
+  <rect x="612" y="122" width="292" height="278" rx="22" fill="#F7EAF1" stroke="#E7DAE0"/>
+  <circle cx="758" cy="240" r="56" fill="#7E2252" opacity="0.16"/>
+  <circle cx="758" cy="240" r="30" fill="#7E2252" opacity="0.28"/>
+  <text x="758" y="346" fill="#23191D" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="15" font-weight="700" text-anchor="middle">Lookbook Koleksi Baharu</text>
+  <text x="758" y="368" fill="#635158" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12" text-anchor="middle">Ruang imej &amp; foto perniagaan</text>
+
+  <rect x="56" y="444" width="270" height="106" rx="16" fill="#FFFFFF" stroke="#E7DAE0"/>
+<rect x="76" y="466" width="32" height="6" rx="3" fill="#7E2252"/>
+<text x="76" y="502" fill="#23191D" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">Koleksi Raya</text>
+<text x="76" y="526" fill="#635158" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12" font-weight="500">Stok &amp; warna terkini</text>
+<rect x="342" y="444" width="270" height="106" rx="16" fill="#FFFFFF" stroke="#E7DAE0"/>
+<rect x="362" y="466" width="32" height="6" rx="3" fill="#7E2252"/>
+<text x="362" y="502" fill="#23191D" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">Tudung &amp; Shawl</text>
+<text x="362" y="526" fill="#635158" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12" font-weight="500">Stok &amp; warna terkini</text>
+<rect x="628" y="444" width="270" height="106" rx="16" fill="#FFFFFF" stroke="#E7DAE0"/>
+<rect x="648" y="466" width="32" height="6" rx="3" fill="#7E2252"/>
+<text x="648" y="502" fill="#23191D" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">Saiz &amp; Panduan</text>
+<text x="648" y="526" fill="#635158" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12" font-weight="500">Stok &amp; warna terkini</text>
+</svg>

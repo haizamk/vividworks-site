@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img">
+  <rect width="390" height="844" fill="#FDF9F7"/>
+  <rect x="0" y="0" width="390" height="72" fill="#FFFFFF"/>
+  <rect x="0" y="72" width="390" height="1" fill="#EAD6DA"/>
+  <rect x="24" y="20" width="32" height="32" rx="9" fill="#9D4B5A"/>
+  <text x="40" y="42" fill="#FFFFFF" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="15" font-weight="800" text-anchor="middle">A</text>
+  <text x="68" y="42" fill="#2C1814" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">D'Ayu Beauty Spa</text>
+
+  <rect x="24" y="102" width="150" height="24" rx="12" fill="#F9ECEF"/>
+  <text x="99" y="118" fill="#9D4B5A" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="1">KECANTIKAN</text>
+
+  <text x="24" y="170" fill="#2C1814" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="30" font-weight="800">Rawatan spa &amp;</text>
+  <text x="24" y="208" fill="#9D4B5A" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="30" font-weight="800">seri wajah asli.</text>
+  <text x="24" y="246" fill="#6B524D" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14">Pakej facial, urutan aromaterapi dan solekan pengantin Muslimah.</text>
+
+  <rect x="24" y="280" width="176" height="46" rx="23" fill="#9D4B5A"/>
+  <text x="112" y="308" fill="#FFFFFF" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" text-anchor="middle">Tempah Slot</text>
+
+  <rect x="24" y="352" width="342" height="140" rx="18" fill="#F9ECEF" stroke="#EAD6DA"/>
+  <text x="195" y="428" fill="#2C1814" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="15" font-weight="700" text-anchor="middle">Galeri Rawatan Spa</text>
+
+  <rect x="24" y="516" width="342" height="98" rx="16" fill="#FFFFFF" stroke="#EAD6DA"/>
+<rect x="44" y="538" width="28" height="5" rx="2.5" fill="#9D4B5A"/>
+<text x="44" y="570" fill="#2C1814" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">Facial &amp; Glow</text>
+<text x="44" y="592" fill="#6B524D" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13">Senarai pakej &amp; harga</text>
+<rect x="24" y="632" width="342" height="98" rx="16" fill="#FFFFFF" stroke="#EAD6DA"/>
+<rect x="44" y="654" width="28" height="5" rx="2.5" fill="#9D4B5A"/>
+<text x="44" y="686" fill="#2C1814" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">Urutan Spa</text>
+<text x="44" y="708" fill="#6B524D" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13">Senarai pakej &amp; harga</text>
+</svg>

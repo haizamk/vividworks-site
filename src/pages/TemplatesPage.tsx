@@ -5,7 +5,7 @@ import { Seo } from "../components/seo/Seo.tsx";
 import { TemplateGallery } from "../components/templates/TemplateGallery.tsx";
 
 const description =
-  "Galeri pratonton reka bentuk gosme.my untuk enam kategori perniagaan Malaysia.";
+  "Galeri 20 pratonton reka bentuk gosme.my untuk pelbagai industri perniagaan di Malaysia.";
 
 export default function TemplatesPage() {
   return (
