@@ -87,9 +87,11 @@ class AuthUiStagingCorsTest extends TestCase
 
     public function test_production_config_includes_gosme_saas_origin(): void
     {
-        $cors = $this->corsConfigWithAppEnv('production', 'https://vividworks.my');
+        $cors = $this->corsConfigWithAppEnv('production', 'https://app.gosme.my');
 
+        $this->assertContains('https://app.gosme.my', $cors['allowed_origins']);
         $this->assertContains('https://gosme.my', $cors['allowed_origins']);
+        $this->assertContains('https://vividworks.my', $cors['allowed_origins']);
     }
 
     public function test_production_preflight_from_app_staging_does_not_echo_app_staging_origin(): void
@@ -117,6 +119,7 @@ class AuthUiStagingCorsTest extends TestCase
         $this->assertFalse($cors['supports_credentials']);
         $this->assertContains('GET', $cors['allowed_methods']);
         $this->assertContains('POST', $cors['allowed_methods']);
+        $this->assertContains('PUT', $cors['allowed_methods']);
         $this->assertContains('OPTIONS', $cors['allowed_methods']);
     }
 
@@ -127,6 +130,7 @@ class AuthUiStagingCorsTest extends TestCase
         $paths = $cors['paths'];
         foreach (
             [
+                'api/public/marketing-pricing',
                 'api/register',
                 'api/login',
                 'api/logout',
@@ -358,5 +362,24 @@ class AuthUiStagingCorsTest extends TestCase
 
         $response->assertNoContent();
         $response->assertHeader('Access-Control-Allow-Origin', 'https://app-staging.vividworks.my');
+    }
+
+    public function test_production_preflight_on_grapes_draft_allows_put_from_app_gosme(): void
+    {
+        $this->applyCorsConfig($this->corsConfigWithAppEnv('production', 'https://app.gosme.my'));
+
+        $response = $this->preflight(
+            '/api/generations/00000000-0000-0000-0000-000000000001/grapes-draft',
+            'https://app.gosme.my',
+            'PUT',
+            ['authorization', 'content-type', 'accept'],
+        );
+
+        $response->assertNoContent();
+        $response->assertHeader('Access-Control-Allow-Origin', 'https://app.gosme.my');
+        $this->assertStringContainsString(
+            'PUT',
+            strtoupper((string) $response->headers->get('Access-Control-Allow-Methods')),
+        );
     }
 }

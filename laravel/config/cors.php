@@ -13,6 +13,7 @@ return [
     */
 
     'paths' => [
+        'api/public/marketing-pricing',
         'api/register',
         'api/login',
         'api/logout',
@@ -32,12 +33,14 @@ return [
         'api/billing/grow-monthly/checkout',
     ],
 
-    'allowed_methods' => ['GET', 'POST', 'OPTIONS'],
+    'allowed_methods' => ['GET', 'POST', 'PUT', 'OPTIONS'],
 
     'allowed_origins' => array_values(array_filter(array_unique([
         env('FRONTEND_URL'),
-        // GOSME SaaS shell (OD-2) calling production API from gosme.my.
+        // GOSME Studio (app.gosme.my), GOSME Marketing (gosme.my), and Corporate (vividworks.my) on production API.
+        env('APP_ENV') === 'production' ? 'https://app.gosme.my' : null,
         env('APP_ENV') === 'production' ? 'https://gosme.my' : null,
+        env('APP_ENV') === 'production' ? 'https://vividworks.my' : null,
         // Staging API often omits FRONTEND_URL in Coolify; fixed hosts for browser SPAs.
         env('APP_ENV') === 'staging' ? 'https://preview.vividworks.my' : null,
         env('APP_ENV') === 'staging' ? 'https://app-staging.vividworks.my' : null,

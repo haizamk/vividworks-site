@@ -1,5 +1,5 @@
 import { contentTypeForPath, mapRequestPath, r2KeyForRelease } from "./paths";
-import { kvSlugKey, slugFromHost } from "./slug";
+import { isSystemReservedSubdomain, kvSlugKey, slugFromHost } from "./slug";
 import type { Env, SlugIndexEntry } from "./types";
 
 export default {
@@ -19,6 +19,10 @@ export default {
     const slug = slugFromHost(host, parentHost);
     if (slug === null) {
       return jsonError("Host bukan subdomain penerbitan.", 404);
+    }
+
+    if (isSystemReservedSubdomain(slug)) {
+      return jsonError("Subdomain sistem tidak dilayan oleh penghantaran laman pelanggan.", 404);
     }
 
     let relative: string;
@@ -85,6 +89,9 @@ async function resolveSlugIndex(
 function jsonError(message: string, status: number): Response {
   return new Response(JSON.stringify({ message }), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8" },
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+    },
   });
 }

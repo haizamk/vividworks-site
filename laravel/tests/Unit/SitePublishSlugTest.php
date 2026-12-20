@@ -23,6 +23,11 @@ class SitePublishSlugTest extends TestCase
     public function test_normalize_rejects_reserved_slugs(): void
     {
         $this->assertNull(SitePublishSlug::normalize('API'));
+        $this->assertNull(SitePublishSlug::normalize('app'));
+        $this->assertNull(SitePublishSlug::normalize('admin'));
+        $this->assertNull(SitePublishSlug::normalize('studio'));
+        // Active dogfood slug `vividworks` must remain permitted
+        $this->assertSame('vividworks', SitePublishSlug::normalize('vividworks'));
         $this->assertSame('kedai-demo', SitePublishSlug::normalize('Kedai Demo'));
     }
 
