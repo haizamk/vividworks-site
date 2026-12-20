@@ -7,12 +7,9 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  MessageCircle,
   Plus,
   Search,
   Settings,
-  Sparkles,
-  Wand2,
   X,
 } from "lucide-react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
@@ -24,8 +21,6 @@ import { clearAuthSession, getAuthSession } from "../../lib/authSession.ts";
 import { laravelIdentityApiBase, postLogout } from "../../lib/identityApi.ts";
 import { studioApiEnvironmentLabel, studioSeoDescriptionWhenAuthenticated } from "../../lib/saasStudioEnvironment.ts";
 import { DemoBanner } from "../DemoBanner.tsx";
-import { getActiveProjectId } from "../../lib/projectSession.ts";
-import { studioEditorPath } from "../../lib/studioProjectRoutes.ts";
 import { demoUser } from "../demo.ts";
 
 type StudioNavItem = {
@@ -33,28 +28,28 @@ type StudioNavItem = {
   label: string;
   icon: typeof LayoutDashboard;
   end: boolean;
-  badge?: string;
+  matchPaths?: readonly string[];
 };
 
-function studioNavLinks(showProdStudio: boolean): StudioNavItem[] {
-  const demoOnly = !showProdStudio;
-  return [
-    { to: "/studio", label: "Papan Pemuka", icon: LayoutDashboard, end: true },
-    { to: "/studio/laman", label: "Laman Web Saya", icon: Globe, end: false },
-    { to: "/studio/ai", label: "AI Generator", icon: Sparkles, end: false, badge: demoOnly ? "Demo" : undefined },
-    {
-      to: studioEditorPath(getActiveProjectId()),
-      label: "Editor visual",
-      icon: Wand2,
-      end: false,
-      badge: demoOnly ? "Demo" : undefined,
-    },
-    { to: "/studio/analitik", label: "Analisis & Pelawat", icon: BarChart3, end: false },
-    { to: "/studio/whatsapp", label: "Integrasi & WhatsApp", icon: MessageCircle, end: false },
-    { to: "/studio/langganan", label: "Langganan & Bil", icon: CreditCard, end: false, badge: "Starter" },
-    { to: "/studio/tetapan", label: "Tetapan", icon: Settings, end: false },
-  ];
-}
+const coreStudioNav: readonly StudioNavItem[] = [
+  { to: "/studio", label: "Papan Pemuka", icon: LayoutDashboard, end: true },
+  {
+    to: "/studio/laman",
+    label: "Laman Web Saya",
+    icon: Globe,
+    end: false,
+    matchPaths: ["/studio/laman", "/studio/editor", "/studio/preview"],
+  },
+  {
+    to: "/studio/analitik",
+    label: "Analitik & Saluran",
+    icon: BarChart3,
+    end: false,
+    matchPaths: ["/studio/analitik", "/studio/whatsapp"],
+  },
+  { to: "/studio/langganan", label: "Langganan & Bil", icon: CreditCard, end: false },
+  { to: "/studio/tetapan", label: "Tetapan", icon: Settings, end: false },
+];
 
 export function StudioShell({
   title,
@@ -70,9 +65,8 @@ export function StudioShell({
   const apiConfigured = laravelIdentityApiBase().length > 0;
   const authenticatedApiStudio = Boolean(session) && apiConfigured;
   const showDemoBanner = !hideDemoBanner && !authenticatedApiStudio;
-  const links = useMemo(() => studioNavLinks(authenticatedApiStudio), [authenticatedApiStudio]);
   const displayName = session?.email?.split("@")[0] ?? demoUser.name;
-  const displayInitial = (session?.email?.[0] ?? "F").toUpperCase();
+  const displayInitial = (session?.email?.[0] ?? "G").toUpperCase();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [loggingOut, setLoggingOut] = useState(false);
@@ -83,8 +77,8 @@ export function StudioShell({
   const matches = useMemo(() => {
     const needle = query.trim().toLowerCase();
     if (!needle) return [];
-    return links.filter((item) => item.label.toLowerCase().includes(needle));
-  }, [query, links]);
+    return coreStudioNav.filter((item) => item.label.toLowerCase().includes(needle));
+  }, [query]);
 
   useEffect(() => {
     if (!open) return;
@@ -116,174 +110,197 @@ export function StudioShell({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
+  function isNavItemActive(item: StudioNavItem): boolean {
+    if (item.end) return pathname === item.to;
+    if (item.matchPaths) {
+      return item.matchPaths.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+    }
+    return pathname === item.to || pathname.startsWith(`${item.to}/`);
+  }
+
   return (
-    <div className="fp-shell min-h-screen bg-surface text-ink lg:grid lg:grid-cols-[17.5rem_minmax(0,1fr)]">
+    <div className="fp-shell min-h-screen bg-[#F9F9F8] text-[#18181B] lg:grid lg:grid-cols-[14.5rem_minmax(0,1fr)]">
       <Seo
         title={title}
         description={
           authenticatedApiStudio
             ? studioSeoDescriptionWhenAuthenticated()
-            : "Paparan demo studio GOSME. Tiada akaun, bayaran, penerbitan, atau mesej WhatsApp."
+            : "Paparan demo GOSME Studio."
         }
         path={pathname}
         noIndex
       />
+
+      {/* Slim editorial light sidebar (Concept D — Modular Bento Command) */}
       <div className={cx("fixed inset-0 z-40 lg:static lg:block", open ? "block" : "hidden lg:block")}>
         <button
           type="button"
-          className="absolute inset-0 bg-vivid-navy/50 backdrop-blur-[2px] lg:hidden"
+          className="absolute inset-0 bg-[#051303]/45 backdrop-blur-[1px] lg:hidden"
           aria-label="Tutup menu studio"
           onClick={() => setOpen(false)}
         />
-        <div
+        <aside
           ref={drawerRef}
-          className="relative flex h-full w-[min(100%,18rem)] flex-col border-r border-line bg-white lg:sticky lg:top-0 lg:h-screen lg:w-auto"
+          className="relative flex h-full w-[min(100%,16rem)] flex-col border-r border-[#E8EAE8] bg-white lg:sticky lg:top-0 lg:h-screen lg:w-auto"
         >
-          <div className="flex items-center justify-between border-b border-line px-4 py-4">
-            <NavLink to="/" className="rounded-lg" aria-label="gosme.my, halaman utama">
+          <div className="flex h-16 items-center justify-between border-b border-[#E8EAE8] px-4">
+            <NavLink to="/" className="rounded-full" aria-label="gosme.my, halaman utama">
               <Logo size="sm" />
-              <span className="mt-1 block text-[11px] font-medium text-muted">
-                {authenticatedApiStudio ? studioApiEnvironmentLabel() : "Studio GOSME · Demo"}
-              </span>
             </NavLink>
             <button
               type="button"
-              className="grid size-10 place-items-center rounded-xl text-vivid-navy hover:bg-surface lg:hidden"
+              className="grid size-9 place-items-center rounded-full border border-[#E8EAE8] text-[#051303] hover:bg-[#F3F4F3] lg:hidden"
               onClick={() => setOpen(false)}
               aria-label="Tutup"
             >
-              <X size={18} aria-hidden="true" />
+              <X size={16} aria-hidden="true" />
             </button>
           </div>
-          <nav aria-label="Studio" className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-4">
-            {links.map((item) => (
-              <NavLink
-                key={item.label}
-                to={item.to}
-                end={item.end}
-                onClick={() => setOpen(false)}
-                className={({ isActive }) =>
-                  cx(
-                    "flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
-                    isActive
-                      ? "bg-gosme text-white shadow-xs"
-                      : "text-ink hover:bg-gosme-soft hover:text-gosme-dark",
-                  )
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <item.icon size={18} aria-hidden="true" />
-                    <span className="flex-1">{item.label}</span>
-                    {"badge" in item && item.badge ? (
-                      <span
-                        className={cx(
-                          "rounded-full px-2 py-0.5 text-[10px] font-semibold",
-                          isActive ? "bg-white/20 text-white" : "bg-gosme-soft text-gosme-dark",
-                        )}
-                      >
-                        {item.badge}
-                      </span>
-                    ) : null}
-                  </>
-                )}
-              </NavLink>
-            ))}
-            <NavLink
-              to="/templates"
-              className="mt-2 flex min-h-10 items-center rounded-xl px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-vivid-navy"
-              onClick={() => setOpen(false)}
-            >
-              Katalog templat
-            </NavLink>
+
+          <div className="px-4 pt-4 pb-1">
+            <p className="font-mono text-[10px] tracking-[0.08em] text-[#52525B] uppercase">
+              {authenticatedApiStudio ? studioApiEnvironmentLabel() : "GOSME STUDIO · DEMO"}
+            </p>
+          </div>
+
+          <nav aria-label="Navigasi Studio" className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-3">
+            {coreStudioNav.map((item) => {
+              const active = isNavItemActive(item);
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  onClick={() => setOpen(false)}
+                  aria-current={active ? "page" : undefined}
+                  className={cx(
+                    "flex min-h-10 items-center gap-2.5 rounded-full px-3.5 py-2 text-[13px] font-medium transition-all duration-150",
+                    active
+                      ? "bg-[#051303] text-white"
+                      : "text-[#3F4740] hover:bg-[#F3F4F3] hover:text-[#051303]",
+                  )}
+                >
+                  <item.icon size={16} aria-hidden="true" />
+                  <span className="truncate">{item.label}</span>
+                </NavLink>
+              );
+            })}
           </nav>
-          <button
-            type="button"
-            disabled={loggingOut}
-            className="flex min-h-12 cursor-pointer items-center gap-2 border-t border-line px-4 py-3 text-left text-xs font-semibold text-gosme-dark transition-colors hover:bg-gosme-soft disabled:cursor-not-allowed disabled:opacity-50"
-            onClick={async () => {
-              setLoggingOut(true);
-              try {
-                await postLogout();
-              } finally {
-                clearAuthSession();
-                setLoggingOut(false);
-                navigate("/login", { replace: true });
-              }
-            }}
-          >
-            <LogOut size={15} aria-hidden="true" />
-            {loggingOut ? "Sedang log keluar…" : "Log keluar"}
-          </button>
-        </div>
+
+          <div className="border-t border-[#E8EAE8] p-3">
+            <button
+              type="button"
+              disabled={loggingOut}
+              className="flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-full px-3.5 py-2 text-left text-xs font-medium text-[#52525B] transition-colors duration-150 hover:bg-[#F3F4F3] hover:text-[#051303] disabled:cursor-not-allowed disabled:opacity-50"
+              onClick={async () => {
+                setLoggingOut(true);
+                try {
+                  await postLogout();
+                } finally {
+                  clearAuthSession();
+                  setLoggingOut(false);
+                  navigate("/login", { replace: true });
+                }
+              }}
+            >
+              <LogOut size={14} aria-hidden="true" />
+              {loggingOut ? "Sedang log keluar…" : "Log Keluar"}
+            </button>
+          </div>
+        </aside>
       </div>
 
+      {/* Main editorial Bento workspace */}
       <div className="min-w-0">
-        <header className="sticky top-0 z-30 flex items-center gap-2.5 border-b border-line bg-white/95 px-3 py-3 backdrop-blur-md sm:px-6">
-          <button
-            type="button"
-            className="grid size-11 place-items-center rounded-xl text-vivid-navy hover:bg-gosme-soft lg:hidden"
-            aria-label="Buka menu studio"
-            onClick={() => setOpen(true)}
-          >
-            <Menu size={18} aria-hidden="true" />
-          </button>
-          <form
-            className="relative min-w-0 flex-1"
-            onSubmit={(event) => {
-              event.preventDefault();
-              const first = matches[0];
-              if (first) navigate(first.to);
-            }}
-          >
-            <Search size={16} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" aria-hidden="true" />
-            <label htmlFor="carian-studio" className="sr-only">Cari modul studio</label>
-            <input
-              id="carian-studio"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Cari laman, editor, analitik…"
-              className="h-11 w-full rounded-xl border border-line bg-surface pr-3 pl-10 text-base text-ink placeholder:text-subtle transition-colors focus-visible:border-gosme focus-visible:bg-white focus-visible:ring-3 focus-visible:ring-gosme/20 focus-visible:outline-none sm:text-sm"
-            />
-            {query.trim() ? (
-              <ul className="absolute top-12 right-0 left-0 z-20 overflow-hidden rounded-xl border border-line bg-white shadow-elevated">
-                {matches.length === 0 ? (
-                  <li className="px-3.5 py-3 text-sm text-muted">Tiada modul yang sepadan.</li>
-                ) : (
-                  matches.map((item) => (
-                    <li key={item.to}>
-                      <button
-                        type="button"
-                        className="block w-full cursor-pointer px-3.5 py-2.5 text-left text-sm font-medium text-ink hover:bg-gosme-soft hover:text-gosme-dark"
-                        onClick={() => {
-                          setQuery("");
-                          navigate(item.to);
-                        }}
-                      >
-                        {item.label}
-                      </button>
-                    </li>
-                  ))
-                )}
-              </ul>
-            ) : null}
-          </form>
-          <NavLink
-            to="/wizard"
-            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-gosme px-3.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-gosme-dark"
-          >
-            <Plus size={16} aria-hidden="true" />
-            <span className="hidden sm:inline">Bina laman baharu</span>
-          </NavLink>
-          <p className="hidden items-center gap-2 rounded-full border border-line bg-canvas px-3 py-1.5 text-xs font-semibold text-vivid-navy md:flex">
-            <span className="grid size-7 place-items-center rounded-full bg-gosme text-white">{displayInitial}</span>
-            <span className="max-w-[9rem] truncate">{displayName}</span>
-            <span className="font-medium text-muted">{session?.email ? "Akaun" : "Demo"}</span>
-          </p>
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[#E8EAE8] bg-white/95 px-4 backdrop-blur-sm sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              className="grid size-9 shrink-0 place-items-center rounded-full border border-[#E8EAE8] text-[#051303] hover:bg-[#F3F4F3] lg:hidden"
+              aria-label="Buka menu studio"
+              onClick={() => setOpen(true)}
+            >
+              <Menu size={16} aria-hidden="true" />
+            </button>
+            <p className="truncate font-mono text-[11px] font-medium tracking-[0.08em] text-[#52525B] uppercase">
+              GOSME STUDIO <span className="text-[#D4D4CE]">/</span>{" "}
+              <span className="text-[#051303]">{title}</span>
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <form
+              className="relative hidden w-56 md:block"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const first = matches[0];
+                if (first) {
+                  setQuery("");
+                  navigate(first.to);
+                }
+              }}
+            >
+              <Search
+                size={14}
+                className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#71717A]"
+                aria-hidden="true"
+              />
+              <label htmlFor="carian-studio" className="sr-only">
+                Cari modul studio
+              </label>
+              <input
+                id="carian-studio"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Cari modul…"
+                className="h-9 w-full rounded-full border border-[#E8EAE8] bg-[#F9F9F8] pr-3 pl-9 text-xs text-[#051303] placeholder:text-[#71717A] transition-colors focus:border-[#051303] focus:bg-white focus:outline-none"
+              />
+              {query.trim() ? (
+                <ul className="absolute top-11 right-0 left-0 z-20 overflow-hidden border border-[#E8EAE8] bg-white">
+                  {matches.length === 0 ? (
+                    <li className="px-3.5 py-2.5 text-xs text-[#52525B]">Tiada modul sepadan.</li>
+                  ) : (
+                    matches.map((item) => (
+                      <li key={item.to}>
+                        <button
+                          type="button"
+                          className="block w-full cursor-pointer px-3.5 py-2 text-left text-xs font-medium text-[#051303] hover:bg-[#F3F4F3]"
+                          onClick={() => {
+                            setQuery("");
+                            navigate(item.to);
+                          }}
+                        >
+                          {item.label}
+                        </button>
+                      </li>
+                    ))
+                  )}
+                </ul>
+              ) : null}
+            </form>
+
+            <NavLink
+              to="/wizard"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#051303] px-4 text-xs font-medium text-white transition-opacity duration-150 hover:opacity-90"
+            >
+              <Plus size={14} aria-hidden="true" />
+              <span className="hidden sm:inline">Bina Laman</span>
+            </NavLink>
+
+            <div className="hidden items-center gap-2 rounded-full border border-[#E8EAE8] bg-[#F9F9F8] py-1 pr-3 pl-1 text-xs font-medium text-[#051303] sm:flex">
+              <span className="grid size-6 place-items-center rounded-full bg-[#0F6B54] text-[11px] font-semibold text-white">
+                {displayInitial}
+              </span>
+              <span className="max-w-[7.5rem] truncate">{displayName}</span>
+            </div>
+          </div>
         </header>
-        <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:py-8">
+
+        <div className="mx-auto w-full max-w-[1240px] px-4 py-6 sm:px-6 lg:py-8">
           <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h1 className="text-2xl font-bold tracking-tight text-vivid-navy sm:text-[1.75rem]">{title}</h1>
+            <h1 className="text-2xl font-semibold tracking-[-0.03em] text-[#051303] sm:text-[1.75rem]">
+              {title}
+            </h1>
             {showDemoBanner ? <DemoBanner compact /> : null}
           </div>
           {children}

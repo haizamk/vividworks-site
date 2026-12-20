@@ -66,43 +66,52 @@ function ProjectCard({ project }: { project: ProjectListItem }) {
     project.latest_generation?.has_sitespec === true ? project.latest_generation.generation_id : null;
 
   return (
-    <Card as="article">
+    <article className="border border-[#E8EAE8] bg-white p-6 transition-colors duration-150 hover:border-[#051303]/35">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-xl font-bold tracking-tight text-vivid-navy">{project.display_name}</h2>
-          <p className="mt-0.5 font-mono text-xs text-muted">{project.project_id}</p>
+          <h2 className="text-xl font-semibold tracking-tight text-[#051303]">{project.display_name}</h2>
+          <p className="mt-0.5 font-mono text-xs text-[#52525B]">{project.project_id}</p>
           {project.selected_template_id ? (
-            <p className="mt-1 text-xs text-muted">Templat: {project.selected_template_id}</p>
+            <p className="mt-1 font-mono text-[11px] text-[#0F6B54] uppercase">
+              Templat · {project.selected_template_id}
+            </p>
           ) : null}
         </div>
         <Badge tone={badge.tone} dot>
           {badge.label}
         </Badge>
       </div>
-      <img
-        src={templatePreviewSrc(project.selected_template_id)}
-        alt=""
-        className="mt-4 aspect-[16/7] w-full rounded-2xl border border-line object-cover object-top"
-      />
-      <p className="mt-4 text-sm leading-6 text-muted">{statusText}</p>
+      <div className="mt-4 overflow-hidden border border-[#E8EAE8] bg-[#F9F9F8]">
+        <img
+          src={templatePreviewSrc(project.selected_template_id)}
+          alt=""
+          className="aspect-[16/7] w-full object-cover object-top"
+        />
+      </div>
+      <p className="mt-4 text-sm leading-6 text-[#52525B]">{statusText}</p>
       {project.latest_generation?.status === "invoking" && project.latest_generation.has_sitespec !== true ? (
-        <p className="mt-2 text-xs leading-5 text-muted">
+        <p className="mt-2 text-xs leading-5 text-[#52525B]">
           {isProductionLaravelApi() && !isProductionW1Enabled()
             ? "Pada production, penjanaan AI tidak menghubungi W1 (Mode B). Untuk SiteSpec AI, gunakan persekitaran staging; terbitan URL production untuk kandungan yang sudah ada."
             : "Jika status kekal lama tanpa SiteSpec, cipta penjanaan baharu melalui wizard (tunggu sehingga ~3 minit pada W1)."}
         </p>
       ) : null}
-      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-        <Button href={studioEditorPath(project.project_id)} variant="gosme" onClick={openEditor}>
-          Buka editor
+      <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+        <Button href={studioEditorPath(project.project_id)} variant="gosme" shape="full" onClick={openEditor}>
+          Buka Editor
         </Button>
         {generationId ? (
-          <Button href={studioPreviewPathForGeneration(generationId)} variant="gosmeSecondary" onClick={openEditor}>
+          <Button
+            href={studioPreviewPathForGeneration(generationId)}
+            variant="gosmeSecondary"
+            shape="full"
+            onClick={openEditor}
+          >
             Pratonton dalam Studio
           </Button>
         ) : null}
       </div>
-    </Card>
+    </article>
   );
 }
 
