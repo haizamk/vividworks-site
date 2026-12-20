@@ -22,6 +22,9 @@ check() {
 check "prod_api_health" "https://api.vividworks.my/api/health"
 check "staging_api_health" "https://api-staging.vividworks.my/api/health"
 check "gosme_apex" "https://gosme.my/"
+if [[ "${GOSME_CHECK_STUDIO_APP:-0}" == "1" ]]; then
+  check "gosme_studio_app" "https://app.gosme.my/login"
+fi
 check "www_redirect" "https://www.gosme.my/" "301"
 check "edge_demo" "https://demo-spae2e-demo.gosme.my/"
 check "owner_pilot" "https://ayamkhairul.gosme.my/"

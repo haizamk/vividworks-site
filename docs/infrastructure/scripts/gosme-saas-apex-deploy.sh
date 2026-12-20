@@ -24,8 +24,11 @@ image_tag="${IMAGE_REPO}:${stamp}"
 log "building ${image_tag}"
 sudo docker build \
   --build-arg "VIVIDWORKS_GIT_SHA=${COMMIT}" \
-  --build-arg "VIVIDWORKS_RELEASE_TAG=gosme-saas/${stamp}" \
+  --build-arg "VIVIDWORKS_RELEASE_TAG=gosme-mkt/${stamp}" \
+  --build-arg "VITE_APP_SURFACE=${VITE_APP_SURFACE:-gosme_marketing}" \
   --build-arg "VITE_SITE_URL=https://${ROUTING_HOST}" \
+  --build-arg "VITE_GOSME_MARKETING_URL=https://${ROUTING_HOST}" \
+  --build-arg "VITE_SAAS_APP_BASE_URL=${VITE_SAAS_APP_BASE_URL:-https://app.gosme.my}" \
   --build-arg "VITE_LARAVEL_API_URL=https://api.vividworks.my" \
   --build-arg "VITE_PROD_W1_ENABLED=${VITE_PROD_W1_ENABLED:-true}" \
   --build-arg "VITE_GRAPES_SPIKE_ENABLED=${VITE_GRAPES_SPIKE_ENABLED:-false}" \

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Verify gosme.my SPA build fingerprints (API host + no staging leak).
-# Usage: GOSME_SAAS_HOST=https://gosme.my ./gosme-saas-prod-build-verify.sh
+# Verify app.gosme.my Studio SPA build fingerprints (API host + no staging leak).
+# Usage: GOSME_SAAS_HOST=https://app.gosme.my ./gosme-saas-prod-build-verify.sh
 set -euo pipefail
 
-HOST="${GOSME_SAAS_HOST:-https://gosme.my}"
+HOST="${GOSME_SAAS_HOST:-https://app.gosme.my}"
 HOST="${HOST%/}"
 
 html="$(curl -fsSL "${HOST}/")"
