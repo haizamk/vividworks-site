@@ -190,6 +190,16 @@ class DesignGenerationService
             $body['template_inspiration'] = $input['template_inspiration'];
         }
 
+        if ((bool) config('services.vividai.send_template_profiles', false)) {
+            $inspiredId = is_array($input['template_inspiration'] ?? null)
+                ? ($input['template_inspiration']['template_id'] ?? null)
+                : ($input['template_id'] ?? null);
+            $selectedProfile = is_string($inspiredId) ? ActiveTemplateCatalogue::profile($inspiredId) : null;
+            $body['template_profiles'] = $selectedProfile !== null
+                ? [$selectedProfile['id'] => $selectedProfile]
+                : ActiveTemplateCatalogue::profiles();
+        }
+
         return $body;
     }
 

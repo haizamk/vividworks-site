@@ -273,6 +273,45 @@ class ProjectTemplateTest extends TestCase
             ->assertStatus(202);
 
         $this->assertSame(ActiveTemplateCatalogue::ids(), $captured['active_templates']);
+        $this->assertArrayNotHasKey('template_profiles', $captured);
+    }
+
+    public function test_malaysian_sme_20_templates_create_and_invoke_with_optional_profiles(): void
+    {
+        $this->assertGreaterThanOrEqual(20, count(ActiveTemplateCatalogue::ids()));
+
+        config(['services.vividai.send_template_profiles' => true]);
+
+        $captured = null;
+        $this->bindAcceptingStub(function (array $payload) use (&$captured): InvokeClassification {
+            $captured = $payload;
+
+            return InvokeClassification::accepted202('job-my-20');
+        });
+
+        $this->onboardedUser();
+        $created = $this->postJson('/api/projects', [
+            'display_name' => 'Klinik Mesra Damai',
+            'selected_template_id' => 'klinik-kesihatan',
+        ])->assertCreated();
+
+        $projectId = (string) $created->json('project_id');
+
+        $this->postJson('/api/ai/design-generations', $this->generationPayload($projectId, 'req-klinik-1', [
+            'design_mode' => 'template_inspired',
+            'template_inspiration' => ['template_id' => 'klinik-kesihatan'],
+            'business' => [
+                'name' => 'Klinik Mesra Damai',
+                'category' => 'healthcare_clinic',
+                'description' => 'Klinik keluarga & pergigian.',
+            ],
+        ]))->assertStatus(202);
+
+        $this->assertIsArray($captured);
+        $this->assertContains('klinik-kesihatan', $captured['active_templates']);
+        $this->assertContains('pelancongan-umrah', $captured['active_templates']);
+        $this->assertContains('fotografi-kreatif', $captured['active_templates']);
+        $this->assertSame('healthcare_clinic', $captured['template_profiles']['klinik-kesihatan']['business_category'] ?? null);
     }
 
     private function onboardedUser(): User

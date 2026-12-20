@@ -10,4 +10,19 @@
 
 Sources: `*.workflow.ts` in this directory (Workflow SDK). Recreate via `validate_workflow` + `create_workflow_from_code` on the n8n MCP host.
 
+## W1 Dynamic Template Registry Synchronizer (20 -> 50+ Templates)
+
+Workflow `fg1kGKB6ciYADxu9` (`VividAI - Design Agent` / W1) is upgraded to read `active_templates` and optional `template_profiles` dynamically from Laravel's webhook payload via `sync-w1-dynamic-templates.mjs` (backed by `shared/template-registry.json`). W2 (`sdbCW1olkS0QeMFf`) remains strictly OFF.
+
+```bash
+# 1. Inspect live W1 nodes (read-only; requires N8N_API_KEY in shell env — never commit keys)
+node docs/infrastructure/n8n/sync-w1-dynamic-templates.mjs --inspect
+
+# 2. Dry-run node patch diff (saves local 0600 backup to /tmp/n8n-w1-backup-*.json)
+node docs/infrastructure/n8n/sync-w1-dynamic-templates.mjs --dry-run
+
+# 3. Apply dynamic template upgrade to W1
+node docs/infrastructure/n8n/sync-w1-dynamic-templates.mjs --apply
+```
+
 **vm100:** `install-vm100-health-alert-webhook.sh` wires cron to post on health failure (webhook URL stored in `~/bin/gosme-health-alert.env` on vm100 only).

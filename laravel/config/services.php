@@ -47,6 +47,7 @@ return [
         'design_agent_token' => env('VIVIDAI_DESIGN_AGENT_TOKEN', ''),
         'design_agent_timeout' => (int) env('VIVIDAI_DESIGN_AGENT_TIMEOUT', 120),
         'design_agent_max_response_bytes' => (int) env('VIVIDAI_DESIGN_AGENT_MAX_RESPONSE_BYTES', 20 * 1024),
+        'send_template_profiles' => (bool) env('VIVIDAI_SEND_TEMPLATE_PROFILES', false),
     ],
 
 ];
