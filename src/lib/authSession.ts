@@ -1,3 +1,5 @@
+import { isPersistentGosmeAuthHost } from "./gosmeApex.ts";
+
 export type AuthSession = {
   token: string;
   email: string;
@@ -10,12 +12,11 @@ function canUseStorage(): boolean {
   return typeof window !== "undefined" && typeof window.sessionStorage !== "undefined";
 }
 
-/** GOSME SaaS (gosme.my): persist token across tabs/refreshes (OD-2 bearer SPA). */
+/** GOSME Studio (app.gosme.my, plus legacy gosme.my cleanup): persist token across tabs/refreshes in origin-scoped localStorage. */
 function authPersistenceStorage(): Storage | null {
   if (!canUseStorage()) return null;
   try {
-    const host = window.location.hostname.toLowerCase();
-    if (host === "gosme.my") {
+    if (isPersistentGosmeAuthHost() && typeof window.localStorage !== "undefined") {
       return window.localStorage;
     }
   } catch {

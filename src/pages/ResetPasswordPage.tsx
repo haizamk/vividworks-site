@@ -179,12 +179,12 @@ export default function ResetPasswordPage() {
               <p className="text-sm text-muted">
                 Anda boleh{" "}
                 <Link
-                  to="/akan-datang?tindakan=login"
-                  className="font-semibold text-brand underline-offset-2 hover:underline"
+                  to="/login"
+                  className="font-semibold text-gosme underline-offset-2 hover:underline"
                 >
                   log masuk
                 </Link>{" "}
-                dengan kata laluan baharu apabila platform pembina dibuka.
+                dengan kata laluan baharu anda sekarang.
               </p>
             ) : null}
           </form>

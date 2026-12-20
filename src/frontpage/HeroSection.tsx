@@ -3,7 +3,7 @@ import { Button } from "../components/ui/Button.tsx";
 import { Container } from "../components/layout/Container.tsx";
 import { useAuthSession } from "../hooks/useAuthSession.ts";
 import { futureTarget, isSaasBridgeLive } from "../lib/actions.ts";
-import { isGosmeApexHost } from "../lib/gosmeApex.ts";
+import { isGosmeStudioHost } from "../lib/gosmeApex.ts";
 import { EditorPreview } from "./EditorPreview.tsx";
 
 const pointsOffline = [
@@ -21,7 +21,7 @@ const pointsLive = [
 export function HeroSection() {
   const start = futureTarget("bina-website");
   const session = useAuthSession();
-  const loggedInOnGosme = isGosmeApexHost() && Boolean(session);
+  const loggedInOnGosme = isGosmeStudioHost() && Boolean(session);
   const points = isSaasBridgeLive() ? pointsLive : pointsOffline;
 
   return (

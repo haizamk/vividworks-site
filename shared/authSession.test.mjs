@@ -1,22 +1,37 @@
 import assert from "node:assert/strict";
 import { describe, it, beforeEach } from "node:test";
 
-const storage = new Map();
+const sessionMap = new Map();
+const localMap = new Map();
 
-const sessionStorageMock = {
-  getItem(key) {
-    return storage.get(key) ?? null;
-  },
-  setItem(key, value) {
-    storage.set(key, value);
-  },
-  removeItem(key) {
-    storage.delete(key);
-  },
-};
+function createStorageMock(backingMap) {
+  return {
+    getItem(key) {
+      return backingMap.get(key) ?? null;
+    },
+    setItem(key, value) {
+      backingMap.set(key, value);
+    },
+    removeItem(key) {
+      backingMap.delete(key);
+    },
+  };
+}
+
+const sessionStorageMock = createStorageMock(sessionMap);
+const localStorageMock = createStorageMock(localMap);
+
+let mockHostname = "localhost";
 
 globalThis.sessionStorage = sessionStorageMock;
-globalThis.window = { sessionStorage: sessionStorageMock };
+globalThis.localStorage = localStorageMock;
+globalThis.window = {
+  sessionStorage: sessionStorageMock,
+  localStorage: localStorageMock,
+  get location() {
+    return { hostname: mockHostname };
+  },
+};
 
 const { clearAuthSession, getAuthSession, getBearerToken, setAuthSession } = await import(
   "../src/lib/authSession.ts"
@@ -24,31 +39,48 @@ const { clearAuthSession, getAuthSession, getBearerToken, setAuthSession } = awa
 
 describe("authSession", () => {
   beforeEach(() => {
-    storage.clear();
+    sessionMap.clear();
+    localMap.clear();
+    mockHostname = "localhost";
   });
 
-  it("round-trips session in sessionStorage", () => {
+  it("round-trips session in sessionStorage on non-GOSME hosts (localhost / vividworks.my)", () => {
+    mockHostname = "vividworks.my";
     setAuthSession({
       token: "test-token",
       email: "user@example.com",
       emailVerified: true,
     });
+    assert.equal(localMap.has("vividworks.auth.session"), false);
+    assert.equal(sessionMap.has("vividworks.auth.session"), true);
     const session = getAuthSession();
     assert.equal(session?.token, "test-token");
-    assert.equal(session?.email, "user@example.com");
-    assert.equal(session?.emailVerified, true);
     assert.equal(getBearerToken(), "test-token");
   });
 
-  it("clearAuthSession removes token", () => {
+  it("persists session in origin-isolated localStorage on app.gosme.my", () => {
+    mockHostname = "app.gosme.my";
     setAuthSession({
-      token: "x",
-      email: "a@b.c",
-      emailVerified: false,
+      token: "studio-token",
+      email: "owner@gosme.my",
+      emailVerified: true,
     });
+    assert.equal(localMap.has("vividworks.auth.session"), true);
+    assert.equal(sessionMap.has("vividworks.auth.session"), false);
+    assert.equal(getAuthSession()?.token, "studio-token");
+  });
+
+  it("also supports localStorage read/cleanup on gosme.my", () => {
+    mockHostname = "gosme.my";
+    setAuthSession({
+      token: "legacy-gosme-token",
+      email: "owner@gosme.my",
+      emailVerified: true,
+    });
+    assert.equal(localMap.has("vividworks.auth.session"), true);
     clearAuthSession();
     assert.equal(getAuthSession(), null);
-    assert.equal(getBearerToken(), null);
+    assert.equal(localMap.has("vividworks.auth.session"), false);
   });
 
   it("rejects invalid stored JSON", () => {

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { Alert } from "../../components/ui/Alert.tsx";
 import { Badge } from "../../components/ui/Badge.tsx";
 import { Button } from "../../components/ui/Button.tsx";
 import { Card } from "../../components/ui/Card.tsx";
 import { Modal } from "../../components/ui/Modal.tsx";
 import { pricingDisclaimer } from "../../data/pricing.ts";
+import { site } from "../../data/site.ts";
 import { useMarketingPricing } from "../../context/MarketingPricingContext.tsx";
 import { cx } from "../../lib/cx.ts";
 import { fetchGrowMonthlyConsent, startGrowMonthlyCheckout, type GrowMonthlyConsent } from "../../lib/billingApi.ts";
@@ -198,9 +199,14 @@ export function BillingPage() {
       </div>
 
       <p className="mt-5 text-sm leading-6 text-muted">{pricingDisclaimer}</p>
-      <Link to="/pricing" className="mt-2 inline-flex text-sm font-semibold text-gosme underline-offset-4 hover:underline">
+      <a
+        href={`${site.marketingUrl}/pricing`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-2 inline-flex text-sm font-semibold text-gosme underline-offset-4 hover:underline"
+      >
         Bandingkan di halaman harga
-      </Link>
+      </a>
 
       <Modal
         open={open}

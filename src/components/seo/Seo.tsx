@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { absoluteUrl, site } from "../../data/site.ts";
+import { resolveAppSurface } from "../../lib/surfaceMode.ts";
 
 type SeoProps = {
   title: string;
@@ -35,10 +36,11 @@ export function Seo({ title, description, path, noIndex = false, jsonLd }: SeoPr
   useEffect(() => {
     const fullTitle = title.includes(site.name) ? title : `${title} · ${site.name}`;
     const canonical = absoluteUrl(path);
+    const effectiveNoIndex = noIndex || resolveAppSurface() === "gosme_studio";
     document.title = fullTitle;
     document.documentElement.lang = "ms";
     upsertMeta("name", "description", description);
-    upsertMeta("name", "robots", noIndex ? "noindex, follow" : "index, follow");
+    upsertMeta("name", "robots", effectiveNoIndex ? "noindex, follow" : "index, follow");
     upsertMeta("property", "og:title", fullTitle);
     upsertMeta("property", "og:description", description);
     upsertMeta("property", "og:type", "website");

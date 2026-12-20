@@ -7,7 +7,7 @@ import { useBodyScrollLock } from "../hooks/useBodyScrollLock.ts";
 import { futureTarget } from "../lib/actions.ts";
 import { cx } from "../lib/cx.ts";
 import { useAuthSession } from "../hooks/useAuthSession.ts";
-import { isGosmeApexHost } from "../lib/gosmeApex.ts";
+import { isGosmeStudioHost } from "../lib/gosmeApex.ts";
 import { frontNav } from "./content.ts";
 import { MobileMenu } from "./MobileMenu.tsx";
 
@@ -33,7 +33,7 @@ export function Navbar() {
   const login = futureTarget("log-masuk");
   const start = futureTarget("bina-website");
   const session = useAuthSession();
-  const showStudioNav = isGosmeApexHost() && Boolean(session);
+  const showStudioNav = isGosmeStudioHost() && Boolean(session);
   const currentId = currentSection(location.hash);
 
   useBodyScrollLock(open);

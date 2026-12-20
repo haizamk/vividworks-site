@@ -1,7 +1,14 @@
-import { lazy, type ReactNode } from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { lazy, useEffect, type ReactNode } from "react";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { RequireAuth } from "../components/auth/RequireAuth.tsx";
 import { RootLayout } from "../components/layout/RootLayout.tsx";
+import { getAuthSession } from "../lib/authSession.ts";
+import {
+  buildExternalSurfaceUrl,
+  gosmeMarketingBaseUrl,
+  gosmeStudioBaseUrl,
+  resolveAppSurface,
+} from "../lib/surfaceMode.ts";
 import { HomePage } from "../pages/HomePage.tsx";
 
 const PricingPage = lazy(() => import("../pages/PricingPage.tsx"));
@@ -50,7 +57,129 @@ function withAuth(element: ReactNode) {
   return <RequireAuth>{element}</RequireAuth>;
 }
 
+/**
+ * Preserves full pathname + query string (`?paypal=return`, `?token=...&email=...`, `?templat=...`)
+ * and hash when redirecting across `gosme.my` <-> `app.gosme.my`.
+ */
+function ExternalSurfaceRedirect({ targetBase }: { targetBase: string }) {
+  const location = useLocation();
+  const destination = buildExternalSurfaceUrl(
+    targetBase,
+    location.pathname,
+    location.search,
+    location.hash,
+  );
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      window.location.replace(destination);
+    }
+  }, [destination]);
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-canvas p-6 text-sm text-muted">
+      <p>
+        Mengalihkan ke{" "}
+        <a href={destination} className="font-semibold text-gosme underline">
+          {destination}
+        </a>
+        …
+      </p>
+    </div>
+  );
+}
+
+/**
+ * On `https://app.gosme.my/`, root `/` does not duplicate marketing landing copy;
+ * it routes authenticated users into Studio and guests to `/login`.
+ */
+function StudioRootEntry() {
+  const session = getAuthSession();
+  if (!session?.token) {
+    return <Navigate to="/login" replace />;
+  }
+  if (!session.emailVerified) {
+    return <Navigate to="/verify-email" replace />;
+  }
+  return <Navigate to="/studio" replace />;
+}
+
 export function AppRoutes() {
+  const surface = resolveAppSurface();
+  const studioBase = gosmeStudioBaseUrl();
+  const marketingBase = gosmeMarketingBaseUrl();
+
+  // Surface 1: GOSME Marketing (`https://gosme.my`) — Pilihan 2A redirects Auth, Wizard & Studio to `https://app.gosme.my`
+  if (surface === "gosme_marketing") {
+    return (
+      <BrowserRouter>
+        <Routes>
+          <Route path="/wizard" element={<ExternalSurfaceRedirect targetBase={studioBase} />} />
+          <Route path="/studio/*" element={<ExternalSurfaceRedirect targetBase={studioBase} />} />
+          <Route path="/studio" element={<ExternalSurfaceRedirect targetBase={studioBase} />} />
+          <Route path="/login" element={<ExternalSurfaceRedirect targetBase={studioBase} />} />
+          <Route path="/register" element={<ExternalSurfaceRedirect targetBase={studioBase} />} />
+          <Route path="/verify-email" element={<ExternalSurfaceRedirect targetBase={studioBase} />} />
+          <Route path="/forgot-password" element={<ExternalSurfaceRedirect targetBase={studioBase} />} />
+          <Route path="/reset-password" element={<ExternalSurfaceRedirect targetBase={studioBase} />} />
+
+          <Route element={<RootLayout />}>
+            <Route index element={<HomePage />} />
+            <Route path="pricing" element={<PricingPage />} />
+            <Route path="templates" element={<TemplatesPage />} />
+            <Route path="how-it-works" element={<HowItWorksPage />} />
+            <Route path="faq" element={<FaqPage />} />
+            <Route path="contact" element={<ContactPage />} />
+            <Route path="privacy" element={<PrivacyPage />} />
+            <Route path="terms" element={<TermsPage />} />
+            <Route path="akan-datang" element={<ComingSoonPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    );
+  }
+
+  // Surface 2: GOSME Studio (`https://app.gosme.my`) — Auth, Wizard & Studio live here; marketing pages redirect to `https://gosme.my`
+  if (surface === "gosme_studio") {
+    return (
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<StudioRootEntry />} />
+          <Route path="/wizard" element={withAuth(<WizardPage />)} />
+          <Route path="/studio" element={withAuth(<DashboardPage />)} />
+          <Route path="/studio/laman" element={withAuth(<SitesPage />)} />
+          <Route path="/studio/editor" element={withAuth(<EditorPage />)} />
+          <Route path="/studio/preview" element={withAuth(<GenerationPreviewPage />)} />
+          <Route path="/studio/ai" element={withAuth(<AiPage />)} />
+          <Route path="/studio/analitik" element={withAuth(<AnalyticsPage />)} />
+          <Route path="/studio/whatsapp" element={withAuth(<WhatsAppPage />)} />
+          <Route path="/studio/langganan" element={withAuth(<BillingPage />)} />
+          <Route path="/studio/tetapan" element={withAuth(<SettingsPage />)} />
+
+          <Route path="/pricing" element={<ExternalSurfaceRedirect targetBase={marketingBase} />} />
+          <Route path="/templates" element={<ExternalSurfaceRedirect targetBase={marketingBase} />} />
+          <Route path="/how-it-works" element={<ExternalSurfaceRedirect targetBase={marketingBase} />} />
+          <Route path="/faq" element={<ExternalSurfaceRedirect targetBase={marketingBase} />} />
+          <Route path="/contact" element={<ExternalSurfaceRedirect targetBase={marketingBase} />} />
+          <Route path="/privacy" element={<ExternalSurfaceRedirect targetBase={marketingBase} />} />
+          <Route path="/terms" element={<ExternalSurfaceRedirect targetBase={marketingBase} />} />
+
+          <Route element={<RootLayout />}>
+            <Route path="akan-datang" element={<ComingSoonPage />} />
+            <Route path="login" element={<LoginPage />} />
+            <Route path="register" element={<RegisterPage />} />
+            <Route path="verify-email" element={<VerifyEmailPage />} />
+            <Route path="forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="reset-password" element={<ResetPasswordPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    );
+  }
+
+  // Default `"full"` surface (local dev / staging `app-staging.vividworks.my` / `preview.vividworks.my`)
   return (
     <BrowserRouter>
       <Routes>
