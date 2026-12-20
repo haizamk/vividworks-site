@@ -64,7 +64,7 @@ return [
     |
     */
 
-    'frontend_url' => env('FRONTEND_URL', 'https://vividworks.my'),
+    'frontend_url' => env('FRONTEND_URL', 'https://app.gosme.my'),
 
     /*
     |--------------------------------------------------------------------------
