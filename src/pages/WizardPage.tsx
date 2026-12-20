@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { templates } from "../data/templates.ts";
+import { templates, templateCategories } from "../data/templates.ts";
 import { cx } from "../lib/cx.ts";
 import { IdentityApiError, laravelIdentityApiBase } from "../lib/identityApi.ts";
 import {
@@ -21,6 +21,7 @@ import {
 } from "../lib/projectSession.ts";
 import { createOrResumeWizardProject } from "../lib/wizardProjectFlow.ts";
 import { startOrResumeDesignGeneration } from "../lib/wizardGenerationFlow.ts";
+import { generateSuggestedSlug, validateSlug } from "../lib/slugHelper.ts";
 import { Logo } from "../components/brand/Logo.tsx";
 import { Seo } from "../components/seo/Seo.tsx";
 import { Alert } from "../components/ui/Alert.tsx";
@@ -29,20 +30,24 @@ import { Card } from "../components/ui/Card.tsx";
 import { DemoBanner } from "../stitch/DemoBanner.tsx";
 import { demoUser } from "../stitch/demo.ts";
 
-const steps = ["Maklumat asas", "Templat & palet", "Struktur seksyen", "WhatsApp"] as const;
+const steps = [
+  "Profil & Subdomain",
+  "Pilihan Templat & Palet",
+  "Hubungan & WhatsApp",
+  "Semakan & Penjanaan AI",
+] as const;
 
 const palettes = [
-  { id: "indigo", name: "GOSME Jade", swatch: "bg-gosme" },
-  { id: "amber", name: "Warm Terracotta", swatch: "bg-gosme-accent" },
-  { id: "emerald", name: "Midnight Navy", swatch: "bg-vivid-navy" },
+  { id: "indigo", name: "GOSME Jade", swatch: "bg-gosme", description: "Elegan, profesional & segar" },
+  { id: "amber", name: "Warm Terracotta", swatch: "bg-gosme-accent", description: "Mesra, artisanal & bertenaga" },
+  { id: "emerald", name: "Midnight Navy", swatch: "bg-vivid-navy", description: "Korporat, eksklusif & kukuh" },
 ] as const;
 
 const sectionOptions = [
-  { id: "hero", label: "Hero dan pengenalan" },
-  { id: "menu", label: "Menu atau katalog" },
-  { id: "story", label: "Kisah perniagaan" },
-  { id: "booking", label: "Borang tempahan" },
-  { id: "hours", label: "Waktu operasi dan peta" },
+  { id: "hero", label: "Hero & Pengenalan Utama", desc: "Tajuk memukau, butang tindakan & gambar utama" },
+  { id: "services", label: "Perkhidmatan / Menu / Katalog", desc: "Senarai tawaran atau produk perniagaan anda" },
+  { id: "story", label: "Kisah Perniagaan & Kelebihan", desc: "Latar belakang, pensijilan & testimoni pelanggan" },
+  { id: "contact", label: "Lokasi, Waktu Operasi & Hubungan", desc: "Alamat cawangan, masa berniaga & nombor telefon" },
 ] as const;
 
 export default function WizardPage() {
@@ -52,31 +57,46 @@ export default function WizardPage() {
   const requested = templates.some((item) => item.id === templateParam)
     ? templateParam!
     : "food-restaurant";
+
   const [step, setStep] = useState(0);
+
+  // Langkah 1: Profil & Subdomain
   const [business, setBusiness] = useState<string>(demoUser.business);
   const [tagline, setTagline] = useState<string>(demoUser.tagline);
   const [location, setLocation] = useState<string>(demoUser.location);
+  const [servicesSummary, setServicesSummary] = useState<string>(
+    "Menyediakan sajian tradisi Melayu warisan asli, sarapan pagi, makan tengah hari dan tempahan katering kenduri.",
+  );
+  const [slug, setSlug] = useState<string>(() => generateSuggestedSlug(demoUser.business));
+  const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(false);
+
+  // Langkah 2: Templat & Palet
+  const [selectedCategory, setSelectedCategory] = useState<string>("Semua");
   const [templateId, setTemplateId] = useState(requested);
   const [palette, setPalette] = useState<(typeof palettes)[number]["id"]>("indigo");
+
+  // Langkah 3: Hubungan & WhatsApp & Seksyen
+  const [phone, setPhone] = useState<string>(demoUser.phone);
+  const [buttonText, setButtonText] = useState("Hubungi Kami / Tempah Sekarang");
   const [sections, setSections] = useState<Record<string, boolean>>({
     hero: true,
-    menu: true,
+    services: true,
     story: true,
-    booking: false,
-    hours: true,
+    contact: true,
   });
-  const [phone, setPhone] = useState<string>(demoUser.phone);
-  const [buttonText, setButtonText] = useState("Tanya / tempah meja");
+
   const [draftNote, setDraftNote] = useState("");
   const [generating, setGenerating] = useState(false);
   const [flowError, setFlowError] = useState<string | null>(null);
   const [generationNote, setGenerationNote] = useState<string | null>(null);
   const generationInFlight = useRef(false);
+
   const [wizardAttempt, setWizardAttempt] = useState<WizardAttempt>(() =>
     typeof window === "undefined"
       ? { attemptId: "ssr", creationRequestId: "wpc-ssr", submitted: false }
       : ensureWizardAttempt(),
   );
+
   const apiConfigured = laravelIdentityApiBase().length > 0;
   const wizardBanner = useMemo(() => wizardApiInfoBanner(), []);
   const forceNew = params.get("new") === "1";
@@ -92,13 +112,27 @@ export default function WizardPage() {
     }
   }, [templateParam]);
 
+  // Kemas kini cadangan slug secara automatik jika pengguna belum mengeditnya secara manual
+  function handleBusinessNameChange(newName: string) {
+    setBusiness(newName);
+    if (!isSlugManuallyEdited) {
+      setSlug(generateSuggestedSlug(newName));
+    }
+  }
+
+  const slugValidation = useMemo(() => validateSlug(slug), [slug]);
   const progress = Math.round(((step + 1) / steps.length) * 100);
   const chosen = useMemo(() => templates.find((item) => item.id === templateId) ?? templates[0], [templateId]);
+
+  const filteredTemplates = useMemo(() => {
+    if (selectedCategory === "Semua") return templates;
+    return templates.filter((t) => t.category === selectedCategory);
+  }, [selectedCategory]);
 
   function saveDraft() {
     setDraftNote(
       apiConfigured
-        ? "Draf borang kekal pada pelayar ini. Projek dan penjanaan disimpan melalui API apabila anda selesaikan wizard."
+        ? "Draf borang disimpan pada pelayar ini. Projek dan penjanaan akan disimpan melalui API bila selesai."
         : "Draf kekal pada pelayar ini sehingga anda tutup tab. API belum dikonfigurasi.",
     );
   }
@@ -112,11 +146,19 @@ export default function WizardPage() {
     setGenerationNote(null);
   }
 
-  async function onGenerate(event: FormEvent<HTMLFormElement>) {
+  async function onNextOrSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFlowError(null);
+
+    // Sekat ke langkah seterusnya jika slug tidak sah pada Langkah 1
+    if (step === 0 && !slugValidation.valid) {
+      setFlowError(slugValidation.error ?? "Sila pastikan subdomain perniagaan anda sah.");
+      return;
+    }
+
     if (step < steps.length - 1) {
-      setStep((value) => value + 1);
+      setStep((val) => val + 1);
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
@@ -139,6 +181,16 @@ export default function WizardPage() {
       const projectId = projectResult.projectId;
       setWizardAttempt(attempt);
 
+      const combinedDescription = [
+        tagline.trim(),
+        servicesSummary.trim(),
+        location.trim() ? `Lokasi: ${location.trim()}` : "",
+        phone.trim() ? `WhatsApp: ${phone.trim()}` : "",
+        `Cadangan Subdomain: ${slug.trim().toLowerCase()}.gosme.my`,
+      ]
+        .filter(Boolean)
+        .join(". ");
+
       const requestId = createGenerationRequestId(projectId);
       const authoritative = await startOrResumeDesignGeneration(projectId, requestId, {
         project_id: projectId,
@@ -147,25 +199,33 @@ export default function WizardPage() {
         package: "free",
         design_mode: "template_inspired",
         language: "ms",
-        template_inspiration: { template_id: templateId },
+        template_inspiration: {
+          template_id: templateId,
+          
+          
+        },
         business: {
           name: business.trim() || "Perniagaan",
           category: chosen?.businessCategorySlug || "general_business",
-          description: `${tagline.trim() || business}. ${location.trim()}`.slice(0, 4000),
+          description: combinedDescription.slice(0, 4000),
         },
       });
 
       let statusText = generationStatusLabel(authoritative);
       if (authoritative && isGenerationInProgress(authoritative.status)) {
-        statusText += " Status ini datang terus daripada API; penjanaan mungkin masih berjalan.";
+        statusText += " Penjanaan sedang diproses di enjin AI GOSME.";
       }
 
       setGenerationNote(statusText);
       markWizardAttemptSubmitted(attempt, projectId);
       setWizardAttempt({ ...attempt, projectId, submitted: true });
       setActiveProjectId(projectId);
+
       navigate(`/studio/editor?project=${encodeURIComponent(projectId)}`, {
-        state: { insert: `${business}: ${tagline}` },
+        state: {
+          insert: `${business}: ${tagline}`,
+          preferredSlug: slug.trim().toLowerCase(),
+        },
       });
     } catch (error) {
       generationInFlight.current = false;
@@ -174,14 +234,14 @@ export default function WizardPage() {
         setFlowError(formatEntitlementApiMessage(error.message, error.fieldErrors));
         return;
       }
-      setFlowError("Ralat rangkaian semasa mencipta projek atau memulakan penjanaan.");
+      setFlowError("Ralat rangkaian semasa mencipta projek atau memulakan penjanaan AI.");
     }
   }
 
   return (
     <div className="fp-shell min-h-screen bg-fp-surface text-fp-ink">
       <Seo
-        title="Wizard konfigurasi"
+        title="Wizard Onboarding & Konfigurasi"
         description={wizardSeoDescription(apiConfigured)}
         path="/wizard"
         noIndex
@@ -191,21 +251,50 @@ export default function WizardPage() {
           <Link to="/" className="rounded-lg" aria-label="gosme.my, halaman utama">
             <Logo size="sm" />
           </Link>
-          <p className="hidden text-sm font-medium text-muted sm:block">Langkah {step + 1} daripada {steps.length}</p>
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center rounded-full bg-gosme-soft px-2.5 py-0.5 text-xs font-semibold text-gosme">
+              Pelan Starter (Percuma)
+            </span>
+            <p className="hidden text-sm font-medium text-muted sm:block">
+              Langkah {step + 1} daripada {steps.length}
+            </p>
+          </div>
           <div className="flex items-center gap-3">
-            <button type="button" className="cursor-pointer text-sm font-semibold text-gosme hover:text-gosme-dark" onClick={saveDraft}>
+            <button
+              type="button"
+              className="cursor-pointer text-sm font-semibold text-gosme hover:text-gosme-dark"
+              onClick={saveDraft}
+            >
               Simpan draf
             </button>
-            <button type="button" className="cursor-pointer text-sm font-semibold text-muted underline-offset-4 hover:underline" onClick={beginNewProjectSession}>
-              Projek baharu
+            <button
+              type="button"
+              className="cursor-pointer text-sm font-semibold text-muted underline-offset-4 hover:underline"
+              onClick={beginNewProjectSession}
+            >
+              Bermula semula
             </button>
           </div>
         </div>
       </header>
-      <form className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_22rem]" onSubmit={onGenerate}>
+
+      <form
+        className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-8 lg:grid-cols-[minmax(0,1fr)_22rem]"
+        onSubmit={onNextOrSubmit}
+      >
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Konfigurasi templat dan bisnes</h1>
-          <p className="mt-2 text-sm text-fp-muted">{wizardIntroParagraph(apiConfigured)}</p>
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-vivid-navy">
+                {step === 0 && "Profil Perniagaan & Subdomain Percuma"}
+                {step === 1 && "Pilih Templat Industri & Warna Jenama"}
+                {step === 2 && "Hubungan WhatsApp & Struktur Seksyen"}
+                {step === 3 && "Semakan Akhir & Pengesahan Penjanaan AI"}
+              </h1>
+              <p className="mt-1 text-sm text-fp-muted">{wizardIntroParagraph(apiConfigured)}</p>
+            </div>
+          </div>
+
           <div className="mt-4">
             {apiConfigured ? (
               <Alert tone="gosme" title={wizardBanner.label}>
@@ -215,101 +304,363 @@ export default function WizardPage() {
               <DemoBanner />
             )}
           </div>
-          <div className="mt-4">
-            <div className="h-2 overflow-hidden rounded-full bg-white ring-1 ring-line">
-              <div className="h-full rounded-full bg-gosme transition-[width] duration-200" style={{ width: `${progress}%` }} />
+
+          {/* Bar Kemajuan */}
+          <div className="mt-5">
+            <div className="h-2 overflow-hidden rounded-full bg-slate-200 ring-1 ring-line">
+              <div
+                className="h-full rounded-full bg-gosme transition-[width] duration-300"
+                style={{ width: `${progress}%` }}
+              />
             </div>
-            <p className="vw-tabular-nums mt-2 text-xs font-medium text-muted">{progress}% paparan langkah</p>
+            <div className="mt-2 flex items-center justify-between text-xs font-semibold text-muted">
+              <span>{steps[step]}</span>
+              <span className="vw-tabular-nums">{progress}% selesai</span>
+            </div>
           </div>
-          <ol className="mt-4 grid gap-2 sm:grid-cols-4">
+
+          {/* Navigasi Langkah */}
+          <ol className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {steps.map((label, index) => (
               <li key={label}>
                 <button
                   type="button"
                   aria-current={index === step ? "step" : undefined}
-                  onClick={() => setStep(index)}
+                  onClick={() => {
+                    if (index < step || (index === 1 && slugValidation.valid)) {
+                      setStep(index);
+                    }
+                  }}
                   className={cx(
-                    "min-h-11 w-full cursor-pointer rounded-xl px-3 py-2 text-left text-sm font-semibold transition-colors",
+                    "min-h-11 w-full cursor-pointer rounded-xl px-3 py-2 text-left text-xs font-semibold transition-all sm:text-sm",
                     index === step
-                      ? "bg-gosme text-white shadow-xs"
-                      : "border border-line bg-white text-ink hover:bg-gosme-soft",
+                      ? "bg-gosme text-white shadow-xs ring-2 ring-gosme/20"
+                      : index < step
+                        ? "border border-gosme/30 bg-gosme-soft/40 text-gosme hover:bg-gosme-soft"
+                        : "border border-line bg-white text-muted hover:bg-slate-50",
                   )}
                 >
-                  {index + 1}. {label}
+                  <span className="block text-[10px] uppercase opacity-80 sm:text-xs">Langkah {index + 1}</span>
+                  <span className="truncate">{label}</span>
                 </button>
               </li>
             ))}
           </ol>
 
+          {/* LANGKAH 1: PROFIL & SUBDOMAIN */}
           {step === 0 ? (
-            <fieldset className="mt-4 grid gap-4 rounded-2xl border border-line bg-white p-5 shadow-card">
-              <legend className="px-1 font-semibold text-vivid-navy">Maklumat asas</legend>
-              <label className="text-sm font-semibold text-vivid-navy" htmlFor="wizard-bisnes">Nama perniagaan
-                <input id="wizard-bisnes" value={business} onChange={(event) => setBusiness(event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-border-strong/75 bg-white px-3.5 py-2.5 text-base font-normal text-ink shadow-xs focus-visible:border-gosme focus-visible:ring-3 focus-visible:ring-gosme/20 focus-visible:outline-none sm:text-sm" />
-              </label>
-              <label className="text-sm font-semibold text-vivid-navy" htmlFor="wizard-tagline">Tagline
-                <input id="wizard-tagline" value={tagline} onChange={(event) => setTagline(event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-border-strong/75 bg-white px-3.5 py-2.5 text-base font-normal text-ink shadow-xs focus-visible:border-gosme focus-visible:ring-3 focus-visible:ring-gosme/20 focus-visible:outline-none sm:text-sm" />
-              </label>
-              <label className="text-sm font-semibold text-vivid-navy" htmlFor="wizard-lokasi">Lokasi
-                <input id="wizard-lokasi" value={location} onChange={(event) => setLocation(event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-border-strong/75 bg-white px-3.5 py-2.5 text-base font-normal text-ink shadow-xs focus-visible:border-gosme focus-visible:ring-3 focus-visible:ring-gosme/20 focus-visible:outline-none sm:text-sm" />
-              </label>
+            <fieldset className="mt-6 grid gap-5 rounded-2xl border border-line bg-white p-6 shadow-card">
+              <legend className="px-1 text-base font-bold text-vivid-navy">
+                Langkah 1: Maklumat Perniagaan & Subdomain
+              </legend>
+
+              {/* Nama Perniagaan */}
+              <div>
+                <label className="block text-sm font-semibold text-vivid-navy" htmlFor="wizard-bisnes">
+                  Nama Perniagaan / Jenama Anda <span className="text-red-500">*</span>
+                </label>
+                <input
+                  id="wizard-bisnes"
+                  required
+                  value={business}
+                  onChange={(e) => handleBusinessNameChange(e.target.value)}
+                  placeholder="Contoh: Restoran Selera Warisan"
+                  className="mt-2 min-h-11 w-full rounded-xl border border-border-strong/75 bg-white px-3.5 py-2.5 text-base font-medium text-ink shadow-xs focus-visible:border-gosme focus-visible:ring-3 focus-visible:ring-gosme/20 focus-visible:outline-none sm:text-sm"
+                />
+              </div>
+
+              {/* Subdomain Input dengan Cadangan Automatik & Pilihan Edit Sendiri */}
+              <div className="rounded-xl border border-gosme/30 bg-gosme-soft/20 p-4">
+                <label className="block text-sm font-semibold text-vivid-navy" htmlFor="wizard-subdomain">
+                  Subdomain Percuma Laman Web Anda <span className="text-red-500">*</span>
+                </label>
+                <p className="mt-1 text-xs text-fp-muted">
+                  Setiap pelanggan menerima subdomain percuma selamanya di bawah <code className="text-gosme">.gosme.my</code>. Anda juga boleh menyambungkan Custom Domain kemudian.
+                </p>
+                <div className="mt-2.5 flex items-center rounded-xl border border-border-strong/80 bg-white px-3 py-1.5 shadow-xs focus-within:border-gosme focus-within:ring-2 focus-within:ring-gosme/20">
+                  <span className="text-sm font-semibold text-muted select-none">https://</span>
+                  <input
+                    id="wizard-subdomain"
+                    required
+                    value={slug}
+                    onChange={(e) => {
+                      setIsSlugManuallyEdited(true);
+                      setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""));
+                    }}
+                    placeholder="nama-perniagaan"
+                    className="min-h-9 flex-1 bg-transparent px-1.5 text-base font-bold text-gosme-dark focus:outline-none sm:text-sm"
+                  />
+                  <span className="rounded-lg bg-slate-100 px-2 py-1 text-xs font-bold text-slate-700 select-none">
+                    .gosme.my
+                  </span>
+                </div>
+                {slugValidation.valid ? (
+                  <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+                    <span className="inline-block size-2 rounded-full bg-emerald-500" />
+                    Subdomain sah: <span className="underline">https://{slug}.gosme.my</span>
+                  </p>
+                ) : (
+                  <p className="mt-2 text-xs font-semibold text-rose-600">
+                    {slugValidation.error}
+                  </p>
+                )}
+              </div>
+
+              {/* Tagline / Moto */}
+              <div>
+                <label className="block text-sm font-semibold text-vivid-navy" htmlFor="wizard-tagline">
+                  Tagline / Moto Perniagaan
+                </label>
+                <input
+                  id="wizard-tagline"
+                  value={tagline}
+                  onChange={(e) => setTagline(e.target.value)}
+                  placeholder="Contoh: Menyajikan Masakan Tradisi Asli Sejak 2012"
+                  className="mt-2 min-h-11 w-full rounded-xl border border-border-strong/75 bg-white px-3.5 py-2.5 text-base font-normal text-ink shadow-xs focus-visible:border-gosme focus-visible:ring-3 focus-visible:ring-gosme/20 focus-visible:outline-none sm:text-sm"
+                />
+              </div>
+
+              {/* Penerangan Servis / Produk untuk AI */}
+              <div>
+                <label className="block text-sm font-semibold text-vivid-navy" htmlFor="wizard-servis">
+                  Ringkasan Perkhidmatan & Keunikan Produk (Untuk AI)
+                </label>
+                <p className="mt-1 text-xs text-fp-muted">
+                  AI akan menggunakan maklumat ini untuk membina teks pengenalan dan senarai tawaran di website anda.
+                </p>
+                <textarea
+                  id="wizard-servis"
+                  rows={3}
+                  value={servicesSummary}
+                  onChange={(e) => setServicesSummary(e.target.value)}
+                  placeholder="Terangkan apa yang anda tawarkan kepada pelanggan..."
+                  className="mt-2 w-full rounded-xl border border-border-strong/75 bg-white px-3.5 py-2.5 text-base font-normal text-ink shadow-xs focus-visible:border-gosme focus-visible:ring-3 focus-visible:ring-gosme/20 focus-visible:outline-none sm:text-sm"
+                />
+              </div>
+
+              {/* Lokasi / Cawangan */}
+              <div>
+                <label className="block text-sm font-semibold text-vivid-navy" htmlFor="wizard-lokasi">
+                  Lokasi / Kawasan Perniagaan
+                </label>
+                <input
+                  id="wizard-lokasi"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder="Contoh: Bandar Baru Bangi, Selangor (atau Seluruh Malaysia)"
+                  className="mt-2 min-h-11 w-full rounded-xl border border-border-strong/75 bg-white px-3.5 py-2.5 text-base font-normal text-ink shadow-xs focus-visible:border-gosme focus-visible:ring-3 focus-visible:ring-gosme/20 focus-visible:outline-none sm:text-sm"
+                />
+              </div>
             </fieldset>
           ) : null}
 
+          {/* LANGKAH 2: TEMPLAT INDUSTRI (20 TEMPLAT) & PALET WARNA */}
           {step === 1 ? (
-            <fieldset className="mt-4 rounded-3xl border border-fp-line bg-white p-5">
-              <legend className="px-1 font-semibold">Templat dan palet</legend>
-              <div className="mt-3 grid gap-2">
-                {templates.map((item) => (
-                  <label key={item.id} className={cx("flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2", templateId === item.id ? "border-fp-indigo bg-fp-indigo-soft" : "border-fp-line")}>
-                    <input type="radio" name="templat" checked={templateId === item.id} onChange={() => setTemplateId(item.id)} />
-                    <span className="text-sm font-medium">{item.name} · {item.sampleName}</span>
-                  </label>
-                ))}
+            <fieldset className="mt-6 grid gap-6 rounded-2xl border border-line bg-white p-6 shadow-card">
+              <legend className="px-1 text-base font-bold text-vivid-navy">
+                Langkah 2: Pilih Templat Industri PKS Malaysia
+              </legend>
+
+              {/* Penapis Kategori */}
+              <div>
+                <p className="text-xs font-semibold text-muted uppercase">Saring mengikut industri:</p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {templateCategories.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setSelectedCategory(cat)}
+                      className={cx(
+                        "rounded-lg px-3 py-1 text-xs font-semibold transition-all",
+                        selectedCategory === cat
+                          ? "bg-gosme text-white shadow-xs"
+                          : "border border-line bg-slate-50 text-slate-700 hover:bg-slate-100",
+                      )}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div className="mt-4 grid gap-2 sm:grid-cols-3">
-                {palettes.map((item) => (
-                  <button key={item.id} type="button" aria-pressed={palette === item.id} onClick={() => setPalette(item.id)} className={cx("rounded-2xl border p-3 text-left text-sm font-semibold", palette === item.id ? "border-fp-indigo" : "border-fp-line")}>
-                    <span className={cx("mb-2 block size-6 rounded-full", item.swatch)} />
-                    {item.name}
-                  </button>
-                ))}
+
+              {/* Grid 20 Templat */}
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 max-h-[32rem] overflow-y-auto pr-1">
+                {filteredTemplates.map((item) => {
+                  const isSelected = templateId === item.id;
+                  return (
+                    <div
+                      key={item.id}
+                      onClick={() => setTemplateId(item.id)}
+                      className={cx(
+                        "group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border p-3 transition-all",
+                        isSelected
+                          ? "border-gosme bg-gosme-soft/30 ring-2 ring-gosme/30"
+                          : "border-line bg-white hover:border-gosme/40 hover:shadow-xs",
+                      )}
+                    >
+                      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg border border-line/60 bg-slate-100">
+                        <img
+                          src={item.image}
+                          alt={item.alt}
+                          className="size-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
+                        />
+                        <span className="absolute top-2 left-2 rounded-md bg-white/90 px-2 py-0.5 text-[10px] font-bold text-slate-800 shadow-xs backdrop-blur-xs">
+                          {item.category}
+                        </span>
+                      </div>
+                      <div className="mt-2.5 flex items-start justify-between gap-2">
+                        <div>
+                          <p className="font-bold text-sm text-vivid-navy">{item.name}</p>
+                          <p className="text-xs text-muted line-clamp-1">{item.description}</p>
+                        </div>
+                        <input
+                          type="radio"
+                          name="templat"
+                          checked={isSelected}
+                          onChange={() => setTemplateId(item.id)}
+                          className="mt-1 size-4 accent-gosme"
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Pilihan Palet Warna */}
+              <div className="pt-2 border-t border-line">
+                <label className="block text-sm font-semibold text-vivid-navy">
+                  Palet Warna & Mood Jenama
+                </label>
+                <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                  {palettes.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-pressed={palette === item.id}
+                      onClick={() => setPalette(item.id)}
+                      className={cx(
+                        "rounded-xl border p-3.5 text-left transition-all",
+                        palette === item.id
+                          ? "border-gosme bg-gosme-soft/20 ring-2 ring-gosme/20"
+                          : "border-line bg-white hover:border-line/80",
+                      )}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span className={cx("size-5 rounded-full shadow-xs", item.swatch)} />
+                        <span className="font-bold text-sm text-ink">{item.name}</span>
+                      </div>
+                      <p className="mt-1.5 text-xs text-muted">{item.description}</p>
+                    </button>
+                  ))}
+                </div>
               </div>
             </fieldset>
           ) : null}
 
+          {/* LANGKAH 3: WHATSAPP, BUTANG TINDAKAN & SEKSYEN */}
           {step === 2 ? (
-            <fieldset className="mt-4 rounded-3xl border border-fp-line bg-white p-5">
-              <legend className="px-1 font-semibold">Struktur seksyen</legend>
-              <div className="mt-3 grid gap-2">
-                {sectionOptions.map((item) => (
-                  <label key={item.id} className="flex items-center gap-3 rounded-xl border border-fp-line px-3 py-3 text-sm">
-                    <input
-                      type="checkbox"
-                      checked={sections[item.id]}
-                      onChange={(event) => setSections((current) => ({ ...current, [item.id]: event.target.checked }))}
-                    />
-                    {item.label}
+            <fieldset className="mt-6 grid gap-5 rounded-2xl border border-line bg-white p-6 shadow-card">
+              <legend className="px-1 text-base font-bold text-vivid-navy">
+                Langkah 3: Integrasi WhatsApp & Struktur Halaman
+              </legend>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="block text-sm font-semibold text-vivid-navy" htmlFor="wizard-telefon">
+                    Nombor WhatsApp Perniagaan <span className="text-red-500">*</span>
                   </label>
-                ))}
+                  <input
+                    id="wizard-telefon"
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="Contoh: 012-3456789 atau +60123456789"
+                    className="mt-2 min-h-11 w-full rounded-xl border border-border-strong/75 bg-white px-3.5 py-2.5 text-base font-normal text-ink shadow-xs focus-visible:border-gosme focus-visible:ring-3 focus-visible:ring-gosme/20 focus-visible:outline-none sm:text-sm"
+                  />
+                  <p className="mt-1 text-xs text-fp-muted">Pelanggan website anda akan terus berhubung ke nombor ini.</p>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-vivid-navy" htmlFor="wizard-butang">
+                    Teks Pada Butang Utama (CTA)
+                  </label>
+                  <input
+                    id="wizard-butang"
+                    value={buttonText}
+                    onChange={(e) => setButtonText(e.target.value)}
+                    placeholder="Contoh: WhatsApp Kami Sekarang"
+                    className="mt-2 min-h-11 w-full rounded-xl border border-border-strong/75 bg-white px-3.5 py-2.5 text-base font-normal text-ink shadow-xs focus-visible:border-gosme focus-visible:ring-3 focus-visible:ring-gosme/20 focus-visible:outline-none sm:text-sm"
+                  />
+                </div>
+              </div>
+
+              {/* Pilihan Seksyen */}
+              <div className="mt-3">
+                <label className="block text-sm font-semibold text-vivid-navy">
+                  Seksyen Kandungan Laman Web Anda:
+                </label>
+                <p className="mt-1 text-xs text-fp-muted">Pilih blok yang ingin dimasukkan ke dalam draf pertama:</p>
+                <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                  {sectionOptions.map((opt) => (
+                    <label
+                      key={opt.id}
+                      className={cx(
+                        "flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm transition-all",
+                        sections[opt.id] ? "border-gosme/40 bg-gosme-soft/10" : "border-line bg-white",
+                      )}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={sections[opt.id] ?? false}
+                        onChange={(e) => setSections((cur) => ({ ...cur, [opt.id]: e.target.checked }))}
+                        className="mt-1 size-4 rounded accent-gosme"
+                      />
+                      <div>
+                        <span className="font-bold text-ink block">{opt.label}</span>
+                        <span className="text-xs text-muted block mt-0.5">{opt.desc}</span>
+                      </div>
+                    </label>
+                  ))}
+                </div>
               </div>
             </fieldset>
           ) : null}
 
+          {/* LANGKAH 4: SEMAKAN AKHIR & PENJANAAN AI */}
           {step === 3 ? (
-            <fieldset className="mt-4 rounded-3xl border border-fp-line bg-white p-5">
-              <legend className="px-1 font-semibold">WhatsApp</legend>
-              <label className="mt-3 block text-sm font-semibold" htmlFor="wizard-telefon">Nombor paparan
-                <input id="wizard-telefon" value={phone} onChange={(event) => setPhone(event.target.value)} className="mt-2 h-12 w-full rounded-xl border border-fp-line px-3 font-normal" />
-              </label>
-              <label className="mt-4 block text-sm font-semibold" htmlFor="wizard-butang">Teks butang
-                <input id="wizard-butang" value={buttonText} onChange={(event) => setButtonText(event.target.value)} className="mt-2 h-12 w-full rounded-xl border border-fp-line px-3 font-normal" />
-              </label>
-              <p className="mt-4 rounded-2xl bg-fp-indigo-soft px-4 py-3 text-sm leading-6">
-                {apiConfigured
-                  ? "Penjanaan AI mematuhi kuota pelan langganan anda pada API. Nombor WhatsApp di sini untuk paparan pratonton wizard."
-                  : "Starter: 1 AI Generate sepanjang hayat pelan, sehingga 3 halaman. Kredit tidak digunakan pada demo tempatan."}
-              </p>
+            <fieldset className="mt-6 grid gap-5 rounded-2xl border border-line bg-white p-6 shadow-card">
+              <legend className="px-1 text-base font-bold text-vivid-navy">
+                Langkah 4: Semakan Akhir Sebelum Penjanaan AI
+              </legend>
+
+              <div className="rounded-xl border border-gosme/40 bg-gosme-soft/30 p-4">
+                <p className="font-bold text-gosme-dark text-sm">Pelan Starter (Percuma) Dikuatkuasakan:</p>
+                <ul className="mt-2 list-inside list-disc space-y-1 text-xs text-slate-700">
+                  <li><strong>1 Kali AI Website Generation</strong> sepanjang hayat akaun Starter.</li>
+                  <li><strong>Subdomain Percuma Selamanya:</strong> <code>https://{slug}.gosme.my</code></li>
+                  <li><strong>Visual Editor GrapesJS:</strong> Anda bebas mengubah teks, susunan, dan gambar selepas ini.</li>
+                </ul>
+              </div>
+
+              <div className="grid gap-4 rounded-xl border border-line bg-slate-50 p-4 text-sm sm:grid-cols-2">
+                <div>
+                  <span className="text-xs font-semibold text-muted uppercase">Perniagaan:</span>
+                  <p className="font-bold text-vivid-navy">{business}</p>
+                  <p className="text-xs text-muted mt-0.5">{tagline}</p>
+                </div>
+                <div>
+                  <span className="text-xs font-semibold text-muted uppercase">Subdomain Pilihan:</span>
+                  <p className="font-bold text-gosme">https://{slug}.gosme.my</p>
+                </div>
+                <div>
+                  <span className="text-xs font-semibold text-muted uppercase">Templat & Industri:</span>
+                  <p className="font-semibold text-slate-800">{chosen?.name} ({chosen?.category})</p>
+                </div>
+                <div>
+                  <span className="text-xs font-semibold text-muted uppercase">WhatsApp & Butang:</span>
+                  <p className="font-semibold text-slate-800">{phone} · "{buttonText}"</p>
+                </div>
+              </div>
             </fieldset>
           ) : null}
 
@@ -320,43 +671,102 @@ export default function WizardPage() {
             </Alert>
           ) : null}
           {generationNote ? <p className="mt-2 text-sm text-muted">{generationNote}</p> : null}
-          <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-            <Button type="button" variant="gosmeSecondary" size="lg" disabled={step === 0} onClick={() => setStep((value) => value - 1)}>
+
+          {/* Butang Navigasi */}
+          <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
+            <Button
+              type="button"
+              variant="gosmeSecondary"
+              size="lg"
+              disabled={step === 0}
+              onClick={() => {
+                setStep((val) => val - 1);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            >
               Kembali
             </Button>
             <Button type="button" variant="gosmeSecondary" size="lg" onClick={saveDraft}>
               Simpan draf
             </Button>
-            <Button type="submit" variant="gosme" size="lg" loading={generating} disabled={generating}>
+            <Button
+              type="submit"
+              variant="gosme"
+              size="lg"
+              loading={generating}
+              disabled={generating || (step === 0 && !slugValidation.valid)}
+            >
               {step === steps.length - 1
                 ? generating
-                  ? "Memproses API…"
+                  ? "Enjin AI Sedang Menjana…"
                   : apiConfigured
-                    ? "Cipta projek & jana"
-                    : "Jana (API tidak dikonfigurasi)"
+                    ? "Jana Website Saya Sekarang"
+                    : "Jana (Mod Percubaan)"
                 : "Seterusnya"}
             </Button>
           </div>
         </div>
-        <Card as="aside" padding="sm" className="h-fit lg:sticky lg:top-22">
-          <p className="text-xs font-semibold tracking-wide text-muted uppercase">Pratonton tempatan</p>
-          <p className="mt-1.5 font-bold text-vivid-navy">{business}</p>
-          <p className="text-sm text-muted">{tagline}</p>
-          <img src={chosen?.image} alt={chosen?.alt ?? ""} className="mt-3 aspect-[16/10] w-full rounded-xl border border-line object-cover object-top" />
-          <p className="mt-3 text-sm text-muted">{location}</p>
-          <p className="mt-1 text-sm text-ink">Palet: {palettes.find((item) => item.id === palette)?.name}</p>
-          <p className="mt-3 inline-flex rounded-full bg-gosme px-3.5 py-1.5 text-xs font-semibold text-white">{buttonText}</p>
-          <p className="mt-2 text-xs text-muted">
-            {phone}
-            {apiConfigured ? " · paparan pratonton" : " · tidak dihantar"}
-          </p>
+
+        {/* Panel Sisi: Pratonton Ringkas */}
+        <Card as="aside" padding="sm" className="h-fit lg:sticky lg:top-22 shadow-card border-line">
+          <div className="flex items-center justify-between border-b border-line pb-2.5">
+            <p className="text-xs font-bold tracking-wide text-muted uppercase">Pratonton Langsung</p>
+            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+              Live Preview
+            </span>
+          </div>
+
+          <p className="mt-3 font-bold text-vivid-navy truncate">{business}</p>
+          <p className="text-xs text-muted line-clamp-1">{tagline}</p>
+
+          <div className="mt-3 overflow-hidden rounded-xl border border-line bg-slate-100">
+            <img
+              src={chosen?.image}
+              alt={chosen?.alt ?? ""}
+              className="aspect-[16/10] w-full object-cover object-top"
+            />
+          </div>
+
+          {/* Paparan Subdomain Live */}
+          <div className="mt-3 rounded-lg bg-slate-50 p-2.5 border border-line/60">
+            <span className="text-[10px] font-semibold text-muted uppercase block">URL Sasaran:</span>
+            <p className="font-mono text-xs font-bold text-gosme truncate">
+              https://{slug || "nama"}.gosme.my
+            </p>
+          </div>
+
+          <div className="mt-3 space-y-1.5 text-xs text-slate-700">
+            <p><strong>Lokasi:</strong> {location}</p>
+            <p><strong>Templat:</strong> {chosen?.name}</p>
+            <p><strong>Palet:</strong> {palettes.find((item) => item.id === palette)?.name}</p>
+          </div>
+
+          <div className="mt-4 pt-3 border-t border-line">
+            <button
+              type="button"
+              className={cx(
+                "w-full rounded-xl py-2 px-3 text-xs font-bold text-white shadow-xs text-center transition-all",
+                palettes.find((item) => item.id === palette)?.swatch ?? "bg-gosme",
+              )}
+            >
+              {buttonText}
+            </button>
+            <p className="mt-2 text-center text-[10px] text-muted">
+              WhatsApp: {phone}
+            </p>
+          </div>
         </Card>
       </form>
+
       {generating ? (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-fp-ink/45 px-4" role="status">
-          <p className="max-w-sm rounded-3xl bg-white px-6 py-5 text-center text-sm font-semibold">
-            Memanggil API projek dan penjanaan…
-          </p>
+        <div className="fixed inset-0 z-50 grid place-items-center bg-fp-ink/60 backdrop-blur-xs px-4" role="status">
+          <div className="max-w-sm rounded-3xl bg-white p-8 text-center shadow-2xl">
+            <div className="mx-auto size-12 animate-spin rounded-full border-4 border-gosme border-t-transparent" />
+            <p className="mt-4 font-bold text-vivid-navy">Sedang Menjana Laman Web Anda…</p>
+            <p className="mt-2 text-xs text-muted leading-relaxed">
+              Enjin AI GOSME sedang menstruktur halaman, menyelaraskan teks dan menyediakan visual editor untuk perniagaan anda.
+            </p>
+          </div>
         </div>
       ) : null}
     </div>
