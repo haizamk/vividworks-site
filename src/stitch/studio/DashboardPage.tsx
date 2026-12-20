@@ -93,7 +93,7 @@ export function DashboardPage() {
               Buka editor
             </Button>
             <Button href="/studio/ai" variant="gosmeSecondary" size="lg" fullWidth>
-              AI Edit demo
+              Pratonton AI (demo)
             </Button>
           </div>
         </div>

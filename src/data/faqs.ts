@@ -15,7 +15,7 @@ export const faqs: FaqItem[] = [
     id: "pakej-free",
     question: "Apakah yang termasuk dalam pakej Starter?",
     answer:
-      "Spesifikasi yang dirancang ialah RM0 (Free Forever dalam dokumen produk), 1 hingga 3 halaman statik, 1 kali AI Generate, 2 kali AI Edit, editor GrapesJS selepas kredit AI habis, dan fail HTML, CSS serta JavaScript untuk website yang diterbitkan. Tiada pangkalan data khusus untuk website pelanggan. Pakej ini belum dibuka, jadi tiada kredit atau editor boleh digunakan sekarang.",
+      "Spesifikasi yang dirancang ialah RM0 (Free Forever dalam dokumen produk), 1 hingga 3 halaman statik, 1 kali AI Generate, editor GrapesJS, dan fail HTML, CSS serta JavaScript untuk website yang diterbitkan. Tiada pangkalan data khusus untuk website pelanggan. Pakej ini belum dibuka, jadi tiada kredit atau editor boleh digunakan sekarang.",
   },
   {
     id: "edit-selepas-terbit",

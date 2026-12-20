@@ -308,7 +308,7 @@ export default function WizardPage() {
               <p className="mt-4 rounded-2xl bg-fp-indigo-soft px-4 py-3 text-sm leading-6">
                 {apiConfigured
                   ? "Penjanaan AI mematuhi kuota pelan langganan anda pada API. Nombor WhatsApp di sini untuk paparan pratonton wizard."
-                  : "Kuota Starter yang dirancang: 1 AI Generate dan 2 AI Edit. Kredit tidak digunakan pada demo tempatan."}
+                  : "Starter: 1 AI Generate sepanjang hayat pelan, sehingga 3 halaman. Kredit tidak digunakan pada demo tempatan."}
               </p>
             </fieldset>
           ) : null}

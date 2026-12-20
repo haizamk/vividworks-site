@@ -65,7 +65,6 @@ export const pricingPlans: PricingPlan[] = [
     features: [
       { id: "pages", value: "1–3 halaman statik", confirmed: true },
       { id: "aiGenerate", value: "1 kali AI Generate", confirmed: true },
-      { id: "aiEdit", value: "2 kali AI Edit", confirmed: true },
       { id: "editor", value: "Editor GrapesJS selepas kredit AI habis", confirmed: true },
       { id: "stack", value: "HTML, CSS dan JavaScript untuk website diterbitkan", confirmed: true },
       {

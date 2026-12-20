@@ -264,7 +264,7 @@ export function EditorPage() {
           ) : (
             <p className="mt-3 text-sm text-fp-muted">Pilih blok pada kanvas.</p>
           )}
-          <p className="mt-4 text-xs leading-5 text-fp-muted">Kredit demo: 0/1 AI Generate, 2/2 AI Edit. Nombor ini label, bukan baki sebenar.</p>
+          <p className="mt-4 text-xs leading-5 text-fp-muted">Kuota AI mengikut pelan langganan anda dan disahkan oleh server.</p>
         </aside>
       </div>
       {publishGenerationId ? (
