@@ -30,6 +30,14 @@ export const brandColors = {
   gosmeAccent: "#B34D24",
   gosmeAccentSoft: "#FDF1EB",
 
+  /* Curated Deserve Studio editorial tokens (frontpage canvas) */
+  studioInk: "#051303",
+  electricBlue: "#00ADEF",
+  galleryWhite: "#FFFFFF",
+  mistGrey: "#E6E7E6",
+  softGraphite: "#3F4740",
+  hairlineGrey: "#E8EAE8",
+
   /* Semantic status palette (WCAG AA+ verified) */
   success: "#166534",
   successSoft: "#EDF7F0",

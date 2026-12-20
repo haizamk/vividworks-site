@@ -1,45 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" role="img">
-  <rect width="960" height="600" fill="#FAF7F4"/>
-  <rect x="0" y="0" width="960" height="82" fill="#FFFFFF"/>
-  <rect x="0" y="82" width="960" height="1" fill="#E7DAE0"/>
-  <rect x="44" y="24" width="34" height="34" rx="10" fill="#7E2252"/>
-  <text x="61" y="47" fill="#FFFFFF" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="800" text-anchor="middle">S</text>
-  <text x="90" y="47" fill="#23191D" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="18" font-weight="700">Butik Seroja KL</text>
-  <text x="650" y="47" fill="#635158" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13" font-weight="500">Utama</text>
-  <text x="720" y="47" fill="#635158" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13" font-weight="500">Servis</text>
-  <text x="790" y="47" fill="#635158" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13" font-weight="500">Galeri</text>
-  <rect x="844" y="25" width="76" height="32" rx="16" fill="#7E2252"/>
-  <text x="882" y="45" fill="#FFFFFF" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" text-anchor="middle">Hubungi</text>
+  <rect width="960" height="600" fill="#FAF8F7"/>
+  
+  <text x="56" y="42" fill="#57534E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" letter-spacing="2">FESYEN MUSLIMAH</text>
+  <text x="480" y="44" fill="#18181B" font-family="Georgia, 'Times New Roman', serif" font-size="20" font-weight="400" text-anchor="middle" letter-spacing="2.4">BUTIK SEROJA KL</text>
+  <text x="904" y="42" fill="#18181B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" letter-spacing="1.6" text-anchor="end">TEMPAH →</text>
+  <line x1="56" y1="64" x2="904" y2="64" stroke="#E7DCE0" stroke-width="1"/>
 
-  <rect x="56" y="114" width="160" height="26" rx="13" fill="#F7EAF1"/>
-  <text x="136" y="131" fill="#7E2252" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1.2">FESYEN &amp; BUTIK</text>
+  <text x="480" y="138" fill="#18181B" font-family="Georgia, 'Times New Roman', serif" font-size="44" font-weight="400" text-anchor="middle" letter-spacing="-0.8">Potongan sopan,</text>
+  <text x="480" y="186" fill="#7E2252" font-family="Georgia, 'Times New Roman', serif" font-size="44" font-weight="400" font-style="italic" text-anchor="middle" letter-spacing="-0.6">gaya moden harian.</text>
+  <text x="480" y="224" fill="#57534E" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14" text-anchor="middle">Koleksi baju kurung, tudung eksklusif dan busana perayaan tempatan.</text>
 
-  <text x="56" y="198" fill="#23191D" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="42" font-weight="800" letter-spacing="-1">Gaya sopan moden</text>
-  <text x="56" y="250" fill="#7E2252" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="42" font-weight="800" letter-spacing="-1">untuk setiap detik.</text>
-  <text x="56" y="294" fill="#635158" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="500">Koleksi baju kurung, tudung eksklusif dan busana raya terkini.</text>
+  <!-- Asymmetric editorial lookbook frames (wide left + stacked right) -->
+  <rect x="56" y="258" width="516" height="290" fill="#F5EFF1" stroke="#E7DCE0" stroke-width="1"/>
+  <rect x="80" y="282" width="468" height="196" fill="#EADEE3"/>
+  <line x1="80" y1="478" x2="548" y2="478" stroke="#E7DCE0" stroke-width="1"/>
+  <text x="80" y="514" fill="#18181B" font-family="Georgia, 'Times New Roman', serif" font-size="18">Siri Kurung &amp; Shawl Sutera</text>
+  <text x="548" y="514" fill="#7E2252" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" text-anchor="end">KOLEKSI RAYA 2026</text>
+  <text x="80" y="534" fill="#57534E" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12">Fabrik selesa cuaca Malaysia · Pos setiap hari</text>
 
-  <rect x="56" y="330" width="184" height="48" rx="24" fill="#7E2252"/>
-  <text x="148" y="360" fill="#FFFFFF" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" text-anchor="middle">Lihat Koleksi</text>
-  <rect x="254" y="330" width="150" height="48" rx="24" fill="#FFFFFF" stroke="#E7DAE0"/>
-  <text x="329" y="360" fill="#23191D" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" text-anchor="middle">WhatsApp</text>
+  <rect x="592" y="258" width="312" height="290" fill="#FFFFFF" stroke="#E7DCE0" stroke-width="1"/>
+  <text x="618" y="294" fill="#57534E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" letter-spacing="1.8">KOLEKSI &amp; PAKEJ</text>
+  <line x1="618" y1="312" x2="878" y2="312" stroke="#E7DCE0" stroke-width="1"/>
+  <text x="618" y="346" fill="#18181B" font-family="Georgia, 'Times New Roman', serif" font-size="17">Kurung Moden Seroja</text>
+  <text x="878" y="346" fill="#57534E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" text-anchor="end">RM219</text>
+  <line x1="618" y1="366" x2="878" y2="366" stroke="#E7DCE0" stroke-width="1"/>
+  <text x="618" y="400" fill="#18181B" font-family="Georgia, 'Times New Roman', serif" font-size="17">Shawl Chiffon Pleated</text>
+  <text x="878" y="400" fill="#57534E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" text-anchor="end">RM59</text>
+  <line x1="618" y1="420" x2="878" y2="420" stroke="#E7DCE0" stroke-width="1"/>
+  <text x="618" y="454" fill="#18181B" font-family="Georgia, 'Times New Roman', serif" font-size="17">Set Keluarga Sedondon</text>
+  <text x="878" y="454" fill="#57534E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" text-anchor="end">RM490</text>
+  <rect x="618" y="486" width="260" height="38" rx="19" fill="#18181B"/>
+  <text x="748" y="510" fill="#FFFFFF" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" text-anchor="middle">Lihat Lookbook</text>
 
-  <rect x="612" y="122" width="292" height="278" rx="22" fill="#F7EAF1" stroke="#E7DAE0"/>
-  <circle cx="758" cy="240" r="56" fill="#7E2252" opacity="0.16"/>
-  <circle cx="758" cy="240" r="30" fill="#7E2252" opacity="0.28"/>
-  <text x="758" y="346" fill="#23191D" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="15" font-weight="700" text-anchor="middle">Lookbook Koleksi Baharu</text>
-  <text x="758" y="368" fill="#635158" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12" text-anchor="middle">Ruang imej &amp; foto perniagaan</text>
-
-  <rect x="56" y="444" width="270" height="106" rx="16" fill="#FFFFFF" stroke="#E7DAE0"/>
-<rect x="76" y="466" width="32" height="6" rx="3" fill="#7E2252"/>
-<text x="76" y="502" fill="#23191D" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">Koleksi Raya</text>
-<text x="76" y="526" fill="#635158" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12" font-weight="500">Stok &amp; warna terkini</text>
-<rect x="342" y="444" width="270" height="106" rx="16" fill="#FFFFFF" stroke="#E7DAE0"/>
-<rect x="362" y="466" width="32" height="6" rx="3" fill="#7E2252"/>
-<text x="362" y="502" fill="#23191D" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">Tudung &amp; Shawl</text>
-<text x="362" y="526" fill="#635158" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12" font-weight="500">Stok &amp; warna terkini</text>
-<rect x="628" y="444" width="270" height="106" rx="16" fill="#FFFFFF" stroke="#E7DAE0"/>
-<rect x="648" y="466" width="32" height="6" rx="3" fill="#7E2252"/>
-<text x="648" y="502" fill="#23191D" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">Saiz &amp; Panduan</text>
-<text x="648" y="526" fill="#635158" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12" font-weight="500">Stok &amp; warna terkini</text>
 </svg>

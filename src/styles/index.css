@@ -31,6 +31,14 @@
   --color-gosme-accent: #b34d24;
   --color-gosme-accent-soft: #fdf1eb;
 
+  /* Curated Deserve Studio editorial tokens (frontpage canvas) */
+  --color-studio-ink: #051303;
+  --color-electric-blue: #00adef;
+  --color-gallery-white: #ffffff;
+  --color-mist-grey: #e6e7e6;
+  --color-soft-graphite: #3f4740;
+  --color-hairline-grey: #e8eae8;
+
   /* Semantic status colours (WCAG AA+ verified) */
   --color-success: #166534;
   --color-success-soft: #edf7f0;

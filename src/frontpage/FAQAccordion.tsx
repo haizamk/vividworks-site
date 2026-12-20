@@ -1,94 +1,92 @@
 import { useState } from "react";
-import type { KeyboardEvent } from "react";
-import { ChevronDown } from "lucide-react";
-import { Link } from "react-router-dom";
-import { Container } from "../components/layout/Container.tsx";
-import { faqs } from "../data/faqs.ts";
+import { Minus, Plus } from "lucide-react";
 import { cx } from "../lib/cx.ts";
+import { frontpageFaqs } from "./content.ts";
 
 export function FAQAccordion() {
-  const [openId, setOpenId] = useState<string | null>(faqs[0]?.id ?? null);
-
-  function moveFocus(index: number) {
-    const item = faqs[index];
-    if (!item) return;
-    document.getElementById(`fp-soalan-${item.id}`)?.focus();
-  }
-
-  function onKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      moveFocus((index + 1) % faqs.length);
-    } else if (event.key === "ArrowUp") {
-      event.preventDefault();
-      moveFocus((index - 1 + faqs.length) % faqs.length);
-    } else if (event.key === "Home") {
-      event.preventDefault();
-      moveFocus(0);
-    } else if (event.key === "End") {
-      event.preventDefault();
-      moveFocus(faqs.length - 1);
-    }
-  }
+  const [openId, setOpenId] = useState<string | null>(frontpageFaqs[0].id);
 
   return (
-    <section id="faq" aria-labelledby="faq-tajuk" className="scroll-mt-24 bg-fp-indigo-soft/70">
-      <Container className="py-16 sm:py-20">
-        <div className="fp-reveal">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-sm font-semibold text-fp-indigo">FAQ</p>
-            <h2 id="faq-tajuk" className="mt-2 text-3xl font-bold tracking-tight text-fp-ink sm:text-4xl">
-              Jawapan berdasarkan status sebenar
-            </h2>
-            <p className="mt-3 text-sm leading-6 text-fp-muted sm:text-base">
-              Jika sesuatu belum dibuka atau belum disahkan, jawapan menyatakan demikian.
-            </p>
+    <section
+      id="faq"
+      aria-labelledby="faq-tajuk"
+      className="scroll-mt-20 bg-studio-ink py-20 text-gallery-white sm:py-28"
+    >
+      <div className="mx-auto max-w-[1300px] px-4 sm:px-6 lg:px-8">
+        {/* REKKI-inspired technical dark header */}
+        <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.08em] text-white/70 uppercase">
+          <span className="size-2 rounded-full bg-white/80" aria-hidden="true" />
+          Sokongan GOSME
+        </div>
+
+        <h2
+          id="faq-tajuk"
+          className="mt-4 text-[2.25rem] leading-[1.05] font-semibold tracking-[-0.04em] text-gallery-white sm:text-[3.5rem]"
+        >
+          Soalan lazim
+        </h2>
+
+        {/* Column headers */}
+        <div className="mt-10 hidden grid-cols-12 border-b border-white/15 pb-3 font-mono text-[11px] tracking-[0.08em] text-white/55 uppercase md:grid">
+          <div className="col-span-4 flex items-center gap-2">
+            <span className="size-2 rounded-full bg-white/40" aria-hidden="true" />
+            Kategori
           </div>
-          <div className="mx-auto mt-10 max-w-3xl divide-y divide-fp-line overflow-hidden rounded-2xl border border-fp-line bg-white">
-            {faqs.map((item, index) => {
-              const open = openId === item.id;
-              const panelId = `fp-jawapan-${item.id}`;
-              const buttonId = `fp-soalan-${item.id}`;
-              return (
-                <div key={item.id}>
-                  <h3 className="m-0 text-base font-semibold">
-                    <button
-                      id={buttonId}
-                      type="button"
-                      className="flex w-full items-center justify-between gap-4 px-4 py-4 text-left text-fp-ink hover:bg-fp-indigo-soft/60 sm:px-5"
-                      aria-expanded={open}
-                      aria-controls={panelId}
-                      onClick={() => setOpenId(open ? null : item.id)}
-                      onKeyDown={(event) => onKeyDown(event, index)}
-                    >
-                      <span>{item.question}</span>
-                      <ChevronDown
-                        size={18}
-                        className={cx("shrink-0 text-fp-indigo transition-transform duration-200", open && "rotate-180")}
-                      />
-                    </button>
-                  </h3>
+          <div className="col-span-8">Soalan</div>
+        </div>
+
+        {/* REKKI-inspired 2-column interactive accordion rows */}
+        <div className="divide-y divide-white/15 border-b border-white/15">
+          {frontpageFaqs.map((item) => {
+            const isOpen = openId === item.id;
+            const panelId = `faq-panel-${item.id}`;
+            return (
+              <div key={item.id}>
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  onClick={() => setOpenId(isOpen ? null : item.id)}
+                  className={cx(
+                    "grid w-full cursor-pointer grid-cols-1 gap-2 px-3 py-4 text-left transition-colors duration-150 md:grid-cols-12 md:items-center md:px-4",
+                    isOpen ? "bg-gosme-accent text-gallery-white" : "hover:bg-white/5",
+                  )}
+                >
+                  <span className="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.06em] uppercase md:col-span-4">
+                    <span
+                      className="size-2 shrink-0 rounded-full"
+                      style={{ backgroundColor: isOpen ? "#FFFFFF" : item.color }}
+                      aria-hidden="true"
+                    />
+                    {item.category}
+                  </span>
+
+                  <span className="flex items-center justify-between gap-4 font-mono text-xs tracking-[0.03em] uppercase sm:text-[13px] md:col-span-8">
+                    <span>{item.question}</span>
+                    {isOpen ? (
+                      <Minus size={15} className="shrink-0" aria-hidden="true" />
+                    ) : (
+                      <Plus size={15} className="shrink-0 opacity-70" aria-hidden="true" />
+                    )}
+                  </span>
+                </button>
+
+                {isOpen ? (
                   <div
                     id={panelId}
-                    role="region"
-                    aria-labelledby={buttonId}
-                    className={cx("grid transition-[grid-template-rows] duration-200", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}
+                    className="grid grid-cols-1 bg-[#0B1809] px-3 py-6 md:grid-cols-12 md:px-4"
                   >
-                    <div className="overflow-hidden" hidden={open ? undefined : true}>
-                      <p className="px-4 pb-5 text-sm leading-7 text-fp-muted sm:px-5">{item.answer}</p>
-                    </div>
+                    <div className="hidden md:col-span-4 md:block" />
+                    <p className="text-sm leading-[1.65] text-white/85 sm:text-[15px] md:col-span-8">
+                      {item.answer}
+                    </p>
                   </div>
-                </div>
-              );
-            })}
-          </div>
-          <p className="mt-6 text-center text-sm text-fp-muted">
-            <Link to="/faq" className="font-semibold text-fp-indigo underline-offset-4 hover:underline">
-              Halaman FAQ penuh
-            </Link>
-          </p>
+                ) : null}
+              </div>
+            );
+          })}
         </div>
-      </Container>
+      </div>
     </section>
   );
 }

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { Logo } from "../components/brand/Logo.tsx";
-import { Button } from "../components/ui/Button.tsx";
 import { useBodyScrollLock } from "../hooks/useBodyScrollLock.ts";
 import { futureTarget } from "../lib/actions.ts";
 import { cx } from "../lib/cx.ts";
@@ -17,10 +16,6 @@ function currentSection(hash: string): string {
   const id = decodeURIComponent(hash.replace("#", ""));
   if (frontNav.some((item) => item.id === id)) return id;
   return "utama";
-}
-
-function Mark() {
-  return <Logo size="md" />;
 }
 
 export function Navbar() {
@@ -84,83 +79,109 @@ export function Navbar() {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
+  const loginHref = showStudioNav ? "/studio" : login.href;
+  const loginExternal = showStudioNav ? false : login.external;
+  const startHref = showStudioNav ? "/wizard" : start.href;
+  const startExternal = showStudioNav ? false : start.external;
+
   return (
     <>
-    <header
-      ref={headerRef}
-      className={cx(
-        "sticky top-0 z-50 border-b bg-white/90 backdrop-blur-md",
-        scrolled || open ? "border-fp-line" : "border-transparent",
-      )}
-    >
-      <div className="mx-auto flex h-[4.25rem] w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <NavLink to="/#utama" aria-label="gosme.my, halaman utama" className="shrink-0 rounded-lg">
-          <Mark />
-        </NavLink>
+      <header
+        ref={headerRef}
+        className={cx(
+          "sticky top-0 z-50 border-b bg-gallery-white/95 backdrop-blur-sm transition-colors duration-200",
+          scrolled || open ? "border-hairline-grey" : "border-transparent",
+        )}
+      >
+        <div className="mx-auto flex h-16 w-full max-w-[1300px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-5">
+            <NavLink to="/#utama" aria-label="gosme.my, halaman utama" className="shrink-0 rounded-full">
+              <Logo size="sm" />
+            </NavLink>
 
-        <nav aria-label="Utama" className="hidden items-center gap-1 xl:flex">
-          {frontNav.map((item) => {
-            const current = item.id === currentId;
-            return (
-              <NavLink
-                key={item.id}
-                to={item.href}
-                aria-current={current ? "location" : undefined}
-                className={cx(
-                  "rounded-lg px-3 py-2 text-sm font-medium text-fp-muted hover:bg-fp-indigo-soft hover:text-fp-ink",
-                  current && "text-fp-indigo",
-                )}
+            <span className="hidden h-4 w-px bg-hairline-grey lg:block" aria-hidden="true" />
+
+            <nav aria-label="Navigasi utama" className="hidden items-center gap-1 lg:flex">
+              {frontNav.map((item) => {
+                const current = item.id === currentId;
+                return (
+                  <NavLink
+                    key={item.id}
+                    to={item.href}
+                    aria-current={current ? "location" : undefined}
+                    className={cx(
+                      "rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors duration-150",
+                      current
+                        ? "bg-mist-grey/70 text-studio-ink"
+                        : "text-soft-graphite hover:bg-mist-grey/50 hover:text-studio-ink",
+                    )}
+                  >
+                    {item.label}
+                  </NavLink>
+                );
+              })}
+            </nav>
+          </div>
+
+          <div className="hidden items-center gap-2 lg:flex">
+            {loginExternal ? (
+              <a
+                href={loginHref}
+                className="inline-flex min-h-9 items-center justify-center rounded-full bg-mist-grey/70 px-4 py-1.5 text-[13px] font-medium text-studio-ink transition-colors duration-150 hover:bg-mist-grey"
               >
-                {item.label}
+                {showStudioNav ? "Papan Pemuka" : "Log Masuk"}
+              </a>
+            ) : (
+              <NavLink
+                to={loginHref}
+                className="inline-flex min-h-9 items-center justify-center rounded-full bg-mist-grey/70 px-4 py-1.5 text-[13px] font-medium text-studio-ink transition-colors duration-150 hover:bg-mist-grey"
+              >
+                {showStudioNav ? "Papan Pemuka" : "Log Masuk"}
               </NavLink>
-            );
-          })}
-        </nav>
+            )}
 
-        <div className="hidden items-center gap-2 xl:flex">
-          <Button
-            href={showStudioNav ? "/studio" : login.href}
-            external={showStudioNav ? false : login.external}
-            variant="gosmeGhost"
-            shape="full"
+            {startExternal ? (
+              <a
+                href={startHref}
+                className="inline-flex min-h-9 items-center justify-center rounded-full bg-studio-ink px-4 py-1.5 text-[13px] font-medium text-gallery-white transition-opacity duration-150 hover:opacity-90"
+              >
+                {showStudioNav ? "Bina laman baharu" : "Bina Website Percuma"}
+              </a>
+            ) : (
+              <NavLink
+                to={startHref}
+                className="inline-flex min-h-9 items-center justify-center rounded-full bg-studio-ink px-4 py-1.5 text-[13px] font-medium text-gallery-white transition-opacity duration-150 hover:opacity-90"
+              >
+                {showStudioNav ? "Bina laman baharu" : "Bina Website Percuma"}
+              </NavLink>
+            )}
+          </div>
+
+          <button
+            ref={menuButtonRef}
+            type="button"
+            className="grid size-10 place-items-center rounded-full border border-hairline-grey text-studio-ink transition-colors duration-150 hover:bg-mist-grey/60 lg:hidden"
+            aria-expanded={open}
+            aria-controls="menu-frontpage"
+            onClick={() => setOpen((value) => !value)}
           >
-            {showStudioNav ? "Papan pemuka" : "Log Masuk"}
-          </Button>
-          <Button
-            href={showStudioNav ? "/wizard" : start.href}
-            external={showStudioNav ? false : start.external}
-            variant="gosme"
-            shape="full"
-          >
-            {showStudioNav ? "Bina laman baharu" : "Bina Website Percuma"}
-          </Button>
+            {open ? <X size={18} /> : <Menu size={18} />}
+            <span className="sr-only">{open ? "Tutup menu" : "Buka menu"}</span>
+          </button>
         </div>
+      </header>
 
-        <button
-          ref={menuButtonRef}
-          type="button"
-          className="grid size-11 place-items-center rounded-xl text-fp-ink hover:bg-fp-indigo-soft xl:hidden"
-          aria-expanded={open}
-          aria-controls="menu-frontpage"
-          onClick={() => setOpen((value) => !value)}
-        >
-          {open ? <X size={20} /> : <Menu size={20} />}
-          <span className="sr-only">{open ? "Tutup menu" : "Buka menu"}</span>
-        </button>
-      </div>
-
-    </header>
-    {open ? (
-      <MobileMenu
-        key={locationKey}
-        id="menu-frontpage"
-        items={frontNav}
-        currentId={currentId}
-        login={login}
-        start={start}
-        showStudioNav={showStudioNav}
-      />
-    ) : null}
+      {open ? (
+        <MobileMenu
+          key={locationKey}
+          id="menu-frontpage"
+          items={frontNav}
+          currentId={currentId}
+          login={login}
+          start={start}
+          showStudioNav={showStudioNav}
+        />
+      ) : null}
     </>
   );
 }

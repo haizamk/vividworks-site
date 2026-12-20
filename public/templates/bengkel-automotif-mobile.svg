@@ -1,31 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img">
-  <rect width="390" height="844" fill="#F5F6F7"/>
-  <rect x="0" y="0" width="390" height="72" fill="#111827"/>
-  <rect x="0" y="72" width="390" height="1" fill="#E2E5E9"/>
-  <rect x="24" y="20" width="32" height="32" rx="9" fill="#C2410C"/>
-  <text x="40" y="42" fill="#FFFFFF" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="15" font-weight="800" text-anchor="middle">B</text>
-  <text x="68" y="42" fill="#FFFFFF" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">Bengkel Maju Jaya</text>
+  <rect width="390" height="844" fill="#111111"/>
+  
+  <line x1="0" y1="68" x2="390" y2="68" stroke="#27272A" stroke-width="1"/>
+  <text x="24" y="42" fill="#EDEDED" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">Bengkel Maju Jaya</text>
+  <text x="366" y="42" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" text-anchor="end">MENU</text>
 
-  <rect x="24" y="102" width="150" height="24" rx="12" fill="#FFEDD5"/>
-  <text x="99" y="118" fill="#C2410C" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="1">AUTOMOTIF</text>
+  <text x="24" y="116" fill="#C2410C" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="600" letter-spacing="2">AUTOMOTIF &amp; SERVIS</text>
+  <text x="24" y="160" fill="#EDEDED" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="30" font-weight="700" letter-spacing="-0.8">Servis kereta telus,</text>
+  <text x="24" y="196" fill="#EDEDED" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="30" font-weight="700" letter-spacing="-0.8">tanpa caj tersembunyi.</text>
+  <text x="24" y="232" fill="#A1A1AA" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13">Diagnostik komputer, servis berkala, aircond dan</text>
 
-  <text x="24" y="170" fill="#111827" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="30" font-weight="800">Servis kereta telus,</text>
-  <text x="24" y="208" fill="#C2410C" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="30" font-weight="800">kerja berkualiti.</text>
-  <text x="24" y="246" fill="#4B5563" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14">Pemeriksaan diagnostik, minyak hitam, brek dan aircond kereta.</text>
+  <rect x="24" y="262" width="168" height="42" rx="21" fill="#C2410C"/>
+  <text x="108" y="288" fill="#FFFFFF" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" text-anchor="middle">Semak Pakej</text>
 
-  <rect x="24" y="280" width="176" height="46" rx="23" fill="#C2410C"/>
-  <text x="112" y="308" fill="#FFFFFF" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" text-anchor="middle">Semak Pakej</text>
+  <rect x="24" y="330" width="342" height="164" fill="#171717" stroke="#27272A" stroke-width="1"/>
+  <text x="42" y="366" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" letter-spacing="1.6">WARANTI KERJA</text>
+  <text x="42" y="416" fill="#EDEDED" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="24" font-weight="700">6 Bulan</text>
+  <text x="42" y="446" fill="#A1A1AA" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13">Pemeriksaan 24 Titik Percuma</text>
+  <text x="42" y="474" fill="#C2410C" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">bengkelmaju.gosme.my</text>
 
-  <rect x="24" y="352" width="342" height="140" rx="18" fill="#FFEDD5" stroke="#E2E5E9"/>
-  <text x="195" y="428" fill="#111827" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="15" font-weight="700" text-anchor="middle">Bengkel &amp; Diagnostik</text>
+  
+  <rect x="24" y="520" width="342" height="76" fill="#171717" stroke="#27272A" stroke-width="1"/>
+  <text x="42" y="548" fill="#C2410C" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="600" letter-spacing="1.4">01 · RM168</text>
+  <text x="42" y="574" fill="#EDEDED" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="15" font-weight="600">Servis Minyak Hitam &amp; Penapis</text>
+  <rect x="24" y="612" width="342" height="76" fill="#171717" stroke="#27272A" stroke-width="1"/>
+  <text x="42" y="640" fill="#C2410C" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="600" letter-spacing="1.4">02 · RM80</text>
+  <text x="42" y="666" fill="#EDEDED" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="15" font-weight="600">Diagnostik Enjin &amp; Aircond</text>
+  <rect x="24" y="704" width="342" height="76" fill="#171717" stroke="#27272A" stroke-width="1"/>
+  <text x="42" y="732" fill="#C2410C" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="600" letter-spacing="1.4">03 · SEBUT HARGA</text>
+  <text x="42" y="758" fill="#EDEDED" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="15" font-weight="600">Brek, Suspensi &amp; Alignment</text>
 
-  <rect x="24" y="516" width="342" height="98" rx="16" fill="#FFFFFF" stroke="#E2E5E9"/>
-<rect x="44" y="538" width="28" height="5" rx="2.5" fill="#C2410C"/>
-<text x="44" y="570" fill="#111827" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">Servis Berkala</text>
-<text x="44" y="592" fill="#4B5563" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13">Anggaran kos telus</text>
-<rect x="24" y="632" width="342" height="98" rx="16" fill="#FFFFFF" stroke="#E2E5E9"/>
-<rect x="44" y="654" width="28" height="5" rx="2.5" fill="#C2410C"/>
-<text x="44" y="686" fill="#111827" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">Aircond &amp; Elektrik</text>
-<text x="44" y="708" fill="#4B5563" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13">Anggaran kos telus</text>
 </svg>

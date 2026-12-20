@@ -1,5 +1,49 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" role="img">
-<rect x="0" y="0" width="960" height="600" rx="0" fill="#FFFFFF"/>
-<rect x="40" y="28" width="78" height="24" rx="12" fill="#0D1B2A"/><text x="79" y="44" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="0.8">CONTOH</text><text x="56" y="92" fill="#0D1B2A" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" text-anchor="start" letter-spacing="0">Studio Senja</text><text x="640" y="92" fill="#4E5663" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0">Kerja</text><text x="730" y="92" fill="#4E5663" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0">Perihal</text><text x="830" y="92" fill="#4E5663" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0">Hubungi</text><rect x="56" y="116" width="848" height="1" rx="0" fill="#DCD9D0"/><text x="56" y="196" fill="#1B4FD8" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" text-anchor="start" letter-spacing="1.6">PERKHIDMATAN</text><text x="56" y="258" fill="#0D1B2A" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="46" font-weight="700" text-anchor="start" letter-spacing="0">Ruang yang tenang</text><text x="56" y="314" fill="#0D1B2A" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="46" font-weight="700" text-anchor="start" letter-spacing="0">untuk perkhidmatan anda.</text><text x="56" y="364" fill="#4E5663" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="500" text-anchor="start" letter-spacing="0">Contoh susun atur minimal. Bukan website pelanggan.</text><rect x="56" y="394" width="170" height="46" rx="12" fill="#1B4FD8"/><text x="141" y="423" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" text-anchor="middle" letter-spacing="0">Lihat contoh</text><rect x="56" y="468" width="270" height="92" rx="16" fill="#FFFFFF" stroke="#DCD9D0"/><text x="76" y="510" fill="#0D1B2A" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0">Identiti</text><text x="76" y="534" fill="#4E5663" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13" font-weight="500" text-anchor="start" letter-spacing="0">Blok contoh</text><rect x="342" y="468" width="270" height="92" rx="16" fill="#FFFFFF" stroke="#DCD9D0"/><text x="362" y="510" fill="#0D1B2A" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0">Laman</text><text x="362" y="534" fill="#4E5663" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13" font-weight="500" text-anchor="start" letter-spacing="0">Blok contoh</text><rect x="628" y="468" width="270" height="92" rx="16" fill="#FFFFFF" stroke="#DCD9D0"/><text x="648" y="510" fill="#0D1B2A" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0">Warna</text><text x="648" y="534" fill="#4E5663" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13" font-weight="500" text-anchor="start" letter-spacing="0">Blok contoh</text>
+  <rect width="960" height="600" fill="#F9F9F8"/>
+  
+  <line x1="0" y1="68" x2="960" y2="68" stroke="#E4E4E0" stroke-width="1"/>
+  <text x="56" y="42" fill="#18181B" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="15" font-weight="700" letter-spacing="-0.3">Studio Senja</text>
+  <text x="640" y="42" fill="#52525B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" letter-spacing="1.2">PERKHIDMATAN</text>
+  <text x="768" y="42" fill="#52525B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" letter-spacing="1.2">PROFAIL</text>
+  <rect x="836" y="20" width="84" height="28" rx="14" fill="#1D4ED8"/>
+  <text x="878" y="38" fill="#FFFFFF" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" text-anchor="middle">Hubungi</text>
+
+  <text x="56" y="132" fill="#1D4ED8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="2.2">SERVIS PROFESIONAL</text>
+  <text x="56" y="186" fill="#18181B" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="42" font-weight="700" letter-spacing="-1.6">Ruang kerja tenang</text>
+  <text x="56" y="234" fill="#18181B" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="42" font-weight="700" letter-spacing="-1.6">untuk jenama anda.</text>
+  <text x="56" y="276" fill="#52525B" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="15" font-weight="400">Susun atur editorial lapang dengan tipografi jelas dan kontras matang.</text>
+
+  <rect x="56" y="308" width="168" height="42" rx="21" fill="#18181B"/>
+  <text x="140" y="334" fill="#FFFFFF" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" text-anchor="middle">Lihat Projek</text>
+  <rect x="236" y="308" width="136" height="42" rx="21" fill="none" stroke="#E4E4E0" stroke-width="1"/>
+  <text x="304" y="334" fill="#18181B" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13" font-weight="500" text-anchor="middle">WhatsApp</text>
+
+  <text x="56" y="414" fill="#52525B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" letter-spacing="1.8">TERAS PERKHIDMATAN</text>
+  
+  <line x1="56" y1="434" x2="540" y2="434" stroke="#E4E4E0" stroke-width="1"/>
+  <text x="56" y="462" fill="#52525B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" letter-spacing="1.4">01</text>
+  <text x="96" y="462" fill="#18181B" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14" font-weight="600">Identiti Visual &amp; Garis Panduan</text>
+  <text x="540" y="462" fill="#52525B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" text-anchor="end">STRATEGI</text>
+  <line x1="56" y1="478" x2="540" y2="478" stroke="#E4E4E0" stroke-width="1"/>
+  <text x="56" y="506" fill="#52525B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" letter-spacing="1.4">02</text>
+  <text x="96" y="506" fill="#18181B" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14" font-weight="600">Reka Bentuk Laman Korporat</text>
+  <text x="540" y="506" fill="#52525B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" text-anchor="end">DIGITAL</text>
+  <line x1="56" y1="522" x2="540" y2="522" stroke="#E4E4E0" stroke-width="1"/>
+  <text x="56" y="550" fill="#52525B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" letter-spacing="1.4">03</text>
+  <text x="96" y="550" fill="#18181B" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14" font-weight="600">Sistem Kandungan &amp; Editorial</text>
+  <text x="540" y="550" fill="#52525B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" text-anchor="end">KREATIF</text>
+
+  <rect x="592" y="106" width="328" height="446" fill="#FFFFFF" stroke="#E4E4E0" stroke-width="1"/>
+  <line x1="592" y1="158" x2="920" y2="158" stroke="#E4E4E0" stroke-width="1"/>
+  <text x="616" y="137" fill="#52525B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" letter-spacing="1.6">STUDIO · KUALA LUMPUR</text>
+  <rect x="616" y="182" width="280" height="248" fill="#F2F2EF" stroke="#E4E4E0" stroke-width="1"/>
+  <line x1="616" y1="306" x2="896" y2="306" stroke="#E4E4E0" stroke-width="1" stroke-dasharray="3 4"/>
+  <line x1="756" y1="182" x2="756" y2="430" stroke="#E4E4E0" stroke-width="1" stroke-dasharray="3 4"/>
+  <rect x="692" y="254" width="128" height="104" fill="#1D4ED8" opacity="0.14"/>
+  <rect x="720" y="282" width="72" height="48" fill="#1D4ED8"/>
+  <text x="616" y="470" fill="#18181B" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="15" font-weight="600">Identiti &amp; Strategi Jenama</text>
+  <text x="616" y="494" fill="#52525B" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12">Konsultasi terus bersama pengarah kreatif</text>
+  <text x="616" y="530" fill="#1D4ED8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="600">studiosenja.gosme.my</text>
+
 </svg>

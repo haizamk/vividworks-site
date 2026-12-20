@@ -1,91 +1,254 @@
-import { Check } from "lucide-react";
+import { useState } from "react";
+import { ArrowUpRight, Check, HelpCircle, X } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Button } from "../components/ui/Button.tsx";
-import { Container } from "../components/layout/Container.tsx";
 import { useMarketingPricing } from "../context/MarketingPricingContext.tsx";
+import { pricingDisclaimer } from "../data/pricing.ts";
 import { futureTarget } from "../lib/actions.ts";
 import { cx } from "../lib/cx.ts";
 
+type BillingCycle = "monthly" | "yearly";
+
+function formatRinggit(amount: number): string {
+  return Number.isInteger(amount) ? `RM${amount}` : `RM${amount.toFixed(2)}`;
+}
+
 export function PricingSection() {
   const { plans } = useMarketingPricing();
+  const [cycle, setCycle] = useState<BillingCycle>("yearly");
   const start = futureTarget("bina-website");
 
   return (
-    <section id="harga" aria-labelledby="harga-tajuk" className="scroll-mt-24">
-      <Container className="py-16 sm:py-20">
-        <div className="fp-reveal">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-sm font-semibold text-fp-indigo">Harga</p>
-            <h2 id="harga-tajuk" className="mt-2 text-3xl font-bold tracking-tight text-fp-ink sm:text-4xl">
-              Empat pakej, satu harga yang dinyatakan
-            </h2>
-            <p className="mt-3 text-sm leading-6 text-fp-muted sm:text-base">
-              Starter, Grow dan Pro diselaraskan dengan katalog operasi. Elite ialah custom mengikut projek. Laman pemasaran tidak memproses bayaran.
-            </p>
+    <section
+      id="harga"
+      aria-labelledby="harga-tajuk"
+      className="scroll-mt-20 border-t border-hairline-grey bg-[#F7F8F7] py-20 sm:py-28"
+    >
+      <div className="mx-auto max-w-[1300px] px-4 sm:px-6 lg:px-8">
+        {/* Plnty-inspired header + billing toggle bar */}
+        <div className="text-center">
+          <h2
+            id="harga-tajuk"
+            className="text-[2rem] leading-[1.08] font-semibold tracking-[-0.04em] text-studio-ink sm:text-[3rem]"
+          >
+            Pilih pelan GOSME terbaik untuk anda
+          </h2>
+          <p className="mx-auto mt-3 max-w-2xl text-[15px] leading-[1.55] text-soft-graphite sm:text-base">
+            Mula percuma dengan Starter RM0, atau naik taraf ke Grow dan Pro apabila perniagaan anda berkembang.
+          </p>
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+          <a
+            href="#faq"
+            className="inline-flex min-h-10 items-center gap-2 rounded-full border border-hairline-grey bg-gallery-white px-4 py-2 text-xs font-medium text-studio-ink transition-colors duration-150 hover:bg-mist-grey/60"
+          >
+            <HelpCircle size={14} aria-hidden="true" />
+            Tidak pasti pelan mana sesuai?
+          </a>
+
+          <div
+            role="group"
+            aria-label="Tempoh bil"
+            className="inline-flex items-center rounded-full border border-hairline-grey bg-gallery-white p-1"
+          >
+            <button
+              type="button"
+              onClick={() => setCycle("monthly")}
+              aria-pressed={cycle === "monthly"}
+              className={cx(
+                "rounded-full px-4 py-1.5 text-xs font-medium transition-colors duration-150",
+                cycle === "monthly" ? "bg-studio-ink text-gallery-white" : "text-soft-graphite hover:text-studio-ink",
+              )}
+            >
+              Bulanan
+            </button>
+            <button
+              type="button"
+              onClick={() => setCycle("yearly")}
+              aria-pressed={cycle === "yearly"}
+              className={cx(
+                "inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition-colors duration-150",
+                cycle === "yearly" ? "bg-studio-ink text-gallery-white" : "text-soft-graphite hover:text-studio-ink",
+              )}
+            >
+              Tahunan
+              <span
+                className={cx(
+                  "rounded-full px-1.5 py-0.5 text-[10px]",
+                  cycle === "yearly" ? "bg-white/15 text-gallery-white" : "bg-gosme-soft text-gosme",
+                )}
+              >
+                Jimat 18%
+              </span>
+            </button>
           </div>
-          <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            {plans.map((plan) => {
-              const featured = plan.id === "free";
-              return (
-                <article
-                  key={plan.id}
-                  className={cx(
-                    "flex h-full flex-col rounded-3xl border bg-white p-5 shadow-[0_20px_50px_-36px_rgba(15,23,42,0.55)]",
-                    featured ? "border-fp-indigo ring-1 ring-fp-indigo" : "border-fp-line",
-                  )}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <h3 className="text-lg font-semibold text-fp-ink">{plan.name}</h3>
-                    <p
-                      className={cx(
-                        "rounded-full px-2.5 py-1 text-[11px] font-semibold",
-                        featured ? "bg-fp-indigo-soft text-fp-indigo" : "bg-[#f8fafc] text-fp-muted",
-                      )}
-                    >
-                      {plan.badge}
+        </div>
+
+        {/* 4 side-by-side plan cards (Plnty proportions mapped onto Deserve Studio light tokens) */}
+        <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+          {plans.map((plan) => {
+            const isRecommended = Boolean(plan.recommended || plan.id === "starter");
+            const hasNumericPricing =
+              typeof plan.price.monthlyAmount === "number" && plan.price.monthlyAmount > 0 && plan.price.yearlyAmount;
+
+            let mainPrice = plan.price.display;
+            let strikePrice: string | null = null;
+            let periodSuffix = "";
+            let savingsNote = plan.price.note;
+
+            if (plan.id === "free") {
+              mainPrice = "RM0";
+              periodSuffix = "/selamanya";
+              savingsNote = "Tiada kad kredit diperlukan";
+            } else if (hasNumericPricing && plan.price.monthlyAmount && plan.price.yearlyAmount) {
+              if (cycle === "yearly") {
+                const perMonth = plan.price.yearlyAmount / 12;
+                const annualSave = plan.price.monthlyAmount * 12 - plan.price.yearlyAmount;
+                mainPrice = formatRinggit(Math.round(perMonth * 10) / 10);
+                strikePrice = formatRinggit(plan.price.monthlyAmount);
+                periodSuffix = "/bulan*";
+                savingsNote = `Dibil ${formatRinggit(plan.price.yearlyAmount)}/tahun · Jimat ${formatRinggit(
+                  Math.round(annualSave),
+                )} setahun`;
+              } else {
+                mainPrice = formatRinggit(plan.price.monthlyAmount);
+                periodSuffix = "/bulan";
+                savingsNote = `Atau ${formatRinggit(plan.price.yearlyAmount)}/tahun (jimat hingga 18%)`;
+              }
+            }
+
+            return (
+              <article
+                key={plan.id}
+                className={cx(
+                  "flex h-full flex-col border bg-gallery-white p-6 transition-colors duration-200",
+                  isRecommended ? "border-studio-ink ring-1 ring-studio-ink" : "border-hairline-grey",
+                )}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-xl font-semibold tracking-[-0.025em] text-studio-ink">{plan.name}</h3>
+                  <span
+                    className={cx(
+                      "rounded-full px-2.5 py-1 text-[11px] font-medium",
+                      isRecommended
+                        ? "bg-studio-ink text-gallery-white"
+                        : "border border-hairline-grey bg-[#FAFAF9] text-soft-graphite",
+                    )}
+                  >
+                    {plan.badge}
+                  </span>
+                </div>
+
+                <p className="mt-2.5 text-xs leading-[1.55] text-soft-graphite">{plan.summary}</p>
+
+                {/* Quota summary box (Plnty-style) */}
+                {plan.quotas && plan.quotas.length > 0 ? (
+                  <div className="mt-5 border border-hairline-grey bg-[#F7F8F7] p-3.5">
+                    <p className="font-mono text-[10px] tracking-[0.06em] text-soft-graphite uppercase">
+                      Kuota &amp; Kapasiti
                     </p>
-                  </div>
-                  <p className="mt-4 text-2xl font-extrabold tracking-tight text-fp-ink">{plan.price.display}</p>
-                  {plan.price.note ? <p className="mt-2 text-sm leading-6 text-fp-muted">{plan.price.note}</p> : null}
-                  <p className="mt-4 text-sm leading-6 text-fp-ink">{plan.summary}</p>
-                  {plan.features.length > 0 ? (
-                    <ul className="mt-5 flex-1 space-y-3">
-                      {plan.features.map((feature) => (
-                        <li key={feature.id} className="flex items-start gap-2 text-sm text-fp-ink">
-                          <Check size={16} className="mt-0.5 shrink-0 text-fp-indigo" aria-hidden="true" />
-                          {feature.value}
+                    <ul className="mt-2 space-y-1.5 text-xs font-medium text-studio-ink">
+                      {plan.quotas.map((quota) => (
+                        <li key={quota} className="flex items-start gap-2">
+                          <span className="mt-1.5 size-1 shrink-0 rounded-full bg-studio-ink" aria-hidden="true" />
+                          <span>{quota}</span>
                         </li>
                       ))}
                     </ul>
-                  ) : (
-                    <p className="mt-5 flex-1 rounded-2xl border border-dashed border-fp-line px-4 py-4 text-sm leading-6 text-fp-muted">
-                      Tiada harga, had atau ciri tambahan diumumkan.
-                    </p>
-                  )}
-                  <div className="mt-6">
-                    {plan.cta.intent === "contact" ? (
-                      <Button href={`/contact?pakej=${plan.id}`} variant="indigoSecondary" shape="full" className="w-full">
-                        {plan.cta.label}
-                      </Button>
-                    ) : (
-                      <Button href={start.href} external={start.external} variant="indigo" shape="full" className="w-full">
-                        {plan.cta.label}
-                      </Button>
-                    )}
                   </div>
-                </article>
-              );
-            })}
-          </div>
-          <p className="mt-6 text-center text-sm text-fp-muted">
-            Perbandingan penuh ada di{" "}
-            <Link to="/pricing" className="font-semibold text-fp-indigo underline-offset-4 hover:underline">
-              halaman harga
-            </Link>
-            .
-          </p>
+                ) : null}
+
+                {/* Price block */}
+                <div className="mt-6">
+                  <div className="flex items-baseline gap-2">
+                    {strikePrice ? (
+                      <span className="vw-tabular-nums text-base text-soft-graphite/60 line-through">
+                        {strikePrice}
+                      </span>
+                    ) : null}
+                    <span className="vw-tabular-nums text-3xl font-semibold tracking-[-0.04em] text-studio-ink">
+                      {mainPrice}
+                    </span>
+                    {periodSuffix ? <span className="text-xs text-soft-graphite">{periodSuffix}</span> : null}
+                  </div>
+                  <p className="mt-1.5 text-[11px] leading-[1.45] text-soft-graphite">{savingsNote}</p>
+                </div>
+
+                {/* CTA pill button */}
+                <div className="mt-5">
+                  {plan.cta.intent === "contact" ? (
+                    <Link
+                      to={`/contact?pakej=${plan.id}`}
+                      className={cx(
+                        "inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-opacity duration-150",
+                        isRecommended
+                          ? "bg-studio-ink text-gallery-white hover:opacity-90"
+                          : "border border-studio-ink bg-gallery-white text-studio-ink hover:bg-mist-grey/60",
+                      )}
+                    >
+                      {plan.cta.label}
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </Link>
+                  ) : start.external ? (
+                    <a
+                      href={start.href}
+                      className={cx(
+                        "inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-opacity duration-150",
+                        isRecommended
+                          ? "bg-studio-ink text-gallery-white hover:opacity-90"
+                          : "border border-studio-ink bg-gallery-white text-studio-ink hover:bg-mist-grey/60",
+                      )}
+                    >
+                      {plan.cta.label}
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <Link
+                      to={start.href}
+                      className={cx(
+                        "inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-opacity duration-150",
+                        isRecommended
+                          ? "bg-studio-ink text-gallery-white hover:opacity-90"
+                          : "border border-studio-ink bg-gallery-white text-studio-ink hover:bg-mist-grey/60",
+                      )}
+                    >
+                      {plan.cta.label}
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </Link>
+                  )}
+                </div>
+
+                {/* Feature checklist */}
+                <ul className="mt-6 flex-1 space-y-2.5 border-t border-hairline-grey pt-5">
+                  {plan.features.map((feature) => (
+                    <li key={feature.id} className="flex items-start gap-2 text-xs leading-[1.5] text-studio-ink">
+                      <Check size={14} className="mt-0.5 shrink-0 text-gosme" aria-hidden="true" />
+                      <span>{feature.value}</span>
+                    </li>
+                  ))}
+                  {plan.excluded?.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-2 text-xs leading-[1.5] text-soft-graphite/60"
+                    >
+                      <X size={14} className="mt-0.5 shrink-0 text-soft-graphite/50" aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            );
+          })}
         </div>
-      </Container>
+
+        <p className="mt-8 text-center text-xs leading-[1.6] text-soft-graphite">
+          {pricingDisclaimer}{" "}
+          <Link to="/pricing" className="font-medium text-studio-ink underline underline-offset-4">
+            Lihat jadual perbandingan penuh
+          </Link>
+          .
+        </p>
+      </div>
     </section>
   );
 }

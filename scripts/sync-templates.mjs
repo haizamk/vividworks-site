@@ -479,9 +479,14 @@ let generatedSvgCount = 0;
 
 for (const entry of templates) {
   if (entry.preview?.builtin) continue;
+  const desktopPath = path.join(previewsOutDir, `${entry.id}-desktop.svg`);
+  const mobilePath = path.join(previewsOutDir, `${entry.id}-mobile.svg`);
+  // Preserve bespoke editorial SVGs written by `scripts/generate-template-previews.mjs`;
+  // only generate fallback SVGs for newly added registry entries (21..50+).
+  if (fs.existsSync(desktopPath) && fs.existsSync(mobilePath)) continue;
   const model = buildPreviewModel(entry);
-  fs.writeFileSync(path.join(previewsOutDir, `${entry.id}-desktop.svg`), makeDesktopSvg(entry, model), "utf8");
-  fs.writeFileSync(path.join(previewsOutDir, `${entry.id}-mobile.svg`), makeMobileSvg(entry, model), "utf8");
+  fs.writeFileSync(desktopPath, makeDesktopSvg(entry, model), "utf8");
+  fs.writeFileSync(mobilePath, makeMobileSvg(entry, model), "utf8");
   generatedSvgCount += 2;
 }
 

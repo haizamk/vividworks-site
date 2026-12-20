@@ -1,5 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img">
-<rect x="0" y="0" width="390" height="844" rx="0" fill="#FFFFFF"/>
-<rect x="24" y="24" width="78" height="24" rx="12" fill="#0D1B2A"/><text x="63" y="40" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="0.8">CONTOH</text><text x="24" y="100" fill="#B34D24" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="15" font-weight="700" text-anchor="start" letter-spacing="0">Nadi Digital</text><text x="24" y="168" fill="#0D1B2A" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="32" font-weight="700" text-anchor="start" letter-spacing="0">Produk digital,</text><text x="24" y="210" fill="#0D1B2A" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="32" font-weight="700" text-anchor="start" letter-spacing="0">rupa yang jelas.</text><rect x="24" y="250" width="180" height="48" rx="12" fill="#0D1B2A"/><text x="114" y="280" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" text-anchor="middle" letter-spacing="0">Lihat contoh</text><rect x="24" y="360" width="342" height="84" rx="16" fill="#0D1B2A"/><text x="44" y="410" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0">Cadangan</text><rect x="24" y="460" width="342" height="84" rx="16" fill="#0D1B2A"/><text x="44" y="510" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0">Editor</text><rect x="24" y="560" width="342" height="84" rx="16" fill="#0D1B2A"/><text x="44" y="610" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0">Pratonton</text><rect x="24" y="660" width="342" height="84" rx="16" fill="#0D1B2A"/><text x="44" y="710" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0">Terbit</text>
+  <rect width="390" height="844" fill="#111111"/>
+  
+  <line x1="0" y1="68" x2="390" y2="68" stroke="#27272A" stroke-width="1"/>
+  <text x="24" y="42" fill="#EDEDED" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">Nadi Digital</text>
+  <text x="366" y="42" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" text-anchor="end">MENU</text>
+
+  <text x="24" y="116" fill="#065F46" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="600" letter-spacing="2">AGENSI &amp; TEKNOLOGI</text>
+  <text x="24" y="160" fill="#EDEDED" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="30" font-weight="700" letter-spacing="-0.8">Produk digital,</text>
+  <text x="24" y="196" fill="#EDEDED" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="30" font-weight="700" letter-spacing="-0.8">kejuruteraan tepat.</text>
+  <text x="24" y="232" fill="#A1A1AA" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13">Bento moden untuk studio produk, pembangun siste</text>
+
+  <rect x="24" y="262" width="168" height="42" rx="21" fill="#065F46"/>
+  <text x="108" y="288" fill="#FFFFFF" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" text-anchor="middle">Bincang Projek</text>
+
+  <rect x="24" y="330" width="342" height="164" fill="#171717" stroke="#27272A" stroke-width="1"/>
+  <text x="42" y="366" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" letter-spacing="1.6">PRESTASI SISTEM</text>
+  <text x="42" y="416" fill="#EDEDED" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="24" font-weight="700">99.98%</text>
+  <text x="42" y="446" fill="#A1A1AA" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13">Arkitektur Web &amp; Aplikasi</text>
+  <text x="42" y="474" fill="#065F46" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">nadidigital.gosme.my</text>
+
+  
+  <rect x="24" y="520" width="342" height="76" fill="#171717" stroke="#27272A" stroke-width="1"/>
+  <text x="42" y="548" fill="#065F46" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="600" letter-spacing="1.4">01 · REKAAN</text>
+  <text x="42" y="574" fill="#EDEDED" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="15" font-weight="600">Reka Bentuk Produk &amp; UI</text>
+  <rect x="24" y="612" width="342" height="76" fill="#171717" stroke="#27272A" stroke-width="1"/>
+  <text x="42" y="640" fill="#065F46" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="600" letter-spacing="1.4">02 · KOD</text>
+  <text x="42" y="666" fill="#EDEDED" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="15" font-weight="600">Pembangunan Aplikasi Web</text>
+  <rect x="24" y="704" width="342" height="76" fill="#171717" stroke="#27272A" stroke-width="1"/>
+  <text x="42" y="732" fill="#065F46" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="600" letter-spacing="1.4">03 · SISTEM</text>
+  <text x="42" y="758" fill="#EDEDED" font-family="Plus Jakarta Sans, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="15" font-weight="600">Automasi &amp; Integrasi API</text>
+
 </svg>

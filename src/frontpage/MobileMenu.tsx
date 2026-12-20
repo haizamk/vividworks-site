@@ -1,5 +1,4 @@
 import { NavLink } from "react-router-dom";
-import { Button } from "../components/ui/Button.tsx";
 import { cx } from "../lib/cx.ts";
 import type { FutureTarget } from "../lib/actions.ts";
 
@@ -15,9 +14,17 @@ type MobileMenuProps = {
 };
 
 export function MobileMenu({ id, items, currentId, login, start, showStudioNav = false }: MobileMenuProps) {
+  const loginHref = showStudioNav ? "/studio" : login.href;
+  const loginExternal = showStudioNav ? false : login.external;
+  const startHref = showStudioNav ? "/wizard" : start.href;
+  const startExternal = showStudioNav ? false : start.external;
+
   return (
-    <div id={id} className="fixed inset-x-0 top-[4.25rem] bottom-0 z-40 overflow-y-auto border-t border-fp-line bg-white xl:hidden">
-      <nav aria-label="Mudah alih" className="mx-auto flex w-full max-w-7xl flex-col gap-1 px-4 py-4">
+    <div
+      id={id}
+      className="fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto border-t border-hairline-grey bg-gallery-white lg:hidden"
+    >
+      <nav aria-label="Navigasi mudah alih" className="mx-auto flex w-full max-w-[1300px] flex-col gap-1 px-4 py-5">
         {items.map((item) => {
           const current = item.id === currentId;
           return (
@@ -26,38 +33,49 @@ export function MobileMenu({ id, items, currentId, login, start, showStudioNav =
               to={item.href}
               aria-current={current ? "location" : undefined}
               className={cx(
-                "rounded-xl px-3 py-3 text-base font-medium text-fp-ink hover:bg-fp-indigo-soft",
-                current && "bg-fp-indigo-soft text-fp-indigo",
+                "rounded-full px-4 py-3 text-[15px] font-medium transition-colors duration-150",
+                current
+                  ? "bg-mist-grey/70 text-studio-ink"
+                  : "text-soft-graphite hover:bg-mist-grey/50 hover:text-studio-ink",
               )}
             >
               {item.label}
             </NavLink>
           );
         })}
-        <div className="mt-3 grid gap-2">
-          <Button
-            href={showStudioNav ? "/studio" : login.href}
-            external={showStudioNav ? false : login.external}
-            variant={showStudioNav ? "indigo" : "indigoSecondary"}
-            shape="full"
-            className="w-full"
-          >
-            {showStudioNav ? "Papan pemuka" : "Log Masuk"}
-          </Button>
-          <Button
-            href={showStudioNav ? "/wizard" : start.href}
-            external={showStudioNav ? false : start.external}
-            variant={showStudioNav ? "indigoSecondary" : "indigo"}
-            shape="full"
-            className="w-full"
-          >
-            {showStudioNav ? "Bina laman baharu" : "Bina Website Percuma"}
-          </Button>
-          {showStudioNav ? (
-            <Button href="/studio/laman" variant="indigoSecondary" shape="full" className="w-full">
-              Laman Web Saya
-            </Button>
-          ) : null}
+
+        <div className="mt-4 grid gap-2.5 border-t border-hairline-grey pt-4">
+          {loginExternal ? (
+            <a
+              href={loginHref}
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-mist-grey/70 px-4 py-2.5 text-sm font-medium text-studio-ink"
+            >
+              {showStudioNav ? "Papan Pemuka" : "Log Masuk"}
+            </a>
+          ) : (
+            <NavLink
+              to={loginHref}
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-mist-grey/70 px-4 py-2.5 text-sm font-medium text-studio-ink"
+            >
+              {showStudioNav ? "Papan Pemuka" : "Log Masuk"}
+            </NavLink>
+          )}
+
+          {startExternal ? (
+            <a
+              href={startHref}
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-studio-ink px-4 py-2.5 text-sm font-medium text-gallery-white"
+            >
+              {showStudioNav ? "Bina laman baharu" : "Bina Website Percuma"}
+            </a>
+          ) : (
+            <NavLink
+              to={startHref}
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-studio-ink px-4 py-2.5 text-sm font-medium text-gallery-white"
+            >
+              {showStudioNav ? "Bina laman baharu" : "Bina Website Percuma"}
+            </NavLink>
+          )}
         </div>
       </nav>
     </div>
