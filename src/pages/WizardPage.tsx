@@ -150,7 +150,7 @@ export default function WizardPage() {
         template_inspiration: { template_id: templateId },
         business: {
           name: business.trim() || "Perniagaan",
-          category: "retail",
+          category: chosen?.businessCategorySlug || "general_business",
           description: `${tagline.trim() || business}. ${location.trim()}`.slice(0, 4000),
         },
       });
