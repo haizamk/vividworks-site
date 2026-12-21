@@ -3,6 +3,9 @@
 namespace App\Support\GrapesEditor;
 
 use App\Models\Generation;
+use App\Models\Project;
+use App\Models\Tenant;
+use App\Support\SiteRender\GosmeFooterBadgeEnforcer;
 use App\Support\SiteRender\SitePreviewPathGuard;
 use Illuminate\Support\Facades\Storage;
 
@@ -10,6 +13,7 @@ final class GrapesDraftRenderOverlay
 {
     public function __construct(
         private SitePreviewPathGuard $previewPaths,
+        private GosmeFooterBadgeEnforcer $badgeEnforcer,
     ) {}
 
     public function applyToRenderedOutput(Generation $generation): bool
@@ -26,6 +30,13 @@ final class GrapesDraftRenderOverlay
 
         $css = isset($draft['css']) && is_string($draft['css']) ? $draft['css'] : '';
         $document = GrapesDraftDocument::entryHtml($html, $css);
+
+        $planCode = null;
+        $project = Project::query()->where('project_id', $generation->project_id)->first();
+        if ($project !== null && $project->tenant_id !== null) {
+            $planCode = Tenant::query()->whereKey($project->tenant_id)->value('plan_code');
+        }
+        $document = $this->badgeEnforcer->applyToHtml($document, is_string($planCode) ? $planCode : null, true);
 
         $disk = Storage::disk((string) config('sitespec-renderer.output_disk', 'local'));
         $relative = $this->previewPaths->manifestRelative($generation->project_id, (string) $generation->id);

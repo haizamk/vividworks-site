@@ -139,6 +139,12 @@ export function EditorPage() {
   const { publishSlug, state: tenantState } = useTenantProfile(apiProject);
   const publishParentHost =
     tenantState.kind === "ready" ? tenantState.profile.publish_parent_host ?? null : null;
+  const rawPlanCode =
+    tenantState.kind === "ready" && "plan_code" in tenantState.profile
+      ? String((tenantState.profile as { plan_code?: string }).plan_code ?? "starter").toLowerCase()
+      : "starter";
+  const planTier: "starter" | "grow" | "pro" =
+    rawPlanCode === "pro" ? "pro" : rawPlanCode === "grow" ? "grow" : "starter";
   const publishGenerationId =
     backendState.kind === "ready" && backendState.generation?.has_sitespec
       ? backendState.generation.generation_id
@@ -656,6 +662,7 @@ export function EditorPage() {
               <GrapesSpikeCanvas
                 initialHtml={grapesInitialHtml}
                 initialCss={grapesInitialCss}
+                planTier={planTier}
                 blocksContainer={blocksEl}
                 layersContainer={layersEl}
                 selectorsContainer={selectorsEl}

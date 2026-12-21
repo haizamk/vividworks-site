@@ -5,6 +5,7 @@ namespace App\Support\SiteRender;
 use App\Models\Generation;
 use App\Models\SiteRelease;
 use App\Models\User;
+use App\Support\GrapesEditor\GrapesDraftRenderOverlay;
 use App\Support\Identity\PersonalTenantResolver;
 use App\Support\Identity\ProjectAuthorizer;
 use App\Support\SitePublish\Cloudflare\SitePublishDeliveryCoordinator;
@@ -19,6 +20,8 @@ final class SiteReleasePublisher
         private PersonalTenantResolver $tenantResolver,
         private SiteRenderService $renderService,
         private SitePublishDeliveryCoordinator $deliveryCoordinator,
+        private GrapesDraftRenderOverlay $grapesOverlay,
+        private GosmeFooterBadgeEnforcer $badgeEnforcer,
     ) {}
 
     public function publish(User $user, string $generationId): SiteReleasePublishResult
@@ -37,6 +40,8 @@ final class SiteReleasePublisher
             return SiteReleasePublishResult::failure($render->errorMessage ?? 'Render failed.', 'render_failed');
         }
 
+        $hasUserDraft = $this->grapesOverlay->applyToRenderedOutput($generation);
+
         $releaseId = (string) Str::uuid();
         $prefix = trim((string) config('sitespec-renderer.release_prefix', 'releases'), '/').'/'.$releaseId;
 
@@ -48,6 +53,7 @@ final class SiteReleasePublisher
 
         File::ensureDirectoryExists(dirname($destination));
         File::copyDirectory($render->outputDirectory, $destination);
+        $this->badgeEnforcer->applyToDirectory($destination, $tenant->plan_code, $hasUserDraft);
 
         $outputSha = is_array($render->manifest) ? (string) ($render->manifest['output_sha256'] ?? '') : '';
         if ($outputSha === '') {

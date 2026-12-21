@@ -29,6 +29,7 @@ export type GrapesEditorExport = {
 type GrapesSpikeCanvasProps = {
   initialHtml?: string;
   initialCss?: string;
+  planTier?: "starter" | "grow" | "pro";
   blocksContainer: HTMLDivElement | null;
   layersContainer: HTMLDivElement | null;
   selectorsContainer: HTMLDivElement | null;
@@ -37,6 +38,26 @@ type GrapesSpikeCanvasProps = {
   onEditorReady?: (editor: GrapesEditorExport) => void;
   onStateChange?: (state: GrapesEditorState) => void;
 };
+
+const STARTER_BADGE_HTML =
+  '<div data-gosme-badge="starter" style="border-top:1px solid #E4E4E0;background:#F9F9F8;padding:12px 16px;text-align:center;font-family:system-ui,-apple-system,sans-serif;font-size:12px;color:#3F4740;"><a href="https://gosme.my" target="_blank" rel="noopener noreferrer" style="color:#051303;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;"><span style="display:inline-block;width:7px;height:7px;border-radius:999px;background:#0F6B54;"></span>Dibina Percuma oleh GOSME</a></div>';
+
+const GROW_DEFAULT_BADGE_HTML =
+  '<div data-gosme-badge="grow" style="border-top:1px solid #E4E4E0;background:#F9F9F8;padding:12px 16px;text-align:center;font-family:system-ui,-apple-system,sans-serif;font-size:12px;color:#3F4740;"><a href="https://gosme.my" target="_blank" rel="noopener noreferrer" style="color:#051303;font-weight:600;text-decoration:none;">Dibina Percuma oleh GOSME</a></div>';
+
+function stripGosmeBadges(html: string): string {
+  return html.replace(/<div\b[^>]*data-gosme-badge="[^"]*"[^>]*>[\s\S]*?<\/div>/gi, "");
+}
+
+function ensureBadgeHtml(html: string, planTier: "starter" | "grow" | "pro", forceDefaultForPaid: boolean): string {
+  if (planTier === "starter") {
+    return `${stripGosmeBadges(html).trim()}\n${STARTER_BADGE_HTML}`;
+  }
+  if (forceDefaultForPaid && !/data-gosme-badge=/i.test(html)) {
+    return `${html.trim()}\n${GROW_DEFAULT_BADGE_HTML}`;
+  }
+  return html;
+}
 
 function iconSvg(path: string): string {
   return `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
@@ -376,6 +397,7 @@ function registerGosmeBlocks(editor: ReturnType<typeof grapesjs.init>) {
 export function GrapesSpikeCanvas({
   initialHtml,
   initialCss,
+  planTier = "starter",
   blocksContainer,
   layersContainer,
   selectorsContainer,
@@ -388,8 +410,10 @@ export function GrapesSpikeCanvas({
   const editorRef = useRef<ReturnType<typeof grapesjs.init> | null>(null);
   const readyRef = useRef(onEditorReady);
   const stateChangeRef = useRef(onStateChange);
+  const planTierRef = useRef(planTier);
   readyRef.current = onEditorReady;
   stateChangeRef.current = onStateChange;
+  planTierRef.current = planTier;
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -404,6 +428,13 @@ export function GrapesSpikeCanvas({
     ) {
       return;
     }
+
+    // Clear external containers before init to prevent duplicate panels (e.g. duplicate Classes)
+    blocksContainer.innerHTML = "";
+    layersContainer.innerHTML = "";
+    selectorsContainer.innerHTML = "";
+    stylesContainer.innerHTML = "";
+    traitsContainer.innerHTML = "";
 
     const editor = grapesjs.init({
       container: mount,
@@ -465,6 +496,27 @@ export function GrapesSpikeCanvas({
     });
 
     registerGosmeBlocks(editor);
+
+    // Lock Starter attribution badge inside GrapesJS so Starter users cannot delete or edit it
+    editor.Components.addType("gosme-badge-starter", {
+      isComponent: (el) =>
+        el instanceof HTMLElement && el.getAttribute("data-gosme-badge") === "starter",
+      model: {
+        defaults: {
+          name: "Lencana GOSME (Wajib Starter)",
+          removable: false,
+          copyable: false,
+          draggable: false,
+          droppable: false,
+          editable: false,
+          selectable: false,
+          hoverable: false,
+          badgable: false,
+          layerable: false,
+        },
+      },
+    });
+
     editor.Commands.run("sw-visibility");
 
     let outlinesOn = true;
@@ -487,16 +539,22 @@ export function GrapesSpikeCanvas({
 
     editorRef.current = editor;
     readyRef.current?.({
-      getHtml: () => editor.getHtml() ?? "",
+      getHtml: () => {
+        const raw = editor.getHtml() ?? "";
+        return planTierRef.current === "starter" ? ensureBadgeHtml(raw, "starter", false) : raw;
+      },
       getCss: () => editor.getCss() ?? "",
       setCode: (html, css) => {
-        editor.setComponents(html);
+        editor.setComponents(ensureBadgeHtml(html, planTierRef.current, false));
         if (typeof css === "string") editor.setStyle(css);
         emitState();
       },
       clearCanvas: () => {
         editor.DomComponents.clear();
         editor.CssComposer.clear();
+        if (planTierRef.current === "starter") {
+          editor.setComponents(STARTER_BADGE_HTML);
+        }
         emitState();
       },
       setDevice: (device) => editor.setDevice(device),
@@ -550,19 +608,20 @@ export function GrapesSpikeCanvas({
     if (!editor) return;
 
     if (initialHtml?.trim()) {
-      editor.setComponents(initialHtml);
+      editor.setComponents(ensureBadgeHtml(initialHtml, planTier, true));
       editor.setStyle(initialCss?.trim() ?? "");
       return;
     }
 
-    editor.setComponents(`
+    const fallbackHtml = `
       <section style="padding:72px 24px;background:#F9F9F8;text-align:center;font-family:system-ui,sans-serif;">
         <p style="font-family:monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#0F6B54;">GOSME VISUAL STUDIO</p>
         <h1 style="font-size:2.5rem;color:#051303;letter-spacing:-0.03em;margin:12px 0;">Mula menyunting laman anda</h1>
         <p style="color:#3F4740;max-width:520px;margin:0 auto 24px;">Seret mana-mana daripada 28 blok di panel kiri atau klik terus pada teks di sini untuk menyunting.</p>
       </section>
-    `);
-  }, [initialHtml, initialCss]);
+    `;
+    editor.setComponents(ensureBadgeHtml(fallbackHtml, planTier, true));
+  }, [initialHtml, initialCss, planTier]);
 
   return (
     <div className="gosme-gjs-root h-full w-full overflow-hidden">
