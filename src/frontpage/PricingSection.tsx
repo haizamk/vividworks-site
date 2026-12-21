@@ -8,6 +8,11 @@ import { cx } from "../lib/cx.ts";
 
 type BillingCycle = "monthly" | "yearly" | "biennial" | "triennial";
 
+const FIXED_LUMPSUM_PRICES: Record<string, Record<BillingCycle, number>> = {
+  grow: { monthly: 49.9, yearly: 500, biennial: 900, triennial: 1100 },
+  pro: { monthly: 99.9, yearly: 1000, biennial: 1900, triennial: 2300 },
+};
+
 const BILLING_CYCLES: ReadonlyArray<{
   id: BillingCycle;
   label: string;
@@ -16,9 +21,9 @@ const BILLING_CYCLES: ReadonlyArray<{
   badge?: string;
 }> = [
   { id: "monthly", label: "Bulanan", months: 1, discountPct: 0 },
-  { id: "yearly", label: "Tahunan", months: 12, discountPct: 10, badge: "-10%" },
-  { id: "biennial", label: "2 Tahun", months: 24, discountPct: 20, badge: "-20%" },
-  { id: "triennial", label: "3 Tahun", months: 36, discountPct: 35, badge: "-35%" },
+  { id: "yearly", label: "Tahunan", months: 12, discountPct: 10, badge: "Jimat" },
+  { id: "biennial", label: "2 Tahun", months: 24, discountPct: 20, badge: "Popular" },
+  { id: "triennial", label: "3 Tahun", months: 36, discountPct: 35, badge: "Terbaik" },
 ];
 
 function formatRinggit(amount: number): string {
@@ -110,14 +115,17 @@ export function PricingSection() {
               mainPrice = "RM0";
               periodSuffix = "/selamanya";
               savingsNote = "Tiada kad kredit diperlukan";
-            } else if (typeof plan.price.monthlyAmount === "number" && plan.price.monthlyAmount > 0) {
+            } else if (FIXED_LUMPSUM_PRICES[plan.id] || (typeof plan.price.monthlyAmount === "number" && plan.price.monthlyAmount > 0)) {
               const activeCycle = BILLING_CYCLES.find((c) => c.id === cycle) ?? BILLING_CYCLES[0];
-              const baseMonthly = plan.price.monthlyAmount;
-              if (activeCycle.discountPct > 0) {
-                const discountedMonthly = baseMonthly * (1 - activeCycle.discountPct / 100);
-                const totalLumpSum = Math.round(discountedMonthly * activeCycle.months * 100) / 100;
+              const fixedMap = FIXED_LUMPSUM_PRICES[plan.id];
+              const baseMonthly = fixedMap ? fixedMap.monthly : (plan.price.monthlyAmount as number);
+              if (activeCycle.months > 1) {
+                const totalLumpSum = fixedMap
+                  ? fixedMap[activeCycle.id]
+                  : Math.round(baseMonthly * (1 - activeCycle.discountPct / 100) * activeCycle.months * 100) / 100;
+                const perMonth = totalLumpSum / activeCycle.months;
                 const totalSavings = Math.round((baseMonthly * activeCycle.months - totalLumpSum) * 100) / 100;
-                mainPrice = formatRinggit(Math.round(discountedMonthly * 100) / 100);
+                mainPrice = formatRinggit(Math.round(perMonth * 100) / 100);
                 strikePrice = formatRinggit(baseMonthly);
                 periodSuffix = "/bulan*";
                 const termLabel =
@@ -128,11 +136,13 @@ export function PricingSection() {
                       : "3 tahun";
                 savingsNote = `Dibil lumpsum ${formatRinggit(totalLumpSum)}/${termLabel} · Jimat ${formatRinggit(
                   Math.round(totalSavings),
-                )} (${activeCycle.discountPct}%)`;
+                )}`;
               } else {
                 mainPrice = formatRinggit(baseMonthly);
                 periodSuffix = "/bulan";
-                savingsNote = "Jimat 10% (tahunan), 20% (2 tahun), atau 35% (3 tahun)";
+                savingsNote = fixedMap
+                  ? `Atau jimat dengan lumpsum ${formatRinggit(fixedMap.yearly)}/thn, ${formatRinggit(fixedMap.biennial)}/2 thn, ${formatRinggit(fixedMap.triennial)}/3 thn`
+                  : "Jimat dengan bayaran tahunan, 2 tahun, atau 3 tahun";
               }
             }
 
