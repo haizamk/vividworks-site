@@ -75,7 +75,7 @@ export default function PrivacyPage() {
       title="Polisi Privasi GOSME"
       description={description}
       path="/privacy"
-      sections={privacySections}
+      sections={privacySections.map((section, idx) => ({ id: `privasi-${idx + 1}`, ...section }))}
     />
   );
 }

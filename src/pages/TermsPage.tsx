@@ -87,7 +87,7 @@ export default function TermsPage() {
       title="Terma dan Syarat GOSME"
       description={description}
       path="/terms"
-      sections={termsSections}
+      sections={termsSections.map((section, idx) => ({ id: `terma-${idx + 1}`, ...section }))}
     />
   );
 }
