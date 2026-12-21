@@ -1,13 +1,8 @@
-import { useEffect, useState } from "react";
-import { Button } from "../ui/Button.tsx";
+import { useState } from "react";
+import { Check, Copy, ExternalLink, Globe } from "lucide-react";
 import { Modal } from "../ui/Modal.tsx";
 import { IdentityApiError } from "../../lib/identityApi.ts";
-import {
-  listProjectReleases,
-  postGenerationPublish,
-  postPublicationRollback,
-  type ProjectReleaseRow,
-} from "../../lib/projectApi.ts";
+import { postGenerationPublish } from "../../lib/projectApi.ts";
 
 type EditorPublishModalProps = {
   open: boolean;
@@ -21,55 +16,33 @@ type EditorPublishModalProps = {
 export function EditorPublishModal({
   open,
   generationId,
-  projectId,
   defaultPublishSlug,
   publishParentHost,
   onClose,
 }: EditorPublishModalProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [slug, setSlug] = useState("");
-  const [entryUrl, setEntryUrl] = useState<string | null>(null);
-  const [siteUrl, setSiteUrl] = useState<string | null>(null);
-  const [releaseId, setReleaseId] = useState<string | null>(null);
-  const [releases, setReleases] = useState<ProjectReleaseRow[]>([]);
+  const [publishedUrl, setPublishedUrl] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    if (!open || entryUrl) {
-      return;
-    }
-    if (defaultPublishSlug?.trim()) {
-      setSlug(defaultPublishSlug.trim().toLowerCase());
-    }
-  }, [open, defaultPublishSlug, entryUrl]);
-
-  useEffect(() => {
-    if (!open || !projectId || !entryUrl) {
-      return;
-    }
-    void (async () => {
-      try {
-        const list = await listProjectReleases(projectId);
-        setReleases(list.releases);
-        if (list.active_release_id) {
-          setReleaseId(list.active_release_id);
-        }
-      } catch {
-        setReleases([]);
-      }
-    })();
-  }, [open, projectId, entryUrl]);
+  const normalizedSlug = defaultPublishSlug?.trim().toLowerCase() ?? "";
+  const parentHost = publishParentHost?.trim() || "gosme.my";
+  const targetHost = normalizedSlug ? `https://${normalizedSlug}.${parentHost}` : null;
 
   async function onPublish() {
     setError(null);
     setBusy(true);
     try {
-      const result = await postGenerationPublish(generationId, { slug: slug.trim() || undefined });
-      const url = result.urls?.entry_url ?? null;
-      const friendly = result.urls?.site_url ?? result.publication?.site_url ?? null;
-      setEntryUrl(url);
-      setSiteUrl(friendly);
-      setReleaseId(result.release_id ?? null);
+      const result = await postGenerationPublish(generationId, {
+        slug: normalizedSlug || undefined,
+      });
+      const friendly =
+        result.urls?.site_url ??
+        result.publication?.site_url ??
+        targetHost ??
+        result.urls?.entry_url ??
+        null;
+      setPublishedUrl(friendly);
       if (result.publication_error?.slug?.[0]) {
         setError(result.publication_error.slug[0]);
       }
@@ -77,30 +50,7 @@ export function EditorPublishModal({
       if (caught instanceof IdentityApiError) {
         setError(caught.message);
       } else {
-        setError("Penerbitan gagal. Cuba lagi sebentar.");
-      }
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function onRollback(targetId: string) {
-    if (!projectId) return;
-    setError(null);
-    setBusy(true);
-    try {
-      const result = await postPublicationRollback(projectId, targetId);
-      setReleaseId(result.active_release_id);
-      const list = await listProjectReleases(projectId);
-      setReleases(list.releases);
-      if (result.urls?.site_url) {
-        setSiteUrl(result.urls.site_url);
-      }
-    } catch (caught) {
-      if (caught instanceof IdentityApiError) {
-        setError(caught.message);
-      } else {
-        setError("Rollback gagal.");
+        setError("Penerbitan tidak berjaya buat sementara waktu. Sila cuba lagi.");
       }
     } finally {
       setBusy(false);
@@ -108,109 +58,122 @@ export function EditorPublishModal({
   }
 
   function handleClose() {
-    setEntryUrl(null);
-    setSiteUrl(null);
-    setReleaseId(null);
-    setReleases([]);
+    setPublishedUrl(null);
+    setCopied(false);
     setError(null);
     onClose();
   }
 
-  const inactiveReleases = releases.filter((row) => !row.is_active);
-  const parentHost = publishParentHost?.trim() || "gosme.my";
-  const previewHost = slug.trim() ? `https://${slug.trim().toLowerCase()}.${parentHost}/` : null;
-
   return (
     <Modal
       open={open}
-      title={entryUrl ? "Laman diterbitkan" : "Terbitkan versi immutable"}
+      title={publishedUrl ? "Laman web anda kini live" : "Terbitkan laman web"}
       description={
-        entryUrl
-          ? "URL subdomain ialah alamat mesra. Rollback menukar release aktif tanpa memadam salinan immutable."
-          : "Cipta salinan statik HTML/CSS daripada SiteSpec. Isi slug untuk subdomain awam."
+        publishedUrl
+          ? "Perubahan terkini telah diterbitkan dan boleh dilayari oleh pelanggan anda sekarang."
+          : "Semua suntingan terkini akan diterbitkan terus ke alamat laman web perniagaan anda."
       }
       onClose={handleClose}
     >
-      {entryUrl ? (
-        <div className="space-y-3 text-sm">
-          {releaseId ? (
-            <p className="text-fp-muted">
-              Release aktif: <span className="font-mono text-xs">{releaseId}</span>
-            </p>
-          ) : null}
-          {siteUrl ? (
-            <p>
-              Laman:{" "}
-              <a href={siteUrl} target="_blank" rel="noreferrer" className="break-all font-semibold text-fp-indigo underline">
-                {siteUrl}
-              </a>
-            </p>
-          ) : null}
-          <p className="text-fp-muted">
-            Capability:{" "}
-            <a href={entryUrl} target="_blank" rel="noreferrer" className="break-all font-mono text-xs underline">
-              {entryUrl}
-            </a>
-          </p>
-          {projectId && inactiveReleases.length > 0 ? (
-            <div className="rounded-xl border border-fp-line bg-fp-surface p-3">
-              <p className="font-semibold">Rollback release</p>
-              <ul className="mt-2 space-y-2">
-                {inactiveReleases.map((row) => (
-                  <li key={row.release_id} className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-xs">{row.release_id.slice(0, 8)}…</span>
-                    <Button variant="indigoSecondary" disabled={busy} onClick={() => void onRollback(row.release_id)}>
-                      Jadikan aktif
-                    </Button>
-                  </li>
-                ))}
-              </ul>
+      {publishedUrl ? (
+        <div className="space-y-5">
+          <div className="border border-[#E8EAE8] bg-[#F9F9F8] p-4">
+            <div className="flex items-center gap-2 font-mono text-[10px] font-semibold tracking-[0.08em] text-[#0F6B54] uppercase">
+              <span className="size-1.5 rounded-full bg-[#0F6B54]" aria-hidden="true" />
+              ALAMAT LAMAN WEB ANDA
             </div>
-          ) : null}
+            <a
+              href={publishedUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2 inline-flex items-center gap-1.5 break-all text-base font-semibold text-[#051303] underline underline-offset-4 hover:text-[#0F6B54]"
+            >
+              {publishedUrl}
+              <ExternalLink size={14} className="shrink-0" aria-hidden="true" />
+            </a>
+          </div>
+
           {error ? (
-            <p className="text-sm text-[#9f1239]" role="alert">
+            <p className="border border-[#F2BCC6] bg-[#FDF1F3] px-3.5 py-2.5 text-xs text-[#9F1D35]" role="alert">
               {error}
             </p>
           ) : null}
-          <Button variant="indigo" onClick={handleClose}>
-            Tutup
-          </Button>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <a
+              href={publishedUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#051303] px-5 text-xs font-medium text-white transition-opacity hover:opacity-90"
+            >
+              Buka Laman
+              <ExternalLink size={13} aria-hidden="true" />
+            </a>
+
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(publishedUrl);
+                  setCopied(true);
+                } catch {
+                  setCopied(false);
+                }
+              }}
+              className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#E8EAE8] bg-white px-4 text-xs font-medium text-[#051303] transition-colors hover:border-[#051303]"
+            >
+              {copied ? <Check size={13} className="text-[#0F6B54]" aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+              {copied ? "Pautan Disalin" : "Salin Pautan"}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleClose}
+              className="ml-auto inline-flex h-10 cursor-pointer items-center justify-center rounded-full px-4 text-xs font-medium text-[#52525B] hover:text-[#051303]"
+            >
+              Tutup
+            </button>
+          </div>
         </div>
       ) : (
-        <div className="space-y-3">
-          <label className="block text-sm font-medium" htmlFor="publish-slug">
-            Slug subdomain (opsyenal)
-            <input
-              id="publish-slug"
-              value={slug}
-              onChange={(event) => setSlug(event.target.value)}
-              placeholder={defaultPublishSlug?.trim() || "kedai-demo"}
-              className="mt-2 w-full rounded-xl border border-fp-line px-3 py-2 font-mono text-sm"
-              autoComplete="off"
-            />
-          </label>
-          {previewHost ? (
-            <p className="text-xs text-fp-muted">
-              URL awam:{" "}
-              <span className="font-mono text-fp-ink">{previewHost}</span>
-            </p>
-          ) : (
-            <p className="text-xs text-fp-muted">
-              Gunakan huruf kecil, nombor dan sempang. Contoh: <span className="font-mono">khairul-haizam</span>
-              .{parentHost}
-            </p>
-          )}
+        <div className="space-y-5">
+          {targetHost ? (
+            <div className="flex items-center gap-3 border border-[#E8EAE8] bg-[#F9F9F8] p-4">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#EAF5F0] text-[#0F6B54]">
+                <Globe size={16} aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="font-mono text-[10px] tracking-[0.08em] text-[#52525B] uppercase">
+                  ALAMAT PENERBITAN
+                </p>
+                <p className="mt-0.5 truncate font-mono text-sm font-semibold text-[#051303]">{targetHost}</p>
+              </div>
+            </div>
+          ) : null}
+
           {error ? (
-            <p className="text-sm text-[#9f1239]" role="alert">
+            <p className="border border-[#F2BCC6] bg-[#FDF1F3] px-3.5 py-2.5 text-xs text-[#9F1D35]" role="alert">
               {error}
             </p>
           ) : null}
-          <Button variant="indigo" disabled={busy} onClick={() => void onPublish()}>
-            {busy ? "Menerbitkan…" : "Terbitkan sekarang"}
-          </Button>
-          <Button variant="ghost" onClick={handleClose}>
-            Batal
-          </Button>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void onPublish()}
+              className="inline-flex h-10 cursor-pointer items-center justify-center rounded-full bg-[#051303] px-5 text-xs font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {busy ? "Sedang menerbitkan…" : "Terbitkan Sekarang"}
+            </button>
+            <button
+              type="button"
+              onClick={handleClose}
+              className="inline-flex h-10 cursor-pointer items-center justify-center rounded-full border border-[#E8EAE8] bg-white px-4 text-xs font-medium text-[#051303] hover:border-[#051303]"
+            >
+              Batal
+            </button>
+          </div>
         </div>
       )}
     </Modal>

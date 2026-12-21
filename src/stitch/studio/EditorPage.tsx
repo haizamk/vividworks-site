@@ -264,7 +264,7 @@ export function EditorPage() {
                 <p className="truncate text-xs font-semibold text-[#051303] sm:text-sm">{projectDisplayName}</p>
                 {editorSource.kind === "ready" ? (
                   <span className="hidden rounded-full bg-[#EAF5F0] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#0F6B54] uppercase xl:inline-block">
-                    {editorSource.source === "draft" ? "DRAF" : "SITESPEC"}
+                    {editorSource.source === "draft" ? "DRAF" : "SEDIA"}
                   </span>
                 ) : null}
               </div>
@@ -498,7 +498,7 @@ export function EditorPage() {
               onClick={() => setPublishOpen(true)}
               className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-[#051303] px-4 text-xs font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
             >
-              {publishGenerationId ? "Terbit ke URL" : apiProject ? "Tunggu SiteSpec" : "Terbit Demo"}
+              {publishGenerationId ? "Terbitkan" : apiProject ? "Sedang Sedia" : "Terbit Demo"}
             </button>
           </div>
         </header>
@@ -874,8 +874,8 @@ export function EditorPage() {
         ) : (
           <Modal
             open={publishOpen}
-            title="Penerbitan belum dibuka"
-            description="Apabila SiteSpec sedia pada projek API, butang Terbit ke URL akan membolehkan anda menerbitkan terus ke subdomain gosme.my."
+            title="Laman belum sedia diterbitkan"
+            description="Sila pastikan draf laman anda telah dijana terlebih dahulu sebelum menerbitkan ke alamat gosme.my."
             onClose={() => setPublishOpen(false)}
           >
             <Button variant="gosme" shape="full" onClick={() => setPublishOpen(false)}>
