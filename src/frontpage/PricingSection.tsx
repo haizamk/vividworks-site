@@ -109,16 +109,17 @@ export function PricingSection() {
             let periodSuffix = "";
             let savingsNote = plan.price.note;
 
-            const planKey = plan.id.toLowerCase();
-            const fixedMap =
-              FIXED_LUMPSUM_PRICES[planKey] ??
-              (plan.name.toLowerCase().includes("grow")
+            const planNameLower = plan.name.toLowerCase();
+            const isFreePlan = plan.id.toLowerCase() === "free" || planNameLower.includes("starter");
+            const fixedMap = isFreePlan
+              ? undefined
+              : planNameLower.includes("grow")
                 ? FIXED_LUMPSUM_PRICES.grow
-                : plan.name.toLowerCase().includes("pro")
+                : planNameLower.includes("pro")
                   ? FIXED_LUMPSUM_PRICES.pro
-                  : undefined);
+                  : FIXED_LUMPSUM_PRICES[plan.id.toLowerCase()];
 
-            if (planKey === "free" || planKey === "starter") {
+            if (isFreePlan) {
               mainPrice = "RM0";
               periodSuffix = "/selamanya";
               savingsNote = "Tiada kad kredit diperlukan";
