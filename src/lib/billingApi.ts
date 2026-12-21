@@ -66,6 +66,7 @@ export async function fetchGrowMonthlyConsent(billingCycle: string = "monthly"):
 export async function startGrowMonthlyCheckout(
   recurringConsent: boolean,
   billingCycle: string = "monthly",
+  promoCode?: string,
 ): Promise<GrowMonthlyCheckoutResult> {
   const response = await fetch(`${billingApiBase()}/api/billing/grow-monthly/checkout`, {
     method: "POST",
@@ -74,7 +75,11 @@ export async function startGrowMonthlyCheckout(
       "Content-Type": "application/json",
       Accept: "application/json",
     },
-    body: JSON.stringify({ recurring_consent: recurringConsent, billing_cycle: billingCycle }),
+    body: JSON.stringify({
+      recurring_consent: recurringConsent,
+      billing_cycle: billingCycle,
+      ...(promoCode?.trim() ? { promo_code: promoCode.trim().toUpperCase() } : {}),
+    }),
   });
   const body = (await parseJsonBody(response)) as GrowMonthlyCheckoutResult | { message?: string } | null;
 

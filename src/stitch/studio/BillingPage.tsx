@@ -40,6 +40,7 @@ export function BillingPage() {
   const [tenant, setTenant] = useState<TenantProfile | null>(null);
   const [consent, setConsent] = useState<GrowMonthlyConsent | null>(null);
   const [open, setOpen] = useState(false);
+  const [promoCode, setPromoCode] = useState("");
   const [consentChecked, setConsentChecked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -117,7 +118,7 @@ export function BillingPage() {
     setBusy(true);
     setError(null);
     try {
-      const result = await startGrowMonthlyCheckout(true, cycle);
+      const result = await startGrowMonthlyCheckout(true, cycle, promoCode);
       if (result.approve_url) {
         window.location.assign(result.approve_url);
         return;
@@ -302,6 +303,23 @@ export function BillingPage() {
             <p className="rounded-xl border border-line bg-surface p-4 whitespace-pre-wrap text-ink">
               {consent.consent_text}
             </p>
+            {cycle !== "monthly" ? (
+              <div>
+                <label htmlFor="checkout-promo" className="block text-xs font-medium text-ink">
+                  Kod Promosi (Pilihan)
+                </label>
+                <input
+                  id="checkout-promo"
+                  value={promoCode}
+                  onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
+                  placeholder="cth. GOSME15"
+                  className="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2 font-mono text-sm uppercase focus:border-gosme focus:outline-none"
+                />
+                <p className="mt-1 text-[11px] text-muted">
+                  Diskaun akan dikira automatik sebelum anda diarahkan ke PayPal.
+                </p>
+              </div>
+            ) : null}
             <label className="flex cursor-pointer items-start gap-2.5 text-ink">
               <input
                 type="checkbox"
@@ -309,7 +327,11 @@ export function BillingPage() {
                 checked={consentChecked}
                 onChange={(e) => setConsentChecked(e.target.checked)}
               />
-              <span>Saya bersetuju dengan langganan berulang bulanan seperti diterangkan di atas.</span>
+              <span>
+                {cycle === "monthly"
+                  ? "Saya bersetuju dengan langganan berulang bulanan seperti diterangkan di atas."
+                  : "Saya bersetuju dengan bayaran lumpsum seperti diterangkan di atas."}
+              </span>
             </label>
             <div className="flex flex-wrap gap-2 pt-2">
               <Button variant="gosme" loading={busy} disabled={!consentChecked || busy} onClick={() => void confirmCheckout()}>

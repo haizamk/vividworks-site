@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Billing;
 
 use App\Http\Controllers\Controller;
+use App\Models\Promotion;
 use App\Services\Billing\BillingCheckoutService;
 use App\Services\Billing\PayPal\PayPalHttpClient;
 use App\Support\Identity\PersonalTenantResolver;
@@ -44,6 +45,44 @@ class BillingGrowMonthlyCheckoutController extends Controller
             'triennial' => ['amount' => '1100.00', 'months' => 36, 'desc' => 'GOSME Grow — 3 Tahun (36 bulan)'],
         ];
         $term = $terms[$cycle];
+        $baseAmount = (float) $term['amount'];
+        $finalAmount = $baseAmount;
+        $appliedPromo = null;
+
+        $promoCode = strtoupper(trim((string) $request->input('promo_code', '')));
+        if ($promoCode !== '') {
+            $now = now();
+            $promo = Promotion::query()
+                ->whereRaw('UPPER(code) = ?', [$promoCode])
+                ->where('is_active', true)
+                ->where(function ($q) use ($now): void {
+                    $q->whereNull('starts_at')->orWhere('starts_at', '<=', $now);
+                })
+                ->where(function ($q) use ($now): void {
+                    $q->whereNull('ends_at')->orWhere('ends_at', '>=', $now);
+                })
+                ->first();
+
+            if (! $promo) {
+                return response()->json(['message' => 'Kod promosi tidak sah atau telah tamat tempoh.'], 422);
+            }
+            if ($promo->max_redemptions !== null && $promo->redemptions_count >= $promo->max_redemptions) {
+                return response()->json(['message' => 'Had penebusan kod promosi ini telah penuh.'], 422);
+            }
+            if ($promo->plan_code !== null && strtolower($promo->plan_code) !== 'grow') {
+                return response()->json(['message' => 'Kod promosi ini tidak sah untuk Pelan Grow.'], 422);
+            }
+
+            if ($promo->discount_type === 'percent') {
+                $finalAmount = $baseAmount * (1 - ($promo->discount_value / 100));
+            } else {
+                $finalAmount = $baseAmount - $promo->discount_value;
+            }
+            $finalAmount = max(1.00, round($finalAmount, 2));
+            $appliedPromo = $promo->code;
+        }
+
+        $finalAmountStr = number_format($finalAmount, 2, '.', '');
 
         $providerKey = (string) config('billing.default_provider', 'paypal_sandbox');
         $live = $providerKey === 'paypal_live';
@@ -74,7 +113,7 @@ class BillingGrowMonthlyCheckoutController extends Controller
                 ]),
                 'amount' => [
                     'currency_code' => 'MYR',
-                    'value' => $term['amount'],
+                    'value' => $finalAmountStr,
                 ],
             ]],
             'application_context' => [
@@ -99,7 +138,8 @@ class BillingGrowMonthlyCheckoutController extends Controller
             'approve_url' => $approveUrl,
             'plan_code' => 'grow',
             'billing_cycle' => $cycle,
-            'amount' => $term['amount'],
+            'promo_code' => $appliedPromo,
+            'amount' => $finalAmountStr,
             'currency' => 'MYR',
         ], 201);
     }
