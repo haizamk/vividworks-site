@@ -57,31 +57,34 @@ export function BillingPage() {
   const canEditCatalog = canSandbox || canLive;
 
   return (
-    <div>
-      <PageHeader title="Billing & Subscriptions" />
-      <OperationalWarnings />
-      {canViewSubs ? <SubscriptionsSection canAdjust={canAdjust} /> : null}
-      {readCheckout ? <CheckoutSessionsPanel /> : null}
-      {readWebhooks ? <WebhookPanel canReplay={canReplay} /> : null}
+    <div className="space-y-6">
+      <div>
+        <p className="font-mono text-[11px] tracking-[0.08em] text-[#52525B] uppercase">Langganan &amp; Katalog</p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#051303]">Harga Pelan</h1>
+      </div>
       {canViewCatalog ? (
         <PlanCatalogSection canEditSandbox={canSandbox} canEditLive={canLive} canEdit={canEditCatalog} />
       ) : null}
+      {canViewSubs ? <SubscriptionsSection canAdjust={canAdjust} /> : null}
+      {readCheckout ? <CheckoutSessionsPanel /> : null}
+      {readWebhooks ? <WebhookPanel canReplay={canReplay} /> : null}
+      <OperationalWarnings />
     </div>
   );
 }
 
 function OperationalWarnings() {
   return (
-    <div className="mb-6 space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
-      <p>
-        <strong>end_active</strong> ends the local subscription row only. It does <strong>not</strong> cancel PayPal
-        billing.
+    <div className="space-y-1.5 border border-[#E8EAE8] bg-[#F9F9F8] p-4 text-xs text-[#52525B]">
+      <p className="font-mono text-[10px] font-semibold tracking-wider text-[#051303] uppercase">
+        Nota Operasi
       </p>
       <p>
-        Webhook replay may return <code>processed</code> even when activation had no business effect (missing checkout
-        session).
+        • Perubahan katalog harga akan disegerakkan ke pangkalan data dan digunakan oleh halaman harga GOSME.
       </p>
-      <p>Live/sandbox catalog updates change local <code>billing_catalog_prices</code> only — not PayPal Live pricing.</p>
+      <p>
+        • Penamatan langganan tempatan (<code>end_active</code>) tidak membatalkan bil berulang di PayPal secara automatik.
+      </p>
     </div>
   );
 }
