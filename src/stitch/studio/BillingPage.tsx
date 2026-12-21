@@ -90,16 +90,25 @@ export function BillingPage() {
     return isLiveBilling ? "Naik taraf Grow" : "Naik taraf Grow (sandbox)";
   }, [consent, isLiveBilling]);
 
-  const checkoutModalTitle = isLiveBilling
-    ? "Langganan Grow bulanan (PayPal Live)"
-    : "Langganan Grow bulanan (PayPal Sandbox)";
+  const checkoutModalTitle =
+    cycle === "monthly"
+      ? isLiveBilling
+        ? "Langganan Grow bulanan (PayPal Live)"
+        : "Langganan Grow bulanan (PayPal Sandbox)"
+      : isLiveBilling
+        ? "Bayaran Pelan Grow (PayPal Live)"
+        : "Bayaran Pelan Grow (PayPal Sandbox)";
 
   const checkoutModalDescription =
     consent === null
       ? "Memuatkan…"
-      : isLiveBilling
-        ? `${consent.amount} ${consent.currency} — langganan bulanan dicaj melalui PayPal.`
-        : `${consent.amount} ${consent.currency} — harga ujian, bukan harga komersial.`;
+      : cycle === "monthly"
+        ? isLiveBilling
+          ? `${consent.amount} ${consent.currency} — langganan bulanan dicaj melalui PayPal.`
+          : `${consent.amount} ${consent.currency} — harga ujian, bukan harga komersial.`
+        : isLiveBilling
+          ? `${consent.amount} ${consent.currency} — bayaran lumpsum melalui PayPal.`
+          : `${consent.amount} ${consent.currency} — harga ujian lumpsum.`;
 
   const loadConsent = useCallback(async () => {
     setError(null);
@@ -333,6 +342,11 @@ export function BillingPage() {
                   : "Saya bersetuju dengan bayaran lumpsum seperti diterangkan di atas."}
               </span>
             </label>
+            {error ? (
+              <Alert tone="danger">
+                {error}
+              </Alert>
+            ) : null}
             <div className="flex flex-wrap gap-2 pt-2">
               <Button variant="gosme" loading={busy} disabled={!consentChecked || busy} onClick={() => void confirmCheckout()}>
                 {busy ? "Menghubungkan PayPal…" : "Teruskan ke PayPal"}
