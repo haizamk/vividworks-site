@@ -57,7 +57,6 @@ class PlatformAdminPromotionsController extends Controller
             'currency' => strtoupper($validated['currency'] ?? 'MYR'),
             'is_active' => $validated['is_active'] ?? true,
             'show_on_frontpage' => $validated['show_on_frontpage'] ?? false,
-            'created_by' => $request->user()?->getAuthIdentifier(),
         ]);
 
         return response()->json(['data' => $promo], 201);
