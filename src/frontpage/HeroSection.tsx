@@ -23,7 +23,7 @@ export function HeroSection() {
             id="hero-tajuk"
             className="mt-6 text-[2.25rem] leading-[1.08] font-semibold tracking-[-0.04em] text-studio-ink sm:text-[3.25rem]"
           >
-            Kami jadikan laman web anda siap dalam minit.
+            Kami jadikan laman web anda siap dalam kurang 5 minit.
           </h1>
 
           <p className="mt-4 max-w-xl text-[15px] leading-[1.55] tracking-[-0.015em] text-soft-graphite sm:text-base">
