@@ -125,7 +125,7 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
     Route::get('/billing/grow-monthly/consent', BillingGrowMonthlyConsentController::class)
         ->middleware(['verified', 'throttle:30,1']);
     Route::post('/billing/grow-monthly/checkout', BillingGrowMonthlyCheckoutController::class)
-        ->middleware(['verified', 'throttle:6,1']);
+        ->middleware(['verified', 'throttle:20,1']);
     Route::get('/media-library', [MediaLibraryController::class, 'index'])
         ->middleware(['verified', 'throttle:60,1']);
     Route::get('/media-library/quota', [MediaLibraryController::class, 'quota'])

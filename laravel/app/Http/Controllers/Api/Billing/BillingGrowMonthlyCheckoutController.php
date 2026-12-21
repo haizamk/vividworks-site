@@ -96,11 +96,12 @@ class BillingGrowMonthlyCheckoutController extends Controller
             ], 503);
         }
 
-        $http = new PayPalHttpClient($baseUrl, $clientId, $clientSecret);
+        $configKey = $live ? 'paypal_live' : 'paypal_sandbox';
+        $http = new PayPalHttpClient($configKey);
         $returnUrl = rtrim((string) config('billing.return_url', 'https://app.gosme.my/studio/langganan?paypal=return'), '/');
         $cancelUrl = rtrim((string) config('billing.cancel_url', 'https://app.gosme.my/studio/langganan?paypal=cancel'), '/');
 
-        $order = $http->post('/v2/checkout/orders', [
+        $orderRes = $http->request('POST', '/v2/checkout/orders', [
             'intent' => 'CAPTURE',
             'purchase_units' => [[
                 'reference_id' => 'grow-' . $cycle . '-' . $tenant->getKey(),
@@ -110,6 +111,7 @@ class BillingGrowMonthlyCheckoutController extends Controller
                     'plan_code' => 'grow',
                     'billing_cycle' => $cycle,
                     'months' => $term['months'],
+                    'promo_code' => $appliedPromo,
                 ]),
                 'amount' => [
                     'currency_code' => 'MYR',
@@ -123,6 +125,14 @@ class BillingGrowMonthlyCheckoutController extends Controller
                 'user_action' => 'PAY_NOW',
             ],
         ]);
+
+        if (($orderRes['status'] ?? 500) >= 400 || ! is_array($orderRes['json'] ?? null)) {
+            return response()->json([
+                'message' => 'PayPal gagal mencipta sesi pembayaran. Sila cuba sebentar lagi.',
+            ], 502);
+        }
+
+        $order = $orderRes['json'];
 
         $approveUrl = null;
         foreach (($order['links'] ?? []) as $link) {
