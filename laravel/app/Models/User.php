@@ -3,6 +3,7 @@
 
 namespace App\Models;
 
+use App\Notifications\GosmeResetPasswordNotification;
 use App\Notifications\GosmeVerifyEmailNotification;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -94,6 +95,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function sendEmailVerificationNotification(): void
     {
         $this->notify(new GosmeVerifyEmailNotification());
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new GosmeResetPasswordNotification($token));
     }
 
     /**
