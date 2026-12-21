@@ -49,7 +49,7 @@ export function PromoAnnouncementBar() {
           <code className="rounded bg-white/15 px-1.5 py-0.5 font-mono font-semibold">{promo.code}</code>
         </span>
         <a
-          href="/harga"
+          href="/#harga"
           className="font-semibold text-[#8CD6BE] underline underline-offset-4 hover:text-white"
         >
           Lihat Harga
