@@ -13,8 +13,27 @@ import { fetchGrowMonthlyConsent, startGrowMonthlyCheckout, type GrowMonthlyCons
 import { fetchTenantProfile, type TenantProfile } from "../../lib/identityApi.ts";
 import { StudioShell } from "./Shell.tsx";
 
+type BillingCycle = "monthly" | "yearly" | "biennial" | "triennial";
+
+const BILLING_CYCLES: ReadonlyArray<{ id: BillingCycle; label: string; months: number }> = [
+  { id: "monthly", label: "Bulanan", months: 1 },
+  { id: "yearly", label: "Tahunan", months: 12 },
+  { id: "biennial", label: "2 Tahun", months: 24 },
+  { id: "triennial", label: "3 Tahun", months: 36 },
+];
+
+const FIXED_LUMPSUM_PRICES: Record<string, Record<BillingCycle, number>> = {
+  grow: { monthly: 49.9, yearly: 500, biennial: 900, triennial: 1100 },
+  pro: { monthly: 99.9, yearly: 1000, biennial: 1900, triennial: 2300 },
+};
+
+function formatRm(amount: number): string {
+  return Number.isInteger(amount) ? `RM${amount}` : `RM${amount.toFixed(2)}`;
+}
+
 export function BillingPage() {
   const { plans } = useMarketingPricing();
+  const [cycle, setCycle] = useState<BillingCycle>("triennial");
   const [searchParams] = useSearchParams();
   const paypalState = searchParams.get("paypal");
 
@@ -144,12 +163,68 @@ export function BillingPage() {
         <p className="mt-2 max-w-2xl text-sm leading-6 text-ink/90">{planSummary}</p>
       </Card>
 
-      <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <p className="font-mono text-[11px] tracking-[0.08em] text-[#52525B] uppercase">Pilih Kitaran Bil</p>
+        <div
+          role="group"
+          aria-label="Tempoh bil"
+          className="grid w-full grid-cols-2 gap-1 rounded-2xl border border-line bg-white p-1 sm:inline-flex sm:w-auto sm:items-center sm:rounded-full"
+        >
+          {BILLING_CYCLES.map((item) => {
+            const active = cycle === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setCycle(item.id)}
+                aria-pressed={active}
+                className={cx(
+                  "cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-medium transition-colors sm:rounded-full",
+                  active ? "bg-[#051303] text-white" : "text-muted hover:text-[#051303]",
+                )}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {plans.map((plan) => {
-          const isGrowCard = plan.id === "starter";
+          const nameLower = plan.name.toLowerCase();
+          const isFreeCard = plan.id === "free" || nameLower.includes("starter");
+          const isGrowCard = nameLower.includes("grow");
+          const isProCard = nameLower.includes("pro");
           const isCurrentPlan =
-            (plan.id === "free" && (tenant?.plan_code === "free" || !tenant?.plan_code)) ||
+            (isFreeCard && (tenant?.plan_code === "free" || !tenant?.plan_code)) ||
             (isGrowCard && tenant?.plan_code === "grow");
+
+          const fixed = isGrowCard
+            ? FIXED_LUMPSUM_PRICES.grow
+            : isProCard
+              ? FIXED_LUMPSUM_PRICES.pro
+              : undefined;
+          const activeCycle = BILLING_CYCLES.find((c) => c.id === cycle) ?? BILLING_CYCLES[3];
+          let priceDisplay = plan.price.display;
+          let priceNote = plan.price.note;
+
+          if (isFreeCard) {
+            priceDisplay = "RM0";
+            priceNote = "Percuma selamanya untuk 1 laman web.";
+          } else if (fixed) {
+            if (activeCycle.months > 1) {
+              const total = fixed[cycle];
+              const perMonth = total / activeCycle.months;
+              const save = Math.round(fixed.monthly * activeCycle.months - total);
+              priceDisplay = `${formatRm(Math.round(perMonth * 100) / 100)}/bln*`;
+              priceNote = `Bayaran sekali ${formatRm(total)} untuk ${activeCycle.months} bulan · Jimat ${formatRm(save)}`;
+            } else {
+              priceDisplay = `${formatRm(fixed.monthly)}/bln`;
+              priceNote = `Fleksibel, batal bila-bila masa — atau jimat dengan pakej 3 tahun (${formatRm(fixed.triennial)}).`;
+            }
+          }
+
           return (
             <Card
               as="article"
@@ -165,11 +240,11 @@ export function BillingPage() {
                 {isCurrentPlan ? <Badge tone="gosme" size="sm">Aktif</Badge> : null}
               </div>
               <p className="vw-tabular-nums mt-3 text-2xl font-extrabold tracking-tight text-vivid-navy">
-                {plan.price.display}
+                {priceDisplay}
               </p>
-              <p className="mt-2 flex-1 text-sm leading-6 text-muted">{plan.price.note}</p>
+              <p className="mt-2 flex-1 text-sm leading-6 text-muted">{priceNote}</p>
               <div className="mt-5 border-t border-line pt-4">
-                {plan.id === "free" ? (
+                {isFreeCard ? (
                   <p className="text-sm font-semibold text-gosme-dark">
                     {tenant?.plan_code === "free" || !tenant?.plan_code ? "Pelan semasa" : "Termasuk dalam sejarah pelan"}
                   </p>
@@ -187,10 +262,17 @@ export function BillingPage() {
                       {upgradeButtonLabel}
                     </Button>
                   )
-                ) : plan.id === "business" ? (
-                  <p className="text-sm text-muted">Custom — hubungi jualan.</p>
+                ) : isProCard ? (
+                  <button
+                    type="button"
+                    disabled
+                    aria-disabled="true"
+                    className="inline-flex min-h-10 w-full cursor-not-allowed items-center justify-center rounded-full border border-line bg-[#F3F4F3] px-4 py-2 text-xs font-medium text-muted"
+                  >
+                    Akan Datang
+                  </button>
                 ) : (
-                  <p className="text-sm text-muted">Belum tersedia dalam MVP M3.</p>
+                  <p className="text-sm text-muted">Custom — hubungi jualan.</p>
                 )}
               </div>
             </Card>

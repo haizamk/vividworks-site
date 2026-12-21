@@ -90,6 +90,37 @@ export function DashboardPage() {
           aria-labelledby="projek-aktif-tajuk"
           className="flex flex-col justify-between border border-[#E8EAE8] bg-white p-6 lg:col-span-8"
         >
+          {!activeProject ? (
+            <div className="flex flex-col items-start justify-center py-8">
+              <span className="font-mono text-[10px] font-medium tracking-[0.08em] text-[#52525B] uppercase">
+                PROJEK AKTIF
+              </span>
+              <h2
+                id="projek-aktif-tajuk"
+                className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[#051303]"
+              >
+                Website belum dibina
+              </h2>
+              <p className="mt-2 max-w-md text-sm leading-6 text-[#52525B]">
+                Anda belum mempunyai laman web aktif. Mulakan dengan memilih templat industri dan AI GOSME akan bina laman web pertama anda dalam kurang 5 minit.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2.5">
+                <Link
+                  to="/wizard?new=1"
+                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[#051303] px-5 py-2 text-xs font-medium text-white transition-opacity duration-150 hover:opacity-90"
+                >
+                  <Plus size={14} aria-hidden="true" />
+                  Bina Laman Pertama
+                </Link>
+                <Link
+                  to="/templates"
+                  className="inline-flex min-h-10 items-center justify-center rounded-full border border-[#E8EAE8] bg-white px-5 py-2 text-xs font-medium text-[#051303] transition-colors duration-150 hover:bg-[#F3F4F3]"
+                >
+                  Lihat 20 Templat
+                </Link>
+              </div>
+            </div>
+          ) : (
           <div className="grid gap-6 md:grid-cols-12 md:items-center">
             <div className="md:col-span-6">
               <div className="flex items-center gap-2.5">
@@ -155,6 +186,7 @@ export function DashboardPage() {
               </div>
             </div>
           </div>
+          )}
         </section>
 
         {/* TOP RIGHT (4 cols): Dark Studio Ink (#051303) AI Quota Tile */}
@@ -232,6 +264,15 @@ export function DashboardPage() {
             </Link>
           </div>
 
+          {!activeProject ? (
+            <div className="my-auto py-10 text-center">
+              <p className="text-sm font-medium text-[#051303]">Data tidak dijumpai</p>
+              <p className="mt-1 text-xs text-[#52525B]">
+                Statistik pelawat dan klik WhatsApp akan dipaparkan selepas laman web anda diterbitkan.
+              </p>
+            </div>
+          ) : (
+          <>
           <div className="mt-4 flex items-baseline gap-6">
             <div>
               <p className="vw-tabular-nums text-2xl font-semibold tracking-tight text-[#051303]">1,284</p>
@@ -259,6 +300,8 @@ export function DashboardPage() {
               </div>
             ))}
           </div>
+          </>
+          )}
         </section>
 
         {/* BOTTOM MIDDLE (4 cols): 20 Industry Templates Quick Launcher */}
