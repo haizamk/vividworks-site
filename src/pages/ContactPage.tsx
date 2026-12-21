@@ -139,7 +139,7 @@ export default function ContactPage() {
         <aside className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
           <h2 className="text-lg font-semibold text-navy">Saluran rasmi</h2>
           <p className="mt-2 text-sm leading-6 text-muted">
-            Maklumat di bawah menggunakan pemegang tempat sehingga butiran syarikat diberikan.
+            Pasukan sokongan kami bersedia membantu melalui e-mel untuk sebarang pertanyaan mengenai pelan, laman web atau akaun anda.
           </p>
           <dl className="mt-5 space-y-4">
             {channels.map((channel) => (
@@ -150,8 +150,8 @@ export default function ContactPage() {
             ))}
           </dl>
           {requestedPlan ? (
-            <p className="mt-5 text-sm leading-6 text-ink">
-              Anda membuka halaman ini berkaitan pakej {planById(requestedPlan)?.name}. Butiran pakej itu mungkin masih menunggu pengesahan.
+            <p className="mt-5 rounded-xl border border-gosme/20 bg-gosme-soft/40 p-3 text-sm leading-6 text-ink">
+              Anda bertanya mengenai <strong>Pakej {planById(requestedPlan)?.name}</strong>. Kongsikan keperluan perniagaan anda dan pasukan kami akan membalas secepat mungkin.
             </p>
           ) : null}
         </aside>
@@ -159,7 +159,7 @@ export default function ContactPage() {
         <div>
           <form className="rounded-2xl border border-line bg-white p-5 sm:p-6" onSubmit={(event) => void onSubmit(event)} noValidate>
             <p className="rounded-xl bg-surface px-4 py-3 text-sm leading-6 text-ink">
-              Mesej disimpan pada pelayan laman ini. Tiada e-mel dihantar secara automatik.
+              Sila lengkapkan borang di bawah. Pasukan kami akan membalas pertanyaan anda terus ke e-mel yang diberikan.
             </p>
             <div className="mt-5 grid gap-4">
               <TextField
