@@ -1,0 +1,269 @@
+/* ============================================================================
+ * GOSME Visual Studio — Light Editorial Theme for GrapesJS
+ * Replaces GrapesJS legacy dark-purple chrome with GOSME Studio Ink (#051303),
+ * Gallery White (#FFFFFF), Warm Off-White (#F9F9F8), Hairline Grey (#E8EAE8),
+ * and GOSME Emerald (#0F6B54).
+ * ============================================================================ */
+
+.gosme-gjs-root {
+  --gjs-primary-color: #ffffff;
+  --gjs-secondary-color: #18181b;
+  --gjs-tertiary-color: #0f6b54;
+  --gjs-quaternary-color: #051303;
+  font-family: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+/* Canvas shell */
+.gosme-gjs-root .gjs-editor {
+  background-color: #f2f2ef !important;
+  color: #18181b;
+  font-family: inherit;
+}
+
+.gosme-gjs-root .gjs-cv-canvas {
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  background-color: #f2f2ef !important;
+  background-image: radial-gradient(#d4d4ce 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.gosme-gjs-root .gjs-frame-wrapper {
+  background-color: #ffffff !important;
+  border: 1px solid #e4e4e0;
+  box-shadow: 0 1px 3px rgb(5 19 3 / 0.06);
+  transition: width 220ms ease-out;
+}
+
+.gosme-gjs-root .gjs-pn-panels,
+.gosme-gjs-root .gjs-pn-views-container,
+.gosme-gjs-root .gjs-pn-views {
+  display: none !important;
+}
+
+/* Selection highlight & floating toolbar */
+.gosme-gjs-root .gjs-selected {
+  outline: 2px solid #0f6b54 !important;
+  outline-offset: -2px;
+}
+
+.gosme-gjs-root .gjs-highlighter,
+.gosme-gjs-root .gjs-highlighter-sel {
+  outline: 1.5px solid #0f6b54 !important;
+}
+
+.gosme-gjs-root .gjs-badge {
+  background-color: #051303 !important;
+  color: #ffffff !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px !important;
+  letter-spacing: 0.04em;
+  padding: 2px 7px !important;
+  border-radius: 999px !important;
+}
+
+.gosme-gjs-root .gjs-toolbar {
+  background-color: #051303 !important;
+  color: #ffffff !important;
+  border-radius: 999px !important;
+  padding: 2px 6px !important;
+}
+
+.gosme-gjs-root .gjs-toolbar-item {
+  color: #ffffff !important;
+  padding: 4px 6px !important;
+}
+
+.gosme-gjs-root .gjs-toolbar-item:hover {
+  color: #8cd6be !important;
+}
+
+/* External panel resets (Blocks, Layers, Selectors, Styles, Traits) */
+.gosme-gjs-panel {
+  color: #18181b;
+  font-family: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+.gosme-gjs-panel .gjs-one-bg {
+  background-color: #ffffff !important;
+}
+
+.gosme-gjs-panel .gjs-two-color {
+  color: #18181b !important;
+}
+
+.gosme-gjs-panel .gjs-three-bg {
+  background-color: #0f6b54 !important;
+}
+
+.gosme-gjs-panel .gjs-four-color,
+.gosme-gjs-panel .gjs-four-color-h:hover {
+  color: #0f6b54 !important;
+}
+
+/* Block Manager */
+.gosme-gjs-panel .gjs-block-category {
+  border-bottom: 1px solid #e8eae8 !important;
+  background: #ffffff !important;
+}
+
+.gosme-gjs-panel .gjs-block-category .gjs-title {
+  background: #f9f9f8 !important;
+  color: #52525b !important;
+  border-bottom: 1px solid #e8eae8 !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  padding: 10px 12px !important;
+}
+
+.gosme-gjs-panel .gjs-blocks-c {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  padding: 10px 12px 14px !important;
+  background: #ffffff !important;
+}
+
+.gosme-gjs-panel .gjs-block {
+  width: 100% !important;
+  min-height: 68px !important;
+  margin: 0 !important;
+  padding: 10px 8px !important;
+  border: 1px solid #e8eae8 !important;
+  border-radius: 6px !important;
+  background: #f9f9f8 !important;
+  color: #18181b !important;
+  box-shadow: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  transition: border-color 150ms ease, background-color 150ms ease !important;
+}
+
+.gosme-gjs-panel .gjs-block:hover {
+  border-color: #051303 !important;
+  background: #ffffff !important;
+}
+
+.gosme-gjs-panel .gjs-block-label {
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  line-height: 1.25 !important;
+  color: #18181b !important;
+  text-align: center !important;
+}
+
+.gosme-gjs-panel .gjs-block__media {
+  color: #0f6b54 !important;
+  margin-bottom: 0 !important;
+}
+
+/* Layer Manager */
+.gosme-gjs-panel .gjs-layers {
+  background: #ffffff !important;
+  padding: 8px 6px !important;
+}
+
+.gosme-gjs-panel .gjs-layer {
+  background: #ffffff !important;
+  color: #18181b !important;
+  font-size: 12px !important;
+}
+
+.gosme-gjs-panel .gjs-layer-title {
+  background: #ffffff !important;
+  border-bottom: 1px solid #f0f1f0 !important;
+  padding: 6px 8px !important;
+}
+
+.gosme-gjs-panel .gjs-layer.gjs-selected > .gjs-layer-title-c > .gjs-layer-title {
+  background: #eaf5f0 !important;
+  color: #051303 !important;
+  font-weight: 600 !important;
+}
+
+/* Selector & Style Manager */
+.gosme-gjs-panel .gjs-clm-tags {
+  background: #f9f9f8 !important;
+  border-bottom: 1px solid #e8eae8 !important;
+  padding: 10px 12px !important;
+}
+
+.gosme-gjs-panel .gjs-clm-label-sel,
+.gosme-gjs-panel .gjs-clm-sels-info {
+  color: #52525b !important;
+  font-size: 11px !important;
+}
+
+.gosme-gjs-panel .gjs-clm-tag {
+  background: #051303 !important;
+  color: #ffffff !important;
+  border-radius: 999px !important;
+  font-size: 11px !important;
+  padding: 2px 8px !important;
+}
+
+.gosme-gjs-panel .gjs-sm-sector {
+  border-bottom: 1px solid #e8eae8 !important;
+  background: #ffffff !important;
+}
+
+.gosme-gjs-panel .gjs-sm-sector-title {
+  background: #f9f9f8 !important;
+  color: #52525b !important;
+  border-bottom: 1px solid #e8eae8 !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  padding: 10px 12px !important;
+}
+
+.gosme-gjs-panel .gjs-sm-properties {
+  padding: 10px 12px !important;
+  background: #ffffff !important;
+}
+
+.gosme-gjs-panel .gjs-sm-label,
+.gosme-gjs-panel .gjs-trt-trait__wrp label {
+  color: #3f4740 !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+}
+
+.gosme-gjs-panel .gjs-field,
+.gosme-gjs-panel .gjs-field-integer,
+.gosme-gjs-panel .gjs-field-select,
+.gosme-gjs-panel .gjs-field-color,
+.gosme-gjs-panel .gjs-field-radio {
+  background: #f9f9f8 !important;
+  border: 1px solid #e4e4e0 !important;
+  border-radius: 6px !important;
+  color: #18181b !important;
+  box-shadow: none !important;
+}
+
+.gosme-gjs-panel .gjs-field input,
+.gosme-gjs-panel .gjs-field select,
+.gosme-gjs-panel .gjs-field textarea {
+  color: #18181b !important;
+  font-size: 12px !important;
+}
+
+.gosme-gjs-panel .gjs-radio-item input:checked + .gjs-radio-item-label {
+  background: #051303 !important;
+  color: #ffffff !important;
+}
+
+.gosme-gjs-panel .gjs-trt-traits {
+  padding: 10px 12px !important;
+  background: #ffffff !important;
+}
