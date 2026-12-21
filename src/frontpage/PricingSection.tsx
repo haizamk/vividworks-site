@@ -103,8 +103,6 @@ export function PricingSection() {
         <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
           {plans.map((plan) => {
             const isRecommended = Boolean(plan.recommended || plan.id === "starter");
-            const hasNumericPricing =
-              typeof plan.price.monthlyAmount === "number" && plan.price.monthlyAmount > 0 && plan.price.yearlyAmount;
 
             let mainPrice = plan.price.display;
             let strikePrice: string | null = null;
