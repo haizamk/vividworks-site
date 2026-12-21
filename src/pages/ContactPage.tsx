@@ -14,7 +14,7 @@ import { PageHeader } from "../components/layout/PageHeader.tsx";
 import { Seo } from "../components/seo/Seo.tsx";
 
 const description =
-  "Hantar pertanyaan melalui borang ini. Mesej disimpan pada pelayan; tiada e-mel automatik dihantar. E-mel, telefon dan alamat rasmi masih belum disahkan.";
+  "Ada soalan tentang pelan, laman web atau sokongan teknikal? Hantar mesej kepada pasukan GOSME dan kami akan membalas melalui e-mel.";
 
 const emptyDraft: ContactDraft = {
   name: "",
@@ -115,9 +115,9 @@ export default function ContactPage() {
   }
 
   const channels = [
-    { label: "E-mel", value: site.contact.email },
-    { label: "Telefon", value: site.contact.phone },
-    { label: "Alamat", value: site.contact.address },
+    { label: "E-mel Bantuan", value: "support@gosme.my" },
+    { label: "Syarikat Pengurusan", value: "Vividworks Systems" },
+    { label: "Alamat Pejabat", value: "Suite: 33-01, 33rd Floor, Menara Keck Seng, Kuala Lumpur" },
   ];
 
   return (
