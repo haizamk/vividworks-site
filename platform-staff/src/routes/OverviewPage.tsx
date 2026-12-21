@@ -1,5 +1,5 @@
 // pragma: allowlist secret
-import { ArrowUpRight, ShieldCheck, Store, Users } from "lucide-react";
+import { ArrowUpRight, Plus, ShieldCheck, Store, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { usePlatformStaffAuth } from "@/app/auth/PlatformStaffAuthProvider";
@@ -40,10 +40,22 @@ export function OverviewPage() {
 
   return (
     <div>
-      <PageHeader
-        title="Overview"
-        subtitle="VividWorks Central Control Center — live operations snapshot for GOSME"
-      />
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="font-mono text-[11px] tracking-[0.08em] text-[#52525B] uppercase">GOSME Admin Center</p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#051303]">Ringkasan</h1>
+          <p className="mt-1 text-sm text-[#52525B]">Gambaran operasi langsung platform GOSME.</p>
+        </div>
+        {me?.staff.platform_role === "SUPER_ADMIN" ? (
+          <Link
+            to="/staff"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#051303] px-4 py-2 text-xs font-medium text-white transition-opacity hover:opacity-90"
+          >
+            <Plus size={14} aria-hidden="true" />
+            Cipta Admin
+          </Link>
+        ) : null}
+      </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <div className="rounded-2xl border border-line bg-white p-5 shadow-card">
           <div className="flex items-center justify-between">

@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Api\Platform\Admin; // pragma: allowlist secret
 
 use App\Http\Controllers\Controller;
 use App\Models\PlatformStaff;
+use App\Models\User;
 use App\Services\Platform\PlatformStaffService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class PlatformStaffController extends Controller
 {
@@ -32,8 +34,25 @@ class PlatformStaffController extends Controller
         $validated = $request->validate([
             'user_id' => ['sometimes', 'uuid'],
             'email' => ['sometimes', 'string', 'email'],
+            'name' => ['sometimes', 'string', 'max:120'],
+            'password' => ['sometimes', 'string', 'min:8', 'max:128'],
             'platform_role' => ['required', 'string', 'in:SUPER_ADMIN,ADMIN,BILLING_ADMIN,SUPPORT'], // pragma: allowlist secret
         ]);
+
+        // Allow SUPER_ADMIN to register a brand-new admin directly without customer signup
+        if (!empty($validated['email']) && empty($validated['user_id'])) {
+            $normalizedEmail = User::normalizeEmail($validated['email']);
+            $existingUser = User::findByEmail($normalizedEmail);
+            if ($existingUser === null && !empty($validated['password'])) {
+                $existingUser = User::query()->create([
+                    'name' => trim((string) ($validated['name'] ?? explode('@', $normalizedEmail)[0])),
+                    'email' => $normalizedEmail,
+                    'password' => Hash::make($validated['password']),
+                ]);
+                $existingUser->forceFill(['email_verified_at' => now()])->save();
+                $validated['user_id'] = (string) $existingUser->getKey();
+            }
+        }
 
         $staff = $service->createStaff($request->user(), $validated);
 
