@@ -8,6 +8,7 @@ import { Container } from "../components/layout/Container.tsx";
 import { PageHeader } from "../components/layout/PageHeader.tsx";
 import { Seo } from "../components/seo/Seo.tsx";
 import { IdentityEmailField } from "../components/auth/IdentityEmailField.tsx";
+import { PasswordField } from "../components/auth/PasswordField.tsx";
 import { TextField } from "../components/ui/Fields.tsx";
 
 type FormState =
@@ -22,6 +23,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formState, setFormState] = useState<FormState>({ kind: "idle" });
 
@@ -42,6 +44,9 @@ export default function RegisterPage() {
     if (!password) nextErrors.password = "Kata laluan diperlukan.";
     if (password !== passwordConfirmation) {
       nextErrors.password_confirmation = "Pengesahan kata laluan tidak sepadan.";
+    }
+    if (!acceptedTerms) {
+      nextErrors.terms = "Sila baca dan bersetuju dengan Terma dan Syarat serta Polisi Privasi GOSME.";
     }
     if (Object.keys(nextErrors).length > 0) {
       setFieldErrors(nextErrors);
@@ -133,30 +138,64 @@ export default function RegisterPage() {
                 error={fieldErrors.email}
                 disabled={formState.kind === "saving"}
               />
-              <TextField
+              <PasswordField
                 id="register-password"
                 name="password"
                 label="Kata laluan"
-                type="password"
-                tone="gosme"
                 autoComplete="new-password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 error={fieldErrors.password}
                 disabled={formState.kind === "saving"}
               />
-              <TextField
+              <PasswordField
                 id="register-password-confirmation"
                 name="password_confirmation"
                 label="Sahkan kata laluan"
-                type="password"
-                tone="gosme"
                 autoComplete="new-password"
                 value={passwordConfirmation}
                 onChange={(event) => setPasswordConfirmation(event.target.value)}
                 error={fieldErrors.password_confirmation}
                 disabled={formState.kind === "saving"}
               />
+              <div>
+                <label className="flex cursor-pointer items-start gap-2.5 text-sm leading-5 text-ink">
+                  <input
+                    id="register-terms"
+                    type="checkbox"
+                    checked={acceptedTerms}
+                    onChange={(event) => setAcceptedTerms(event.target.checked)}
+                    disabled={formState.kind === "saving"}
+                    className="mt-0.5 size-4 shrink-0 rounded border-line accent-gosme"
+                  />
+                  <span>
+                    Saya telah membaca dan bersetuju dengan{" "}
+                    <Link
+                      to="/terms"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-gosme underline underline-offset-2 hover:opacity-80"
+                    >
+                      Terma dan Syarat
+                    </Link>{" "}
+                    serta{" "}
+                    <Link
+                      to="/privacy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-gosme underline underline-offset-2 hover:opacity-80"
+                    >
+                      Polisi Privasi
+                    </Link>{" "}
+                    GOSME.
+                  </span>
+                </label>
+                {fieldErrors.terms ? (
+                  <p className="mt-1.5 text-xs font-medium text-danger" role="alert">
+                    {fieldErrors.terms}
+                  </p>
+                ) : null}
+              </div>
               {formState.kind === "error" ? (
                 <Alert tone="danger">{formState.message}</Alert>
               ) : null}

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { InputHTMLAttributes } from "react";
 import { IDENTITY_EMAIL_LOWERCASE_NOTE, normalizeIdentityEmailInput } from "../../lib/identityEmailInput.ts";
 import { TextField } from "../ui/Fields.tsx";
@@ -27,7 +28,12 @@ export function IdentityEmailField({
   onBlur,
   ...props
 }: IdentityEmailFieldProps) {
+  const [showUppercaseNote, setShowUppercaseNote] = useState(false);
+
   function applyNormalized(raw: string) {
+    if (/[A-Z]/.test(raw)) {
+      setShowUppercaseNote(true);
+    }
     onValueChange(normalizeIdentityEmailInput(raw));
   }
 
@@ -63,7 +69,11 @@ export function IdentityEmailField({
         }}
         {...props}
       />
-      <p className="mt-1.5 text-xs leading-relaxed text-muted sm:text-sm">{IDENTITY_EMAIL_LOWERCASE_NOTE}</p>
+      {showUppercaseNote ? (
+        <p className="mt-1.5 text-xs leading-relaxed text-[#92400E]" role="status">
+          {IDENTITY_EMAIL_LOWERCASE_NOTE}
+        </p>
+      ) : null}
     </div>
   );
 }

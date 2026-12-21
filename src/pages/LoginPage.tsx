@@ -9,7 +9,7 @@ import { Container } from "../components/layout/Container.tsx";
 import { PageHeader } from "../components/layout/PageHeader.tsx";
 import { Seo } from "../components/seo/Seo.tsx";
 import { IdentityEmailField } from "../components/auth/IdentityEmailField.tsx";
-import { TextField } from "../components/ui/Fields.tsx";
+import { PasswordField } from "../components/auth/PasswordField.tsx";
 
 type FormState =
   | { kind: "idle" }
@@ -99,12 +99,10 @@ export default function LoginPage() {
                 error={fieldErrors.email}
                 disabled={formState.kind === "saving"}
               />
-              <TextField
+              <PasswordField
                 id="login-password"
                 name="password"
                 label="Kata laluan"
-                type="password"
-                tone="gosme"
                 autoComplete="current-password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
