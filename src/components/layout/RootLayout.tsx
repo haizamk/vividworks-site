@@ -4,6 +4,7 @@ import { Footer as FrontFooter } from "../../frontpage/Footer.tsx";
 import { Navbar } from "../../frontpage/Navbar.tsx";
 import { useRouteScroll } from "../../hooks/useRouteScroll.ts";
 import { cx } from "../../lib/cx.ts";
+import { PromoAnnouncementBar } from "../marketing/PromoAnnouncementBar.tsx";
 import { Footer } from "./Footer.tsx";
 import { Header } from "./Header.tsx";
 import { RouteFallback } from "./RouteFallback.tsx";
@@ -18,6 +19,7 @@ export function RootLayout() {
       <a className="skip-link" href="#kandungan">
         Langkau ke kandungan
       </a>
+      <PromoAnnouncementBar />
       {frontpage ? <Navbar /> : <Header />}
       <main id="kandungan" tabIndex={-1} className="flex-1">
         <Suspense fallback={<RouteFallback />}>
