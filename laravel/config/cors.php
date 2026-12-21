@@ -31,6 +31,12 @@ return [
         'api/tenant',
         'api/billing/grow-monthly/consent',
         'api/billing/grow-monthly/checkout',
+        // Promotions banner (gosme.my) & support tickets (app.gosme.my)
+        'api/public/promotions/active',
+        'api/support/tickets',
+        'api/support/tickets/*',
+        'api/media-library',
+        'api/media-library/*',
     ],
 
     'allowed_methods' => ['GET', 'POST', 'PUT', 'OPTIONS'],
