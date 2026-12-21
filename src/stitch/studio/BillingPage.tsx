@@ -51,12 +51,12 @@ export function BillingPage() {
   }, []);
 
   useEffect(() => {
-    void fetchGrowMonthlyConsent()
+    void fetchGrowMonthlyConsent(cycle)
       .then(setConsent)
       .catch(() => {
         /* Labels stay neutral until checkout; button click refetches. */
       });
-  }, []);
+  }, [cycle]);
 
   const isLiveBilling = consent?.sandbox_test_only === false;
 
@@ -103,21 +103,21 @@ export function BillingPage() {
   const loadConsent = useCallback(async () => {
     setError(null);
     try {
-      const data = await fetchGrowMonthlyConsent();
+      const data = await fetchGrowMonthlyConsent(cycle);
       setConsent(data);
       setConsentChecked(false);
       setOpen(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal memuatkan checkout.");
     }
-  }, []);
+  }, [cycle]);
 
   const confirmCheckout = async () => {
     if (!consentChecked || busy) return;
     setBusy(true);
     setError(null);
     try {
-      const result = await startGrowMonthlyCheckout(true);
+      const result = await startGrowMonthlyCheckout(true, cycle);
       if (result.approve_url) {
         window.location.assign(result.approve_url);
         return;

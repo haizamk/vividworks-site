@@ -45,8 +45,9 @@ function billingApiBase(): string {
   return base;
 }
 
-export async function fetchGrowMonthlyConsent(): Promise<GrowMonthlyConsent> {
-  const response = await fetch(`${billingApiBase()}/api/billing/grow-monthly/consent`, {
+export async function fetchGrowMonthlyConsent(billingCycle: string = "monthly"): Promise<GrowMonthlyConsent> {
+  const qs = encodeURIComponent(billingCycle);
+  const response = await fetch(`${billingApiBase()}/api/billing/grow-monthly/consent?billing_cycle=${qs}`, {
     headers: authRequestHeaders(),
   });
   const body = (await parseJsonBody(response)) as GrowMonthlyConsent | { message?: string } | null;
@@ -62,7 +63,10 @@ export async function fetchGrowMonthlyConsent(): Promise<GrowMonthlyConsent> {
   );
 }
 
-export async function startGrowMonthlyCheckout(recurringConsent: boolean): Promise<GrowMonthlyCheckoutResult> {
+export async function startGrowMonthlyCheckout(
+  recurringConsent: boolean,
+  billingCycle: string = "monthly",
+): Promise<GrowMonthlyCheckoutResult> {
   const response = await fetch(`${billingApiBase()}/api/billing/grow-monthly/checkout`, {
     method: "POST",
     headers: {
@@ -70,7 +74,7 @@ export async function startGrowMonthlyCheckout(recurringConsent: boolean): Promi
       "Content-Type": "application/json",
       Accept: "application/json",
     },
-    body: JSON.stringify({ recurring_consent: recurringConsent }),
+    body: JSON.stringify({ recurring_consent: recurringConsent, billing_cycle: billingCycle }),
   });
   const body = (await parseJsonBody(response)) as GrowMonthlyCheckoutResult | { message?: string } | null;
 
