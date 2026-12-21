@@ -207,7 +207,16 @@ export function PricingSection() {
 
                 {/* CTA pill button */}
                 <div className="mt-5">
-                  {plan.cta.intent === "contact" ? (
+                  {planNameLower.includes("pro") ? (
+                    <button
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                      className="inline-flex min-h-10 w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-full border border-hairline-grey bg-[#F3F4F3] px-4 py-2 text-xs font-medium text-soft-graphite/70"
+                    >
+                      Akan Datang
+                    </button>
+                  ) : plan.cta.intent === "contact" ? (
                     <Link
                       to={`/contact?pakej=${plan.id}`}
                       className={cx(
