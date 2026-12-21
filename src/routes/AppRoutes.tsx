@@ -51,6 +51,9 @@ const BillingPage = lazy(() =>
 const SettingsPage = lazy(() =>
   import("../stitch/studio/SettingsPage.tsx").then((module) => ({ default: module.SettingsPage })),
 );
+const TicketsPage = lazy(() =>
+  import("../stitch/studio/TicketsPage.tsx").then((module) => ({ default: module.TicketsPage })),
+);
 const GenerationPreviewPage = lazy(() => import("../pages/GenerationPreviewPage.tsx"));
 
 function withAuth(element: ReactNode) {
@@ -155,6 +158,7 @@ export function AppRoutes() {
           <Route path="/studio/analitik" element={withAuth(<AnalyticsPage />)} />
           <Route path="/studio/whatsapp" element={withAuth(<WhatsAppPage />)} />
           <Route path="/studio/langganan" element={withAuth(<BillingPage />)} />
+          <Route path="/studio/tiket" element={withAuth(<TicketsPage />)} />
           <Route path="/studio/tetapan" element={withAuth(<SettingsPage />)} />
 
           <Route path="/pricing" element={<ExternalSurfaceRedirect targetBase={marketingBase} />} />
@@ -192,6 +196,7 @@ export function AppRoutes() {
         <Route path="/studio/analitik" element={withAuth(<AnalyticsPage />)} />
         <Route path="/studio/whatsapp" element={withAuth(<WhatsAppPage />)} />
         <Route path="/studio/langganan" element={withAuth(<BillingPage />)} />
+        <Route path="/studio/tiket" element={withAuth(<TicketsPage />)} />
         <Route path="/studio/tetapan" element={withAuth(<SettingsPage />)} />
 
         <Route element={<RootLayout />}>
