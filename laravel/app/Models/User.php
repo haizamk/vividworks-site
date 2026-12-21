@@ -3,6 +3,7 @@
 
 namespace App\Models;
 
+use App\Notifications\GosmeVerifyEmailNotification;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -88,6 +89,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return self::query()
             ->whereRaw('LOWER(email) = ?', [$normalized])
             ->first();
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new GosmeVerifyEmailNotification());
     }
 
     /**
