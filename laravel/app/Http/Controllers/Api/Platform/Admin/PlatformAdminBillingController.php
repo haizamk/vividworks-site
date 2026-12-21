@@ -8,6 +8,7 @@ use App\Models\BillingCheckoutSession;
 use App\Models\BillingWebhookEvent;
 use App\Services\Billing\BillingCatalogService;
 use App\Services\Billing\PayPal\PayPalLiveProvider;
+use App\Services\Billing\PayPal\PayPalPlanSyncService;
 use App\Services\Billing\PayPal\PayPalSandboxProvider;
 use App\Services\Billing\PayPal\PayPalWebhookProcessor;
 use App\Services\Platform\PlatformAuditRecorder;
@@ -244,6 +245,7 @@ class PlatformAdminBillingController extends Controller // pragma: allowlist sec
         BillingCatalogService $catalog,
         PlatformAuditRecorder $audit,
         PlatformAuthorizer $authorizer,
+        PayPalPlanSyncService $payPalSync,
     ): JsonResponse {
         $authorizer->authorize($request->user(), PlatformPermission::BillingCatalogLiveWrite);
         $validated = $request->validate([
@@ -264,6 +266,9 @@ class PlatformAdminBillingController extends Controller // pragma: allowlist sec
             return $row;
         });
 
+        // Auto-sync new PayPal Billing Plan right after saving in Admin
+        $row = $payPalSync->syncCatalogPrice($row);
+
         return response()->json([
             'data' => [
                 'id' => $row->id,
@@ -271,6 +276,11 @@ class PlatformAdminBillingController extends Controller // pragma: allowlist sec
                 'amount' => (string) $row->amount,
                 'currency' => $row->currency,
                 'sandbox_test_only' => false,
+                'paypal_product_id' => $row->paypal_product_id,
+                'paypal_plan_id' => $row->paypal_plan_id,
+                'paypal_sync_status' => $row->paypal_sync_status,
+                'paypal_sync_error' => $row->paypal_sync_error,
+                'paypal_synced_at' => $row->paypal_synced_at?->toIso8601String(),
             ],
         ]);
     }

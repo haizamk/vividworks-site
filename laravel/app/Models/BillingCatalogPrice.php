@@ -21,6 +21,11 @@ class BillingCatalogPrice extends Model
         'amount',
         'currency',
         'sandbox_test_only',
+        'paypal_product_id',
+        'paypal_plan_id',
+        'paypal_sync_status',
+        'paypal_sync_error',
+        'paypal_synced_at',
     ];
 
     /** @return array<string, string> */
@@ -30,6 +35,7 @@ class BillingCatalogPrice extends Model
             'interval_count' => 'integer',
             'amount' => 'decimal:2',
             'sandbox_test_only' => 'boolean',
+            'paypal_synced_at' => 'datetime',
         ];
     }
 }
