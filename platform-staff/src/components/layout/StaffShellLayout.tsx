@@ -1,6 +1,7 @@
 // pragma: allowlist secret
 import {
   Activity,
+  BarChart3,
   CreditCard,
   FolderKanban,
   LayoutDashboard,
@@ -10,6 +11,7 @@ import {
   Receipt,
   ShieldCheck,
   Store,
+  Tag,
   Users,
   X,
 } from "lucide-react";
@@ -24,27 +26,24 @@ const NAV_ICONS: Record<string, ComponentType<{ size?: number; className?: strin
   "/users": Users,
   "/tenants": Store,
   "/projects": FolderKanban,
+  "/promotions": Tag,
+  "/accounting": BarChart3,
   "/billing": CreditCard,
   "/payments": Receipt,
   "/audit": Activity,
   "/inquiries": MessageSquareText,
 };
 
-function VividWorksMark() {
+function GosmeAdminMark() {
   return (
     <span className="inline-flex items-center gap-2.5">
-      <svg width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true" className="shrink-0">
-        <rect x="1" y="1" width="34" height="34" rx="10" fill="#1B4FD8" />
-        <path
-          d="M10 10.5L15.4 25.5H18.1L23.5 10.5H20.1L16.75 20.6L13.4 10.5H10Z"
-          fill="#FFFFFF"
-        />
-        <circle cx="25.5" cy="23.5" r="2.2" fill="#8CD6BE" />
-      </svg>
+      <span className="grid size-8 place-items-center rounded-full bg-[#0F6B54] text-sm font-bold text-white">
+        G
+      </span>
       <span className="leading-tight">
-        <span className="block text-sm font-bold tracking-tight text-white">VividWorks</span>
-        <span className="block text-[10px] font-medium tracking-wider text-slate-400 uppercase">
-          Control Center
+        <span className="block text-sm font-semibold tracking-tight text-[#051303]">GOSME</span>
+        <span className="block font-mono text-[9px] tracking-[0.12em] text-[#52525B] uppercase">
+          Admin Center
         </span>
       </span>
     </span>
@@ -54,38 +53,42 @@ function VividWorksMark() {
 export function StaffShellLayout() {
   const { me, logout } = usePlatformStaffAuth();
   const [open, setOpen] = useState(false);
-  const nav = visibleNav(me);
+  const baseNav = visibleNav(me);
+
+  // Add new Promotions & Accounting modules cleanly into the editorial sidebar
+  const nav = [
+    ...baseNav,
+    { to: "/promotions", label: "Promosi" },
+    { to: "/accounting", label: "Akaunting" },
+  ];
 
   return (
-    <div className="flex min-h-screen bg-canvas text-ink">
+    <div className="flex min-h-screen bg-[#F9F9F8] text-[#18181B]">
+      {/* Slim editorial white sidebar (Concept A) */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-vivid-navy text-slate-100 transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-60 flex-col border-r border-[#E8EAE8] bg-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex h-16 items-center justify-between border-b border-white/10 px-4">
-          <VividWorksMark />
+        <div className="flex h-16 items-center justify-between border-b border-[#E8EAE8] px-4">
+          <GosmeAdminMark />
           <button
             type="button"
-            className="grid size-9 place-items-center rounded-lg text-slate-300 hover:bg-white/10 lg:hidden"
+            className="grid size-9 place-items-center rounded-full border border-[#E8EAE8] text-[#051303] hover:bg-[#F3F4F3] lg:hidden"
             onClick={() => setOpen(false)}
-            aria-label="Close menu"
+            aria-label="Tutup menu"
           >
-            <X size={18} aria-hidden="true" />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="px-3 pt-4 pb-2">
-          <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 py-2">
-            <span className="text-[11px] font-semibold tracking-wide text-slate-300 uppercase">Product</span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-gosme/25 px-2 py-0.5 text-[10px] font-semibold text-[#8CD6BE]">
-              <span className="size-1.5 rounded-full bg-[#8CD6BE]" aria-hidden="true" />
-              GOSME
-            </span>
-          </div>
+        <div className="px-4 pt-4 pb-1">
+          <p className="font-mono text-[10px] tracking-[0.08em] text-[#52525B] uppercase">
+            GOSME ADMIN · LIVE
+          </p>
         </div>
 
-        <nav aria-label="Control Center Navigation" className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
+        <nav aria-label="Control Center Navigation" className="flex-1 space-y-1 overflow-y-auto px-3 py-3">
           {nav.map((item) => {
             const Icon = NAV_ICONS[item.to] ?? LayoutDashboard;
             return (
@@ -95,66 +98,69 @@ export function StaffShellLayout() {
                 end={item.to === "/"}
                 onClick={() => setOpen(false)}
                 className={({ isActive }) =>
-                  `flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
+                  `flex min-h-10 items-center gap-2.5 rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors duration-150 ${
                     isActive
-                      ? "bg-vivid-blue text-white shadow-sm"
-                      : "text-slate-300 hover:bg-white/8 hover:text-white"
+                      ? "bg-[#051303] text-white"
+                      : "text-[#3F4740] hover:bg-[#F3F4F3] hover:text-[#051303]"
                   }`
                 }
               >
-                <Icon size={17} aria-hidden="true" className="shrink-0" />
-                <span>{item.label}</span>
+                <Icon size={16} aria-hidden="true" className="shrink-0" />
+                <span className="truncate">{item.label}</span>
               </NavLink>
             );
           })}
         </nav>
 
-        <div className="border-t border-white/10 px-4 py-3 text-[11px] text-slate-400">
-          <p className="font-medium text-slate-300">admin.vividworks.my</p>
-          <p className="mt-0.5">Internal staff console only</p>
+        <div className="border-t border-[#E8EAE8] p-3">
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-full px-3.5 py-2 text-left text-xs font-medium text-[#52525B] transition-colors hover:bg-[#F3F4F3] hover:text-[#051303]"
+          >
+            <LogOut size={14} aria-hidden="true" />
+            <span>Log Keluar</span>
+          </button>
         </div>
       </aside>
 
       {open ? (
         <button
           type="button"
-          className="fixed inset-0 z-30 bg-vivid-navy/50 backdrop-blur-[2px] lg:hidden"
-          aria-label="Close menu"
+          className="fixed inset-0 z-30 bg-[#051303]/45 backdrop-blur-[1px] lg:hidden"
+          aria-label="Tutup menu"
           onClick={() => setOpen(false)}
         />
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-line bg-white/95 px-4 backdrop-blur-md md:px-6">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-[#E8EAE8] bg-white/95 px-4 backdrop-blur-sm md:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
-              className="grid size-10 place-items-center rounded-xl border border-line text-vivid-navy hover:bg-surface lg:hidden"
+              className="grid size-9 place-items-center rounded-full border border-[#E8EAE8] text-[#051303] hover:bg-[#F3F4F3] lg:hidden"
               onClick={() => setOpen(true)}
-              aria-label="Open menu"
+              aria-label="Buka menu"
             >
-              {open ? <X size={18} /> : <Menu size={18} />}
+              {open ? <X size={16} /> : <Menu size={16} />}
             </button>
-            <div className="text-sm font-semibold text-vivid-navy">Platform operations</div>
+            <p className="font-mono text-[11px] font-medium tracking-[0.08em] text-[#52525B] uppercase">
+              GOSME ADMIN <span className="text-[#D4D4CE]">/</span>{" "}
+              <span className="text-[#051303]">Control Center</span>
+            </p>
           </div>
 
-          <div className="flex items-center gap-3 text-sm">
+          <div className="flex items-center gap-3 text-xs">
             <div className="hidden text-right md:block">
-              <div className="font-semibold text-vivid-navy">{me?.user.email}</div>
-              <div className="text-xs font-medium text-muted">{me?.staff.platform_role}</div>
+              <div className="font-semibold text-[#051303]">{me?.user.email}</div>
+              <div className="font-mono text-[10px] tracking-wider text-[#0F6B54] uppercase">
+                {me?.staff.platform_role}
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => void logout()}
-              className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 py-1.5 text-sm font-semibold text-vivid-navy transition-colors hover:bg-surface"
-            >
-              <LogOut size={15} aria-hidden="true" />
-              <span>Log out</span>
-            </button>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 p-4 md:p-6 lg:p-8">
+        <main className="mx-auto w-full max-w-[1280px] flex-1 p-4 md:p-6 lg:p-8">
           <Outlet />
         </main>
       </div>

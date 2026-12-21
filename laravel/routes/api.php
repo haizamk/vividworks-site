@@ -13,11 +13,13 @@ use App\Http\Controllers\Api\Auth\RegisterController;
 use App\Http\Controllers\Api\Auth\ResendVerificationController;
 use App\Http\Controllers\Api\Auth\ResetPasswordController;
 use App\Http\Controllers\Api\Auth\VerifyEmailController;
+use App\Http\Controllers\Api\MediaLibraryController;
 use App\Http\Controllers\Api\ContactController;
 use App\Http\Controllers\Api\DesignCallbackController;
 use App\Http\Controllers\Api\DesignGenerationController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\PublicMarketingPricingController;
+use App\Http\Controllers\Api\PublicPromotionsController;
 use App\Http\Controllers\Api\IndexProjectsController;
 use App\Http\Controllers\Api\InquiryController;
 use App\Http\Controllers\Api\OnboardingController;
@@ -43,6 +45,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/health', HealthController::class);
 
 Route::get('/public/marketing-pricing', PublicMarketingPricingController::class)
+    ->middleware('throttle:120,1');
+Route::get('/public/promotions/active', [PublicPromotionsController::class, 'active'])
     ->middleware('throttle:120,1');
 
 Route::get('/site-releases/{releaseId}', [SiteReleasePublicController::class, 'meta'])
@@ -120,6 +124,12 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
         ->middleware(['verified', 'throttle:30,1']);
     Route::post('/billing/grow-monthly/checkout', BillingGrowMonthlyCheckoutController::class)
         ->middleware(['verified', 'throttle:6,1']);
+    Route::get('/media-library', [MediaLibraryController::class, 'index'])
+        ->middleware(['verified', 'throttle:60,1']);
+    Route::get('/media-library/quota', [MediaLibraryController::class, 'quota'])
+        ->middleware(['verified', 'throttle:60,1']);
+    Route::post('/media-library/generate', [MediaLibraryController::class, 'generate'])
+        ->middleware(['verified', 'throttle:10,1']);
     });
 });
 

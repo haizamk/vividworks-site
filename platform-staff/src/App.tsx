@@ -3,12 +3,14 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { PlatformStaffAuthProvider } from "@/app/auth/PlatformStaffAuthProvider";
 import { RequireNavPermission, RequirePlatformStaff } from "@/app/auth/RequirePlatformStaff";
 import { StaffShellLayout } from "@/components/layout/StaffShellLayout";
+import { AccountingPage } from "@/routes/AccountingPage";
 import { AuditPage } from "@/routes/AuditPage";
 import { BillingPage } from "@/routes/BillingPage";
 import { LoginPage } from "@/routes/LoginPage";
 import { OverviewPage } from "@/routes/OverviewPage";
 import { PaymentsPage } from "@/routes/PaymentsPage";
 import { ProjectsPage } from "@/routes/ProjectsPage";
+import { PromotionsPage } from "@/routes/PromotionsPage";
 import { StaffPage } from "@/routes/StaffPage";
 import { TenantDetailPage, TenantsPage } from "@/routes/TenantsPage";
 import { InquiryDetailPage, InquiriesPage } from "@/routes/InquiriesPage";
@@ -43,6 +45,8 @@ export function App() {
               <Route element={<RequireNavPermission navPath="/payments" />}>
                 <Route path="payments" element={<PaymentsPage />} />
               </Route>
+              <Route path="promotions" element={<PromotionsPage />} />
+              <Route path="accounting" element={<AccountingPage />} />
               <Route element={<RequireNavPermission navPath="/audit" />}>
                 <Route path="audit" element={<AuditPage />} />
               </Route>

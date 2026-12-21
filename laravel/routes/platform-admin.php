@@ -7,6 +7,8 @@ use App\Http\Controllers\Api\Platform\Admin\PlatformAdminMeController; // pragma
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminProjectsController; // pragma: allowlist secret
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminTenantsController; // pragma: allowlist secret
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminUsersController; // pragma: allowlist secret
+use App\Http\Controllers\Api\Platform\Admin\PlatformAdminAccountingController;
+use App\Http\Controllers\Api\Platform\Admin\PlatformAdminPromotionsController;
 use App\Http\Controllers\Api\Platform\Admin\PlatformAuditEventsController; // pragma: allowlist secret
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminBillingController; // pragma: allowlist secret
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminInquiriesController; // pragma: allowlist secret
@@ -180,5 +182,17 @@ Route::prefix('platform/admin') // pragma: allowlist secret
             Route::get('/audit-events/support', [PlatformAuditEventsController::class, 'support'])
                 ->middleware('platform.permission:audit.support_filtered')
                 ->name('audit-events.support');
+
+            Route::get('/promotions', [PlatformAdminPromotionsController::class, 'index'])
+                ->name('promotions.index');
+            Route::post('/promotions', [PlatformAdminPromotionsController::class, 'store'])
+                ->name('promotions.store');
+            Route::patch('/promotions/{id}', [PlatformAdminPromotionsController::class, 'update'])
+                ->name('promotions.update');
+            Route::delete('/promotions/{id}', [PlatformAdminPromotionsController::class, 'destroy'])
+                ->name('promotions.destroy');
+
+            Route::get('/accounting/summary', [PlatformAdminAccountingController::class, 'summary'])
+                ->name('accounting.summary');
         });
     });
