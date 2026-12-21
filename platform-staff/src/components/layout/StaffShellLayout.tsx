@@ -28,6 +28,7 @@ const NAV_ICONS: Record<string, ComponentType<{ size?: number; className?: strin
   "/projects": FolderKanban,
   "/promotions": Tag,
   "/accounting": BarChart3,
+  "/tickets": MessageSquareText,
   "/billing": CreditCard,
   "/payments": Receipt,
   "/audit": Activity,
@@ -60,6 +61,7 @@ export function StaffShellLayout() {
     ...baseNav,
     { to: "/promotions", label: "Promosi" },
     { to: "/accounting", label: "Akaunting" },
+    { to: "/tickets", label: "Tiket" },
   ];
 
   return (

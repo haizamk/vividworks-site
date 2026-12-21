@@ -5,6 +5,7 @@ import {
   CreditCard,
   Globe,
   LayoutDashboard,
+  LifeBuoy,
   LogOut,
   Menu,
   Plus,
@@ -49,6 +50,7 @@ const coreStudioNav: readonly StudioNavItem[] = [
     matchPaths: ["/studio/analitik", "/studio/whatsapp"],
   },
   { to: "/studio/langganan", label: "Langganan & Bil", icon: CreditCard, end: false },
+  { to: "/studio/tiket", label: "Tiket Sokongan", icon: LifeBuoy, end: false },
   { to: "/studio/tetapan", label: "Tetapan", icon: Settings, end: false },
 ];
 

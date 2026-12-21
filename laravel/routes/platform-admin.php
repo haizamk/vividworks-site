@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\Platform\Admin\PlatformAdminTenantsController; // p
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminUsersController; // pragma: allowlist secret
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminAccountingController;
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminPromotionsController;
+use App\Http\Controllers\Api\Platform\Admin\PlatformAdminTicketsController;
 use App\Http\Controllers\Api\Platform\Admin\PlatformAuditEventsController; // pragma: allowlist secret
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminBillingController; // pragma: allowlist secret
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminInquiriesController; // pragma: allowlist secret
@@ -194,5 +195,14 @@ Route::prefix('platform/admin') // pragma: allowlist secret
 
             Route::get('/accounting/summary', [PlatformAdminAccountingController::class, 'summary'])
                 ->name('accounting.summary');
+
+            Route::get('/tickets', [PlatformAdminTicketsController::class, 'index'])
+                ->name('tickets.index');
+            Route::get('/tickets/{id}', [PlatformAdminTicketsController::class, 'show'])
+                ->name('tickets.show');
+            Route::post('/tickets/{id}/reply', [PlatformAdminTicketsController::class, 'reply'])
+                ->name('tickets.reply');
+            Route::patch('/tickets/{id}/status', [PlatformAdminTicketsController::class, 'updateStatus'])
+                ->name('tickets.status');
         });
     });

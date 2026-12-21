@@ -12,6 +12,7 @@ import { PaymentsPage } from "@/routes/PaymentsPage";
 import { ProjectsPage } from "@/routes/ProjectsPage";
 import { PromotionsPage } from "@/routes/PromotionsPage";
 import { StaffPage } from "@/routes/StaffPage";
+import { TicketsPage } from "@/routes/TicketsPage";
 import { TenantDetailPage, TenantsPage } from "@/routes/TenantsPage";
 import { InquiryDetailPage, InquiriesPage } from "@/routes/InquiriesPage";
 import { UserDetailPage, UsersPage } from "@/routes/UsersPage";
@@ -47,6 +48,7 @@ export function App() {
               </Route>
               <Route path="promotions" element={<PromotionsPage />} />
               <Route path="accounting" element={<AccountingPage />} />
+              <Route path="tickets" element={<TicketsPage />} />
               <Route element={<RequireNavPermission navPath="/audit" />}>
                 <Route path="audit" element={<AuditPage />} />
               </Route>

@@ -36,6 +36,8 @@ use App\Http\Controllers\Api\ShowGenerationGrapesDraftController;
 use App\Http\Controllers\Api\StoreGenerationGrapesDraftController;
 use App\Http\Controllers\Api\ShowProjectController;
 use App\Http\Controllers\Api\StoreProjectController;
+use App\Http\Controllers\Api\SupportEmailInboundWebhookController;
+use App\Http\Controllers\Api\SupportTicketsController;
 use App\Http\Controllers\Api\TenantProfileController;
 use App\Http\Middleware\AuthenticateDesignCallback;
 use App\Http\Middleware\LimitContactRequests;
@@ -130,8 +132,19 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
         ->middleware(['verified', 'throttle:60,1']);
     Route::post('/media-library/generate', [MediaLibraryController::class, 'generate'])
         ->middleware(['verified', 'throttle:10,1']);
+    Route::get('/support/tickets', [SupportTicketsController::class, 'index'])
+        ->middleware(['verified', 'throttle:60,1']);
+    Route::post('/support/tickets', [SupportTicketsController::class, 'store'])
+        ->middleware(['verified', 'throttle:12,1']);
+    Route::get('/support/tickets/{id}', [SupportTicketsController::class, 'show'])
+        ->middleware(['verified', 'throttle:60,1']);
+    Route::post('/support/tickets/{id}/reply', [SupportTicketsController::class, 'reply'])
+        ->middleware(['verified', 'throttle:20,1']);
     });
 });
+
+Route::post('/webhooks/support-email/inbound', SupportEmailInboundWebhookController::class)
+    ->middleware('throttle:120,1');
 
 Route::post('/webhooks/paypal/sandbox', PayPalSandboxWebhookController::class)
     ->middleware('throttle:120,1');
