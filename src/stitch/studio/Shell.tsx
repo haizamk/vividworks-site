@@ -18,7 +18,8 @@ import { Seo } from "../../components/seo/Seo.tsx";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock.ts";
 import { cx } from "../../lib/cx.ts";
 import { clearAuthSession, getAuthSession } from "../../lib/authSession.ts";
-import { laravelIdentityApiBase, postLogout } from "../../lib/identityApi.ts";
+import { laravelIdentityApiBase, postLogout, postOnboarding } from "../../lib/identityApi.ts";
+import { listProjects } from "../../lib/projectApi.ts";
 import { studioApiEnvironmentLabel, studioSeoDescriptionWhenAuthenticated } from "../../lib/saasStudioEnvironment.ts";
 import { DemoBanner } from "../DemoBanner.tsx";
 import { demoUser } from "../demo.ts";
@@ -70,9 +71,28 @@ export function StudioShell({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [loggingOut, setLoggingOut] = useState(false);
+  const [starterLimitReached, setStarterLimitReached] = useState(false);
   const navigate = useNavigate();
   const drawerRef = useRef<HTMLDivElement>(null);
   useBodyScrollLock(open);
+
+  useEffect(() => {
+    if (!authenticatedApiStudio) return;
+    let cancelled = false;
+    void Promise.all([
+      postOnboarding().catch(() => null),
+      listProjects({ page: 1, perPage: 1 }).catch(() => null),
+    ]).then(([onboarding, projects]) => {
+      if (cancelled) return;
+      const plan = (onboarding?.plan_code ?? "starter").toLowerCase();
+      const isFreePlan = plan === "starter" || plan === "free";
+      const total = projects?.meta?.total ?? projects?.data?.length ?? 0;
+      setStarterLimitReached(isFreePlan && total >= 1);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [authenticatedApiStudio]);
 
   const matches = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -279,13 +299,23 @@ export function StudioShell({
               ) : null}
             </form>
 
-            <NavLink
-              to="/wizard"
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#051303] px-4 text-xs font-medium text-white transition-opacity duration-150 hover:opacity-90"
-            >
-              <Plus size={14} aria-hidden="true" />
-              <span className="hidden sm:inline">Bina Laman</span>
-            </NavLink>
+            {starterLimitReached ? (
+              <NavLink
+                to="/studio/langganan"
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-amber-600 px-4 text-xs font-medium text-white transition-opacity duration-150 hover:opacity-90"
+              >
+                <span className="hidden sm:inline">Naik Taraf</span>
+                <span className="sm:hidden">Upgrade</span>
+              </NavLink>
+            ) : (
+              <NavLink
+                to="/wizard?new=1"
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#051303] px-4 text-xs font-medium text-white transition-opacity duration-150 hover:opacity-90"
+              >
+                <Plus size={14} aria-hidden="true" />
+                <span className="hidden sm:inline">Bina Laman</span>
+              </NavLink>
+            )}
 
             <div className="hidden items-center gap-2 rounded-full border border-[#E8EAE8] bg-[#F9F9F8] py-1 pr-3 pl-1 text-xs font-medium text-[#051303] sm:flex">
               <span className="grid size-6 place-items-center rounded-full bg-[#0F6B54] text-[11px] font-semibold text-white">

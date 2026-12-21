@@ -10,7 +10,8 @@ import {
   wizardIntroParagraph,
   wizardSeoDescription,
 } from "../lib/saasStudioEnvironment.ts";
-import { generationStatusLabel, isGenerationInProgress } from "../lib/projectApi.ts";
+import { generationStatusLabel, isGenerationInProgress, listProjects } from "../lib/projectApi.ts";
+import { postOnboarding } from "../lib/identityApi.ts";
 import {
   createGenerationRequestId,
   ensureWizardAttempt,
@@ -22,6 +23,14 @@ import {
 import { createOrResumeWizardProject } from "../lib/wizardProjectFlow.ts";
 import { startOrResumeDesignGeneration } from "../lib/wizardGenerationFlow.ts";
 import { generateSuggestedSlug, validateSlug } from "../lib/slugHelper.ts";
+import {
+  MEDIA_SLOTS,
+  STARTER_MAX_AI_IMAGES,
+  countSelectedAiSlots,
+  mapTemplateCategoryToMediaSlug,
+  type MediaSlotId,
+  type MediaSourceMode,
+} from "../lib/mediaLibrary.ts";
 import { Logo } from "../components/brand/Logo.tsx";
 import { Seo } from "../components/seo/Seo.tsx";
 import { Alert } from "../components/ui/Alert.tsx";
@@ -74,6 +83,12 @@ export default function WizardPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>("Semua");
   const [templateId, setTemplateId] = useState(requested);
   const [palette, setPalette] = useState<(typeof palettes)[number]["id"]>("indigo");
+  const [mediaMode, setMediaMode] = useState<MediaSourceMode>("ai_generate");
+  const [aiImageSlots, setAiImageSlots] = useState<Record<MediaSlotId, boolean>>({
+    hero: true,
+    services: true,
+    about: true,
+  });
 
   // Langkah 3: Hubungan & WhatsApp & Seksyen
   const [phone, setPhone] = useState<string>(demoUser.phone);
@@ -87,6 +102,7 @@ export default function WizardPage() {
 
   const [draftNote, setDraftNote] = useState("");
   const [generating, setGenerating] = useState(false);
+  const [starterLimitReached, setStarterLimitReached] = useState(false);
   const [flowError, setFlowError] = useState<string | null>(null);
   const [generationNote, setGenerationNote] = useState<string | null>(null);
   const generationInFlight = useRef(false);
@@ -98,6 +114,33 @@ export default function WizardPage() {
   );
 
   const apiConfigured = laravelIdentityApiBase().length > 0;
+
+  useEffect(() => {
+    if (!apiConfigured) {
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      try {
+        const [onboarding, projects] = await Promise.all([
+          postOnboarding().catch(() => null),
+          listProjects({ page: 1, perPage: 1 }).catch(() => null),
+        ]);
+        if (cancelled) return;
+        const plan = (onboarding?.plan_code ?? "starter").toLowerCase();
+        const isFreePlan = plan === "starter" || plan === "free";
+        const projectCount = projects?.meta?.total ?? projects?.data?.length ?? 0;
+        if (isFreePlan && projectCount >= 1) {
+          setStarterLimitReached(true);
+        }
+      } catch {
+        // fail open to avoid blocking legitimate users on transient errors
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [apiConfigured]);
   const wizardBanner = useMemo(() => wizardApiInfoBanner(), []);
   const forceNew = params.get("new") === "1";
   const resumeAttempt = params.get("resume") === "1";
@@ -181,11 +224,20 @@ export default function WizardPage() {
       const projectId = projectResult.projectId;
       setWizardAttempt(attempt);
 
+      const selectedPalette = palettes.find((item) => item.id === palette);
+      const mediaCategory = mapTemplateCategoryToMediaSlug(chosen?.category);
+      const activeAiSlots = MEDIA_SLOTS.filter((slot) => aiImageSlots[slot.id]).map((slot) => slot.label);
+      const mediaSummary =
+        mediaMode === "ai_generate"
+          ? `Visual AI (OpenRouter WebP <200KB, maks ${STARTER_MAX_AI_IMAGES} gambar, simpan ke pustaka ${mediaCategory}): ${activeAiSlots.join(", ") || "tiada"}`
+          : `Visual: Guna pustaka gambar industri (${mediaCategory})`;
       const combinedDescription = [
         tagline.trim(),
         servicesSummary.trim(),
         location.trim() ? `Lokasi: ${location.trim()}` : "",
         phone.trim() ? `WhatsApp: ${phone.trim()}` : "",
+        selectedPalette ? `Palet Warna & Mood: ${selectedPalette.name} (${selectedPalette.description})` : "",
+        mediaSummary,
         `Cadangan Subdomain: ${slug.trim().toLowerCase()}.gosme.my`,
       ]
         .filter(Boolean)
@@ -297,13 +349,48 @@ export default function WizardPage() {
 
           <div className="mt-4">
             {apiConfigured ? (
-              <Alert tone="gosme" title={wizardBanner.label}>
-                {wizardBanner.body}
-              </Alert>
+              wizardBanner.label || wizardBanner.body ? (
+                <Alert tone="gosme" title={wizardBanner.label}>
+                  {wizardBanner.body}
+                </Alert>
+              ) : null
             ) : (
               <DemoBanner />
             )}
           </div>
+
+          {starterLimitReached ? (
+            <Card padding="lg" className="mt-8 border-amber-300 bg-amber-50/70 shadow-card">
+              <div className="space-y-3">
+                <span className="inline-flex rounded-full bg-amber-200/80 px-3 py-1 text-xs font-bold text-amber-900">
+                  Had Pelan Starter (Percuma)
+                </span>
+                <h2 className="text-xl font-bold text-vivid-navy">
+                  Kuota 1 laman percuma pelan Starter anda telah digunakan
+                </h2>
+                <p className="text-sm text-slate-700">
+                  Pelan Starter (RM0) membenarkan <strong>1 laman web &amp; 1 subdomain percuma</strong> sepanjang hayat.
+                  Untuk membina laman web baharu, membuka <strong>20 gambar AI sebulan</strong>, dan menyambung
+                  <strong> custom domain</strong>, sila naik taraf ke <strong>Pelan Grow</strong>.
+                </p>
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <Link
+                    to="/studio/langganan"
+                    className="inline-flex items-center justify-center rounded-xl bg-gosme px-5 py-2.5 text-sm font-bold text-white transition hover:opacity-90"
+                  >
+                    Naik Taraf ke Pelan Grow
+                  </Link>
+                  <Link
+                    to="/studio/laman"
+                    className="inline-flex items-center justify-center rounded-xl border border-line bg-white px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-slate-50"
+                  >
+                    Lihat &amp; Sunting Laman Saya
+                  </Link>
+                </div>
+              </div>
+            </Card>
+          ) : (
+          <>
 
           {/* Bar Kemajuan */}
           <div className="mt-5">
@@ -554,6 +641,85 @@ export default function WizardPage() {
                   ))}
                 </div>
               </div>
+
+              {/* Pilihan Visual & Gambar Laman */}
+              <div className="pt-4 border-t border-line">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <label className="block text-sm font-semibold text-vivid-navy">
+                      Gambar & Visual Laman
+                    </label>
+                    <p className="text-xs text-muted">
+                      Disimpan dalam format WebP (&lt;200 KB) di Cloudflare R2 &amp; pustaka guna semula.
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-gosme-soft px-2.5 py-0.5 text-xs font-bold text-gosme">
+                    Starter: Maks. {STARTER_MAX_AI_IMAGES} gambar AI
+                  </span>
+                </div>
+
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    aria-pressed={mediaMode === "ai_generate"}
+                    onClick={() => setMediaMode("ai_generate")}
+                    className={cx(
+                      "rounded-xl border p-3.5 text-left transition-all",
+                      mediaMode === "ai_generate"
+                        ? "border-gosme bg-gosme-soft/20 ring-2 ring-gosme/20"
+                        : "border-line bg-white hover:border-line/80",
+                    )}
+                  >
+                    <p className="font-bold text-sm text-ink">Jana dengan AI (OpenRouter)</p>
+                    <p className="mt-1 text-xs text-muted">
+                      Cipta visual unik ikut keterangan perniagaan anda ({countSelectedAiSlots(aiImageSlots)}/{STARTER_MAX_AI_IMAGES} slot dipilih).
+                    </p>
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={mediaMode === "library"}
+                    onClick={() => setMediaMode("library")}
+                    className={cx(
+                      "rounded-xl border p-3.5 text-left transition-all",
+                      mediaMode === "library"
+                        ? "border-gosme bg-gosme-soft/20 ring-2 ring-gosme/20"
+                        : "border-line bg-white hover:border-line/80",
+                    )}
+                  >
+                    <p className="font-bold text-sm text-ink">Pustaka Gambar Industri</p>
+                    <p className="mt-1 text-xs text-muted">
+                      Percuma &amp; tanpa had kuota. Guna gambar sedia ada ikut bidang perniagaan.
+                    </p>
+                  </button>
+                </div>
+
+                {mediaMode === "ai_generate" ? (
+                  <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                    {MEDIA_SLOTS.map((slot) => (
+                      <label
+                        key={slot.id}
+                        className="flex cursor-pointer items-start gap-2 rounded-xl border border-line bg-slate-50/70 p-3 text-xs"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={aiImageSlots[slot.id]}
+                          onChange={(event) =>
+                            setAiImageSlots((current) => ({
+                              ...current,
+                              [slot.id]: event.target.checked,
+                            }))
+                          }
+                          className="mt-0.5 size-4 accent-gosme"
+                        />
+                        <span>
+                          <span className="block font-bold text-ink">{slot.label}</span>
+                          <span className="text-muted">{slot.hint}</span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
             </fieldset>
           ) : null}
 
@@ -622,6 +788,85 @@ export default function WizardPage() {
                     </label>
                   ))}
                 </div>
+              </div>
+
+              {/* Pilihan Visual & Gambar Laman */}
+              <div className="pt-4 border-t border-line">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <label className="block text-sm font-semibold text-vivid-navy">
+                      Gambar & Visual Laman
+                    </label>
+                    <p className="text-xs text-muted">
+                      Disimpan dalam format WebP (&lt;200 KB) di Cloudflare R2 &amp; pustaka guna semula.
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-gosme-soft px-2.5 py-0.5 text-xs font-bold text-gosme">
+                    Starter: Maks. {STARTER_MAX_AI_IMAGES} gambar AI
+                  </span>
+                </div>
+
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    aria-pressed={mediaMode === "ai_generate"}
+                    onClick={() => setMediaMode("ai_generate")}
+                    className={cx(
+                      "rounded-xl border p-3.5 text-left transition-all",
+                      mediaMode === "ai_generate"
+                        ? "border-gosme bg-gosme-soft/20 ring-2 ring-gosme/20"
+                        : "border-line bg-white hover:border-line/80",
+                    )}
+                  >
+                    <p className="font-bold text-sm text-ink">Jana dengan AI (OpenRouter)</p>
+                    <p className="mt-1 text-xs text-muted">
+                      Cipta visual unik ikut keterangan perniagaan anda ({countSelectedAiSlots(aiImageSlots)}/{STARTER_MAX_AI_IMAGES} slot dipilih).
+                    </p>
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={mediaMode === "library"}
+                    onClick={() => setMediaMode("library")}
+                    className={cx(
+                      "rounded-xl border p-3.5 text-left transition-all",
+                      mediaMode === "library"
+                        ? "border-gosme bg-gosme-soft/20 ring-2 ring-gosme/20"
+                        : "border-line bg-white hover:border-line/80",
+                    )}
+                  >
+                    <p className="font-bold text-sm text-ink">Pustaka Gambar Industri</p>
+                    <p className="mt-1 text-xs text-muted">
+                      Percuma &amp; tanpa had kuota. Guna gambar sedia ada ikut bidang perniagaan.
+                    </p>
+                  </button>
+                </div>
+
+                {mediaMode === "ai_generate" ? (
+                  <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                    {MEDIA_SLOTS.map((slot) => (
+                      <label
+                        key={slot.id}
+                        className="flex cursor-pointer items-start gap-2 rounded-xl border border-line bg-slate-50/70 p-3 text-xs"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={aiImageSlots[slot.id]}
+                          onChange={(event) =>
+                            setAiImageSlots((current) => ({
+                              ...current,
+                              [slot.id]: event.target.checked,
+                            }))
+                          }
+                          className="mt-0.5 size-4 accent-gosme"
+                        />
+                        <span>
+                          <span className="block font-bold text-ink">{slot.label}</span>
+                          <span className="text-muted">{slot.hint}</span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                ) : null}
               </div>
             </fieldset>
           ) : null}
@@ -694,7 +939,7 @@ export default function WizardPage() {
               variant="gosme"
               size="lg"
               loading={generating}
-              disabled={generating || (step === 0 && !slugValidation.valid)}
+              disabled={generating || starterLimitReached || (step === 0 && !slugValidation.valid)}
             >
               {step === steps.length - 1
                 ? generating
@@ -705,6 +950,8 @@ export default function WizardPage() {
                 : "Seterusnya"}
             </Button>
           </div>
+          </>
+          )}
         </div>
 
         {/* Panel Sisi: Pratonton Ringkas */}

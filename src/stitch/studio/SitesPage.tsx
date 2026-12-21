@@ -1,13 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert } from "../../components/ui/Alert.tsx";
 import { Badge, type BadgeTone } from "../../components/ui/Badge.tsx";
 import { Button } from "../../components/ui/Button.tsx";
 import { Card } from "../../components/ui/Card.tsx";
 import { useBackendProjectList } from "../../hooks/useBackendProjectList.ts";
+import { postOnboarding } from "../../lib/identityApi.ts";
 import { generationStatusLabel, type ProjectListItem } from "../../lib/projectApi.ts";
 import { rememberStudioProject, studioEditorPath, studioPreviewPathForGeneration } from "../../lib/studioProjectRoutes.ts";
 import { demoUser } from "../demo.ts";
-import { isProductionLaravelApi, isProductionW1Enabled, projectsListIntro } from "../../lib/saasStudioEnvironment.ts";
+import { projectsListIntro } from "../../lib/saasStudioEnvironment.ts";
 import { StudioShell } from "./Shell.tsx";
 
 const OFFICIAL_TEMPLATE_PREVIEWS = new Set([
@@ -43,7 +44,7 @@ function templatePreviewSrc(templateId: string | null): string {
 function projectStatusMeta(project: ProjectListItem): { label: string; tone: BadgeTone } {
   const generation = project.latest_generation;
   if (!generation) return { label: "Baru", tone: "neutral" };
-  if (generation.has_sitespec) return { label: "SiteSpec", tone: "success" };
+  if (generation.has_sitespec) return { label: "Sedia", tone: "success" };
   if (generation.status === "completed") return { label: "Selesai", tone: "success" };
   if (generation.status === "failed") return { label: "Gagal", tone: "danger" };
   if (generation.status === "invoking" || generation.status === "pending_invoke") {
@@ -91,9 +92,7 @@ function ProjectCard({ project }: { project: ProjectListItem }) {
       <p className="mt-4 text-sm leading-6 text-[#52525B]">{statusText}</p>
       {project.latest_generation?.status === "invoking" && project.latest_generation.has_sitespec !== true ? (
         <p className="mt-2 text-xs leading-5 text-[#52525B]">
-          {isProductionLaravelApi() && !isProductionW1Enabled()
-            ? "Pada production, penjanaan AI tidak menghubungi W1 (Mode B). Untuk SiteSpec AI, gunakan persekitaran staging; terbitan URL production untuk kandungan yang sudah ada."
-            : "Jika status kekal lama tanpa SiteSpec, cipta penjanaan baharu melalui wizard (tunggu sehingga ~3 minit pada W1)."}
+          Reka bentuk sedang dijana. Proses ini mungkin mengambil masa beberapa minit.
         </p>
       ) : null}
       <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
@@ -119,9 +118,29 @@ export function SitesPage() {
   const { state, apiConfigured, authenticated, page, setPage, perPage, hasInProgress, refresh } =
     useBackendProjectList();
   const [note, setNote] = useState("Laman ini contoh. Ia belum diterbitkan.");
+  const [isFreePlan, setIsFreePlan] = useState(false);
   const showApiList = apiConfigured && authenticated && state.kind !== "idle";
   const meta = state.kind === "ready" ? state.result.meta : null;
+  const projectCount = meta?.total ?? (state.kind === "ready" ? state.result.data.length : 0);
+  const starterLimitReached = showApiList && isFreePlan && projectCount >= 1;
   const showPagination = meta !== null && meta.last_page > 1;
+
+  useEffect(() => {
+    if (!apiConfigured || !authenticated) return;
+    let cancelled = false;
+    void postOnboarding()
+      .then((res) => {
+        if (cancelled) return;
+        const plan = (res?.plan_code ?? "starter").toLowerCase();
+        setIsFreePlan(plan === "starter" || plan === "free");
+      })
+      .catch(() => {
+        // ignore transient errors
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [apiConfigured, authenticated]);
 
   async function copy() {
     try {
@@ -138,18 +157,34 @@ export function SitesPage() {
         <p className="text-sm text-muted">
           {showApiList ? projectsListIntro() : "Satu kad demo. Tiada senarai laman dari pelayan."}
         </p>
-        <Button href="/wizard?new=1" variant="gosme">
-          Bina laman baharu
-        </Button>
+        {starterLimitReached ? (
+          <Button href="/studio/langganan" variant="gosme">
+            Naik Taraf Pelan
+          </Button>
+        ) : (
+          <Button href="/wizard?new=1" variant="gosme">
+            Bina laman baharu
+          </Button>
+        )}
       </div>
 
       {showApiList && state.kind === "loading" ? (
         <p className="text-sm text-muted">Memuatkan projek…</p>
       ) : null}
 
+      {starterLimitReached ? (
+        <Alert tone="warning" className="mb-4" title="Kuota Pelan Starter Penuh">
+          Pelan Starter (Percuma) menyokong 1 laman web. Untuk membina laman web baharu, sila{" "}
+          <a href="/studio/langganan" className="font-semibold underline">
+            naik taraf ke Pelan Grow
+          </a>
+          .
+        </Alert>
+      ) : null}
+
       {showApiList && hasInProgress ? (
         <Alert tone="info" className="mb-4">
-          Status diproses dikemas kini automatik setiap 12 saat.
+          Status penjanaan dikemas kini secara automatik.
         </Alert>
       ) : null}
 
