@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
+import { readSession } from "@/lib/platformStaffSession";
 
 type Promotion = {
   id: string;
@@ -19,6 +20,15 @@ type Promotion = {
 
 const API_BASE = "/api/platform/admin/promotions";
 
+function authHeaders(extra?: Record<string, string>): Record<string, string> {
+  const token = readSession()?.token ?? "";
+  return {
+    Accept: "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...extra,
+  };
+}
+
 export function PromotionsPage() {
   const [items, setItems] = useState<Promotion[]>([]);
   const [loading, setLoading] = useState(true);
@@ -37,7 +47,7 @@ export function PromotionsPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(API_BASE, { credentials: "include" });
+      const res = await fetch(API_BASE, { headers: authHeaders() });
       if (!res.ok) throw new Error("Gagal memuatkan senarai promosi.");
       const json = await res.json();
       setItems(Array.isArray(json.data) ? json.data : []);
@@ -59,8 +69,7 @@ export function PromotionsPage() {
     try {
       const res = await fetch(API_BASE, {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
           code: code.trim().toUpperCase(),
           label: label.trim(),
@@ -91,8 +100,7 @@ export function PromotionsPage() {
     try {
       const res = await fetch(`${API_BASE}/${item.id}`, {
         method: "PATCH",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ [field]: !item[field] }),
       });
       if (!res.ok) throw new Error("Gagal mengemas kini promosi.");
@@ -107,7 +115,7 @@ export function PromotionsPage() {
     try {
       const res = await fetch(`${API_BASE}/${item.id}`, {
         method: "DELETE",
-        credentials: "include",
+        headers: authHeaders(),
       });
       if (!res.ok) throw new Error("Gagal memadam promosi.");
       await load();

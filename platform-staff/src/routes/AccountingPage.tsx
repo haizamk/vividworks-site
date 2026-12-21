@@ -1,5 +1,6 @@
 import { Download } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { readSession } from "@/lib/platformStaffSession";
 
 type Period = "daily" | "weekly" | "monthly" | "yearly" | "all";
 
@@ -48,8 +49,12 @@ export function AccountingPage() {
     let cancelled = false;
     setLoading(true);
     setError(null);
+    const token = readSession()?.token ?? "";
     void fetch(`/api/platform/admin/accounting/summary?period=${period}`, {
-      credentials: "include",
+      headers: {
+        Accept: "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
     })
       .then(async (res) => {
         if (!res.ok) throw new Error("Gagal memuatkan laporan akaunting.");

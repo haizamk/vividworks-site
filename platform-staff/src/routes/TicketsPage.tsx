@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Send } from "lucide-react";
+import { readSession } from "@/lib/platformStaffSession";
 
 type TicketMessage = {
   id: string;
@@ -24,6 +25,15 @@ type Ticket = {
 
 const API = "/api/platform/admin/tickets";
 
+function authHeaders(extra?: Record<string, string>): Record<string, string> {
+  const token = readSession()?.token ?? "";
+  return {
+    Accept: "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...extra,
+  };
+}
+
 export function TicketsPage() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [selected, setSelected] = useState<Ticket | null>(null);
@@ -31,14 +41,14 @@ export function TicketsPage() {
   const [sending, setSending] = useState(false);
 
   async function loadList() {
-    const res = await fetch(API, { credentials: "include" });
+    const res = await fetch(API, { headers: authHeaders() });
     if (!res.ok) return;
     const json = await res.json();
     setTickets(Array.isArray(json.data) ? json.data : []);
   }
 
   async function openTicket(id: string) {
-    const res = await fetch(`${API}/${id}`, { credentials: "include" });
+    const res = await fetch(`${API}/${id}`, { headers: authHeaders() });
     if (!res.ok) return;
     const json = await res.json();
     setSelected(json.data as Ticket);
@@ -55,8 +65,7 @@ export function TicketsPage() {
     try {
       const res = await fetch(`${API}/${selected.id}/reply`, {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ message: replyText.trim(), status: "pending" }),
       });
       if (res.ok) {
@@ -73,8 +82,7 @@ export function TicketsPage() {
     if (!selected) return;
     await fetch(`${API}/${selected.id}/status`, {
       method: "PATCH",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
+      headers: authHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ status }),
     });
     await openTicket(selected.id);
