@@ -56,10 +56,15 @@ export function AuditPage() {
 
   return (
     <div>
-      <PageHeader
-        title={supportOnly ? "Support Activity" : "Activity Log"}
-        subtitle={supportOnly ? "Server-filtered allowlist only" : "Full platform audit"}
-      />
+      <div className="mb-6">
+        <p className="font-mono text-[11px] tracking-[0.08em] text-[#52525B] uppercase">Jejak Audit</p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#051303]">
+          {supportOnly ? "Aktiviti Sokongan" : "Rekod Aktiviti"}
+        </h1>
+        <p className="mt-1 text-sm text-[#52525B]">
+          {supportOnly ? "Rekod aktiviti sokongan yang dibenarkan." : "Sejarah lengkap tindakan semua admin di GOSME."}
+        </p>
+      </div>
       <input
         className="mb-4 rounded-md border px-3 py-2 text-sm"
         placeholder="Filter action (optional)"

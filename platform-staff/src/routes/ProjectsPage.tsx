@@ -31,7 +31,11 @@ export function ProjectsPage() {
 
   return (
     <div>
-      <PageHeader title="Projects" subtitle="Tenant-scoped listing (enter tenant UUID)" />
+      <div className="mb-6">
+        <p className="font-mono text-[11px] tracking-[0.08em] text-[#52525B] uppercase">Operasi Laman</p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#051303]">Laman Web</h1>
+        <p className="mt-1 text-sm text-[#52525B]">Senarai dan pengurusan laman web pelanggan.</p>
+      </div>
       <div className="mb-4 flex gap-2">
         <input
           className="min-w-[280px] rounded-md border px-3 py-2"

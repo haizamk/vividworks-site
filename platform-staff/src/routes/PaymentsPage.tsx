@@ -46,7 +46,11 @@ export function PaymentsPage() {
 
   return (
     <div>
-      <PageHeader title="Payment transactions" subtitle="Read-only gateway-neutral view" />
+      <div className="mb-6">
+        <p className="font-mono text-[11px] tracking-[0.08em] text-[#52525B] uppercase">Transaksi &amp; Invois</p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#051303]">Pembayaran</h1>
+        <p className="mt-1 text-sm text-[#52525B]">Rekod pembayaran pelanggan merentas semua saluran.</p>
+      </div>
       <div className="mb-4 flex flex-wrap gap-2">
         <input
           className="rounded-md border px-2 py-1 text-sm"

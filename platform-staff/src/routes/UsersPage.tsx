@@ -67,7 +67,11 @@ export function UsersPage() {
 
   return (
     <div>
-      <PageHeader title="Users" subtitle="Customer accounts" />
+      <div className="mb-6">
+        <p className="font-mono text-[11px] tracking-[0.08em] text-[#52525B] uppercase">Direktori Akaun</p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#051303]">Pelanggan</h1>
+        <p className="mt-1 text-sm text-[#52525B]">Urus akaun pelanggan berdaftar di GOSME.</p>
+      </div>
       <div className="mb-4">
         <input
           className="rounded-md border px-3 py-2"

@@ -55,7 +55,13 @@ export function StaffPage() {
 
   return (
     <div>
-      <PageHeader title="Staff & Access" subtitle={canMutate ? "Manage platform staff" : "Read-only staff directory"} />
+      <div className="mb-6">
+        <p className="font-mono text-[11px] tracking-[0.08em] text-[#52525B] uppercase">Kebenaran &amp; RBAC</p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#051303]">Pasukan Admin</h1>
+        <p className="mt-1 text-sm text-[#52525B]">
+          {canMutate ? "Urus ahli pasukan admin dan tahap akses mereka." : "Senarai pasukan admin (baca sahaja)."}
+        </p>
+      </div>
       {loading ? <LoadingState /> : null}
       {error ? <ErrorState message={error} onRetry={() => void load()} /> : null}
       {canMutate ? (
