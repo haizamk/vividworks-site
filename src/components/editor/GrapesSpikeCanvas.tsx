@@ -16,6 +16,8 @@ export type GrapesEditorState = {
 export type GrapesEditorExport = {
   getHtml: () => string;
   getCss: () => string;
+  setCode: (html: string, css?: string) => void;
+  clearCanvas: () => void;
   setDevice: (device: GrapesDeviceName) => void;
   undo: () => void;
   redo: () => void;
@@ -37,13 +39,60 @@ type GrapesSpikeCanvasProps = {
 };
 
 function iconSvg(path: string): string {
-  return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+  return `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
 }
 
 function registerGosmeBlocks(editor: ReturnType<typeof grapesjs.init>) {
   const bm = editor.BlockManager;
 
-  // --- Kategori 1: Asas ---
+  // =========================================================================
+  // 1. SUSUN ATUR (Layout — matching grapesjs-blocks-basic)
+  // =========================================================================
+  bm.add("gjs-col-1", {
+    label: "1 Kolum",
+    category: "Susun Atur",
+    media: iconSvg('<rect x="3" y="4" width="18" height="16" rx="1"/>'),
+    content: `<div style="display:flex;flex-wrap:wrap;padding:16px;min-height:80px;max-width:1120px;margin:0 auto;"><div style="flex:1 1 100%;padding:16px;min-height:60px;border:1px dashed #D4D4CE;"></div></div>`,
+  });
+
+  bm.add("gjs-col-2", {
+    label: "2 Kolum",
+    category: "Susun Atur",
+    media: iconSvg('<rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/>'),
+    content: `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;padding:24px;max-width:1120px;margin:0 auto;"><div style="padding:20px;min-height:90px;border:1px solid #E4E4E0;background:#FFFFFF;"><p style="margin:0;font-size:14px;color:#3F4740;">Kolum 1 — seret blok ke sini</p></div><div style="padding:20px;min-height:90px;border:1px solid #E4E4E0;background:#FFFFFF;"><p style="margin:0;font-size:14px;color:#3F4740;">Kolum 2 — seret blok ke sini</p></div></div>`,
+  });
+
+  bm.add("gjs-col-3", {
+    label: "3 Kolum",
+    category: "Susun Atur",
+    media: iconSvg('<rect x="2" y="5" width="5" height="14" rx="1"/><rect x="9.5" y="5" width="5" height="14" rx="1"/><rect x="17" y="5" width="5" height="14" rx="1"/>'),
+    content: `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;padding:24px;max-width:1120px;margin:0 auto;"><div style="padding:20px;border:1px solid #E4E4E0;background:#FFFFFF;"><p style="margin:0;font-size:14px;color:#3F4740;">Kolum 1</p></div><div style="padding:20px;border:1px solid #E4E4E0;background:#FFFFFF;"><p style="margin:0;font-size:14px;color:#3F4740;">Kolum 2</p></div><div style="padding:20px;border:1px solid #E4E4E0;background:#FFFFFF;"><p style="margin:0;font-size:14px;color:#3F4740;">Kolum 3</p></div></div>`,
+  });
+
+  bm.add("gjs-col-3-7", {
+    label: "2 Kolum 3/7",
+    category: "Susun Atur",
+    media: iconSvg('<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="11" y="4" width="10" height="16" rx="1"/>'),
+    content: `<div style="display:flex;flex-wrap:wrap;gap:20px;padding:24px;max-width:1120px;margin:0 auto;"><div style="flex:3 1 220px;padding:20px;border:1px solid #E4E4E0;background:#F9F9F8;"><p style="margin:0;font-size:14px;color:#3F4740;">Panel 30%</p></div><div style="flex:7 1 360px;padding:20px;border:1px solid #E4E4E0;background:#FFFFFF;"><p style="margin:0;font-size:14px;color:#3F4740;">Kandungan Utama 70%</p></div></div>`,
+  });
+
+  bm.add("gjs-divider", {
+    label: "Pembahagi",
+    category: "Susun Atur",
+    media: iconSvg('<line x1="3" y1="12" x2="21" y2="12"/>'),
+    content: `<hr style="border:none;border-top:1px solid #E4E4E0;margin:28px 0;" />`,
+  });
+
+  bm.add("gjs-spacer", {
+    label: "Ruang Kosong",
+    category: "Susun Atur",
+    media: iconSvg('<path d="M12 5v14"/><path d="m8 9 4-4 4 4"/><path d="m8 15 4 4 4-4"/>'),
+    content: `<div style="height:48px;width:100%;"></div>`,
+  });
+
+  // =========================================================================
+  // 2. ASAS (Basic Elements — matching GrapesJS official demo)
+  // =========================================================================
   bm.add("gosme-heading", {
     label: "Tajuk Utama",
     category: "Asas",
@@ -56,6 +105,13 @@ function registerGosmeBlocks(editor: ReturnType<typeof grapesjs.init>) {
     category: "Asas",
     media: iconSvg('<path d="M17 6.1H3"/><path d="M21 12.1H3"/><path d="M15.1 18H3"/>'),
     content: `<p style="font-size:15px;line-height:1.65;color:#3F4740;margin:0 0 16px 0;max-width:60ch;">Tulis penerangan ringkas mengenai produk, perkhidmatan atau keunikan perniagaan anda di sini.</p>`,
+  });
+
+  bm.add("gosme-link", {
+    label: "Pautan",
+    category: "Asas",
+    media: iconSvg('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'),
+    content: `<a href="#" style="color:#0F6B54;font-weight:600;text-decoration:underline;font-size:15px;">Ketahui lebih lanjut →</a>`,
   });
 
   bm.add("gosme-button", {
@@ -72,17 +128,59 @@ function registerGosmeBlocks(editor: ReturnType<typeof grapesjs.init>) {
     content: { type: "image" },
   });
 
-  bm.add("gosme-divider", {
-    label: "Pembahagi",
+  bm.add("gosme-video", {
+    label: "Video",
     category: "Asas",
-    media: iconSvg('<line x1="3" y1="12" x2="21" y2="12"/>'),
-    content: `<hr style="border:none;border-top:1px solid #E4E4E0;margin:28px 0;" />`,
+    media: iconSvg('<rect x="2" y="5" width="20" height="14" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/>'),
+    content: {
+      type: "video",
+      src: "",
+      style: { height: "350px", width: "100%", "max-width": "640px", margin: "16px auto", display: "block" },
+    },
   });
 
-  // --- Kategori 2: Susun Atur ---
+  bm.add("gosme-map", {
+    label: "Peta Lokasi",
+    category: "Asas",
+    media: iconSvg('<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>'),
+    content: {
+      type: "map",
+      style: { height: "320px", width: "100%" },
+    },
+  });
+
+  bm.add("gosme-quote", {
+    label: "Petikan",
+    category: "Asas",
+    media: iconSvg('<path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/>'),
+    content: `<blockquote style="border-left:3px solid #0F6B54;padding:12px 20px;margin:16px 0;background:#F9F9F8;color:#051303;font-size:16px;line-height:1.6;">“Kualiti kerja yang konsisten membina kepercayaan pelanggan jangka panjang.”</blockquote>`,
+  });
+
+  // =========================================================================
+  // 3. SEKSYEN LAMAN (Pre-built Webpage Sections)
+  // =========================================================================
+  bm.add("gosme-navbar", {
+    label: "Bar Navigasi",
+    category: "Seksyen",
+    media: iconSvg('<rect x="3" y="4" width="18" height="5" rx="1"/><line x1="6" y1="6.5" x2="10" y2="6.5"/><line x1="14" y1="6.5" x2="18" y2="6.5"/>'),
+    content: `
+      <header style="border-bottom:1px solid #E4E4E0;background:#FFFFFF;padding:16px 24px;">
+        <div style="max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+          <a href="#" style="font-size:18px;font-weight:700;letter-spacing:-0.03em;color:#051303;text-decoration:none;">Jenama Anda</a>
+          <nav style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;font-size:14px;">
+            <a href="#utama" style="color:#3F4740;text-decoration:none;">Utama</a>
+            <a href="#servis" style="color:#3F4740;text-decoration:none;">Perkhidmatan</a>
+            <a href="#harga" style="color:#3F4740;text-decoration:none;">Pakej</a>
+            <a href="#hubungi" style="padding:8px 18px;border-radius:999px;background:#051303;color:#FFFFFF;font-weight:600;text-decoration:none;">Hubungi</a>
+          </nav>
+        </div>
+      </header>
+    `,
+  });
+
   bm.add("gosme-hero", {
     label: "Hero Editorial",
-    category: "Susun Atur",
+    category: "Seksyen",
     media: iconSvg('<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="10" x2="17" y2="10"/><line x1="9" y1="14" x2="15" y2="14"/>'),
     content: `
       <section style="padding:72px 24px;background:#F9F9F8;border-bottom:1px solid #E4E4E0;text-align:center;">
@@ -96,50 +194,123 @@ function registerGosmeBlocks(editor: ReturnType<typeof grapesjs.init>) {
     `,
   });
 
-  bm.add("gosme-2col", {
-    label: "2 Kolum",
-    category: "Susun Atur",
-    media: iconSvg('<rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/>'),
-    content: `
-      <section style="padding:48px 24px;max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;">
-        <div style="border:1px solid #E4E4E0;background:#FFFFFF;padding:24px;">
-          <h3 style="font-size:18px;font-weight:600;color:#051303;margin:0 0 8px 0;">Kolum Pertama</h3>
-          <p style="font-size:14px;line-height:1.6;color:#3F4740;margin:0;">Masukkan penerangan servis, produk atau kelebihan utama anda di sini.</p>
-        </div>
-        <div style="border:1px solid #E4E4E0;background:#FFFFFF;padding:24px;">
-          <h3 style="font-size:18px;font-weight:600;color:#051303;margin:0 0 8px 0;">Kolum Kedua</h3>
-          <p style="font-size:14px;line-height:1.6;color:#3F4740;margin:0;">Masukkan maklumat tambahan, waktu operasi atau kelebihan kedua anda.</p>
-        </div>
-      </section>
-    `,
-  });
-
   bm.add("gosme-3grid", {
-    label: "Grid 3 Kad",
-    category: "Susun Atur",
-    media: iconSvg('<rect x="2" y="5" width="5" height="14" rx="1"/><rect x="9.5" y="5" width="5" height="14" rx="1"/><rect x="17" y="5" width="5" height="14" rx="1"/>'),
+    label: "Grid 3 Ciri",
+    category: "Seksyen",
+    media: iconSvg('<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>'),
     content: `
-      <section style="padding:48px 24px;max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;">
-        <div style="border:1px solid #E4E4E0;background:#FFFFFF;padding:22px;">
+      <section style="padding:56px 24px;max-width:1120px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;">
+        <div style="border:1px solid #E4E4E0;background:#FFFFFF;padding:24px;">
           <p style="font-family:monospace;font-size:11px;color:#0F6B54;margin:0 0 8px 0;">01</p>
-          <h3 style="font-size:16px;font-weight:600;color:#051303;margin:0 0 6px 0;">Servis Pertama</h3>
-          <p style="font-size:14px;line-height:1.55;color:#3F4740;margin:0;">Penerangan ringkas tentang tawaran atau keistimewaan pertama.</p>
+          <h3 style="font-size:17px;font-weight:600;color:#051303;margin:0 0 6px 0;">Kualiti Terjamin</h3>
+          <p style="font-size:14px;line-height:1.6;color:#3F4740;margin:0;">Penerangan ringkas tentang tawaran atau keistimewaan pertama perniagaan anda.</p>
         </div>
-        <div style="border:1px solid #E4E4E0;background:#FFFFFF;padding:22px;">
+        <div style="border:1px solid #E4E4E0;background:#FFFFFF;padding:24px;">
           <p style="font-family:monospace;font-size:11px;color:#0F6B54;margin:0 0 8px 0;">02</p>
-          <h3 style="font-size:16px;font-weight:600;color:#051303;margin:0 0 6px 0;">Servis Kedua</h3>
-          <p style="font-size:14px;line-height:1.55;color:#3F4740;margin:0;">Penerangan ringkas tentang tawaran atau keistimewaan kedua.</p>
+          <h3 style="font-size:17px;font-weight:600;color:#051303;margin:0 0 6px 0;">Servis Pantas</h3>
+          <p style="font-size:14px;line-height:1.6;color:#3F4740;margin:0;">Penerangan ringkas tentang tawaran atau keistimewaan kedua perniagaan anda.</p>
         </div>
-        <div style="border:1px solid #E4E4E0;background:#FFFFFF;padding:22px;">
+        <div style="border:1px solid #E4E4E0;background:#FFFFFF;padding:24px;">
           <p style="font-family:monospace;font-size:11px;color:#0F6B54;margin:0 0 8px 0;">03</p>
-          <h3 style="font-size:16px;font-weight:600;color:#051303;margin:0 0 6px 0;">Servis Ketiga</h3>
-          <p style="font-size:14px;line-height:1.55;color:#3F4740;margin:0;">Penerangan ringkas tentang tawaran atau keistimewaan ketiga.</p>
+          <h3 style="font-size:17px;font-weight:600;color:#051303;margin:0 0 6px 0;">Harga Telus</h3>
+          <p style="font-size:14px;line-height:1.6;color:#3F4740;margin:0;">Penerangan ringkas tentang tawaran atau keistimewaan ketiga perniagaan anda.</p>
         </div>
       </section>
     `,
   });
 
-  // --- Kategori 3: Bisnes Malaysia ---
+  bm.add("gosme-faq", {
+    label: "Seksyen FAQ",
+    category: "Seksyen",
+    media: iconSvg('<circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>'),
+    content: `
+      <section style="padding:56px 24px;max-width:860px;margin:0 auto;">
+        <p style="font-family:monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#0F6B54;margin:0 0 8px 0;">SOALAN LAZIM</p>
+        <h2 style="font-size:2rem;font-weight:700;letter-spacing:-0.03em;color:#051303;margin:0 0 24px 0;">Pertanyaan pelanggan</h2>
+        <div style="border-top:1px solid #E4E4E0;padding:18px 0;">
+          <h3 style="font-size:16px;font-weight:600;color:#051303;margin:0 0 6px 0;">Bagaimana cara membuat tempahan?</h3>
+          <p style="font-size:14px;line-height:1.6;color:#3F4740;margin:0;">Anda boleh hubungi kami terus melalui butang WhatsApp atau isi borang pertanyaan di bawah.</p>
+        </div>
+        <div style="border-top:1px solid #E4E4E0;border-bottom:1px solid #E4E4E0;padding:18px 0;">
+          <h3 style="font-size:16px;font-weight:600;color:#051303;margin:0 0 6px 0;">Di manakah lokasi operasi anda?</h3>
+          <p style="font-size:14px;line-height:1.6;color:#3F4740;margin:0;">Kami beroperasi di Lembah Klang dan menerima tempahan dari seluruh Malaysia.</p>
+        </div>
+      </section>
+    `,
+  });
+
+  bm.add("gosme-footer", {
+    label: "Footer Laman",
+    category: "Seksyen",
+    media: iconSvg('<rect x="3" y="15" width="18" height="5" rx="1"/><line x1="6" y1="17.5" x2="12" y2="17.5"/>'),
+    content: `
+      <footer style="border-top:1px solid #E4E4E0;background:#F9F9F8;padding:40px 24px;">
+        <div style="max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;">
+          <div>
+            <p style="font-size:16px;font-weight:700;color:#051303;margin:0;">Jenama Anda</p>
+            <p style="font-size:13px;color:#52525B;margin:4px 0 0 0;">© 2026 Hak cipta terpelihara.</p>
+          </div>
+          <div style="display:flex;gap:16px;font-size:13px;">
+            <a href="#utama" style="color:#3F4740;text-decoration:none;">Utama</a>
+            <a href="#servis" style="color:#3F4740;text-decoration:none;">Servis</a>
+            <a href="#hubungi" style="color:#3F4740;text-decoration:none;">Hubungi</a>
+          </div>
+        </div>
+      </footer>
+    `,
+  });
+
+  // =========================================================================
+  // 4. BORANG (Forms — matching grapesjs-plugin-forms in demo.html)
+  // =========================================================================
+  bm.add("gosme-form", {
+    label: "Borang Hubungi",
+    category: "Borang",
+    media: iconSvg('<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/>'),
+    content: `
+      <form style="max-width:520px;border:1px solid #E4E4E0;background:#FFFFFF;padding:28px;margin:16px auto;">
+        <h3 style="font-size:20px;font-weight:700;color:#051303;margin:0 0 16px 0;">Hantar Pertanyaan</h3>
+        <div style="margin-bottom:14px;">
+          <label style="display:block;font-size:12px;font-weight:600;color:#3F4740;margin-bottom:6px;">Nama Penuh</label>
+          <input type="text" placeholder="Nama anda" style="width:100%;padding:10px 12px;border:1px solid #E4E4E0;background:#F9F9F8;font-size:14px;box-sizing:border-box;" />
+        </div>
+        <div style="margin-bottom:14px;">
+          <label style="display:block;font-size:12px;font-weight:600;color:#3F4740;margin-bottom:6px;">No. Telefon / WhatsApp</label>
+          <input type="tel" placeholder="012-345 6789" style="width:100%;padding:10px 12px;border:1px solid #E4E4E0;background:#F9F9F8;font-size:14px;box-sizing:border-box;" />
+        </div>
+        <div style="margin-bottom:18px;">
+          <label style="display:block;font-size:12px;font-weight:600;color:#3F4740;margin-bottom:6px;">Mesej</label>
+          <textarea rows="3" placeholder="Nyatakan tarikh atau keperluan anda…" style="width:100%;padding:10px 12px;border:1px solid #E4E4E0;background:#F9F9F8;font-size:14px;box-sizing:border-box;"></textarea>
+        </div>
+        <button type="submit" style="width:100%;padding:12px 20px;border:none;border-radius:999px;background:#051303;color:#FFFFFF;font-size:14px;font-weight:600;cursor:pointer;">Hantar Mesej</button>
+      </form>
+    `,
+  });
+
+  bm.add("gosme-input", {
+    label: "Medan Input",
+    category: "Borang",
+    media: iconSvg('<rect x="3" y="8" width="18" height="8" rx="1"/>'),
+    content: `<input type="text" placeholder="Masukkan teks…" style="width:100%;max-width:360px;padding:10px 12px;border:1px solid #E4E4E0;background:#FFFFFF;font-size:14px;" />`,
+  });
+
+  bm.add("gosme-textarea", {
+    label: "Kotak Teks",
+    category: "Borang",
+    media: iconSvg('<rect x="3" y="5" width="18" height="14" rx="1"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="14" y2="13"/>'),
+    content: `<textarea rows="4" placeholder="Tulis catatan anda…" style="width:100%;max-width:360px;padding:10px 12px;border:1px solid #E4E4E0;background:#FFFFFF;font-size:14px;"></textarea>`,
+  });
+
+  bm.add("gosme-select", {
+    label: "Menu Pilihan",
+    category: "Borang",
+    media: iconSvg('<rect x="3" y="8" width="18" height="8" rx="1"/><path d="m15 11 2 2 2-2"/>'),
+    content: `<select style="width:100%;max-width:360px;padding:10px 12px;border:1px solid #E4E4E0;background:#FFFFFF;font-size:14px;"><option value="">Pilih pakej…</option><option value="1">Pakej Asas</option><option value="2">Pakej Lengkap</option></select>`,
+  });
+
+  // =========================================================================
+  // 5. BISNES MALAYSIA (GOSME Exclusive)
+  // =========================================================================
   bm.add("gosme-whatsapp", {
     label: "Butang WhatsApp",
     category: "Bisnes Malaysia",
@@ -148,7 +319,7 @@ function registerGosmeBlocks(editor: ReturnType<typeof grapesjs.init>) {
   });
 
   bm.add("gosme-pricing-card", {
-    label: "Kad Harga / Pakej",
+    label: "Kad Harga",
     category: "Bisnes Malaysia",
     media: iconSvg('<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="13" y2="9"/><line x1="7" y1="14" x2="17" y2="14"/>'),
     content: `
@@ -179,12 +350,25 @@ function registerGosmeBlocks(editor: ReturnType<typeof grapesjs.init>) {
   bm.add("gosme-testimonial", {
     label: "Testimoni",
     category: "Bisnes Malaysia",
-    media: iconSvg('<path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/>'),
+    media: iconSvg('<path d="M12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2z"/>'),
     content: `
       <blockquote style="max-width:460px;border:1px solid #E4E4E0;background:#FFFFFF;padding:24px;margin:0;">
         <p style="font-size:15px;line-height:1.65;color:#051303;margin:0 0 16px 0;">“Servis yang sangat pantas, kemas dan harga berpatutan. Memang saya syorkan kepada rakan-rakan.”</p>
         <footer style="font-size:13px;font-weight:600;color:#0F6B54;">— Puan Aisyah, Shah Alam</footer>
       </blockquote>
+    `,
+  });
+
+  bm.add("gosme-promo-banner", {
+    label: "Banner Promosi",
+    category: "Bisnes Malaysia",
+    media: iconSvg('<path d="M3 11v2a1 1 0 0 0 1 1h2l4 4V6L6 10H4a1 1 0 0 0-1 1Z"/><path d="M16 9a5 5 0 0 1 0 6"/>'),
+    content: `
+      <div style="background:#051303;color:#FFFFFF;padding:14px 20px;text-align:center;font-size:13px;">
+        <span style="font-family:monospace;letter-spacing:0.08em;text-transform:uppercase;color:#8CD6BE;margin-right:10px;">PROMOSI BULAN INI</span>
+        <span>Diskaun 15% untuk tempahan awal minggu ini.</span>
+        <a href="#hubungi" style="color:#FFFFFF;font-weight:600;text-decoration:underline;margin-left:10px;">Tuntut Tawaran →</a>
+      </div>
     `,
   });
 }
@@ -238,27 +422,36 @@ export function GrapesSpikeCanvas({
           {
             name: "Tipografi",
             open: true,
-            buildProps: ["font-family", "font-size", "font-weight", "letter-spacing", "color", "line-height", "text-align"],
+            buildProps: [
+              "font-family",
+              "font-size",
+              "font-weight",
+              "letter-spacing",
+              "color",
+              "line-height",
+              "text-align",
+              "text-decoration",
+            ],
           },
           {
-            name: "Ruang & Dimensi",
+            name: "Dimensi & Ruang",
             open: false,
-            buildProps: ["width", "max-width", "min-height", "margin", "padding"],
-          },
-          {
-            name: "Latar Belakang",
-            open: false,
-            buildProps: ["background-color", "background"],
-          },
-          {
-            name: "Sempadan & Sudut",
-            open: false,
-            buildProps: ["border-radius", "border"],
+            buildProps: ["width", "height", "max-width", "min-height", "margin", "padding"],
           },
           {
             name: "Susun Atur",
             open: false,
-            buildProps: ["display", "flex-direction", "justify-content", "align-items", "gap"],
+            buildProps: ["display", "flex-direction", "justify-content", "align-items", "gap", "position"],
+          },
+          {
+            name: "Dekorasi & Latar",
+            open: false,
+            buildProps: ["background-color", "background", "opacity", "border-radius", "border", "box-shadow"],
+          },
+          {
+            name: "Ekstra",
+            open: false,
+            buildProps: ["transition", "cursor", "overflow"],
           },
         ],
       },
@@ -296,6 +489,16 @@ export function GrapesSpikeCanvas({
     readyRef.current?.({
       getHtml: () => editor.getHtml() ?? "",
       getCss: () => editor.getCss() ?? "",
+      setCode: (html, css) => {
+        editor.setComponents(html);
+        if (typeof css === "string") editor.setStyle(css);
+        emitState();
+      },
+      clearCanvas: () => {
+        editor.DomComponents.clear();
+        editor.CssComposer.clear();
+        emitState();
+      },
       setDevice: (device) => editor.setDevice(device),
       undo: () => {
         editor.UndoManager.undo();
@@ -356,7 +559,7 @@ export function GrapesSpikeCanvas({
       <section style="padding:72px 24px;background:#F9F9F8;text-align:center;font-family:system-ui,sans-serif;">
         <p style="font-family:monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#0F6B54;">GOSME VISUAL STUDIO</p>
         <h1 style="font-size:2.5rem;color:#051303;letter-spacing:-0.03em;margin:12px 0;">Mula menyunting laman anda</h1>
-        <p style="color:#3F4740;max-width:520px;margin:0 auto 24px;">Seret mana-mana blok daripada panel kiri atau klik teks di sini untuk terus menyunting.</p>
+        <p style="color:#3F4740;max-width:520px;margin:0 auto 24px;">Seret mana-mana daripada 28 blok di panel kiri atau klik terus pada teks di sini untuk menyunting.</p>
       </section>
     `);
   }, [initialHtml, initialCss]);

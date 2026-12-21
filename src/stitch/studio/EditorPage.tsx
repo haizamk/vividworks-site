@@ -1,23 +1,31 @@
-import { Suspense, lazy, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowUpRight,
   Check,
+  Code2,
+  Copy,
+  Download,
   Eye,
+  FileCode2,
   Grid2x2,
   Image as ImageIcon,
   Layers,
+  Maximize2,
+  Minimize2,
   Monitor,
   Paintbrush,
   PanelLeft,
   PanelRight,
   Redo2,
   Save,
+  Search,
   SlidersHorizontal,
   Smartphone,
   SquareDashed,
   Tablet,
+  Trash2,
   Undo2,
 } from "lucide-react";
 import { Logo } from "../../components/brand/Logo.tsx";
@@ -90,15 +98,25 @@ export function EditorPage() {
   const blocks = history[index] ?? initial;
 
   // Pro GrapesJS Studio UI state
+  const workspaceRef = useRef<HTMLDivElement>(null);
   const [device, setDevice] = useState<Device>("desktop");
   const [leftTab, setLeftTab] = useState<LeftTab>("blocks");
   const [rightTab, setRightTab] = useState<RightTab>("styles");
   const [showLeftPanel, setShowLeftPanel] = useState(true);
   const [showRightPanel, setShowRightPanel] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [blockSearch, setBlockSearch] = useState("");
   const [customImageUrl, setCustomImageUrl] = useState("");
   const [publishOpen, setPublishOpen] = useState(false);
+  const [codeModalOpen, setCodeModalOpen] = useState(false);
+  const [importModalOpen, setImportModalOpen] = useState(false);
+  const [clearModalOpen, setClearModalOpen] = useState(false);
+  const [codeTab, setCodeTab] = useState<"html" | "css">("html");
+  const [copiedCode, setCopiedCode] = useState(false);
+  const [importHtml, setImportHtml] = useState("");
+  const [importCss, setImportCss] = useState("");
 
-  // External GrapesJS panel container elements (state refs so GrapesJS mounts once ready)
+  // External GrapesJS panel container elements
   const [blocksEl, setBlocksEl] = useState<HTMLDivElement | null>(null);
   const [layersEl, setLayersEl] = useState<HTMLDivElement | null>(null);
   const [selectorsEl, setSelectorsEl] = useState<HTMLDivElement | null>(null);
@@ -134,9 +152,41 @@ export function EditorPage() {
   const grapesInitialHtml = editorSource.kind === "ready" ? editorSource.html : undefined;
   const grapesInitialCss = editorSource.kind === "ready" ? editorSource.css : undefined;
 
+  // Sync browser Fullscreen API state (handles Esc key cleanly)
+  useEffect(() => {
+    const onFsChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => document.removeEventListener("fullscreenchange", onFsChange);
+  }, []);
+
+  // Filter GrapesJS block cards in the DOM cleanly when user searches
+  useEffect(() => {
+    if (!blocksEl) return;
+    const needle = blockSearch.trim().toLowerCase();
+    const cards = blocksEl.querySelectorAll<HTMLElement>(".gjs-block");
+    cards.forEach((card) => {
+      const label = (card.textContent ?? "").toLowerCase();
+      card.style.display = !needle || label.includes(needle) ? "" : "none";
+    });
+  }, [blockSearch, blocksEl, leftTab]);
+
   function handleDeviceChange(next: Device) {
     setDevice(next);
     grapesExport?.setDevice(deviceMap[next]);
+  }
+
+  async function toggleFullscreen() {
+    try {
+      if (!document.fullscreenElement) {
+        await (workspaceRef.current ?? document.documentElement).requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      setIsFullscreen((prev) => !prev);
+    }
   }
 
   async function onSaveGrapesDraft() {
@@ -163,17 +213,37 @@ export function EditorPage() {
     }
   }
 
+  function downloadFullHtml() {
+    if (!grapesExport) return;
+    const html = grapesExport.getHtml();
+    const css = grapesExport.getCss();
+    const doc = `<!doctype html>\n<html lang="ms">\n<head>\n<meta charset="utf-8" />\n<meta name="viewport" content="width=device-width,initial-scale=1" />\n<title>${projectDisplayName}</title>\n<style>\n${css}\n</style>\n</head>\n<body>\n${html}\n</body>\n</html>`;
+    const blob = new Blob([doc], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${projectDisplayName.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "gosme-site"}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   // ============================================================================
-  // FULL-BLEED GOSME VISUAL STUDIO (when GrapesJS is enabled)
+  // FULL-BLEED GOSME VISUAL STUDIO (GrapesJS Pro Mode)
   // ============================================================================
   if (grapesSpikeEnabled) {
+    const exportedHtml = codeModalOpen && grapesExport ? grapesExport.getHtml() : "";
+    const exportedCss = codeModalOpen && grapesExport ? grapesExport.getCss() : "";
+
     return (
-      <div className="fp-shell flex h-screen flex-col overflow-hidden bg-[#F9F9F8] text-[#18181B]">
+      <div
+        ref={workspaceRef}
+        className="fp-shell flex h-screen flex-col overflow-hidden bg-[#F9F9F8] text-[#18181B]"
+      >
         <Seo title={`Editor · ${projectDisplayName}`} description="GOSME Visual Studio" path="/studio/editor" noIndex />
 
         {/* TOP STUDIO TOOLBAR (h-14, editorial hairline) */}
         <header className="z-30 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-[#E8EAE8] bg-white px-3 sm:px-4">
-          {/* Left: Back to Studio + Brand + Project Title */}
+          {/* Left: Back + Brand + Project Name */}
           <div className="flex min-w-0 items-center gap-2.5">
             <Link
               to="/studio/laman"
@@ -193,7 +263,7 @@ export function EditorPage() {
               <div className="flex items-center gap-2">
                 <p className="truncate text-xs font-semibold text-[#051303] sm:text-sm">{projectDisplayName}</p>
                 {editorSource.kind === "ready" ? (
-                  <span className="hidden rounded-full bg-[#EAF5F0] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#0F6B54] uppercase md:inline-block">
+                  <span className="hidden rounded-full bg-[#EAF5F0] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#0F6B54] uppercase xl:inline-block">
                     {editorSource.source === "draft" ? "DRAF" : "SITESPEC"}
                   </span>
                 ) : null}
@@ -211,7 +281,7 @@ export function EditorPage() {
             </div>
           </div>
 
-          {/* Center: Device Switcher + Undo/Redo + Outlines/Preview */}
+          {/* Center: Device Switcher + Undo/Redo + Outlines + Preview + Fullscreen + Code/Import/Clear */}
           <div className="hidden items-center gap-1.5 md:flex">
             <div
               className="inline-flex items-center rounded-full border border-[#E8EAE8] bg-[#F9F9F8] p-0.5"
@@ -237,7 +307,7 @@ export function EditorPage() {
                   ) : (
                     <Smartphone size={13} aria-hidden="true" />
                   )}
-                  <span className="hidden xl:inline">
+                  <span className="hidden 2xl:inline">
                     {item === "desktop" ? "Desktop" : item === "tablet" ? "Tablet" : "Telefon"}
                   </span>
                 </button>
@@ -299,18 +369,81 @@ export function EditorPage() {
             >
               <Eye size={14} aria-hidden="true" />
             </button>
+            <button
+              type="button"
+              onClick={() => void toggleFullscreen()}
+              aria-pressed={isFullscreen}
+              title={isFullscreen ? "Keluar Skrin Penuh" : "Skrin Penuh (Fullscreen)"}
+              aria-label={isFullscreen ? "Keluar skrin penuh" : "Skrin penuh"}
+              className={cx(
+                "grid size-8 cursor-pointer place-items-center rounded-full border transition-colors",
+                isFullscreen
+                  ? "border-[#051303] bg-[#051303] text-white"
+                  : "border-[#E8EAE8] bg-white text-[#52525B] hover:text-[#051303]",
+              )}
+            >
+              {isFullscreen ? <Minimize2 size={14} aria-hidden="true" /> : <Maximize2 size={14} aria-hidden="true" />}
+            </button>
+
+            <span className="h-4 w-px bg-[#E8EAE8]" aria-hidden="true" />
+
+            <button
+              type="button"
+              onClick={() => {
+                setCopiedCode(false);
+                setCodeModalOpen(true);
+              }}
+              title="Lihat & Eksport Kod HTML/CSS"
+              aria-label="Lihat kod"
+              className="grid size-8 cursor-pointer place-items-center rounded-full border border-[#E8EAE8] bg-white text-[#52525B] transition-colors hover:border-[#051303] hover:text-[#051303]"
+            >
+              <Code2 size={14} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setImportHtml(grapesExport?.getHtml() ?? "");
+                setImportCss(grapesExport?.getCss() ?? "");
+                setImportModalOpen(true);
+              }}
+              title="Import Kod HTML/CSS"
+              aria-label="Import kod"
+              className="grid size-8 cursor-pointer place-items-center rounded-full border border-[#E8EAE8] bg-white text-[#52525B] transition-colors hover:border-[#051303] hover:text-[#051303]"
+            >
+              <FileCode2 size={14} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setClearModalOpen(true)}
+              title="Kosongkan Kanvas"
+              aria-label="Kosongkan kanvas"
+              className="grid size-8 cursor-pointer place-items-center rounded-full border border-[#E8EAE8] bg-white text-[#52525B] transition-colors hover:border-[#9F1D35] hover:text-[#9F1D35]"
+            >
+              <Trash2 size={14} aria-hidden="true" />
+            </button>
           </div>
 
           {/* Right: Panel Toggles + Preview Link + Save Draft + Publish */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => void toggleFullscreen()}
+              title="Skrin Penuh"
+              className="grid size-8 cursor-pointer place-items-center rounded-full border border-[#E8EAE8] bg-white text-[#051303] md:hidden"
+            >
+              {isFullscreen ? <Minimize2 size={14} aria-hidden="true" /> : <Maximize2 size={14} aria-hidden="true" />}
+            </button>
+
             <button
               type="button"
               onClick={() => setShowLeftPanel((v) => !v)}
               aria-pressed={showLeftPanel}
               title="Tunjuk/sembunyi panel kiri"
               className={cx(
-                "grid size-8 cursor-pointer place-items-center rounded-full border transition-colors lg:hidden",
-                showLeftPanel ? "border-[#051303] bg-[#051303] text-white" : "border-[#E8EAE8] bg-white text-[#52525B]",
+                "grid size-8 cursor-pointer place-items-center rounded-full border transition-colors",
+                showLeftPanel
+                  ? "border-[#E8EAE8] bg-[#F3F4F3] text-[#051303]"
+                  : "border-[#E8EAE8] bg-white text-[#71717A]",
               )}
             >
               <PanelLeft size={14} aria-hidden="true" />
@@ -322,8 +455,10 @@ export function EditorPage() {
               aria-pressed={showRightPanel}
               title="Tunjuk/sembunyi panel gaya"
               className={cx(
-                "grid size-8 cursor-pointer place-items-center rounded-full border transition-colors lg:hidden",
-                showRightPanel ? "border-[#051303] bg-[#051303] text-white" : "border-[#E8EAE8] bg-white text-[#52525B]",
+                "grid size-8 cursor-pointer place-items-center rounded-full border transition-colors",
+                showRightPanel
+                  ? "border-[#E8EAE8] bg-[#F3F4F3] text-[#051303]"
+                  : "border-[#E8EAE8] bg-white text-[#71717A]",
               )}
             >
               <PanelRight size={14} aria-hidden="true" />
@@ -332,7 +467,7 @@ export function EditorPage() {
             {publishGenerationId ? (
               <Link
                 to={`/studio/preview?generation=${encodeURIComponent(publishGenerationId)}`}
-                className="hidden h-8 items-center gap-1 rounded-full border border-[#E8EAE8] bg-white px-3 text-xs font-medium text-[#051303] transition-colors hover:border-[#051303] xl:inline-flex"
+                className="hidden h-8 items-center gap-1 rounded-full border border-[#E8EAE8] bg-white px-3 text-xs font-medium text-[#051303] transition-colors hover:border-[#051303] 2xl:inline-flex"
               >
                 Pratonton
                 <ArrowUpRight size={13} aria-hidden="true" />
@@ -351,7 +486,9 @@ export function EditorPage() {
                 ) : (
                   <Save size={13} aria-hidden="true" />
                 )}
-                {grapesSaveState === "saving" ? "Menyimpan…" : "Simpan Draf"}
+                <span className="hidden sm:inline">
+                  {grapesSaveState === "saving" ? "Menyimpan…" : "Simpan Draf"}
+                </span>
               </button>
             ) : null}
 
@@ -395,11 +532,11 @@ export function EditorPage() {
 
         {/* MAIN 3-COLUMN STUDIO WORKSPACE */}
         <div className="flex min-h-0 flex-1 overflow-hidden">
-          {/* LEFT SIDEBAR: Blok / Lapisan / Media */}
+          {/* LEFT SIDEBAR: Blok (28 komponen + carian) / Lapisan / Media */}
           <aside
             className={cx(
               "flex w-64 shrink-0 flex-col border-r border-[#E8EAE8] bg-white",
-              showLeftPanel ? "flex" : "hidden",
+              showLeftPanel && !grapesState.preview ? "flex" : "hidden",
             )}
           >
             <div className="grid grid-cols-3 gap-1 border-b border-[#E8EAE8] p-2">
@@ -425,8 +562,26 @@ export function EditorPage() {
               ))}
             </div>
 
+            {leftTab === "blocks" ? (
+              <div className="border-b border-[#E8EAE8] p-2.5">
+                <div className="relative">
+                  <Search
+                    size={13}
+                    className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#71717A]"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="search"
+                    value={blockSearch}
+                    onChange={(event) => setBlockSearch(event.target.value)}
+                    placeholder="Cari blok (cth. borang, peta)…"
+                    className="h-8 w-full rounded-full border border-[#E8EAE8] bg-[#F9F9F8] pr-3 pl-8 text-xs text-[#051303] placeholder:text-[#71717A] focus:border-[#051303] focus:bg-white focus:outline-none"
+                  />
+                </div>
+              </div>
+            ) : null}
+
             <div className="gosme-gjs-panel min-h-0 flex-1 overflow-y-auto">
-              {/* Keep GrapesJS containers mounted at all times; toggle via hidden class */}
               <div ref={setBlocksEl} className={leftTab === "blocks" ? "block" : "hidden"} />
               <div ref={setLayersEl} className={leftTab === "layers" ? "block" : "hidden"} />
 
@@ -512,11 +667,11 @@ export function EditorPage() {
             </Suspense>
           </main>
 
-          {/* RIGHT INSPECTOR: Gaya (Selectors + Style Manager) / Tetapan (Traits) */}
+          {/* RIGHT INSPECTOR: Gaya / Tetapan */}
           <aside
             className={cx(
               "flex w-72 shrink-0 flex-col border-l border-[#E8EAE8] bg-white",
-              showRightPanel ? "flex" : "hidden",
+              showRightPanel && !grapesState.preview ? "flex" : "hidden",
             )}
           >
             <div className="flex items-center justify-between border-b border-[#E8EAE8] px-3 py-2">
@@ -564,6 +719,147 @@ export function EditorPage() {
             </div>
           </aside>
         </div>
+
+        {/* Export / View Code Modal */}
+        <Modal
+          open={codeModalOpen}
+          title="Kod HTML & CSS"
+          description="Salin atau muat turun kod bersih daripada kanvas semasa."
+          onClose={() => setCodeModalOpen(false)}
+        >
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="inline-flex rounded-full border border-[#E8EAE8] bg-[#F9F9F8] p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setCodeTab("html")}
+                  className={cx(
+                    "cursor-pointer rounded-full px-3 py-1 text-xs font-medium",
+                    codeTab === "html" ? "bg-[#051303] text-white" : "text-[#52525B]",
+                  )}
+                >
+                  HTML
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCodeTab("css")}
+                  className={cx(
+                    "cursor-pointer rounded-full px-3 py-1 text-xs font-medium",
+                    codeTab === "css" ? "bg-[#051303] text-white" : "text-[#52525B]",
+                  )}
+                >
+                  CSS
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(codeTab === "html" ? exportedHtml : exportedCss);
+                      setCopiedCode(true);
+                    } catch {
+                      setCopiedCode(false);
+                    }
+                  }}
+                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[#E8EAE8] bg-white px-3 text-xs font-medium text-[#051303] hover:border-[#051303]"
+                >
+                  <Copy size={12} aria-hidden="true" />
+                  {copiedCode ? "Disalin!" : "Salin"}
+                </button>
+                <button
+                  type="button"
+                  onClick={downloadFullHtml}
+                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-[#051303] px-3 text-xs font-medium text-white hover:opacity-90"
+                >
+                  <Download size={12} aria-hidden="true" />
+                  Muat Turun .html
+                </button>
+              </div>
+            </div>
+
+            <pre className="max-h-80 overflow-auto border border-[#E8EAE8] bg-[#051303] p-4 font-mono text-xs leading-5 text-[#EDEDED]">
+              <code>{codeTab === "html" ? exportedHtml : exportedCss}</code>
+            </pre>
+          </div>
+        </Modal>
+
+        {/* Import HTML/CSS Modal */}
+        <Modal
+          open={importModalOpen}
+          title="Import Kod HTML & CSS"
+          description="Tampal kod HTML dan CSS anda untuk dimuatkan terus ke dalam kanvas."
+          onClose={() => setImportModalOpen(false)}
+        >
+          <div className="space-y-3">
+            <label className="block text-xs font-semibold text-[#051303]">
+              HTML
+              <textarea
+                rows={6}
+                value={importHtml}
+                onChange={(event) => setImportHtml(event.target.value)}
+                className="mt-1.5 w-full border border-[#E8EAE8] bg-[#F9F9F8] p-2.5 font-mono text-xs text-[#051303] focus:border-[#051303] focus:bg-white focus:outline-none"
+              />
+            </label>
+            <label className="block text-xs font-semibold text-[#051303]">
+              CSS (Pilihan)
+              <textarea
+                rows={4}
+                value={importCss}
+                onChange={(event) => setImportCss(event.target.value)}
+                className="mt-1.5 w-full border border-[#E8EAE8] bg-[#F9F9F8] p-2.5 font-mono text-xs text-[#051303] focus:border-[#051303] focus:bg-white focus:outline-none"
+              />
+            </label>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setImportModalOpen(false)}
+                className="h-9 cursor-pointer rounded-full border border-[#E8EAE8] bg-white px-4 text-xs font-medium text-[#051303]"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  grapesExport?.setCode(importHtml, importCss);
+                  setImportModalOpen(false);
+                }}
+                className="h-9 cursor-pointer rounded-full bg-[#051303] px-5 text-xs font-medium text-white hover:opacity-90"
+              >
+                Import ke Kanvas
+              </button>
+            </div>
+          </div>
+        </Modal>
+
+        {/* Clear Canvas Confirmation Modal */}
+        <Modal
+          open={clearModalOpen}
+          title="Kosongkan Kanvas?"
+          description="Semua blok pada kanvas semasa akan dipadam. Anda masih boleh klik Buat Asal (Undo) jika tersilap."
+          onClose={() => setClearModalOpen(false)}
+        >
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setClearModalOpen(false)}
+              className="h-9 cursor-pointer rounded-full border border-[#E8EAE8] bg-white px-4 text-xs font-medium text-[#051303]"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                grapesExport?.clearCanvas();
+                setClearModalOpen(false);
+              }}
+              className="h-9 cursor-pointer rounded-full bg-[#9F1D35] px-5 text-xs font-medium text-white hover:opacity-90"
+            >
+              Ya, Kosongkan
+            </button>
+          </div>
+        </Modal>
 
         {/* Publish Modal */}
         {publishGenerationId ? (
