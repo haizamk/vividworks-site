@@ -190,6 +190,10 @@
 }
 
 /* Selector & Style Manager */
+.gosme-gjs-styles-only .gjs-clm-tags {
+  display: none !important;
+}
+
 .gosme-gjs-panel .gjs-clm-tags {
   background: #f9f9f8 !important;
   border-bottom: 1px solid #e8eae8 !important;

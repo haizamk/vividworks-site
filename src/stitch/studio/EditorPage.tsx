@@ -720,7 +720,7 @@ export function EditorPage() {
             <div className="gosme-gjs-panel min-h-0 flex-1 overflow-y-auto">
               <div className={rightTab === "styles" ? "block" : "hidden"}>
                 <div ref={setSelectorsEl} />
-                <div ref={setStylesEl} />
+                <div ref={setStylesEl} className="gosme-gjs-styles-only" />
               </div>
               <div ref={setTraitsEl} className={rightTab === "traits" ? "block" : "hidden"} />
             </div>
