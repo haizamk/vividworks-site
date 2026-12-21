@@ -3,6 +3,7 @@
 namespace App\Services\Billing;
 
 use App\Contracts\Billing\PaymentProviderInterface;
+use App\Models\BillingCatalogPrice;
 use App\Models\BillingCheckoutSession;
 use App\Models\BillingPriceSnapshot;
 use App\Models\BillingRecurringConsent;
@@ -51,7 +52,17 @@ final class BillingCheckoutService
         $price = $providerKey === 'paypal_live'
             ? $this->catalog->liveGrowMonthlyPrice()
             : $this->catalog->sandboxGrowMonthlyPrice();
-        $planId = (string) ($providerConfig['plan_grow_monthly_id'] ?? '');
+        $syncedPlanId = null;
+        if (! empty($price['catalog_row_id'])) {
+            $syncedPlanId = BillingCatalogPrice::query()
+                ->whereKey($price['catalog_row_id'])
+                ->where('paypal_sync_status', 'synced')
+                ->whereNotNull('paypal_plan_id')
+                ->value('paypal_plan_id');
+        }
+        $planId = is_string($syncedPlanId) && $syncedPlanId !== ''
+            ? $syncedPlanId
+            : (string) ($providerConfig['plan_grow_monthly_id'] ?? '');
         $returnUrl = (string) ($providerConfig['return_url'] ?? '');
         $cancelUrl = (string) ($providerConfig['cancel_url'] ?? '');
         $sandboxTestOnly = $providerKey !== 'paypal_live';
