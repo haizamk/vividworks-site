@@ -6,7 +6,20 @@ import { pricingDisclaimer } from "../data/pricing.ts";
 import { futureTarget } from "../lib/actions.ts";
 import { cx } from "../lib/cx.ts";
 
-type BillingCycle = "monthly" | "yearly";
+type BillingCycle = "monthly" | "yearly" | "biennial" | "triennial";
+
+const BILLING_CYCLES: ReadonlyArray<{
+  id: BillingCycle;
+  label: string;
+  months: number;
+  discountPct: number;
+  badge?: string;
+}> = [
+  { id: "monthly", label: "Bulanan", months: 1, discountPct: 0 },
+  { id: "yearly", label: "Tahunan", months: 12, discountPct: 10, badge: "-10%" },
+  { id: "biennial", label: "2 Tahun", months: 24, discountPct: 20, badge: "-20%" },
+  { id: "triennial", label: "3 Tahun", months: 36, discountPct: 35, badge: "-35%" },
+];
 
 function formatRinggit(amount: number): string {
   return Number.isInteger(amount) ? `RM${amount}` : `RM${amount.toFixed(2)}`;
@@ -49,38 +62,35 @@ export function PricingSection() {
           <div
             role="group"
             aria-label="Tempoh bil"
-            className="inline-flex items-center rounded-full border border-hairline-grey bg-gallery-white p-1"
+            className="grid w-full grid-cols-2 gap-1 rounded-2xl border border-hairline-grey bg-gallery-white p-1 sm:inline-flex sm:w-auto sm:items-center sm:rounded-full"
           >
-            <button
-              type="button"
-              onClick={() => setCycle("monthly")}
-              aria-pressed={cycle === "monthly"}
-              className={cx(
-                "rounded-full px-4 py-1.5 text-xs font-medium transition-colors duration-150",
-                cycle === "monthly" ? "bg-studio-ink text-gallery-white" : "text-soft-graphite hover:text-studio-ink",
-              )}
-            >
-              Bulanan
-            </button>
-            <button
-              type="button"
-              onClick={() => setCycle("yearly")}
-              aria-pressed={cycle === "yearly"}
-              className={cx(
-                "inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition-colors duration-150",
-                cycle === "yearly" ? "bg-studio-ink text-gallery-white" : "text-soft-graphite hover:text-studio-ink",
-              )}
-            >
-              Tahunan
-              <span
-                className={cx(
-                  "rounded-full px-1.5 py-0.5 text-[10px]",
-                  cycle === "yearly" ? "bg-white/15 text-gallery-white" : "bg-gosme-soft text-gosme",
-                )}
-              >
-                Jimat 18%
-              </span>
-            </button>
+            {BILLING_CYCLES.map((item) => {
+              const active = cycle === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setCycle(item.id)}
+                  aria-pressed={active}
+                  className={cx(
+                    "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition-colors duration-150 sm:rounded-full sm:px-3.5 sm:py-1.5",
+                    active ? "bg-studio-ink text-gallery-white" : "text-soft-graphite hover:text-studio-ink",
+                  )}
+                >
+                  <span>{item.label}</span>
+                  {item.badge ? (
+                    <span
+                      className={cx(
+                        "rounded-full px-1.5 py-0.5 text-[10px]",
+                        active ? "bg-white/15 text-gallery-white" : "bg-gosme-soft text-gosme",
+                      )}
+                    >
+                      {item.badge}
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -100,20 +110,29 @@ export function PricingSection() {
               mainPrice = "RM0";
               periodSuffix = "/selamanya";
               savingsNote = "Tiada kad kredit diperlukan";
-            } else if (hasNumericPricing && plan.price.monthlyAmount && plan.price.yearlyAmount) {
-              if (cycle === "yearly") {
-                const perMonth = plan.price.yearlyAmount / 12;
-                const annualSave = plan.price.monthlyAmount * 12 - plan.price.yearlyAmount;
-                mainPrice = formatRinggit(Math.round(perMonth * 10) / 10);
-                strikePrice = formatRinggit(plan.price.monthlyAmount);
+            } else if (typeof plan.price.monthlyAmount === "number" && plan.price.monthlyAmount > 0) {
+              const activeCycle = BILLING_CYCLES.find((c) => c.id === cycle) ?? BILLING_CYCLES[0];
+              const baseMonthly = plan.price.monthlyAmount;
+              if (activeCycle.discountPct > 0) {
+                const discountedMonthly = baseMonthly * (1 - activeCycle.discountPct / 100);
+                const totalLumpSum = Math.round(discountedMonthly * activeCycle.months * 100) / 100;
+                const totalSavings = Math.round((baseMonthly * activeCycle.months - totalLumpSum) * 100) / 100;
+                mainPrice = formatRinggit(Math.round(discountedMonthly * 100) / 100);
+                strikePrice = formatRinggit(baseMonthly);
                 periodSuffix = "/bulan*";
-                savingsNote = `Dibil ${formatRinggit(plan.price.yearlyAmount)}/tahun · Jimat ${formatRinggit(
-                  Math.round(annualSave),
-                )} setahun`;
+                const termLabel =
+                  activeCycle.id === "yearly"
+                    ? "tahun"
+                    : activeCycle.id === "biennial"
+                      ? "2 tahun"
+                      : "3 tahun";
+                savingsNote = `Dibil lumpsum ${formatRinggit(totalLumpSum)}/${termLabel} · Jimat ${formatRinggit(
+                  Math.round(totalSavings),
+                )} (${activeCycle.discountPct}%)`;
               } else {
-                mainPrice = formatRinggit(plan.price.monthlyAmount);
+                mainPrice = formatRinggit(baseMonthly);
                 periodSuffix = "/bulan";
-                savingsNote = `Atau ${formatRinggit(plan.price.yearlyAmount)}/tahun (jimat hingga 18%)`;
+                savingsNote = "Jimat 10% (tahunan), 20% (2 tahun), atau 35% (3 tahun)";
               }
             }
 
