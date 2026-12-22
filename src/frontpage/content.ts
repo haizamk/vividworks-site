@@ -1,7 +1,7 @@
 export const frontNav = [
   { id: "utama", label: "Utama", href: "/#utama" },
-  { id: "ciri", label: "Ciri", href: "/#ciri" },
-  { id: "studio", label: "Studio", href: "/#studio" },
+  { id: "templates", label: "Template", href: "/templates" },
+  { id: "ciri", label: "Ciri-ciri", href: "/#ciri" },
   { id: "harga", label: "Harga", href: "/#harga" },
   { id: "faq", label: "FAQ", href: "/#faq" },
   { id: "hubungi", label: "Hubungi", href: "/contact" },

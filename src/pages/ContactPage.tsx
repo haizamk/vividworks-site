@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
+import { Mail, MessageCircle, Clock3, Sparkles } from "lucide-react";
 import { planById } from "../data/pricing.ts";
 import { useMarketingPricing } from "../context/MarketingPricingContext.tsx";
 import { site } from "../data/site.ts";
@@ -9,8 +10,6 @@ import type { ContactDraft, ContactErrors } from "../lib/contact.ts";
 import { breadcrumbNode, graph, organizationNodes } from "../lib/schema.ts";
 import { AreaField, SelectField, TextField } from "../components/ui/Fields.tsx";
 import { Button } from "../components/ui/Button.tsx";
-import { Container } from "../components/layout/Container.tsx";
-import { PageHeader } from "../components/layout/PageHeader.tsx";
 import { Seo } from "../components/seo/Seo.tsx";
 
 const description =
@@ -114,11 +113,7 @@ export default function ContactPage() {
     }
   }
 
-  const channels = [
-    { label: "E-mel Bantuan", value: "support@gosme.my" },
-    { label: "Syarikat Pengurusan", value: "Vividworks Systems" },
-    { label: "Alamat Pejabat", value: "Suite: 33-01, 33rd Floor, Menara Keck Seng, Kuala Lumpur" },
-  ];
+
 
   return (
     <>
@@ -134,21 +129,16 @@ export default function ContactPage() {
           ]),
         ])}
       />
-      <PageHeader eyebrow="Hubungi" title="Hubungi Kami" description={description} />
-      <Container className="grid gap-10 py-14 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:py-16">
-        <aside className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
-          <h2 className="text-lg font-semibold text-navy">Saluran rasmi</h2>
-          <p className="mt-2 text-sm leading-6 text-muted">
-            Pasukan sokongan kami bersedia membantu melalui e-mel untuk sebarang pertanyaan mengenai pelan, laman web atau akaun anda.
+      <header className="gosme-page-hero gosme-page-hero-contact"><div className="gosme-page-hero-orb gosme-page-hero-orb-a"/><div className="gosme-page-hero-inner"><span className="gosme-eyebrow"><Sparkles size={14}/> KAMI SEDIA MEMBANTU</span><h1>Hubungi <span>Kami</span></h1><p>{description}</p></div></header>
+      <section className="gosme-marketing-light-section gosme-contact-section"><div className="gosme-marketing-container gosme-contact-grid">
+        <aside className="gosme-contact-info">
+          <span className="gosme-eyebrow"><MessageCircle size={14}/> HUBUNGI GOSME</span><h2>Berbincang dengan pasukan kami.</h2>
+          <p className="mt-3 text-sm leading-7 text-slate-200/80">
+            Pasukan sokongan kami bersedia membantu melalui saluran hubungan rasmi untuk pertanyaan mengenai pelan, laman web atau akaun anda.
           </p>
-          <dl className="mt-5 space-y-4">
-            {channels.map((channel) => (
-              <div key={channel.label}>
-                <dt className="text-xs font-semibold tracking-wide text-muted uppercase">{channel.label}</dt>
-                <dd className="mt-1 text-sm font-medium text-navy">{channel.value || "Belum disahkan"}</dd>
-              </div>
-            ))}
-          </dl>
+          <div className="gosme-contact-channel"><Mail size={20}/><div><b>E-mel bantuan</b><span>support@gosme.my</span></div></div>
+          <div className="gosme-contact-channel"><MessageCircle size={20}/><div><b>WhatsApp</b><span>Saluran WhatsApp rasmi akan dipaparkan selepas nombor hubungan disahkan.</span></div></div>
+          <div className="gosme-contact-channel"><Clock3 size={20}/><div><b>Waktu operasi</b><span>Sila hubungi kami melalui borang atau e-mel. Waktu operasi akan dikemas kini.</span></div></div>
           {requestedPlan ? (
             <p className="mt-5 rounded-xl border border-gosme/20 bg-gosme-soft/40 p-3 text-sm leading-6 text-ink">
               Anda bertanya mengenai <strong>Pakej {planById(requestedPlan)?.name}</strong>. Kongsikan keperluan perniagaan anda dan pasukan kami akan membalas secepat mungkin.
@@ -156,8 +146,8 @@ export default function ContactPage() {
           ) : null}
         </aside>
 
-        <div>
-          <form className="rounded-2xl border border-line bg-white p-5 sm:p-6" onSubmit={(event) => void onSubmit(event)} noValidate>
+        <div className="gosme-contact-form-wrap">
+          <form className="gosme-contact-form" onSubmit={(event) => void onSubmit(event)} noValidate>
             <p className="rounded-xl bg-surface px-4 py-3 text-sm leading-6 text-ink">
               Sila lengkapkan borang di bawah. Pasukan kami akan membalas pertanyaan anda terus ke e-mel yang diberikan.
             </p>
@@ -252,7 +242,7 @@ export default function ContactPage() {
             </p>
           ) : null}
         </div>
-      </Container>
+      </div></section>
     </>
   );
 }

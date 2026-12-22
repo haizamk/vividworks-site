@@ -1,108 +1,53 @@
-import { useState } from "react";
-import { Check } from "lucide-react";
+import { Check, Crown, Leaf, Zap } from "lucide-react";
+import { Link } from "react-router-dom";
 import type { PricingPlan } from "../../data/pricing.ts";
 import { useMarketingPricing } from "../../context/MarketingPricingContext.tsx";
+import { BILLING_CYCLES, planPrice, type BillingCycle } from "../../data/billingCycles.ts";
 import { futureTarget } from "../../lib/actions.ts";
 import { cx } from "../../lib/cx.ts";
-import { Button } from "../ui/Button.tsx";
-import { Modal } from "../ui/Modal.tsx";
 
-export function PricingCard({ plan }: { plan: PricingPlan }) {
-  const [open, setOpen] = useState(false);
+export function PricingCard({ plan, cycle = "triennial" }: { plan: PricingPlan; cycle?: BillingCycle }) {
   const start = futureTarget("mula-percuma", { pakej: plan.id });
-  const confirmed = plan.nameStatus === "confirmed";
+  const name = plan.name.toLowerCase();
+  const isStarter = name.includes("starter");
+  const isGrow = name.includes("grow");
+  const isPro = name.includes("pro");
+  const tone = isPro ? "gosme-marketing-plan gosme-marketing-plan-pro" : isGrow ? "gosme-marketing-plan gosme-marketing-plan-grow" : "gosme-marketing-plan gosme-marketing-plan-starter";
+  const price = planPrice(plan.name, cycle);
+  const icon = isPro ? <Crown size={22} /> : isGrow ? <Zap size={22} /> : <Leaf size={22} />;
 
   return (
-    <article
-      id={plan.id}
-      className={cx(
-        "flex h-full flex-col rounded-2xl border bg-white p-5 shadow-card",
-        confirmed ? "border-gosme ring-1 ring-gosme/30" : "border-line",
-      )}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="text-lg font-semibold text-vivid-navy">{plan.name}</h3>
-        <p className={cx("rounded-full px-2.5 py-1 text-[11px] font-semibold", confirmed ? "bg-gosme-soft text-gosme-dark" : "bg-surface text-muted")}>
-          {plan.badge}
-        </p>
+    <article id={plan.id} className={cx(tone, "flex h-full flex-col")}>
+      {isPro ? <span className="gosme-marketing-plan-ribbon">Kapasiti Tinggi</span> : null}
+      <div className="flex items-center gap-3">
+        <span className="gosme-marketing-plan-icon">{icon}</span>
+        <div><h3>{plan.name}</h3><p>{isStarter ? "Percuma selamanya" : isGrow ? "Paling popular" : "Untuk perniagaan berkembang"}</p></div>
       </div>
-      <p className="vw-tabular-nums mt-4 text-3xl font-extrabold tracking-tight text-vivid-navy">{plan.price.display}</p>
-      {plan.price.note ? <p className="mt-2 text-xs leading-5 text-muted">{plan.price.note}</p> : null}
-      <p className="mt-4 text-sm leading-6 text-muted">{plan.summary}</p>
-
-      {plan.features.length > 0 ? (
-        <ul className="mt-5 space-y-3">
-          {plan.features.map((feature) => (
-            <li key={feature.id} className="flex gap-2.5 text-sm leading-6 text-ink">
-              <Check size={16} className="mt-1 shrink-0 text-gosme" aria-hidden="true" />
-              <span>{feature.value}</span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-5 rounded-xl border border-dashed border-line bg-surface px-4 py-4 text-sm leading-6 text-muted">
-          Ciri termasuk: Akan disahkan. Tiada had, storan atau faedah tambahan dipaparkan.
-        </p>
-      )}
-
-      <div className="mt-auto pt-6">
-        {plan.cta.intent === "start-free" ? (
-          <Button href={start.href} external={start.external} className="w-full">
-            {plan.cta.label}
-          </Button>
-        ) : null}
-        {plan.cta.intent === "contact" ? (
-          <Button href={`/contact?pakej=${plan.id}`} variant="secondary" className="w-full">
-            {plan.cta.label}
-          </Button>
-        ) : null}
-        {plan.cta.intent === "view-info" ? (
-          <Button variant="secondary" className="w-full" onClick={() => setOpen(true)}>
-            {plan.cta.label}
-          </Button>
-        ) : null}
+      <p className="mt-5 text-sm leading-6 opacity-80">{plan.summary}</p>
+      <div className="mt-6">
+        <div className="flex items-baseline gap-2"><strong className="gosme-marketing-price">{price?.display ?? plan.price.display}</strong><span className="text-xs opacity-70">{isStarter ? "/selamanya" : "/bulan"}</span></div>
+        <p className="mt-2 min-h-10 text-xs leading-5 opacity-75">{price?.note ?? plan.price.note}</p>
+        {cycle !== "monthly" && !isStarter ? <p className="mt-1 text-[11px] font-semibold text-emerald-600">Jumlah bayaran: {price ? `RM${price.total.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Rujuk pasukan kami"}</p> : null}
       </div>
-
-      <Modal
-        open={open}
-        title={`Maklumat pakej ${plan.name}`}
-        description="Label ini belum mempunyai spesifikasi rasmi."
-        onClose={() => setOpen(false)}
-      >
-        <dl className="grid gap-4 text-sm">
-          <div>
-            <dt className="font-semibold text-navy">Status nama</dt>
-            <dd className="mt-1 text-muted">Label pemasaran cadangan, menunggu pengesahan.</dd>
-          </div>
-          <div>
-            <dt className="font-semibold text-navy">Harga</dt>
-            <dd className="mt-1 text-muted">{plan.price.display}</dd>
-          </div>
-          <div>
-            <dt className="font-semibold text-navy">Ciri</dt>
-            <dd className="mt-1 text-muted">Akan disahkan. Tiada butiran premium dicipta untuk pakej ini.</dd>
-          </div>
-        </dl>
-        <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-          <Button href="/pricing#perbandingan" variant="gosme" shape="full" onClick={() => setOpen(false)}>
-            Lihat perbandingan
-          </Button>
-          <Button href="/contact" variant="gosmeSecondary" shape="full" onClick={() => setOpen(false)}>
-            Hubungi Kami
-          </Button>
-        </div>
-      </Modal>
+      <ul className="mt-6 grid gap-3 text-sm leading-6">
+        {plan.quotas?.map((quota) => <li key={quota} className="flex items-start gap-2"><Check size={17} className="mt-1 shrink-0 text-emerald-500" />{quota}</li>)}
+      </ul>
+      <div className="mt-auto pt-7">
+        {isPro ? (
+          <button type="button" disabled aria-disabled="true" title="Pakej Pro akan dibuka untuk tempahan dalam masa terdekat." className="gosme-marketing-plan-cta gosme-marketing-plan-cta-disabled">Pakej Pro Akan Datang</button>
+        ) : (
+          start.external
+            ? <a href={start.href} className="gosme-marketing-plan-cta">{isStarter ? "Bina Website Percuma" : "Pilih Pelan Grow"}<span aria-hidden="true">→</span></a>
+            : <Link to={start.href} className="gosme-marketing-plan-cta">{isStarter ? "Bina Website Percuma" : "Pilih Pelan Grow"}<span aria-hidden="true">→</span></Link>
+        )}
+      </div>
+      <span className="sr-only">Kitaran bil dipilih: {BILLING_CYCLES.find((item) => item.id === cycle)?.label}</span>
     </article>
   );
 }
 
-export function PricingGrid() {
+export function PricingGrid({ cycle = "triennial" }: { cycle?: BillingCycle }) {
   const { plans } = useMarketingPricing();
-  return (
-    <div className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-4">
-      {plans.map((plan) => (
-        <PricingCard key={plan.id} plan={plan} />
-      ))}
-    </div>
-  );
+  const visible = plans.filter((plan) => ["free", "starter", "professional"].includes(plan.id));
+  return <div className="grid items-stretch gap-5 lg:grid-cols-3">{visible.map((plan) => <PricingCard key={plan.id} plan={plan} cycle={cycle} />)}</div>;
 }
