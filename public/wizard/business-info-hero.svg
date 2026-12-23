@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 130" fill="none">
+  <!-- Soft warm background blob -->
+  <ellipse cx="90" cy="108" rx="68" ry="12" fill="#E6E4DC" />
+  <!-- Leaves behind clipboard -->
+  <path d="M36 96C20 82 14 60 24 44C36 52 44 74 42 96H36Z" fill="#7BC4A4" />
+  <path d="M34 96C26 76 26 56 36 42" stroke="#0B7A5C" stroke-width="2" stroke-linecap="round" />
+  <path d="M26 78C14 70 10 56 16 44C26 50 32 64 30 78H26Z" fill="#A3D9BE" />
+  <!-- Clipboard base -->
+  <rect x="44" y="18" width="76" height="90" rx="10" fill="#0B7A5C" />
+  <rect x="50" y="24" width="64" height="78" rx="6" fill="#FFFFFF" />
+  <!-- Clipboard clip -->
+  <rect x="66" y="12" width="32" height="14" rx="5" fill="#059669" />
+  <circle cx="82" cy="18" r="2.5" fill="#FFFFFF" />
+  <!-- Checklist rows -->
+  <rect x="58" y="38" width="14" height="14" rx="4" fill="#D1FAE5" />
+  <path d="M61.5 45L64 47.5L69 42.5" stroke="#0B7A5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="78" y="42" width="28" height="4" rx="2" fill="#9CA3AF" />
+  <rect x="58" y="58" width="14" height="14" rx="4" fill="#D1FAE5" />
+  <path d="M61.5 65L64 67.5L69 62.5" stroke="#0B7A5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="78" y="62" width="24" height="4" rx="2" fill="#9CA3AF" />
+  <rect x="58" y="78" width="14" height="14" rx="4" fill="#D1FAE5" />
+  <path d="M61.5 85L64 87.5L69 82.5" stroke="#0B7A5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="78" y="82" width="20" height="4" rx="2" fill="#CBD5E1" />
+  <!-- Small storefront overlapping bottom right -->
+  <rect x="104" y="64" width="52" height="44" rx="5" fill="#FDE68A" stroke="#D97706" stroke-width="1.5" />
+  <rect x="112" y="82" width="16" height="26" rx="2" fill="#92400E" />
+  <rect x="133" y="82" width="15" height="14" rx="2" fill="#FFFFFF" stroke="#D97706" stroke-width="1.2" />
+  <!-- Storefront awning -->
+  <path d="M98 64L104 50H156L162 64H98Z" fill="#0B7A5C" />
+  <path d="M110 50L107 64H117L119 50H110Z" fill="#FFFFFF" />
+  <path d="M130 50L130 64H140L139 50H130Z" fill="#FFFFFF" />
+  <path d="M148 50L151 64H161L156 50H148Z" fill="#FFFFFF" />
+</svg>
