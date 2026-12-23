@@ -1,13 +1,12 @@
 import { type FormEvent, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { AlertTriangle, CheckCircle2, MailCheck } from "lucide-react";
 import { completeLoginNavigation } from "../lib/authFlow.ts";
 import { clearAuthSession, getAuthSession, setAuthSession } from "../lib/authSession.ts";
 import { IdentityApiError, laravelIdentityApiBase, postLogin, postResendVerification } from "../lib/identityApi.ts";
-import { Button } from "../components/ui/Button.tsx";
-import { Container } from "../components/layout/Container.tsx";
-import { PageHeader } from "../components/layout/PageHeader.tsx";
 import { Seo } from "../components/seo/Seo.tsx";
-import { TextField } from "../components/ui/Fields.tsx";
+import { IdentityEmailField } from "../components/auth/IdentityEmailField.tsx";
+import { PasswordField } from "../components/auth/PasswordField.tsx";
 
 type ResendState =
   | { kind: "idle" }
@@ -17,6 +16,11 @@ type ResendState =
 
 export default function VerifyEmailPage() {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const statusParam = params.get("status");
+  const isExpiredOrInvalid = statusParam === "expired" || statusParam === "invalid";
+  const isVerifiedParam = statusParam === "verified";
+
   const apiConfigured = laravelIdentityApiBase().length > 0;
   const session = getAuthSession();
   const [resendState, setResendState] = useState<ResendState>({ kind: "idle" });
@@ -27,7 +31,7 @@ export default function VerifyEmailPage() {
 
   const description = useMemo(
     () =>
-      "Pengesahan e-mel diperlukan sebelum onboarding dan ciri yang dilindungi. Buka pautan dalam e-mel pendaftaran, kemudian log masuk semula jika perlu.",
+      "Pengesahan e-mel diperlukan sebelum onboarding dan ciri yang dilindungi. Buka pautan dalam e-mel pendaftaran, atau log masuk untuk menghantar semula pautan.",
     [],
   );
 
@@ -92,92 +96,129 @@ export default function VerifyEmailPage() {
   }
 
   const canResend = Boolean(session?.token) && !session?.emailVerified;
+  const isVerified = Boolean(session?.emailVerified) || isVerifiedParam;
 
   return (
     <>
       <Seo title="Sahkan e-mel" description={description} path="/verify-email" noIndex />
-      <Container className="py-14 sm:py-20">
-        <PageHeader eyebrow="Akaun" title="Pengesahan e-mel" description={description} />
+      <section className="gosme-auth-section">
+        <div className="gosme-auth-container">
+          <div className="gosme-auth-header">
+            {isExpiredOrInvalid ? (
+              <div className="gosme-auth-icon-badge is-danger mx-auto">
+                <AlertTriangle className="size-7" aria-hidden="true" />
+              </div>
+            ) : isVerified ? (
+              <div className="gosme-auth-icon-badge mx-auto">
+                <CheckCircle2 className="size-7" aria-hidden="true" />
+              </div>
+            ) : (
+              <div className="gosme-auth-icon-badge mx-auto">
+                <MailCheck className="size-7" aria-hidden="true" />
+              </div>
+            )}
 
-        <div className="mt-8 max-w-xl space-y-6 text-sm leading-7 text-muted">
-          {session?.email ? (
+            <h1>
+              {isExpiredOrInvalid
+                ? "Pautan Pengesahan Tidak Sah atau Tamat Tempoh"
+                : isVerified
+                  ? "Akaun GOSME Anda Telah Disahkan"
+                  : "Pengesahan E-mel"}
+            </h1>
             <p>
-              Akaun: <span className="font-semibold text-navy">{session.email}</span>
-              {session.emailVerified ? " — sudah disahkan." : " — belum disahkan."}
+              {isExpiredOrInvalid
+                ? "Pautan pengesahan ini tidak lagi sah atau telah tamat tempoh. Sila log masuk di bawah untuk menghantar semula pautan pengesahan baharu."
+                : description}
             </p>
-          ) : (
-            <p>Anda belum log masuk. Daftar atau log masuk untuk menghantar semula pautan pengesahan.</p>
-          )}
+          </div>
 
-          {!apiConfigured ? (
-            <p>Set VITE_LARAVEL_API_URL pada build untuk menghantar semula pautan.</p>
-          ) : (
-            <>
-              {canResend ? (
-                <div className="space-y-3">
-                  <Button type="button" variant="primary" disabled={resendState.kind === "saving"} onClick={onResend}>
-                    {resendState.kind === "saving" ? "Sedang dihantar…" : "Hantar semula e-mel pengesahan"}
-                  </Button>
-                  {resendState.kind === "success" ? (
-                    <p role="status" className="text-[#166534]">
-                      {resendState.message}
-                    </p>
-                  ) : null}
-                  {resendState.kind === "error" ? (
-                    <p role="alert" className="text-[#9f1239]">
-                      {resendState.message}
-                    </p>
-                  ) : null}
-                </div>
-              ) : null}
+          <div className="gosme-auth-card space-y-5 text-sm text-[#c2d3e8]">
+            {session?.email ? (
+              <div className="rounded-xl border border-white/10 bg-[#0b1e38]/80 px-4 py-3">
+                Akaun: <span className="font-bold text-white">{session.email}</span>
+                {session.emailVerified ? (
+                  <span className="ml-2 text-[#69f0ce]">— sudah disahkan</span>
+                ) : (
+                  <span className="ml-2 text-amber-300">— belum disahkan</span>
+                )}
+              </div>
+            ) : null}
 
-              {!session?.token ? (
-                <form onSubmit={onRefreshSessionLogin} className="space-y-4 rounded-2xl border border-line bg-surface p-5">
-                  <p className="font-semibold text-navy">Log masuk untuk hantar semula pautan</p>
-                  <TextField
-                    id="verify-login-email"
-                    name="email"
-                    label="E-mel"
-                    type="email"
-                    value={loginEmail}
-                    onChange={(event) => setLoginEmail(event.target.value)}
-                  />
-                  <TextField
-                    id="verify-login-password"
-                    name="password"
-                    label="Kata laluan"
-                    type="password"
-                    value={loginPassword}
-                    onChange={(event) => setLoginPassword(event.target.value)}
-                  />
-                  {loginError ? (
-                    <p role="alert" className="text-[#9f1239]">
-                      {loginError}
-                    </p>
-                  ) : null}
-                  <Button type="submit" variant="secondary" disabled={loggingIn}>
-                    {loggingIn ? "Sedang log masuk…" : "Log masuk"}
-                  </Button>
-                </form>
-              ) : null}
+            {!apiConfigured ? (
+              <p>Set VITE_LARAVEL_API_URL pada build untuk menghantar semula pautan.</p>
+            ) : (
+              <>
+                {canResend ? (
+                  <div className="space-y-3">
+                    <button
+                      type="button"
+                      className="gosme-auth-primary-btn"
+                      disabled={resendState.kind === "saving"}
+                      onClick={onResend}
+                    >
+                      {resendState.kind === "saving" ? "Sedang dihantar…" : "Hantar Semula E-mel Pengesahan"}
+                    </button>
+                    {resendState.kind === "success" ? (
+                      <p role="status" className="rounded-xl border border-[#00C987]/40 bg-[#00C987]/15 px-4 py-3 text-[#69f0ce]">
+                        {resendState.message}
+                      </p>
+                    ) : null}
+                    {resendState.kind === "error" ? (
+                      <p role="alert" className="rounded-xl border border-rose-400/40 bg-rose-500/15 px-4 py-3 text-rose-200">
+                        {resendState.message}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
 
-              {session?.emailVerified ? (
-                <Link to="/studio" className="font-semibold text-navy underline-offset-4 hover:underline">
-                  Teruskan ke studio
-                </Link>
-              ) : (
-                <p>
-                  Selepas mengklik pautan dalam e-mel,{" "}
-                  <Link to="/login" className="font-semibold text-navy underline-offset-4 hover:underline">
-                    log masuk
-                  </Link>{" "}
-                  untuk mengemas kini status dan meneruskan onboarding.
-                </p>
-              )}
-            </>
-          )}
+                {!session?.token && !isVerified ? (
+                  <form onSubmit={onRefreshSessionLogin} className="space-y-4">
+                    <p className="font-bold text-white">Log masuk untuk hantar semula pautan</p>
+                    <IdentityEmailField
+                      id="verify-login-email"
+                      value={loginEmail}
+                      onValueChange={setLoginEmail}
+                    />
+                    <PasswordField
+                      id="verify-login-password"
+                      name="password"
+                      label="Kata laluan"
+                      autoComplete="current-password"
+                      value={loginPassword}
+                      onChange={(event) => setLoginPassword(event.target.value)}
+                    />
+                    {loginError ? (
+                      <p role="alert" className="rounded-xl border border-rose-400/40 bg-rose-500/15 px-4 py-3 text-rose-200">
+                        {loginError}
+                      </p>
+                    ) : null}
+                    <button type="submit" className="gosme-auth-primary-btn" disabled={loggingIn}>
+                      {loggingIn ? "Sedang log masuk…" : "Log Masuk & Hantar Semula"}
+                    </button>
+                  </form>
+                ) : null}
+
+                {isVerified ? (
+                  <div className="pt-2">
+                    <Link to="/studio" className="gosme-auth-primary-btn">
+                      Buka GOSME Studio
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="gosme-auth-divider">
+                    <span>
+                      Sudah sahkan e-mel anda?{" "}
+                      <Link to="/login" className="gosme-auth-link">
+                        Log masuk sekarang
+                      </Link>
+                    </span>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </div>
-      </Container>
+      </section>
     </>
   );
 }

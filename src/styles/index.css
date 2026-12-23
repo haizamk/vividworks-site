@@ -444,3 +444,184 @@ body {
 .gosme-billing-toggle button small { padding:3px 6px; border-radius:999px; color:#052e23; background:#63f0c5; font-size:8px; font-weight:950; text-transform:uppercase; }
 @media(max-width:900px){.gosme-work-step-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gosme-work-arrow{display:none}.gosme-faq-layout{grid-template-columns:1fr;gap:30px}.gosme-contact-grid{grid-template-columns:1fr}.gosme-marketing-plan{min-height:0}}
 @media(max-width:640px){.gosme-marketing-container{width:min(100% - 28px,1240px)}.gosme-page-hero{min-height:250px;padding:58px 18px 64px}.gosme-page-hero p{font-size:13px}.gosme-billing-switch{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:18px}.gosme-billing-switch button{justify-content:center;padding:0 9px;border-radius:13px}.gosme-pricing-page-section,.gosme-template-page-section,.gosme-contact-section{padding:48px 0 62px}.gosme-work-step-grid{grid-template-columns:1fr}.gosme-work-detail-card{min-height:0}.gosme-work-note{margin-top:35px;padding:24px}.gosme-template-gallery{padding:10px;border-radius:17px}.gosme-contact-info{padding:26px}.gosme-contact-form{padding:17px}.gosme-faq-layout{padding-top:48px;padding-bottom:58px}.gosme-help-bubbles span{width:54px;height:54px}.gosme-comparison-cycle{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:18px}.gosme-comparison-cycle button{justify-content:center}}
+
+/* Concept 3 Auth & Email Verification Shell */
+.gosme-auth-section {
+  position: relative;
+  overflow: hidden;
+  min-height: calc(100vh - 220px);
+  padding: 64px 0 92px;
+  color: #ffffff;
+  background:
+    radial-gradient(circle at 14% 18%, rgba(0, 201, 135, 0.22), transparent 44%),
+    radial-gradient(circle at 86% 24%, rgba(135, 60, 245, 0.24), transparent 46%),
+    radial-gradient(circle at 50% 90%, rgba(33, 200, 243, 0.14), transparent 50%),
+    linear-gradient(155deg, #071426 0%, #0a192f 56%, #0d2444 100%);
+}
+.gosme-auth-container {
+  position: relative;
+  z-index: 1;
+  width: min(100% - 32px, 560px);
+  margin: 0 auto;
+}
+.gosme-auth-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+.gosme-auth-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 201, 135, 0.35);
+  background: rgba(0, 201, 135, 0.12);
+  color: #69f0ce;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.gosme-auth-header h1 {
+  margin-top: 16px;
+  color: #ffffff;
+  font-size: clamp(1.75rem, 3.6vw, 2.35rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+.gosme-auth-header p {
+  margin-top: 10px;
+  color: #c2d3e8;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.gosme-auth-card {
+  padding: 34px 30px;
+  border-radius: 24px;
+  border: 1px solid rgba(0, 201, 135, 0.22);
+  background: rgba(16, 36, 71, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.gosme-auth-card label {
+  color: #e2ecf8 !important;
+  font-size: 13px;
+  font-weight: 600;
+}
+.gosme-auth-card input[type="email"],
+.gosme-auth-card input[type="password"],
+.gosme-auth-card input[type="text"] {
+  background-color: #0b1e38 !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(143, 201, 255, 0.25) !important;
+  border-radius: 12px !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.gosme-auth-card input::placeholder {
+  color: #7c97b8 !important;
+}
+.gosme-auth-card input:focus {
+  border-color: #00C987 !important;
+  box-shadow: 0 0 0 3px rgba(0, 201, 135, 0.22) !important;
+  outline: none !important;
+}
+.gosme-auth-card .text-muted,
+.gosme-auth-card p.text-xs {
+  color: #9bb3cf !important;
+}
+.gosme-auth-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #00C987 0%, #12D9C0 100%);
+  color: #071426 !important;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0, 201, 135, 0.28);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  text-decoration: none;
+}
+.gosme-auth-primary-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 34px rgba(0, 201, 135, 0.42);
+}
+.gosme-auth-primary-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.gosme-auth-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(143, 201, 255, 0.3);
+  background: rgba(11, 30, 56, 0.65);
+  color: #e2ecf8 !important;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.gosme-auth-secondary-btn:hover {
+  border-color: #12D9C0;
+  background: rgba(18, 217, 192, 0.12);
+}
+.gosme-auth-divider {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  color: #a8bfd9;
+}
+.gosme-auth-link {
+  color: #12D9C0;
+  font-weight: 700;
+  text-decoration: none;
+}
+.gosme-auth-link:hover {
+  color: #69f0ce;
+  text-decoration: underline;
+}
+.gosme-auth-icon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  margin-bottom: 18px;
+  border: 1px solid rgba(0, 201, 135, 0.38);
+  background: rgba(0, 201, 135, 0.14);
+  color: #69f0ce;
+  box-shadow: 0 0 32px rgba(0, 201, 135, 0.22);
+}
+.gosme-auth-icon-badge.is-danger {
+  border-color: rgba(244, 63, 94, 0.45);
+  background: rgba(244, 63, 94, 0.14);
+  color: #fda4af;
+  box-shadow: 0 0 32px rgba(244, 63, 94, 0.2);
+}
+@media (max-width: 640px) {
+  .gosme-auth-section { padding: 42px 0 64px; }
+  .gosme-auth-card { padding: 26px 20px; border-radius: 20px; }
+}

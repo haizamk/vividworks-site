@@ -8,10 +8,15 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 24px 16px;
-      background: #F9F9F8;
-      color: #18181B;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      min-height: 100vh;
+      padding: 32px 16px;
+      background:
+        radial-gradient(circle at 14% 18%, rgba(0, 201, 135, 0.22), transparent 44%),
+        radial-gradient(circle at 86% 24%, rgba(135, 60, 245, 0.24), transparent 46%),
+        radial-gradient(circle at 50% 90%, rgba(33, 200, 243, 0.14), transparent 50%),
+        linear-gradient(155deg, #071426 0%, #0A192F 56%, #0D2444 100%);
+      color: #FFFFFF;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
     .wrap {
@@ -19,60 +24,71 @@
       margin: 24px auto;
     }
     .brand {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 10px;
       text-decoration: none;
-      color: #051303;
-      margin-bottom: 24px;
+      color: #FFFFFF;
+      margin-bottom: 28px;
     }
     .brand-mark {
-      width: 32px;
-      height: 32px;
-      border-radius: 999px;
-      background: #0F6B54;
-      color: #FFFFFF;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #00C987 0%, #12D9C0 100%);
+      color: #071426;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-weight: 700;
-      font-size: 15px;
+      font-weight: 900;
+      font-size: 16px;
+      box-shadow: 0 0 20px rgba(0, 201, 135, 0.35);
     }
     .brand-text {
-      font-weight: 700;
-      font-size: 17px;
+      font-weight: 800;
+      font-size: 18px;
       letter-spacing: -0.02em;
     }
     .card {
-      background: #FFFFFF;
-      border: 1px solid #E8EAE8;
-      padding: 36px 32px;
+      background: rgba(16, 36, 71, 0.75);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid {{ $isError ? 'rgba(244, 63, 94, 0.38)' : 'rgba(0, 201, 135, 0.28)' }};
+      border-radius: 24px;
+      padding: 38px 32px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
     .eyebrow {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 800;
       letter-spacing: 0.1em;
       text-transform: uppercase;
-      color: {{ $isError ? '#B91C1C' : '#0F6B54' }};
-      margin: 0 0 10px;
+      color: {{ $isError ? '#FDA4AF' : '#69F0CE' }};
+      background: {{ $isError ? 'rgba(244, 63, 94, 0.15)' : 'rgba(0, 201, 135, 0.14)' }};
+      border: 1px solid {{ $isError ? 'rgba(244, 63, 94, 0.35)' : 'rgba(0, 201, 135, 0.35)' }};
+      margin: 0 0 16px;
     }
     h1 {
-      font-size: 26px;
-      line-height: 1.25;
-      letter-spacing: -0.02em;
-      color: #051303;
+      font-size: 28px;
+      line-height: 1.22;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: #FFFFFF;
       margin: 0 0 12px;
     }
     .lead {
       font-size: 15px;
       line-height: 1.65;
-      color: #52525B;
+      color: #C2D3E8;
       margin: 0 0 24px;
     }
     .account-box {
-      background: #F9F9F8;
-      border: 1px solid #E8EAE8;
+      background: rgba(11, 30, 56, 0.85);
+      border: 1px solid rgba(143, 201, 255, 0.2);
+      border-radius: 16px;
       padding: 16px 20px;
       margin-bottom: 24px;
     }
@@ -81,61 +97,20 @@
       justify-content: space-between;
       gap: 12px;
       font-size: 13px;
-      padding: 4px 0;
+      padding: 6px 0;
     }
     .account-label {
-      color: #71717A;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #8EA9C8;
       font-size: 11px;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
     }
     .account-value {
-      color: #051303;
-      font-weight: 600;
+      color: #FFFFFF;
+      font-weight: 700;
       word-break: break-all;
       text-align: right;
-    }
-    .plans {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin-bottom: 28px;
-    }
-    @media (max-width: 560px) {
-      .plans { grid-template-columns: 1fr; }
-      .card { padding: 28px 20px; }
-    }
-    .plan {
-      border: 1px solid #E8EAE8;
-      padding: 18px;
-      background: #FFFFFF;
-    }
-    .plan-grow {
-      border-color: #0F6B54;
-      background: #F4F9F7;
-    }
-    .plan h2 {
-      font-size: 14px;
-      font-weight: 700;
-      margin: 0 0 4px;
-      color: #051303;
-    }
-    .plan-tag {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #0F6B54;
-      margin: 0 0 10px;
-      display: block;
-    }
-    .plan ul {
-      margin: 0;
-      padding-left: 16px;
-      font-size: 12.5px;
-      line-height: 1.65;
-      color: #3F3F46;
     }
     .actions {
       display: flex;
@@ -144,33 +119,42 @@
       align-items: center;
     }
     .btn {
-      display: inline-block;
-      padding: 12px 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 26px;
       border-radius: 999px;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 800;
       text-decoration: none;
-      transition: opacity 0.15s ease;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
-    .btn:hover { opacity: 0.9; }
+    .btn:hover { transform: translateY(-1px); }
     .btn-primary {
-      background: #0F6B54;
-      color: #FFFFFF;
+      background: linear-gradient(135deg, #00C987 0%, #12D9C0 100%);
+      color: #071426;
+      box-shadow: 0 10px 26px rgba(0, 201, 135, 0.28);
     }
     .btn-secondary {
-      background: #FFFFFF;
-      color: #051303;
-      border: 1px solid #E8EAE8;
+      background: rgba(11, 30, 56, 0.65);
+      color: #E2ECF8;
+      border: 1px solid rgba(143, 201, 255, 0.3);
     }
     .footer {
       text-align: center;
-      font-size: 11px;
-      color: #71717A;
-      margin-top: 20px;
+      font-size: 12px;
+      color: #8EA9C8;
+      margin-top: 24px;
     }
     .footer a {
-      color: #52525B;
+      color: #12D9C0;
       text-decoration: none;
+      font-weight: 600;
+    }
+    @media (max-width: 560px) {
+      .card { padding: 28px 20px; border-radius: 20px; }
+      .actions { flex-direction: column; align-items: stretch; }
+      .btn { text-align: center; }
     }
   </style>
 </head>
@@ -193,37 +177,8 @@
           <span class="account-value">{{ $email }}</span>
         </div>
         <div class="account-row">
-          <span class="account-label">Pelan Semasa</span>
-          <span class="account-value">Starter (Percuma)</span>
-        </div>
-        <div class="account-row">
           <span class="account-label">Status</span>
-          <span class="account-value" style="color:#0F6B54;">Aktif &amp; Disahkan</span>
-        </div>
-      </div>
-      @endif
-
-      @if (!$isError)
-      <div class="plans">
-        <div class="plan">
-          <span class="plan-tag">Termasuk Sekarang</span>
-          <h2>Pelan Starter (RM0)</h2>
-          <ul>
-            <li>1 laman web &amp; subdomain <strong>.gosme.my</strong></li>
-            <li>Editor visual seret &amp; lepas (GrapesJS)</li>
-            <li>Integrasi butang WhatsApp terus</li>
-            <li>Penjanaan reka bentuk AI permulaan</li>
-          </ul>
-        </div>
-        <div class="plan plan-grow">
-          <span class="plan-tag">Disyorkan untuk Berkembang</span>
-          <h2>Pelan Grow</h2>
-          <ul>
-            <li>Sambung <strong>custom domain</strong> sendiri</li>
-            <li>Buang / ubah teks kredit footer GOSME</li>
-            <li>Lebih banyak gambar AI &amp; kuota laman</li>
-            <li>Sokongan keutamaan &amp; analitik lanjut</li>
-          </ul>
+          <span class="account-value" style="color:#69F0CE;">Aktif &amp; Disahkan</span>
         </div>
       </div>
       @endif
@@ -231,16 +186,16 @@
       <div class="actions">
         @if (!$isError)
           <a href="https://app.gosme.my/studio" class="btn btn-primary">Masuk ke GOSME Studio</a>
-          <a href="https://gosme.my/harga" class="btn btn-secondary">Lihat Pelan Grow</a>
+          <a href="https://gosme.my/pricing" class="btn btn-secondary">Lihat Pakej GOSME</a>
         @else
-          <a href="https://app.gosme.my/login" class="btn btn-primary">Log Masuk Semula</a>
-          <a href="https://gosme.my" class="btn btn-secondary">Kembali ke gosme.my</a>
+          <a href="https://app.gosme.my/verify-email?status=expired" class="btn btn-primary">Hantar Semula Pautan</a>
+          <a href="https://app.gosme.my/login" class="btn btn-secondary">Log Masuk ke Akaun</a>
         @endif
       </div>
     </div>
 
     <div class="footer">
-      &copy; {{ date('Y') }} GOSME · <a href="https://gosme.my">gosme.my</a> · Bantuan: <a href="mailto:support@gosme.my">support@gosme.my</a>
+      &copy; {{ date('Y') }} GOSME by VividWorks · <a href="https://gosme.my">gosme.my</a> · Bantuan: <a href="mailto:support@gosme.my">support@gosme.my</a>
     </div>
   </div>
 </body>

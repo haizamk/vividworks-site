@@ -1,11 +1,8 @@
 import { type FormEvent, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { MailCheck, Sparkles } from "lucide-react";
 import { IdentityApiError, laravelIdentityApiBase, postRegister } from "../lib/identityApi.ts";
 import { Alert } from "../components/ui/Alert.tsx";
-import { Button } from "../components/ui/Button.tsx";
-import { Card } from "../components/ui/Card.tsx";
-import { Container } from "../components/layout/Container.tsx";
-import { PageHeader } from "../components/layout/PageHeader.tsx";
 import { Seo } from "../components/seo/Seo.tsx";
 import { IdentityEmailField } from "../components/auth/IdentityEmailField.tsx";
 import { PasswordField } from "../components/auth/PasswordField.tsx";
@@ -28,7 +25,7 @@ export default function RegisterPage() {
   const [formState, setFormState] = useState<FormState>({ kind: "idle" });
 
   const description = useMemo(
-    () => "Daftar akaun percuma untuk mula membina laman web anda di Studio GOSME.",
+    () => "Daftar akaun percuma untuk mula menggunakan AI Website Builder & Visual Editor.",
     [],
   );
 
@@ -83,26 +80,28 @@ export default function RegisterPage() {
     return (
       <>
         <Seo title="Pendaftaran berjaya" description={formState.message} path="/register" noIndex />
-        <Container className="py-14 sm:py-20">
-          <PageHeader eyebrow="Akaun" title="Semak e-mel anda" description={formState.message} />
-          <div className="mt-8 max-w-xl space-y-4 text-sm leading-7 text-muted">
-            <p>
-              Kami telah hantar pautan pengesahan ke alamat e-mel anda. Klik pautan dalam e-mel untuk mengaktifkan
-              akaun sebelum onboarding.
-            </p>
-            <p>
-              Pautan dalam e-mel membuka pelayan API dan memaparkan mesej JSON apabila berjaya — ini tingkah laku
-              semasa sehingga pemberitahuan e-mel dialihkan ke halaman aplikasi.
-            </p>
-            <p>
-              Selepas mengesahkan,{" "}
-              <Link to="/login" className="font-semibold text-navy underline-offset-4 hover:underline">
-                log masuk
-              </Link>{" "}
-              untuk meneruskan.
-            </p>
+        <section className="gosme-auth-section">
+          <div className="gosme-auth-container">
+            <div className="gosme-auth-card text-center">
+              <div className="gosme-auth-icon-badge mx-auto">
+                <MailCheck className="size-7" aria-hidden="true" />
+              </div>
+              <h1 className="text-2xl font-black tracking-tight text-white">Semak e-mel anda</h1>
+              <p className="mt-3 text-sm leading-relaxed text-[#c2d3e8]">{formState.message}</p>
+              <p className="mt-3 text-sm leading-relaxed text-[#9bb3cf]">
+                Kami telah hantar pautan pengesahan ke alamat e-mel anda. Sila tekan pautan di dalam e-mel tersebut untuk mengaktifkan akaun sebelum memulakan Studio.
+              </p>
+              <div className="mt-7 flex flex-col gap-3">
+                <Link to="/login" className="gosme-auth-primary-btn">
+                  Log Masuk ke Studio
+                </Link>
+                <Link to="/verify-email" className="gosme-auth-secondary-btn">
+                  Halaman Pengesahan E-mel
+                </Link>
+              </div>
+            </div>
           </div>
-        </Container>
+        </section>
       </>
     );
   }
@@ -110,108 +109,123 @@ export default function RegisterPage() {
   return (
     <>
       <Seo title="Daftar" description={description} path="/register" noIndex />
-      <Container className="py-14 sm:py-20">
-        <PageHeader eyebrow="Akaun" title="Daftar akaun" description={description} />
-
-        {!apiConfigured ? (
-          <div className="mt-8 max-w-xl rounded-2xl border border-line bg-surface p-6 text-sm text-muted">
-            <p>Halaman ini belum disambung ke API identiti pada build ini.</p>
+      <section className="gosme-auth-section">
+        <div className="gosme-auth-container">
+          <div className="gosme-auth-header">
+            <span className="gosme-auth-eyebrow">
+              <Sparkles className="size-3.5" aria-hidden="true" />
+              Pendaftaran Percuma
+            </span>
+            <h1>Bina Laman Web AI Perniagaan Anda</h1>
+            <p>{description}</p>
           </div>
-        ) : (
-          <Card as="div" padding="lg" className="mt-8 max-w-xl">
-            <form onSubmit={onSubmit} className="space-y-5" noValidate>
-              <TextField
-                id="register-name"
-                name="name"
-                label="Nama"
-                tone="gosme"
-                autoComplete="name"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                error={fieldErrors.name}
-                disabled={formState.kind === "saving"}
-              />
-              <IdentityEmailField
-                id="register-email"
-                value={email}
-                onValueChange={setEmail}
-                error={fieldErrors.email}
-                disabled={formState.kind === "saving"}
-              />
-              <PasswordField
-                id="register-password"
-                name="password"
-                label="Kata laluan"
-                autoComplete="new-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                error={fieldErrors.password}
-                disabled={formState.kind === "saving"}
-              />
-              <PasswordField
-                id="register-password-confirmation"
-                name="password_confirmation"
-                label="Sahkan kata laluan"
-                autoComplete="new-password"
-                value={passwordConfirmation}
-                onChange={(event) => setPasswordConfirmation(event.target.value)}
-                error={fieldErrors.password_confirmation}
-                disabled={formState.kind === "saving"}
-              />
-              <div>
-                <label className="flex cursor-pointer items-start gap-2.5 text-sm leading-5 text-ink">
-                  <input
-                    id="register-terms"
-                    type="checkbox"
-                    checked={acceptedTerms}
-                    onChange={(event) => setAcceptedTerms(event.target.checked)}
-                    disabled={formState.kind === "saving"}
-                    className="mt-0.5 size-4 shrink-0 rounded border-line accent-gosme"
-                  />
-                  <span>
-                    Saya telah membaca dan bersetuju dengan{" "}
-                    <Link
-                      to="/terms"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold text-gosme underline underline-offset-2 hover:opacity-80"
-                    >
-                      Terma dan Syarat
-                    </Link>{" "}
-                    serta{" "}
-                    <Link
-                      to="/privacy"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold text-gosme underline underline-offset-2 hover:opacity-80"
-                    >
-                      Polisi Privasi
-                    </Link>{" "}
-                    GOSME.
-                  </span>
-                </label>
-                {fieldErrors.terms ? (
-                  <p className="mt-1.5 text-xs font-medium text-danger" role="alert">
-                    {fieldErrors.terms}
-                  </p>
+
+          {!apiConfigured ? (
+            <div className="gosme-auth-card text-sm text-[#c2d3e8]">
+              <p>Halaman ini belum disambung ke API identiti pada build ini.</p>
+            </div>
+          ) : (
+            <div className="gosme-auth-card">
+              <form onSubmit={onSubmit} className="space-y-5" noValidate>
+                <TextField
+                  id="register-name"
+                  name="name"
+                  label="Nama"
+                  tone="gosme"
+                  autoComplete="name"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  error={fieldErrors.name}
+                  disabled={formState.kind === "saving"}
+                />
+                <IdentityEmailField
+                  id="register-email"
+                  value={email}
+                  onValueChange={setEmail}
+                  error={fieldErrors.email}
+                  disabled={formState.kind === "saving"}
+                />
+                <PasswordField
+                  id="register-password"
+                  name="password"
+                  label="Kata laluan"
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  error={fieldErrors.password}
+                  disabled={formState.kind === "saving"}
+                />
+                <PasswordField
+                  id="register-password-confirmation"
+                  name="password_confirmation"
+                  label="Sahkan kata laluan"
+                  autoComplete="new-password"
+                  value={passwordConfirmation}
+                  onChange={(event) => setPasswordConfirmation(event.target.value)}
+                  error={fieldErrors.password_confirmation}
+                  disabled={formState.kind === "saving"}
+                />
+                <div>
+                  <label className="flex cursor-pointer items-start gap-2.5 text-sm leading-5 !text-[#d6e4f5]">
+                    <input
+                      id="register-terms"
+                      type="checkbox"
+                      checked={acceptedTerms}
+                      onChange={(event) => setAcceptedTerms(event.target.checked)}
+                      disabled={formState.kind === "saving"}
+                      className="mt-0.5 size-4 shrink-0 rounded border-white/30 accent-[#00C987]"
+                    />
+                    <span>
+                      Saya telah membaca dan bersetuju dengan{" "}
+                      <Link
+                        to="/terms"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="gosme-auth-link underline"
+                      >
+                        Terma dan Syarat
+                      </Link>{" "}
+                      serta{" "}
+                      <Link
+                        to="/privacy"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="gosme-auth-link underline"
+                      >
+                        Polisi Privasi
+                      </Link>{" "}
+                      GOSME.
+                    </span>
+                  </label>
+                  {fieldErrors.terms ? (
+                    <p className="mt-1.5 text-xs font-medium text-rose-300" role="alert">
+                      {fieldErrors.terms}
+                    </p>
+                  ) : null}
+                </div>
+                {formState.kind === "error" ? (
+                  <Alert tone="danger">{formState.message}</Alert>
                 ) : null}
-              </div>
-              {formState.kind === "error" ? (
-                <Alert tone="danger">{formState.message}</Alert>
-              ) : null}
-              <Button type="submit" variant="gosme" size="lg" fullWidth loading={formState.kind === "saving"}>
-                {formState.kind === "saving" ? "Sedang mendaftar…" : "Daftar akaun GOSME"}
-              </Button>
-              <p className="border-t border-line pt-4 text-sm text-muted">
-                Sudah ada akaun?{" "}
-                <Link to="/login" className="font-semibold text-gosme underline-offset-4 hover:underline">
-                  Log masuk
-                </Link>
-              </p>
-            </form>
-          </Card>
-        )}
-      </Container>
+                <button
+                  type="submit"
+                  className="gosme-auth-primary-btn"
+                  disabled={formState.kind === "saving"}
+                >
+                  {formState.kind === "saving" ? "Sedang mendaftar…" : "Daftar Akaun Percuma"}
+                </button>
+                <div className="gosme-auth-divider">
+                  <span>
+                    Sudah ada akaun?{" "}
+                    <Link to="/login" className="gosme-auth-link">
+                      Log masuk
+                    </Link>
+                  </span>
+                </div>
+              </form>
+            </div>
+          )}
+        </div>
+      </section>
     </>
   );
 }

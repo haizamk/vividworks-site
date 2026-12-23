@@ -11,12 +11,13 @@ import { RouteFallback } from "./RouteFallback.tsx";
 const MARKETING_PATHS = new Set([
   "/", "/pricing", "/templates", "/how-it-works", "/faq", "/contact",
   "/privacy", "/terms", "/akan-datang",
+  "/login", "/register", "/verify-email", "/forgot-password", "/reset-password",
 ]);
 
 export function RootLayout() {
   useRouteScroll();
   const { pathname } = useLocation();
-  const marketingPage = MARKETING_PATHS.has(pathname) || (!pathname.startsWith("/studio") && !["/login", "/register", "/verify-email", "/forgot-password", "/reset-password"].includes(pathname));
+  const marketingPage = MARKETING_PATHS.has(pathname) || !pathname.startsWith("/studio");
 
   return (
     <div className={marketingPage ? "gosme-marketing-shell flex min-h-screen flex-col bg-[#f3f7ff]" : "flex min-h-screen flex-col bg-white"}>

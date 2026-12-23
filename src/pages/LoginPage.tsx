@@ -1,12 +1,9 @@
 import { type FormEvent, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Sparkles } from "lucide-react";
 import { completeLoginNavigation } from "../lib/authFlow.ts";
 import { IdentityApiError, laravelIdentityApiBase, postLogin } from "../lib/identityApi.ts";
 import { Alert } from "../components/ui/Alert.tsx";
-import { Button } from "../components/ui/Button.tsx";
-import { Card } from "../components/ui/Card.tsx";
-import { Container } from "../components/layout/Container.tsx";
-import { PageHeader } from "../components/layout/PageHeader.tsx";
 import { Seo } from "../components/seo/Seo.tsx";
 import { IdentityEmailField } from "../components/auth/IdentityEmailField.tsx";
 import { PasswordField } from "../components/auth/PasswordField.tsx";
@@ -76,60 +73,73 @@ export default function LoginPage() {
   return (
     <>
       <Seo title="Log masuk" description={description} path="/login" noIndex />
-      <Container className="py-14 sm:py-20">
-        <PageHeader eyebrow="Akaun" title="Log masuk" description={description} />
-
-        {!apiConfigured ? (
-          <div className="mt-8 max-w-xl rounded-2xl border border-line bg-surface p-6 text-sm text-muted">
-            <p>Halaman ini belum disambung ke API identiti pada build ini.</p>
-            <p className="mt-3">
-              Set <code className="text-navy">VITE_LARAVEL_API_URL</code> pada proses build untuk mengaktifkan borang.
-            </p>
+      <section className="gosme-auth-section">
+        <div className="gosme-auth-container">
+          <div className="gosme-auth-header">
+            <span className="gosme-auth-eyebrow">
+              <Sparkles className="size-3.5" aria-hidden="true" />
+              Akaun GOSME
+            </span>
+            <h1>Selamat Kembali ke GOSME Studio</h1>
+            <p>{description}</p>
           </div>
-        ) : (
-          <Card as="div" padding="lg" className="mt-8 max-w-xl">
-            <form onSubmit={onSubmit} className="space-y-5" noValidate>
-              {from ? (
-                <Alert tone="info">Sila log masuk untuk meneruskan ke {from}.</Alert>
-              ) : null}
-              <IdentityEmailField
-                id="login-email"
-                value={email}
-                onValueChange={setEmail}
-                error={fieldErrors.email}
-                disabled={formState.kind === "saving"}
-              />
-              <PasswordField
-                id="login-password"
-                name="password"
-                label="Kata laluan"
-                autoComplete="current-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                error={fieldErrors.password}
-                disabled={formState.kind === "saving"}
-              />
-              {formState.kind === "error" ? (
-                <Alert tone="danger">{formState.message}</Alert>
-              ) : null}
-              <Button type="submit" variant="gosme" size="lg" fullWidth loading={formState.kind === "saving"}>
-                {formState.kind === "saving" ? "Sedang log masuk…" : "Log masuk"}
-              </Button>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-sm text-muted">
-                <Link to="/forgot-password" className="font-semibold text-gosme underline-offset-4 hover:underline">
-                  Lupa kata laluan?
-                </Link>
-                <span>
-                  Belum ada akaun?{" "}
-                  <Link to="/register" className="font-semibold text-gosme underline-offset-4 hover:underline">
-                    Daftar
+
+          {!apiConfigured ? (
+            <div className="gosme-auth-card text-sm text-[#c2d3e8]">
+              <p>Halaman ini belum disambung ke API identiti pada build ini.</p>
+              <p className="mt-3">
+                Set <code className="text-[#69f0ce]">VITE_LARAVEL_API_URL</code> pada proses build untuk mengaktifkan borang.
+              </p>
+            </div>
+          ) : (
+            <div className="gosme-auth-card">
+              <form onSubmit={onSubmit} className="space-y-5" noValidate>
+                {from ? (
+                  <Alert tone="info">Sila log masuk untuk meneruskan ke {from}.</Alert>
+                ) : null}
+                <IdentityEmailField
+                  id="login-email"
+                  value={email}
+                  onValueChange={setEmail}
+                  error={fieldErrors.email}
+                  disabled={formState.kind === "saving"}
+                />
+                <PasswordField
+                  id="login-password"
+                  name="password"
+                  label="Kata laluan"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  error={fieldErrors.password}
+                  disabled={formState.kind === "saving"}
+                />
+                {formState.kind === "error" ? (
+                  <Alert tone="danger">{formState.message}</Alert>
+                ) : null}
+                <button
+                  type="submit"
+                  className="gosme-auth-primary-btn"
+                  disabled={formState.kind === "saving"}
+                >
+                  {formState.kind === "saving" ? "Sedang log masuk…" : "Log Masuk ke Studio"}
+                </button>
+                <div className="gosme-auth-divider">
+                  <Link to="/forgot-password" className="gosme-auth-link">
+                    Lupa kata laluan?
                   </Link>
-                </span>
-              </div>
-            </form>
-          </Card>
-        )}
-      </Container>
+                  <span>
+                    Belum ada akaun?{" "}
+                    <Link to="/register" className="gosme-auth-link">
+                      Daftar percuma
+                    </Link>
+                  </span>
+                </div>
+              </form>
+            </div>
+          )}
+        </div>
+      </section>
     </>
   );
 }

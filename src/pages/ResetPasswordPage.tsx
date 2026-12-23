@@ -1,11 +1,9 @@
 import { type FormEvent, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Button } from "../components/ui/Button.tsx";
-import { Container } from "../components/layout/Container.tsx";
-import { PageHeader } from "../components/layout/PageHeader.tsx";
+import { ShieldCheck } from "lucide-react";
 import { Seo } from "../components/seo/Seo.tsx";
 import { IdentityEmailField } from "../components/auth/IdentityEmailField.tsx";
-import { TextField } from "../components/ui/Fields.tsx";
+import { PasswordField } from "../components/auth/PasswordField.tsx";
 import { normalizeIdentityEmailInput } from "../lib/identityEmailInput.ts";
 import { IdentityApiError, laravelIdentityApiBase, postResetPassword } from "../lib/identityApi.ts";
 
@@ -30,7 +28,7 @@ export default function ResetPasswordPage() {
 
   const description = useMemo(
     () =>
-      "Tetapkan kata laluan baharu untuk akaun anda. Pautan ini dikeluarkan daripada e-mel set semula kata laluan.",
+      "Tetapkan kata laluan baharu untuk akaun GOSME anda.",
     [],
   );
 
@@ -83,113 +81,110 @@ export default function ResetPasswordPage() {
   return (
     <>
       <Seo title="Set Semula Kata Laluan" description={description} path="/reset-password" noIndex />
-      <Container className="py-14 sm:py-20">
-        <PageHeader eyebrow="Akaun" title="Set semula kata laluan" description={description} />
-
-        {linkInvalid ? (
-          <div className="mt-8 max-w-xl rounded-2xl border border-line bg-surface p-6 text-sm text-muted">
-            <p>Pautan set semula tidak lengkap atau tidak sah.</p>
-            <p className="mt-3">
-              <Link to="/forgot-password" className="font-semibold text-brand underline-offset-2 hover:underline">
-                Minta pautan set semula baharu
-              </Link>{" "}
-              atau hubungi{" "}
-              <Link to="/contact" className="font-semibold text-brand underline-offset-2 hover:underline">
-                sokongan
-              </Link>
-              .
-            </p>
+      <section className="gosme-auth-section">
+        <div className="gosme-auth-container">
+          <div className="gosme-auth-header">
+            <span className="gosme-auth-eyebrow">
+              <ShieldCheck className="size-3.5" aria-hidden="true" />
+              Keselamatan Akaun
+            </span>
+            <h1>Tetapkan Kata Laluan Baharu</h1>
+            <p>{description}</p>
           </div>
-        ) : null}
 
-        {!linkInvalid && !apiConfigured ? (
-          <div className="mt-8 max-w-xl rounded-2xl border border-line bg-surface p-6 text-sm text-muted">
-            <p>Halaman ini belum disambung ke API identiti pada build ini.</p>
-            <p className="mt-3">
-              Set <code className="text-navy">VITE_LARAVEL_API_URL</code> pada proses build untuk mengaktifkan borang.
-            </p>
-          </div>
-        ) : null}
+          {linkInvalid ? (
+            <div className="gosme-auth-card text-sm text-[#c2d3e8]">
+              <p>Pautan set semula tidak lengkap atau tidak sah.</p>
+              <div className="mt-5 flex flex-col gap-3">
+                <Link to="/forgot-password" className="gosme-auth-primary-btn">
+                  Minta Pautan Set Semula Baharu
+                </Link>
+                <Link to="/contact" className="gosme-auth-secondary-btn">
+                  Hubungi Sokongan
+                </Link>
+              </div>
+            </div>
+          ) : null}
 
-        {!linkInvalid && apiConfigured ? (
-          <form onSubmit={onSubmit} className="mt-8 max-w-xl space-y-6" noValidate>
-            <IdentityEmailField
-              id="reset-email"
-              value={email}
-              onValueChange={() => {}}
-              readOnly
-              className="bg-surface text-muted"
-            />
-
-            <TextField
-              id="reset-password"
-              name="password"
-              label="Kata laluan baharu"
-              type="password"
-              autoComplete="new-password"
-              value={password}
-              onChange={(event) => {
-                setPassword(event.target.value);
-                if (formState.kind === "error") setFormState({ kind: "idle" });
-              }}
-              error={fieldErrors.password}
-              required
-              minLength={8}
-            />
-
-            <TextField
-              id="reset-password-confirmation"
-              name="password_confirmation"
-              label="Sahkan kata laluan"
-              type="password"
-              autoComplete="new-password"
-              value={passwordConfirmation}
-              onChange={(event) => {
-                setPasswordConfirmation(event.target.value);
-                if (formState.kind === "error") setFormState({ kind: "idle" });
-              }}
-              error={fieldErrors.password_confirmation ?? fieldErrors.email}
-              required
-              minLength={8}
-            />
-
-            {formState.kind === "success" ? (
-              <p
-                role="status"
-                className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
-              >
-                {formState.message}
+          {!linkInvalid && !apiConfigured ? (
+            <div className="gosme-auth-card text-sm text-[#c2d3e8]">
+              <p>Halaman ini belum disambung ke API identiti pada build ini.</p>
+              <p className="mt-3">
+                Set <code className="text-[#69f0ce]">VITE_LARAVEL_API_URL</code> pada proses build untuk mengaktifkan borang.
               </p>
-            ) : null}
+            </div>
+          ) : null}
 
-            {formState.kind === "error" ? (
-              <p
-                role="alert"
-                className="rounded-xl border border-[#9f1239]/30 bg-rose-50 px-4 py-3 text-sm text-[#9f1239]"
-              >
-                {formState.message}
-              </p>
-            ) : null}
+          {!linkInvalid && apiConfigured ? (
+            <div className="gosme-auth-card">
+              <form onSubmit={onSubmit} className="space-y-5" noValidate>
+                <IdentityEmailField
+                  id="reset-email"
+                  value={email}
+                  onValueChange={() => {}}
+                  readOnly
+                />
 
-            <Button type="submit" disabled={formState.kind === "saving" || formState.kind === "success"}>
-              {formState.kind === "saving" ? "Menyimpan…" : "Simpan kata laluan"}
-            </Button>
+                <PasswordField
+                  id="reset-password"
+                  name="password"
+                  label="Kata laluan baharu"
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  error={fieldErrors.password}
+                  disabled={formState.kind === "saving" || formState.kind === "success"}
+                />
 
-            {formState.kind === "success" ? (
-              <p className="text-sm text-muted">
-                Anda boleh{" "}
-                <Link
-                  to="/login"
-                  className="font-semibold text-gosme underline-offset-2 hover:underline"
+                <PasswordField
+                  id="reset-password-confirmation"
+                  name="password_confirmation"
+                  label="Sahkan kata laluan baharu"
+                  autoComplete="new-password"
+                  value={passwordConfirmation}
+                  onChange={(event) => setPasswordConfirmation(event.target.value)}
+                  error={fieldErrors.password_confirmation}
+                  disabled={formState.kind === "saving" || formState.kind === "success"}
+                />
+
+                {formState.kind === "success" ? (
+                  <p
+                    role="status"
+                    className="rounded-xl border border-[#00C987]/40 bg-[#00C987]/15 px-4 py-3 text-sm text-[#69f0ce]"
+                  >
+                    {formState.message}
+                  </p>
+                ) : null}
+
+                {formState.kind === "error" ? (
+                  <p
+                    role="alert"
+                    className="rounded-xl border border-rose-400/40 bg-rose-500/15 px-4 py-3 text-sm text-rose-200"
+                  >
+                    {formState.message}
+                  </p>
+                ) : null}
+
+                <button
+                  type="submit"
+                  className="gosme-auth-primary-btn"
+                  disabled={formState.kind === "saving" || formState.kind === "success"}
                 >
-                  log masuk
-                </Link>{" "}
-                dengan kata laluan baharu anda sekarang.
-              </p>
-            ) : null}
-          </form>
-        ) : null}
-      </Container>
+                  {formState.kind === "saving" ? "Menyimpan…" : "Simpan Kata Laluan Baharu"}
+                </button>
+              </form>
+
+              {formState.kind === "success" ? (
+                <div className="gosme-auth-divider">
+                  <Link to="/login" className="gosme-auth-primary-btn">
+                    Log Masuk Sekarang
+                  </Link>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      </section>
     </>
   );
 }

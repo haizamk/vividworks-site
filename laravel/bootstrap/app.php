@@ -8,6 +8,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Routing\Exceptions\InvalidSignatureException;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -53,8 +54,21 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+            fn (Request $request) => ($request->is('api/*') && ! $request->is('api/email/verify/*')) || $request->expectsJson(),
         );
+
+        $exceptions->render(function (InvalidSignatureException $exception, Request $request) {
+            if ($request->is('api/email/verify/*') && ! $request->expectsJson()) {
+                return response()->view('auth.email-verified', [
+                    'title' => 'Pautan Tidak Sah',
+                    'eyebrow' => 'Pengesahan Gagal',
+                    'heading' => 'Pautan pengesahan tidak sah atau tamat tempoh',
+                    'message' => 'Pautan pengesahan ini tidak sah atau telah tamat tempoh. Sila log masuk untuk menghantar semula e-mel pengesahan.',
+                    'email' => null,
+                    'isError' => true,
+                ], 403);
+            }
+        });
 
         $exceptions->render(function (NotFoundHttpException|MethodNotAllowedHttpException $exception, Request $request) {
             if ($request->is('api/*')) {
