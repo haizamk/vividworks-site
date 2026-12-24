@@ -5,7 +5,7 @@
 - **Commit Rujukan:** `5bb121f` (`test(backend): set joined_at in HostingUsageApiTest tenant membership helper`)
 - **Skop:** Audit & cadangan seni bina sahaja (**read-only** terhadap production & infrastruktur Cloudflare/DB). Tiada kod Bandwidth Collector dibangunkan.
 - **Kawalan Kekal Aktif:** `HOSTING_USAGE_SCHEDULER_ENABLED=false` · `HOSTING_USAGE_ENFORCEMENT_ENABLED=false` · `HOSTING_USAGE_BANDWIDTH_SOURCE=none`
-- **Status Akhir:** **`AUDIT COMPLETE — AWAITING OWNER ARCHITECTURE APPROVAL`**
+- **Status Akhir:** **`GOSME-D2-OD-02 APPROVED (6/6) — IMPLEMENTED ON BRANCH (SEE IMPLEMENTATION & STAGING VERIFICATION DOCS)`**
 
 ---
 
@@ -244,17 +244,15 @@ Jadual sedia ada `tenant_bandwidth_daily` mempunyai `UNIQUE (tenant_id, usage_da
 
 ---
 
-## 12. Owner Decisions Required
+## 12. Owner Decisions (`GOSME-D2-OD-02` — `APPROVED`)
 
-Sila sahkan keputusan seni bina berikut (calon **`GOSME-D2-OD-02`**) sebelum pembangunan Bandwidth Collector dimulakan:
-
-1. **Sumber Bandwidth Autoritatif:** Luluskan **Pilihan 1 — Cloudflare GraphQL (`httpRequestsAdaptiveGroups`)** untuk Fasa 1B (dengan Workers Analytics Engine sebagai laluan skala masa hadapan)?
-2. **Token Cloudflare API:** Sahkan penyediaan token *read-only* terhad (`Zone:Analytics:Read` pada zon `gosme.my` sahaja) sebagai secret persekitaran API?
-3. **Polisi Capability URL (`/api/site-releases/*` pada `api.vividworks.my`):** Kecualikan daripada kuota bandwidth pelanggan buat masa ini (atau ukur secara berasingan)?
-4. **Tetingkap *Grace Sync* Penutup Bulan (OD-01):** Luluskan penjadualan *final sync* bulan lepas (contoh `00:15 MYT` pada 1hb) sebelum mengunci `tenant_hosting_usage_monthly` dan menjalankan `hosting:rollover-monthly-usage` (supaya data lewat tidak hilang atau mengubah rekod tertutup)?
-5. **Polisi Custom Domain (D2 Module 2):** Sahkan bahawa Custom Domains kelak **wajib** melalui Cloudflare for SaaS (Custom Hostnames pada zon `gosme.my`) supaya pengukuran bandwidth kekal tepat dan bersepadu?
-6. **Tiket Ops Berasingan:** Sahkan sama ada mahu membuka tiket berasingan bagi membetulkan konfigurasi DB `vividworks-platform-staging-api` (Supabase lama → `ag-centralpg` / `vividworks_staging_db`)?
+1. **OD-02-01 — Sumber Bandwidth Autoritatif:** **APPROVED** — Pilihan 1 (Cloudflare GraphQL `httpRequestsAdaptiveGroups`) untuk Fasa 1B.
+2. **OD-02-02 — Token Cloudflare API:** **APPROVED** — Read-only `Zone:Analytics:Read` terhad kepada zon `gosme.my` sebagai secret persekitaran.
+3. **OD-02-03 — Polisi Capability URL (`/api/site-releases/*`):** **APPROVED** — Dikecualikan daripada kuota bandwidth pelanggan.
+4. **OD-02-04 — Final Sync Penutup Bulan (OD-01):** **APPROVED** — 1hb jam `00:15 MYT` (period baharu kekal bermula `00:00 MYT`).
+5. **OD-02-05 — Polisi Custom Domain (D2 Module 2):** **APPROVED** — Wajib melalui Cloudflare for SaaS / Custom Hostnames.
+6. **OD-02-06 — Tiket Ops Staging DB Host:** **APPROVED** — Ditangani melalui tiket ops berasingan.
 
 ---
 
-**`AUDIT COMPLETE — AWAITING OWNER ARCHITECTURE APPROVAL`**
+**`GOSME-D2-OD-02 APPROVED — IMPLEMENTED IN D2 MODULE 1B`**

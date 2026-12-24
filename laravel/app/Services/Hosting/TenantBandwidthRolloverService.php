@@ -27,15 +27,19 @@ final class TenantBandwidthRolloverService
      *
      * @return bool true if rollover was applied; false if skipped (already rolled over for closing period)
      */
-    public function rolloverTenant(string $tenantId, ?CarbonImmutable $now = null): bool
-    {
+    public function rolloverTenant(
+        string $tenantId,
+        ?CarbonImmutable $now = null,
+        ?int $closingBandwidthOverride = null,
+        ?int $newPeriodBandwidthOverride = null,
+    ): bool {
         $tz = (string) config('hosting-usage.reset_timezone', 'Asia/Kuala_Lumpur');
         $ref = ($now ?? CarbonImmutable::now($tz))->setTimezone($tz);
 
         $cycle = $this->quotaResolver->currentCycle($ref);
         $closingPeriod = $cycle['period_start']->subMonth()->format('Y-m');
 
-        return DB::transaction(function () use ($tenantId, $cycle, $closingPeriod, $ref): bool {
+        return DB::transaction(function () use ($tenantId, $cycle, $closingPeriod, $ref, $closingBandwidthOverride, $newPeriodBandwidthOverride): bool {
             $usage = TenantHostingUsage::query()->lockForUpdate()->find($tenantId);
             if ($usage === null) {
                 TenantHostingUsage::query()->create([
@@ -43,7 +47,7 @@ final class TenantBandwidthRolloverService
                     'disk_used_bytes' => 0,
                     'disk_releases_bytes' => 0,
                     'disk_media_bytes' => 0,
-                    'bandwidth_used_bytes' => 0,
+                    'bandwidth_used_bytes' => max(0, $newPeriodBandwidthOverride ?? 0),
                     'bandwidth_period_start' => $cycle['period_start']->toDateString(),
                     'bandwidth_period_end' => $cycle['period_end']->toDateString(),
                     'bandwidth_reset_at' => $cycle['reset_at']->utc(),
@@ -70,14 +74,14 @@ final class TenantBandwidthRolloverService
                     'tenant_id' => $tenantId,
                     'period_key' => $closingPeriod,
                     'disk_used_bytes' => (int) $usage->disk_used_bytes,
-                    'bandwidth_used_bytes' => (int) $usage->bandwidth_used_bytes,
+                    'bandwidth_used_bytes' => max(0, $closingBandwidthOverride ?? (int) $usage->bandwidth_used_bytes),
                     'closed_at' => $ref->utc(),
                 ]);
             }
 
             // Reset ONLY bandwidth; Disk Space is cumulative and NEVER reset.
             $usage->forceFill([
-                'bandwidth_used_bytes' => 0,
+                'bandwidth_used_bytes' => max(0, $newPeriodBandwidthOverride ?? 0),
                 'bandwidth_period_start' => $cycle['period_start']->toDateString(),
                 'bandwidth_period_end' => $cycle['period_end']->toDateString(),
                 'bandwidth_reset_at' => $cycle['reset_at']->utc(),
@@ -89,16 +93,35 @@ final class TenantBandwidthRolloverService
     }
 
     /**
+     * @param  array<string, int>  $closingBandwidthOverrides
+     * @param  array<string, int>  $newPeriodBandwidthOverrides
      * @return array{processed: int, skipped: int}
      */
-    public function rolloverAll(?CarbonImmutable $now = null): array
-    {
+    public function rolloverAll(
+        ?CarbonImmutable $now = null,
+        array $closingBandwidthOverrides = [],
+        array $newPeriodBandwidthOverrides = [],
+    ): array {
         $processed = 0;
         $skipped = 0;
 
-        TenantHostingUsage::query()->select(['tenant_id'])->chunkById(100, function ($rows) use ($now, &$processed, &$skipped): void {
+        TenantHostingUsage::query()->select(['tenant_id'])->chunkById(100, function ($rows) use (
+            $now,
+            $closingBandwidthOverrides,
+            $newPeriodBandwidthOverrides,
+            &$processed,
+            &$skipped,
+        ): void {
             foreach ($rows as $row) {
-                if ($this->rolloverTenant((string) $row->tenant_id, $now)) {
+                $tenantId = (string) $row->tenant_id;
+                $closingOverride = array_key_exists($tenantId, $closingBandwidthOverrides)
+                    ? $closingBandwidthOverrides[$tenantId]
+                    : null;
+                $newOverride = array_key_exists($tenantId, $newPeriodBandwidthOverrides)
+                    ? $newPeriodBandwidthOverrides[$tenantId]
+                    : null;
+
+                if ($this->rolloverTenant($tenantId, $now, $closingOverride, $newOverride)) {
                     $processed++;
                 } else {
                     $skipped++;

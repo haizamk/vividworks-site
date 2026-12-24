@@ -9,17 +9,31 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 /*
- * GOSME-D2-OD-01: Uniform monthly bandwidth reset on 1st of month at 00:00 MYT (UTC+8)
- * and daily disk usage reconciliation.
+ * GOSME-D2-OD-01 / OD-02:
+ * - New monthly period strictly starts on 1st at 00:00 MYT (Asia/Kuala_Lumpur).
+ * - Final month-end bandwidth sync + OD-01 rollover scheduled on 1st at 00:15 MYT (OD-02-04).
+ * - Daily disk reconciliation at 03:00 MYT.
  * Disabled by default (HOSTING_USAGE_SCHEDULER_ENABLED=false) until separate deployment approval.
  */
 if ((bool) config('hosting-usage.scheduler_enabled', false)) {
     $tz = (string) config('hosting-usage.reset_timezone', 'Asia/Kuala_Lumpur');
 
-    Schedule::command('hosting:rollover-monthly-usage')
-        ->monthlyOn(1, '00:00')
-        ->timezone($tz)
-        ->withoutOverlapping();
+    if ((bool) config('hosting-usage.bandwidth_enabled', false)) {
+        Schedule::command('hosting:sync-bandwidth --final-month-end')
+            ->monthlyOn(1, '00:15')
+            ->timezone($tz)
+            ->withoutOverlapping();
+
+        Schedule::command('hosting:sync-bandwidth')
+            ->hourly()
+            ->timezone($tz)
+            ->withoutOverlapping();
+    } else {
+        Schedule::command('hosting:rollover-monthly-usage')
+            ->monthlyOn(1, '00:00')
+            ->timezone($tz)
+            ->withoutOverlapping();
+    }
 
     Schedule::command('hosting:reconcile-usage')
         ->dailyAt('03:00')

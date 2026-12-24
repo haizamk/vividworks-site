@@ -52,8 +52,10 @@ class TenantHostingUsageController extends Controller
             && $diskUsed !== null
             && $diskUsed >= $diskQuota;
 
+        $bandwidthEnabled = (bool) config('hosting-usage.bandwidth_enabled', false);
         $bandwidthSource = (string) config('hosting-usage.bandwidth_source', 'none');
-        $bandwidthAvailable = $bandwidthSource !== 'none'
+        $bandwidthAvailable = $bandwidthEnabled
+            && in_array($bandwidthSource, ['cloudflare_graphql', 'cloudflare'], true)
             && $usageRow !== null
             && $usageRow->bandwidth_period_start !== null;
 
