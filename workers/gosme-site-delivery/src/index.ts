@@ -56,7 +56,7 @@ export default {
     let etag: string | null = null;
     if (index.output_sha256) {
       headers.set("X-Vividworks-Output-Sha256", index.output_sha256);
-      etag = `"${index.output_sha256}"`;
+      etag = etagForPath(relative, index.output_sha256);
       headers.set("ETag", etag);
     }
 
@@ -85,11 +85,32 @@ export function cacheControlForPath(relativePath: string): string {
   return "public, max-age=0, must-revalidate";
 }
 
-function ifNoneMatchMatches(headerValue: string | null, currentEtag: string): boolean {
+const ENTITY_TAG_PATTERN = /^(?:W\/)?"([^"]*)"$/;
+
+export function etagForPath(relativePath: string, outputSha256: string): string {
+  // RFC 9110 weak validator for HTML so Cloudflare edge HTML transforms can preserve ETag.
+  if (relativePath.endsWith(".html")) {
+    return `W/"${outputSha256}"`;
+  }
+  return `"${outputSha256}"`;
+}
+
+function parseOpaqueTag(tag: string): string | null {
+  const match = ENTITY_TAG_PATTERN.exec(tag.trim());
+  if (!match || match[1] === "") {
+    return null;
+  }
+  return match[1];
+}
+
+export function ifNoneMatchMatches(headerValue: string | null, currentEtag: string): boolean {
   if (!headerValue) {
     return false;
   }
-  const normalizedCurrent = currentEtag.replace(/^W\//i, "").trim();
+  const currentOpaque = parseOpaqueTag(currentEtag);
+  if (currentOpaque === null) {
+    return false;
+  }
   return headerValue
     .split(",")
     .map((part) => part.trim())
@@ -97,7 +118,8 @@ function ifNoneMatchMatches(headerValue: string | null, currentEtag: string): bo
       if (candidate === "*") {
         return true;
       }
-      return candidate.replace(/^W\//i, "").trim() === normalizedCurrent;
+      const candidateOpaque = parseOpaqueTag(candidate);
+      return candidateOpaque !== null && candidateOpaque === currentOpaque;
     });
 }
 
