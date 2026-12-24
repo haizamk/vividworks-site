@@ -34,15 +34,16 @@
   "env": {
     "staging": {
       "workers_dev": false,
+      "routes": [{ "pattern": "edge-staging.gosme.my/*", "zone_name": "gosme.my" }],
       "vars": {
         "PARENT_HOST": "gosme.my",
         "DELIVERY_MODE": "r2",
-        "STAGING_SLUG_PREFIX": "demo-"
+        "STAGING_SLUG_PREFIX": "edge-staging"
       },
       "r2_buckets": [
         {
           "binding": "RELEASES",
-          "bucket_name": "vividworks-site-releases-production"
+          "bucket_name": "vividworks-site-releases-staging"
         },
         {
           "binding": "RELEASES_STAGING",
@@ -52,7 +53,7 @@
       "kv_namespaces": [
         {
           "binding": "SLUG_INDEX",
-          "id": "7b71affcbee8403d8fb2bcd7f6ff9985"
+          "id": "00c24917ab1b43f987238912683a16ab"
         },
         {
           "binding": "SLUG_INDEX_STAGING",
