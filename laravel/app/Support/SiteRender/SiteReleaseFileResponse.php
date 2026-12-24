@@ -44,8 +44,17 @@ final class SiteReleaseFileResponse
         return response()->file($absolutePath, [
             'Content-Type' => self::contentTypeFor($normalized),
             'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => 'public, max-age=31536000, immutable',
+            'Cache-Control' => self::cacheControlFor($normalized),
         ]);
+    }
+
+    public static function cacheControlFor(string $relativePath): string
+    {
+        if (preg_match('/^assets\/.+[.-][a-f0-9]{8,64}\.[a-z0-9]+$/i', $relativePath) === 1) {
+            return 'public, max-age=31536000, immutable';
+        }
+
+        return 'public, max-age=0, must-revalidate';
     }
 
     private static function contentTypeFor(string $relativePath): string

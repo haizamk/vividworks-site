@@ -72,11 +72,17 @@ export default {
   },
 };
 
+const FINGERPRINTED_ASSET_PATTERN = /^assets\/.+[.-][a-f0-9]{8,64}\.[a-z0-9]+$/i;
+
+export function isFingerprintedAssetPath(relativePath: string): boolean {
+  return FINGERPRINTED_ASSET_PATTERN.test(relativePath);
+}
+
 export function cacheControlForPath(relativePath: string): string {
-  if (relativePath.endsWith(".html") || relativePath === "manifest.json") {
-    return "public, max-age=0, must-revalidate";
+  if (isFingerprintedAssetPath(relativePath)) {
+    return "public, max-age=31536000, immutable";
   }
-  return "public, max-age=31536000, immutable";
+  return "public, max-age=0, must-revalidate";
 }
 
 function ifNoneMatchMatches(headerValue: string | null, currentEtag: string): boolean {

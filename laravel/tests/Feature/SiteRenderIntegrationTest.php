@@ -102,15 +102,20 @@ class SiteRenderIntegrationTest extends TestCase
         $relative = 'renders/'.$businessId.'/'.$generation->id;
         Storage::disk('local')->assertExists($relative.'/manifest.json');
         Storage::disk('local')->assertExists($relative.'/pages/index.html');
-        Storage::disk('local')->assertExists($relative.'/assets/site.css');
-        $html = Storage::disk('local')->get($relative.'/pages/index.html');
-        $this->assertNotSame('', trim((string) $html));
-        $css = Storage::disk('local')->get($relative.'/assets/site.css');
-        $this->assertNotSame('', trim((string) $css));
-
         $manifest = json_decode((string) Storage::disk('local')->get($relative.'/manifest.json'), true);
         $this->assertSame($businessId, $manifest['project_id'] ?? null);
         $this->assertNotEmpty($manifest['output_sha256'] ?? null);
+
+        $cssFile = collect($manifest['files'] ?? [])
+            ->pluck('path')
+            ->first(static fn ($p): bool => is_string($p) && preg_match('/^assets\/site\.[a-f0-9]{12}\.css$/', $p) === 1);
+        $this->assertNotNull($cssFile, 'Expected fingerprinted CSS file in manifest.');
+        Storage::disk('local')->assertExists($relative.'/'.$cssFile);
+        $html = Storage::disk('local')->get($relative.'/pages/index.html');
+        $this->assertNotSame('', trim((string) $html));
+        $this->assertStringContainsString('../'.$cssFile, (string) $html);
+        $css = Storage::disk('local')->get($relative.'/'.$cssFile);
+        $this->assertNotSame('', trim((string) $css));
     }
 
     public function test_render_without_profile_row_succeeds_with_null_contacts(): void

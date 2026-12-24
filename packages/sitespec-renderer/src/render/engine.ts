@@ -41,17 +41,20 @@ export function renderSiteToDirectory(
     spec.design.theme.primary_color,
     spec.design.theme.font_token,
   );
-  const cssPath = join(assetsDir, "site.css");
+  const cssHash = sha256Hex(css).slice(0, 12);
+  const cssFileName = `site.${cssHash}.css`;
+  const cssRel = `assets/${cssFileName}`;
+  const cssPath = join(assetsDir, cssFileName);
   writeFileSync(cssPath, css, "utf8");
 
   const files: SiteManifest["files"] = [];
   const fileBodies: Array<{ rel: string; body: string }> = [
-    { rel: "assets/site.css", body: css },
+    { rel: cssRel, body: css },
   ];
 
   for (const page of spec.pages) {
     const fileName = page.slug === "home" ? "index.html" : `${page.slug}.html`;
-    const html = renderPageHtml(spec, page, ctx, template.layoutClass, "../assets/site.css");
+    const html = renderPageHtml(spec, page, ctx, template.layoutClass, `../${cssRel}`);
     const rel = `pages/${fileName}`;
     const abs = join(pagesDir, fileName);
     writeFileSync(abs, html, "utf8");

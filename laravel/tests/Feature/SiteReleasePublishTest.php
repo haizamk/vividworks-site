@@ -57,8 +57,17 @@ class SiteReleasePublishTest extends TestCase
         $body = $html->streamedContent() !== '' ? $html->streamedContent() : Storage::disk('local')->get($prefix.'/pages/index.html');
         $this->assertStringContainsStringIgnoringCase('html', $body);
 
-        $css = $this->get("/api/site-releases/{$releaseId}/assets/site.css");
+        $manifest = SiteRelease::query()->firstOrFail()->manifest;
+        $cssFile = collect($manifest['files'] ?? [])
+            ->pluck('path')
+            ->first(static fn ($p): bool => is_string($p) && preg_match('/^assets\/site\.[a-f0-9]{12}\.css$/', $p) === 1);
+        $this->assertNotNull($cssFile, 'Expected fingerprinted CSS file in manifest.');
+        $this->assertStringContainsString('../'.$cssFile, $body);
+
+        $css = $this->get("/api/site-releases/{$releaseId}/{$cssFile}");
         $css->assertOk();
+        $this->assertSame('public, max-age=31536000, immutable', $css->headers->get('Cache-Control'));
+        $this->assertSame('public, max-age=0, must-revalidate', $html->headers->get('Cache-Control'));
     }
 
     public function test_second_publish_creates_new_release_without_overwriting(): void
