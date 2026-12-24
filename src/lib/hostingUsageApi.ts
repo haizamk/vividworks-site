@@ -133,6 +133,7 @@ export type HostingUsagePayload = {
     used_bytes: number | null;
     quota_bytes: number | null;
     updated_at?: string | null;
+    upload_blocked?: boolean;
   };
   bandwidth: {
     available: boolean;

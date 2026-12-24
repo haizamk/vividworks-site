@@ -207,12 +207,14 @@ export function HostingUsagePage() {
                       </p>
                       {diskMetrics?.level === "limit" ? (
                         <p>
-                          Ruang storan penuh. Muat naik baharu disekat mengikut polisi pelan, namun fail sedia ada anda tidak akan dipadam secara automatik.
+                          {diskData?.upload_blocked === true
+                            ? "Ruang storan penuh. Muat naik baharu disekat buat sementara waktu mengikut polisi pelan, namun fail sedia ada anda tidak akan dipadam secara automatik."
+                            : "Ruang storan telah mencapai had kuota rujukan (100%). Mengikut polisi produk GOSME, sekatan muat naik baharu akan berkuat kuasa apabila penguatkuasaan pelayan diaktifkan, dan fail sedia ada anda tidak akan dipadam secara automatik."}
                         </p>
                       ) : null}
                       {bwMetrics?.level === "limit" ? (
                         <p>
-                          Kuota bandwidth bulanan telah dicapai. Laman web anda tidak akan dinyahaktifkan serta-merta dan tiada caj lebihan automatik dikenakan.
+                          Kuota bandwidth bulanan telah dicapai. Mengikut polisi produk GOSME, laman web anda kekal aktif dan tiada caj lebihan automatik dikenakan.
                         </p>
                       ) : null}
                       {overallLevel !== "limit" ? (
