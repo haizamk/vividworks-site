@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200" fill="none" role="img" aria-label="Ilustrasi pembinaan laman web GOSME">
+  <defs>
+    <linearGradient id="bgGlow" x1="20" y1="15" x2="260" y2="185" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EDF7F2" />
+      <stop offset="100%" stop-color="#F7F6F1" />
+    </linearGradient>
+    <linearGradient id="screenGrad" x1="65" y1="42" x2="205" y2="142" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#F2FBF7" />
+    </linearGradient>
+  </defs>
+
+  <!-- Soft background blob -->
+  <rect x="14" y="14" width="252" height="172" rx="24" fill="url(#bgGlow)" />
+
+  <!-- Decorative leaves on left -->
+  <path d="M52 146C34 134 26 112 34 94C48 102 58 122 52 146Z" fill="#63C79B" />
+  <path d="M56 148C46 126 50 100 66 86C74 104 72 128 56 148Z" fill="#0B7A5C" />
+
+  <!-- Sparkle lines top-right of laptop -->
+  <path d="M214 36L218 26" stroke="#0B7A5C" stroke-width="3" stroke-linecap="round" />
+  <path d="M226 44L236 39" stroke="#0B7A5C" stroke-width="3" stroke-linecap="round" />
+  <path d="M204 32L203 22" stroke="#53B88F" stroke-width="2.5" stroke-linecap="round" />
+
+  <!-- Laptop frame -->
+  <rect x="64" y="42" width="152" height="104" rx="10" fill="#133328" />
+  <rect x="70" y="48" width="140" height="90" rx="6" fill="url(#screenGrad)" />
+
+  <!-- Browser top bar -->
+  <rect x="70" y="48" width="140" height="14" rx="4" fill="#0B7A5C" />
+  <circle cx="79" cy="55" r="2.2" fill="#A7F3D0" />
+  <circle cx="86" cy="55" r="2.2" fill="#FDE68A" />
+  <circle cx="93" cy="55" r="2.2" fill="#FFFFFF" fill-opacity="0.7" />
+
+  <!-- Wireframe content inside laptop -->
+  <rect x="78" y="68" width="124" height="44" rx="6" fill="#D9F2E6" />
+  <circle cx="93" cy="84" r="6" fill="#F59E0B" />
+  <path d="M84 106L110 86L129 101L146 89L168 106H84Z" fill="#34A87E" />
+  <rect x="174" y="76" width="22" height="6" rx="3" fill="#0B7A5C" fill-opacity="0.45" />
+  <rect x="174" y="86" width="18" height="4" rx="2" fill="#0B7A5C" fill-opacity="0.25" />
+
+  <!-- Wireframe bottom cards -->
+  <rect x="78" y="118" width="38" height="14" rx="3" fill="#E6F4ED" />
+  <rect x="121" y="118" width="38" height="14" rx="3" fill="#E6F4ED" />
+  <rect x="164" y="118" width="38" height="14" rx="3" fill="#E6F4ED" />
+
+  <!-- Laptop base -->
+  <path d="M48 146H232C232 152 225 156 218 156H62C55 156 48 152 48 146Z" fill="#1E4D3D" />
+  <rect x="122" y="146" width="36" height="3.5" rx="1.75" fill="#7ACBA9" />
+
+  <!-- Mini storefront on bottom right -->
+  <rect x="184" y="118" width="60" height="44" rx="6" fill="#FFFBEB" stroke="#D97706" stroke-width="2" />
+  <!-- Awning -->
+  <path d="M180 118L188 104H240L248 118H180Z" fill="#0B7A5C" />
+  <path d="M194 104L190 118H202L204 104H194Z" fill="#FEF3C7" />
+  <path d="M214 104L214 118H226L224 104H214Z" fill="#FEF3C7" />
+  <path d="M234 104L238 118H248L240 104H234Z" fill="#D97706" />
+  <!-- Storefront window & door -->
+  <rect x="192" y="127" width="22" height="18" rx="3" fill="#D1FAE5" stroke="#0B7A5C" stroke-width="1.5" />
+  <rect x="220" y="127" width="16" height="34" rx="2.5" fill="#D97706" />
+  <circle cx="232" cy="144" r="1.5" fill="#FEF3C7" />
+</svg>

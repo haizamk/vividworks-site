@@ -1,31 +1,39 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
+  AlertCircle,
   BarChart3,
+  Bell,
+  ChevronDown,
   CreditCard,
   Globe,
+  Headphones,
   LayoutDashboard,
-  LifeBuoy,
   LogOut,
   Menu,
+  PenLine,
   Plus,
   Search,
   Settings,
+  Store,
   X,
 } from "lucide-react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Logo } from "../../components/brand/Logo.tsx";
 import { Seo } from "../../components/seo/Seo.tsx";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock.ts";
-import { cx } from "../../lib/cx.ts";
 import { clearAuthSession, getAuthSession } from "../../lib/authSession.ts";
+import { cx } from "../../lib/cx.ts";
 import { laravelIdentityApiBase, postLogout, postOnboarding } from "../../lib/identityApi.ts";
 import { listProjects } from "../../lib/projectApi.ts";
-import { studioApiEnvironmentLabel, studioSeoDescriptionWhenAuthenticated } from "../../lib/saasStudioEnvironment.ts";
+import { getActiveProjectId } from "../../lib/projectSession.ts";
+import { studioSeoDescriptionWhenAuthenticated } from "../../lib/saasStudioEnvironment.ts";
+import { studioEditorPath } from "../../lib/studioProjectRoutes.ts";
 import { DemoBanner } from "../DemoBanner.tsx";
 import { demoUser } from "../demo.ts";
 
 type StudioNavItem = {
+  id: string;
   to: string;
   label: string;
   icon: typeof LayoutDashboard;
@@ -33,35 +41,58 @@ type StudioNavItem = {
   matchPaths?: readonly string[];
 };
 
-const coreStudioNav: readonly StudioNavItem[] = [
-  { to: "/studio", label: "Papan Pemuka", icon: LayoutDashboard, end: true },
-  {
-    to: "/studio/laman",
-    label: "Laman Web Saya",
-    icon: Globe,
-    end: false,
-    matchPaths: ["/studio/laman", "/studio/editor", "/studio/preview"],
-  },
-  {
-    to: "/studio/analitik",
-    label: "Analitik & Saluran",
-    icon: BarChart3,
-    end: false,
-    matchPaths: ["/studio/analitik", "/studio/whatsapp"],
-  },
-  { to: "/studio/langganan", label: "Langganan & Bil", icon: CreditCard, end: false },
-  { to: "/studio/tiket", label: "Tiket Sokongan", icon: LifeBuoy, end: false },
-  { to: "/studio/tetapan", label: "Tetapan", icon: Settings, end: false },
-];
+function buildStudioNav(
+  activeProjectId: string | null,
+  hasProjects: boolean,
+): readonly StudioNavItem[] {
+  return [
+    { id: "dashboard", to: "/studio", label: "Papan Pemuka", icon: LayoutDashboard, end: true },
+    {
+      id: "sites",
+      to: "/studio/laman",
+      label: "Laman Web Saya",
+      icon: Globe,
+      end: false,
+      matchPaths: ["/studio/laman", "/studio/preview"],
+    },
+    {
+      id: "editor",
+      to: hasProjects ? studioEditorPath(activeProjectId) : "/wizard?new=1",
+      label: "Editor Website",
+      icon: PenLine,
+      end: false,
+      matchPaths: ["/studio/editor"],
+    },
+    {
+      id: "analytics",
+      to: "/studio/analitik",
+      label: "Analitik & Saluran",
+      icon: BarChart3,
+      end: false,
+      matchPaths: ["/studio/analitik", "/studio/whatsapp"],
+    },
+    { id: "billing", to: "/studio/langganan", label: "Langganan & Bil", icon: CreditCard, end: false },
+    { id: "tickets", to: "/studio/tiket", label: "Tiket Sokongan", icon: Headphones, end: false },
+    { id: "settings", to: "/studio/tetapan", label: "Tetapan", icon: Settings, end: false },
+  ];
+}
 
 export function StudioShell({
   title,
   children,
   hideDemoBanner = false,
+  hidePageTitle = false,
+  activeProjectId: activeProjectIdProp,
+  hasProjects: hasProjectsProp,
+  editorBlockedReason = null,
 }: {
   title: string;
   children: ReactNode;
   hideDemoBanner?: boolean;
+  hidePageTitle?: boolean;
+  activeProjectId?: string | null;
+  hasProjects?: boolean;
+  editorBlockedReason?: string | null;
 }) {
   const { pathname } = useLocation();
   const session = getAuthSession();
@@ -69,14 +100,54 @@ export function StudioShell({
   const authenticatedApiStudio = Boolean(session) && apiConfigured;
   const showDemoBanner = !hideDemoBanner && !authenticatedApiStudio;
   const displayName = session?.email?.split("@")[0] ?? demoUser.name;
-  const displayInitial = (session?.email?.[0] ?? "G").toUpperCase();
+  const displayInitial = (session?.email?.[0] ?? "K").toUpperCase();
+  const displayTwoInitials =
+    displayName.length >= 2
+      ? `${displayName[0]}${displayName[1]}`.toUpperCase()
+      : displayInitial;
+
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [loggingOut, setLoggingOut] = useState(false);
   const [starterLimitReached, setStarterLimitReached] = useState(false);
+  const [inferredHasProjects, setInferredHasProjects] = useState<boolean>(false);
+  const [editorNotice, setEditorNotice] = useState<string | null>(null);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [rememberedProjectId, setRememberedProjectId] = useState<string | null>(() =>
+    getActiveProjectId(),
+  );
+
   const navigate = useNavigate();
   const drawerRef = useRef<HTMLDivElement>(null);
+  const notifRef = useRef<HTMLDivElement>(null);
+  const userMenuRef = useRef<HTMLDivElement>(null);
   useBodyScrollLock(open);
+
+  const resolvedProjectId = activeProjectIdProp ?? rememberedProjectId;
+  const resolvedHasProjects =
+    hasProjectsProp !== undefined
+      ? hasProjectsProp
+      : authenticatedApiStudio
+        ? inferredHasProjects
+        : false;
+  const studioNav = useMemo(
+    () => buildStudioNav(resolvedProjectId, resolvedHasProjects),
+    [resolvedProjectId, resolvedHasProjects],
+  );
+
+  useEffect(() => {
+    setEditorNotice(null);
+  }, [editorBlockedReason, pathname]);
+
+  useEffect(() => {
+    function handleProjectChange(event: Event) {
+      const custom = event as CustomEvent<string>;
+      setRememberedProjectId(custom.detail ?? getActiveProjectId());
+    }
+    window.addEventListener("gosme:active-project-changed", handleProjectChange);
+    return () => window.removeEventListener("gosme:active-project-changed", handleProjectChange);
+  }, []);
 
   useEffect(() => {
     if (!authenticatedApiStudio) return;
@@ -90,6 +161,11 @@ export function StudioShell({
       const isFreePlan = plan === "starter" || plan === "free";
       const total = projects?.meta?.total ?? projects?.data?.length ?? 0;
       setStarterLimitReached(isFreePlan && total >= 1);
+      setInferredHasProjects(total > 0);
+      const firstId = projects?.data?.[0]?.project_id;
+      if (firstId && !getActiveProjectId()) {
+        setRememberedProjectId(firstId);
+      }
     });
     return () => {
       cancelled = true;
@@ -99,8 +175,22 @@ export function StudioShell({
   const matches = useMemo(() => {
     const needle = query.trim().toLowerCase();
     if (!needle) return [];
-    return coreStudioNav.filter((item) => item.label.toLowerCase().includes(needle));
-  }, [query]);
+    return studioNav.filter((item) => item.label.toLowerCase().includes(needle));
+  }, [query, studioNav]);
+
+  useEffect(() => {
+    function handleOutsideClick(event: MouseEvent) {
+      const target = event.target as Node;
+      if (notifOpen && notifRef.current && !notifRef.current.contains(target)) {
+        setNotifOpen(false);
+      }
+      if (userMenuOpen && userMenuRef.current && !userMenuRef.current.contains(target)) {
+        setUserMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, [notifOpen, userMenuOpen]);
 
   useEffect(() => {
     if (!open) return;
@@ -140,8 +230,19 @@ export function StudioShell({
     return pathname === item.to || pathname.startsWith(`${item.to}/`);
   }
 
+  async function handleLogout() {
+    setLoggingOut(true);
+    try {
+      await postLogout();
+    } finally {
+      clearAuthSession();
+      setLoggingOut(false);
+      navigate("/login", { replace: true });
+    }
+  }
+
   return (
-    <div className="fp-shell min-h-screen bg-[#F9F9F8] text-[#18181B] lg:grid lg:grid-cols-[14.5rem_minmax(0,1fr)]">
+    <div className="fp-shell min-h-screen bg-[#F5F4F0] text-[#111827] lg:grid lg:grid-cols-[15.25rem_minmax(0,1fr)]">
       <Seo
         title={title}
         description={
@@ -153,7 +254,7 @@ export function StudioShell({
         noIndex
       />
 
-      {/* Slim editorial light sidebar (Concept D — Modular Bento Command) */}
+      {/* Left Sidebar Navigation */}
       <div className={cx("fixed inset-0 z-40 lg:static lg:block", open ? "block" : "hidden lg:block")}>
         <button
           type="button"
@@ -163,15 +264,18 @@ export function StudioShell({
         />
         <aside
           ref={drawerRef}
-          className="relative flex h-full w-[min(100%,16rem)] flex-col border-r border-[#E8EAE8] bg-white lg:sticky lg:top-0 lg:h-screen lg:w-auto"
+          className="relative flex h-full w-[min(100%,16.5rem)] flex-col border-r border-[#E5E3DC] bg-white lg:sticky lg:top-0 lg:h-screen lg:w-auto"
         >
-          <div className="flex h-16 items-center justify-between border-b border-[#E8EAE8] px-4">
-            <NavLink to="/" className="rounded-full" aria-label="gosme.my, halaman utama">
+          <div className="flex h-16 items-center justify-between border-b border-[#E5E3DC] px-4">
+            <NavLink to="/" className="flex items-center gap-2 rounded-lg" aria-label="gosme.my, halaman utama">
               <Logo size="sm" />
+              <span className="rounded-md bg-[#EDF7F2] px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-[#0B7A5C]">
+                Studio
+              </span>
             </NavLink>
             <button
               type="button"
-              className="grid size-9 place-items-center rounded-full border border-[#E8EAE8] text-[#051303] hover:bg-[#F3F4F3] lg:hidden"
+              className="grid size-9 place-items-center rounded-xl border border-[#E5E3DC] text-[#111827] hover:bg-[#F5F4F0] lg:hidden"
               onClick={() => setOpen(false)}
               aria-label="Tutup"
             >
@@ -179,51 +283,73 @@ export function StudioShell({
             </button>
           </div>
 
-          <div className="px-4 pt-4 pb-1">
-            <p className="font-mono text-[10px] tracking-[0.08em] text-[#52525B] uppercase">
-              {authenticatedApiStudio ? studioApiEnvironmentLabel() : "GOSME STUDIO · DEMO"}
-            </p>
-          </div>
-
-          <nav aria-label="Navigasi Studio" className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-3">
-            {coreStudioNav.map((item) => {
+          <nav aria-label="Navigasi Studio" className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-4">
+            {studioNav.map((item) => {
               const active = isNavItemActive(item);
+              const isBlockedEditor =
+                item.id === "editor" && resolvedHasProjects && Boolean(editorBlockedReason);
+              const navClasses = cx(
+                "flex min-h-10 w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-[13.5px] transition-colors duration-150",
+                active
+                  ? "bg-[#EDF7F2] font-semibold text-[#0B7A5C]"
+                  : "font-medium text-[#374151] hover:bg-[#F5F4F0] hover:text-[#111827]",
+              );
+              if (isBlockedEditor) {
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    title={editorBlockedReason ?? undefined}
+                    onClick={() => {
+                      setOpen(false);
+                      setEditorNotice(editorBlockedReason);
+                    }}
+                    className={cx(navClasses, "cursor-pointer")}
+                  >
+                    <item.icon size={17} className="text-[#6B7280]" aria-hidden="true" />
+                    <span className="truncate">{item.label}</span>
+                  </button>
+                );
+              }
               return (
                 <NavLink
-                  key={item.to}
+                  key={item.id}
                   to={item.to}
                   end={item.end}
                   onClick={() => setOpen(false)}
                   aria-current={active ? "page" : undefined}
-                  className={cx(
-                    "flex min-h-10 items-center gap-2.5 rounded-full px-3.5 py-2 text-[13px] font-medium transition-all duration-150",
-                    active
-                      ? "bg-[#051303] text-white"
-                      : "text-[#3F4740] hover:bg-[#F3F4F3] hover:text-[#051303]",
-                  )}
+                  className={navClasses}
                 >
-                  <item.icon size={16} aria-hidden="true" />
+                  <item.icon
+                    size={17}
+                    className={active ? "text-[#0B7A5C]" : "text-[#6B7280]"}
+                    aria-hidden="true"
+                  />
                   <span className="truncate">{item.label}</span>
                 </NavLink>
               );
             })}
           </nav>
 
-          <div className="border-t border-[#E8EAE8] p-3">
+          {/* Bottom Promo Card + Logout */}
+          <div className="space-y-2.5 p-3">
+            <div className="rounded-2xl border border-[#D4ECDF] bg-[#EDF7F2] p-3.5">
+              <div className="inline-flex size-8 items-center justify-center rounded-xl bg-white text-[#0B7A5C] shadow-xs">
+                <Store size={16} aria-hidden="true" />
+              </div>
+              <p className="mt-2.5 text-xs font-semibold leading-4.5 text-[#0F3F30]">
+                Kembangkan perniagaan anda dengan GOSME.
+              </p>
+              <p className="mt-1 text-[11px] leading-4 text-[#2F5F4F]">
+                Urus laman web dan saluran pelanggan dari satu tempat.
+              </p>
+            </div>
+
             <button
               type="button"
               disabled={loggingOut}
-              className="flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-full px-3.5 py-2 text-left text-xs font-medium text-[#52525B] transition-colors duration-150 hover:bg-[#F3F4F3] hover:text-[#051303] disabled:cursor-not-allowed disabled:opacity-50"
-              onClick={async () => {
-                setLoggingOut(true);
-                try {
-                  await postLogout();
-                } finally {
-                  clearAuthSession();
-                  setLoggingOut(false);
-                  navigate("/login", { replace: true });
-                }
-              }}
+              className="flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-2 text-left text-xs font-medium text-[#6B7280] transition-colors duration-150 hover:bg-[#F5F4F0] hover:text-[#111827] disabled:cursor-not-allowed disabled:opacity-50"
+              onClick={handleLogout}
             >
               <LogOut size={14} aria-hidden="true" />
               {loggingOut ? "Sedang log keluar…" : "Log Keluar"}
@@ -232,64 +358,72 @@ export function StudioShell({
         </aside>
       </div>
 
-      {/* Main editorial Bento workspace */}
-      <div className="min-w-0">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[#E8EAE8] bg-white/95 px-4 backdrop-blur-sm sm:px-6">
+      {/* Main Workspace */}
+      <div className="min-w-0 flex flex-col">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[#E5E3DC] bg-white/95 px-4 backdrop-blur-sm sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
-              className="grid size-9 shrink-0 place-items-center rounded-full border border-[#E8EAE8] text-[#051303] hover:bg-[#F3F4F3] lg:hidden"
+              className="grid size-9 shrink-0 place-items-center rounded-xl border border-[#E5E3DC] text-[#111827] hover:bg-[#F5F4F0] lg:hidden"
               aria-label="Buka menu studio"
               onClick={() => setOpen(true)}
             >
               <Menu size={16} aria-hidden="true" />
             </button>
-            <p className="truncate font-mono text-[11px] font-medium tracking-[0.08em] text-[#52525B] uppercase">
-              GOSME STUDIO <span className="text-[#D4D4CE]">/</span>{" "}
-              <span className="text-[#051303]">{title}</span>
+            <p className="truncate text-[11px] font-semibold tracking-[0.06em] text-[#6B7280] uppercase">
+              GOSME STUDIO <span className="mx-1 text-[#D1CFC7]">/</span>{" "}
+              <span className="text-[#111827]">{title}</span>
             </p>
           </div>
 
           <div className="flex items-center gap-2.5">
             <form
-              className="relative hidden w-56 md:block"
+              className="relative hidden w-64 md:block"
               onSubmit={(event) => {
                 event.preventDefault();
                 const first = matches[0];
                 if (first) {
                   setQuery("");
-                  navigate(first.to);
+                  if (first.id === "editor" && resolvedHasProjects && editorBlockedReason) {
+                    setEditorNotice(editorBlockedReason);
+                  } else {
+                    navigate(first.to);
+                  }
                 }
               }}
             >
               <Search
                 size={14}
-                className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#71717A]"
+                className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#9CA3AF]"
                 aria-hidden="true"
               />
               <label htmlFor="carian-studio" className="sr-only">
-                Cari modul studio
+                Cari fungsi, bantuan atau panduan
               </label>
               <input
                 id="carian-studio"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Cari modul…"
-                className="h-9 w-full rounded-full border border-[#E8EAE8] bg-[#F9F9F8] pr-3 pl-9 text-xs text-[#051303] placeholder:text-[#71717A] transition-colors focus:border-[#051303] focus:bg-white focus:outline-none"
+                placeholder="Cari fungsi, bantuan atau panduan..."
+                className="h-9 w-full rounded-xl border border-[#E5E3DC] bg-[#F9F8F5] pr-3 pl-9 text-xs text-[#111827] placeholder:text-[#9CA3AF] transition-colors focus:border-[#0B7A5C] focus:bg-white focus:outline-none"
               />
               {query.trim() ? (
-                <ul className="absolute top-11 right-0 left-0 z-20 overflow-hidden border border-[#E8EAE8] bg-white">
+                <ul className="absolute top-11 right-0 left-0 z-20 overflow-hidden rounded-xl border border-[#E5E3DC] bg-white shadow-lg">
                   {matches.length === 0 ? (
-                    <li className="px-3.5 py-2.5 text-xs text-[#52525B]">Tiada modul sepadan.</li>
+                    <li className="px-3.5 py-2.5 text-xs text-[#6B7280]">Tiada modul sepadan.</li>
                   ) : (
                     matches.map((item) => (
-                      <li key={item.to}>
+                      <li key={item.id}>
                         <button
                           type="button"
-                          className="block w-full cursor-pointer px-3.5 py-2 text-left text-xs font-medium text-[#051303] hover:bg-[#F3F4F3]"
+                          className="block w-full cursor-pointer px-3.5 py-2 text-left text-xs font-medium text-[#111827] hover:bg-[#EDF7F2] hover:text-[#0B7A5C]"
                           onClick={() => {
                             setQuery("");
-                            navigate(item.to);
+                            if (item.id === "editor" && resolvedHasProjects && editorBlockedReason) {
+                              setEditorNotice(editorBlockedReason);
+                            } else {
+                              navigate(item.to);
+                            }
                           }}
                         >
                           {item.label}
@@ -301,10 +435,31 @@ export function StudioShell({
               ) : null}
             </form>
 
+            {/* Notifications Bell */}
+            <div ref={notifRef} className="relative">
+              <button
+                type="button"
+                aria-label="Notifikasi"
+                aria-expanded={notifOpen}
+                onClick={() => setNotifOpen((prev) => !prev)}
+                className="grid size-9 place-items-center rounded-xl border border-[#E5E3DC] bg-white text-[#374151] transition-colors hover:bg-[#F5F4F0]"
+              >
+                <Bell size={16} aria-hidden="true" />
+              </button>
+              {notifOpen ? (
+                <div className="absolute top-11 right-0 z-30 w-64 rounded-2xl border border-[#E5E3DC] bg-white p-4 shadow-lg">
+                  <p className="text-xs font-semibold text-[#111827]">Notifikasi</p>
+                  <p className="mt-2 text-xs text-[#6B7280]">
+                    Tiada notifikasi baharu buat masa ini.
+                  </p>
+                </div>
+              ) : null}
+            </div>
+
             {starterLimitReached ? (
               <NavLink
                 to="/studio/langganan"
-                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-amber-600 px-4 text-xs font-medium text-white transition-opacity duration-150 hover:opacity-90"
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-amber-600 px-3.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-amber-700"
               >
                 <span className="hidden sm:inline">Naik Taraf</span>
                 <span className="sm:hidden">Upgrade</span>
@@ -312,29 +467,89 @@ export function StudioShell({
             ) : (
               <NavLink
                 to="/wizard?new=1"
-                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#051303] px-4 text-xs font-medium text-white transition-opacity duration-150 hover:opacity-90"
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-[#0B7A5C] px-3.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#09644B]"
               >
                 <Plus size={14} aria-hidden="true" />
                 <span className="hidden sm:inline">Bina Laman</span>
               </NavLink>
             )}
 
-            <div className="hidden items-center gap-2 rounded-full border border-[#E8EAE8] bg-[#F9F9F8] py-1 pr-3 pl-1 text-xs font-medium text-[#051303] sm:flex">
-              <span className="grid size-6 place-items-center rounded-full bg-[#0F6B54] text-[11px] font-semibold text-white">
-                {displayInitial}
-              </span>
-              <span className="max-w-[7.5rem] truncate">{displayName}</span>
+            {/* User Avatar Menu */}
+            <div ref={userMenuRef} className="relative hidden sm:block">
+              <button
+                type="button"
+                aria-expanded={userMenuOpen}
+                onClick={() => setUserMenuOpen((prev) => !prev)}
+                className="flex items-center gap-1.5 rounded-xl border border-[#E5E3DC] bg-white py-1 pr-2.5 pl-1.5 text-xs font-semibold text-[#111827] transition-colors hover:bg-[#F5F4F0]"
+              >
+                <span className="grid size-7 place-items-center rounded-lg bg-[#0B7A5C] text-[11px] font-bold text-white">
+                  {displayTwoInitials}
+                </span>
+                <ChevronDown size={13} className="text-[#6B7280]" aria-hidden="true" />
+              </button>
+              {userMenuOpen ? (
+                <div className="absolute top-11 right-0 z-30 w-56 rounded-2xl border border-[#E5E3DC] bg-white p-2 shadow-lg">
+                  <div className="border-b border-[#E5E3DC] px-3 py-2">
+                    <p className="truncate text-xs font-semibold text-[#111827]">{displayName}</p>
+                    <p className="truncate text-[11px] text-[#6B7280]">
+                      {session?.email ?? demoUser.email}
+                    </p>
+                  </div>
+                  <NavLink
+                    to="/studio/tetapan"
+                    onClick={() => setUserMenuOpen(false)}
+                    className="mt-1 flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[#374151] hover:bg-[#F5F4F0]"
+                  >
+                    <Settings size={13} aria-hidden="true" />
+                    Tetapan Akaun
+                  </NavLink>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    disabled={loggingOut}
+                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-[#B91C1C] hover:bg-red-50"
+                  >
+                    <LogOut size={13} aria-hidden="true" />
+                    {loggingOut ? "Sedang log keluar…" : "Log Keluar"}
+                  </button>
+                </div>
+              ) : null}
             </div>
           </div>
         </header>
 
-        <div className="mx-auto w-full max-w-[1240px] px-4 py-6 sm:px-6 lg:py-8">
-          <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h1 className="text-2xl font-semibold tracking-[-0.03em] text-[#051303] sm:text-[1.75rem]">
-              {title}
-            </h1>
-            {showDemoBanner ? <DemoBanner compact /> : null}
-          </div>
+        <div className="mx-auto w-full max-w-[1260px] flex-1 px-4 py-6 sm:px-6 lg:py-7">
+          {editorNotice ? (
+            <div
+              role="status"
+              className="mb-4 flex items-start justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900"
+            >
+              <div className="flex items-start gap-2.5">
+                <AlertCircle size={16} className="mt-0.5 shrink-0 text-amber-600" aria-hidden="true" />
+                <p className="leading-5">{editorNotice}</p>
+              </div>
+              <button
+                type="button"
+                aria-label="Tutup notis"
+                onClick={() => setEditorNotice(null)}
+                className="grid size-6 shrink-0 place-items-center rounded-lg text-amber-700 hover:bg-amber-100"
+              >
+                <X size={14} aria-hidden="true" />
+              </button>
+            </div>
+          ) : null}
+          {!hidePageTitle ? (
+            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <h1 className="text-2xl font-semibold tracking-[-0.03em] text-[#111827] sm:text-[1.75rem]">
+                {title}
+              </h1>
+              {showDemoBanner ? <DemoBanner compact /> : null}
+            </div>
+          ) : showDemoBanner ? (
+            <div className="mb-4 flex justify-end">
+              <DemoBanner compact />
+            </div>
+          ) : null}
           {children}
         </div>
       </div>

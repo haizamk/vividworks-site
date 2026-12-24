@@ -13,4 +13,7 @@ export function studioPreviewPathForGeneration(generationId: string): string {
 
 export function rememberStudioProject(projectId: string): void {
   setActiveProjectId(projectId);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("gosme:active-project-changed", { detail: projectId }));
+  }
 }
