@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\SitePublish\Cloudflare\SitePublishKvIndex;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,6 +15,17 @@ class Project extends Model
     public $incrementing = false;
 
     protected $keyType = 'string';
+
+    protected static function booted(): void
+    {
+        static::deleting(static function (Project $project): void {
+            $kv = app(SitePublishKvIndex::class);
+            SitePublication::query()
+                ->where('project_id', $project->project_id)
+                ->get()
+                ->each(static fn (SitePublication $pub): bool => $kv->removeIfEnabled($pub));
+        });
+    }
 
     /**
      * @var list<string>

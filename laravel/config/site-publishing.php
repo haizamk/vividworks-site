@@ -13,6 +13,45 @@ $defaultParent = match (env('APP_ENV', 'production')) {
     default => $productionParent,
 };
 
+$sharedReservedPath = dirname(__DIR__, 2).'/shared/reserved-subdomains.json';
+$fallbackReservedSlugs = [
+    'account',
+    'admin',
+    'api',
+    'app',
+    'auth',
+    'billing',
+    'callback',
+    'cdn',
+    'coolify',
+    'dashboard',
+    'gosme',
+    'health',
+    'login',
+    'm',
+    'mail',
+    'n8n',
+    'panel',
+    'preview',
+    'register',
+    'sites',
+    'sites-staging',
+    'staging',
+    'static',
+    'status',
+    'studio',
+    'support',
+    'webhook',
+    'webhooks',
+    'www',
+];
+$loadedReservedSlugs = is_readable($sharedReservedPath)
+    ? json_decode((string) file_get_contents($sharedReservedPath), true)
+    : null;
+$reservedSlugs = is_array($loadedReservedSlugs) && $loadedReservedSlugs !== []
+    ? array_values(array_unique(array_map(static fn ($s): string => strtolower(trim((string) $s)), $loadedReservedSlugs)))
+    : $fallbackReservedSlugs;
+
 return [
 
     /**
@@ -25,40 +64,17 @@ return [
     'production_parent_host' => $productionParent,
 
     /**
-     * Slugs that cannot be assigned to a project publication.
+     * Custom domains feature flag (OD-05-01).
+     * DEFERRED pending Cloudflare for SaaS activation on gosme.my.
+     */
+    'custom_domains_enabled' => (bool) env('CUSTOM_DOMAINS_ENABLED', false),
+
+    /**
+     * Authoritative reserved slugs loaded from shared/reserved-subdomains.json (OD-05-02).
      *
      * @var list<string>
      */
-    'reserved_slugs' => [
-        'api',
-        'app',
-        'admin',
-        'studio',
-        'auth',
-        'login',
-        'register',
-        'billing',
-        'dashboard',
-        'account',
-        'support',
-        'status',
-        'www',
-        'staging',
-        'preview',
-        'sites',
-        'sites-staging',
-        'mail',
-        'panel',
-        'cdn',
-        'static',
-        'health',
-        'webhook',
-        'webhooks',
-        'callback',
-        'coolify',
-        'n8n',
-        'gosme',
-    ],
+    'reserved_slugs' => $reservedSlugs,
 
     'slug_max_length' => 63,
 

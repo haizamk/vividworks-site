@@ -50,11 +50,18 @@ export default {
     const headers = new Headers();
     headers.set("Content-Type", contentTypeForPath(relative));
     headers.set("X-Content-Type-Options", "nosniff");
-    headers.set("Cache-Control", "public, max-age=31536000, immutable");
+    headers.set("Cache-Control", cacheControlForPath(relative));
     headers.set("X-Vividworks-Release-Id", index.release_id);
     headers.set("X-Vividworks-Delivery-Env", staging ? "staging" : "production");
+    let etag: string | null = null;
     if (index.output_sha256) {
       headers.set("X-Vividworks-Output-Sha256", index.output_sha256);
+      etag = `"${index.output_sha256}"`;
+      headers.set("ETag", etag);
+    }
+
+    if (etag !== null && ifNoneMatchMatches(request.headers.get("If-None-Match"), etag)) {
+      return new Response(null, { status: 304, headers });
     }
 
     if (request.method === "HEAD") {
@@ -64,6 +71,29 @@ export default {
     return new Response(object.body, { status: 200, headers });
   },
 };
+
+export function cacheControlForPath(relativePath: string): string {
+  if (relativePath.endsWith(".html") || relativePath === "manifest.json") {
+    return "public, max-age=0, must-revalidate";
+  }
+  return "public, max-age=31536000, immutable";
+}
+
+function ifNoneMatchMatches(headerValue: string | null, currentEtag: string): boolean {
+  if (!headerValue) {
+    return false;
+  }
+  const normalizedCurrent = currentEtag.replace(/^W\//i, "").trim();
+  return headerValue
+    .split(",")
+    .map((part) => part.trim())
+    .some((candidate) => {
+      if (candidate === "*") {
+        return true;
+      }
+      return candidate.replace(/^W\//i, "").trim() === normalizedCurrent;
+    });
+}
 
 function isStagingSlug(slug: string, env: Env): boolean {
   const prefix = env.STAGING_SLUG_PREFIX ?? "demo-";

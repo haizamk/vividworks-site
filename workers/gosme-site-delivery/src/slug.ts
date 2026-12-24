@@ -1,37 +1,16 @@
+import reservedSubdomains from "../../../shared/reserved-subdomains.json" with { type: "json" };
+
 const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
 const MAX_SLUG_LENGTH = 63;
 
 /**
- * System subdomains under `gosme.my` that must never be resolved against customer KV/R2
- * (defense-in-depth alongside DNS-only records and Cloudflare Worker Route Exclusions `app.gosme.my/* -> None`).
- * Note: `vividworks` and `ayamkhairul` are intentionally NOT in this list because they are live published sites.
+ * Authoritative system subdomains loaded from `shared/reserved-subdomains.json` (OD-05-02).
+ * Defense-in-depth alongside DNS-only records and Cloudflare Worker Route Exclusions (`app.gosme.my/* -> None`).
+ * Note: `www.gosme.my` is redirected 301 to apex before this check in `src/index.ts`.
  */
-export const SYSTEM_RESERVED_SUBDOMAINS = new Set<string>([
-  "app",
-  "api",
-  "admin",
-  "studio",
-  "auth",
-  "login",
-  "register",
-  "billing",
-  "dashboard",
-  "staging",
-  "preview",
-  "sites",
-  "sites-staging",
-  "mail",
-  "panel",
-  "cdn",
-  "static",
-  "health",
-  "webhook",
-  "webhooks",
-  "callback",
-  "coolify",
-  "n8n",
-  "gosme",
-]);
+export const SYSTEM_RESERVED_SUBDOMAINS = new Set<string>(
+  reservedSubdomains.map((slug) => slug.trim().toLowerCase()),
+);
 
 export function isSystemReservedSubdomain(slug: string): boolean {
   return SYSTEM_RESERVED_SUBDOMAINS.has(slug.trim().toLowerCase());

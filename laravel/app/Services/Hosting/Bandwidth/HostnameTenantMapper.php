@@ -6,14 +6,38 @@ use App\Models\SitePublication;
 
 final class HostnameTenantMapper
 {
-    /** @var list<string> */
-    private const RESERVED_SLUGS = [
-        'api', 'app', 'admin', 'studio', 'auth', 'login', 'register',
-        'billing', 'dashboard', 'account', 'support', 'status', 'www',
-        'm', 'staging', 'preview', 'sites', 'sites-staging', 'mail',
-        'panel', 'cdn', 'static', 'health', 'webhook', 'webhooks',
-        'callback', 'coolify', 'n8n', 'gosme',
+    /**
+     * Canonical fallback only when `site-publishing.reserved_slugs` config is unavailable.
+     * Single source of truth is `shared/reserved-subdomains.json` (OD-05-02).
+     *
+     * @var list<string>
+     */
+    private const FALLBACK_RESERVED_SLUGS = [
+        'account', 'admin', 'api', 'app', 'auth', 'billing', 'callback',
+        'cdn', 'coolify', 'dashboard', 'gosme', 'health', 'login', 'm',
+        'mail', 'n8n', 'panel', 'preview', 'register', 'sites',
+        'sites-staging', 'staging', 'static', 'status', 'studio',
+        'support', 'webhook', 'webhooks', 'www',
     ];
+
+    /**
+     * @return list<string>
+     */
+    public static function reservedSlugs(): array
+    {
+        $configured = config('site-publishing.reserved_slugs');
+        if (is_array($configured) && $configured !== []) {
+            $normalized = array_values(array_unique(array_map(
+                static fn ($slug): string => strtolower(trim((string) $slug)),
+                $configured,
+            )));
+            sort($normalized);
+
+            return $normalized;
+        }
+
+        return self::FALLBACK_RESERVED_SLUGS;
+    }
 
     public static function normalizeHostname(?string $rawHost): string
     {
@@ -57,12 +81,7 @@ final class HostnameTenantMapper
             return $this->unmapped($hostname, 'staging_prefix_excluded');
         }
 
-        $reserved = array_unique(array_merge(
-            self::RESERVED_SLUGS,
-            array_map('strtolower', (array) config('site-publishing.reserved_slugs', [])),
-        ));
-
-        if (in_array($slug, $reserved, true)) {
+        if (in_array($slug, self::reservedSlugs(), true)) {
             return $this->unmapped($hostname, 'reserved_subdomain');
         }
 

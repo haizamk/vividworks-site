@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\SitePublish\Cloudflare\SitePublishKvIndex;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -14,6 +15,13 @@ class SitePublication extends Model
     protected $table = 'site_publications';
 
     protected $dateFormat = 'Y-m-d H:i:s.u';
+
+    protected static function booted(): void
+    {
+        static::deleting(static function (SitePublication $publication): void {
+            app(SitePublishKvIndex::class)->removeIfEnabled($publication);
+        });
+    }
 
     /**
      * @var list<string>

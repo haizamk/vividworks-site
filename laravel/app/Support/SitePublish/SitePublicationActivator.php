@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Support\Identity\PersonalTenantResolver;
 use App\Support\Identity\ProjectAuthorizer;
 use App\Support\SitePublish\Cloudflare\SitePublishDeliveryCoordinator;
+use App\Support\SitePublish\Cloudflare\SitePublishKvIndex;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -59,6 +60,8 @@ final class SitePublicationActivator
         }
 
         $publication = SitePublication::query()->firstOrNew(['project_id' => $projectId]);
+        $previousSlug = $publication->exists ? (string) $publication->slug : null;
+        $previousParentHost = $publication->exists ? (string) $publication->parent_host : null;
         if (! $publication->exists) {
             $publication->id = (string) Str::uuid();
             $publication->tenant_id = $tenant->id;
@@ -71,6 +74,19 @@ final class SitePublicationActivator
         $publication->active_release_id = $release->id;
         $publication->save();
         $this->deliveryCoordinator->afterPublicationChanged($publication);
+
+        // OD-05-05: remove stale KV key when an existing publication changes slug or parent_host.
+        if (
+            $previousSlug !== null &&
+            $previousSlug !== '' &&
+            ($previousSlug !== $slug || ($previousParentHost !== null && $previousParentHost !== $parentHost))
+        ) {
+            $stale = new SitePublication([
+                'slug' => $previousSlug,
+                'parent_host' => $previousParentHost ?? $parentHost,
+            ]);
+            app(SitePublishKvIndex::class)->removeIfEnabled($stale);
+        }
 
         return $publication;
     }
