@@ -149,6 +149,7 @@ class HostingUsageApiTest extends TestCase
             'tenant_id' => $tenant->id,
             'user_id' => $user->id,
             'role' => 'owner',
+            'joined_at' => now(),
         ]);
         Subscription::query()->create([
             'tenant_id' => $tenant->id,
