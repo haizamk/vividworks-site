@@ -1,19 +1,54 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import {
+  AlertCircle,
+  BookOpen,
+  CalendarClock,
+  Check,
+  CheckCircle2,
+  ChevronRight,
+  CreditCard,
+  Crown,
+  ExternalLink,
+  FileText,
+  Gem,
+  Headphones,
+  Info,
+  Layers,
+  Mail,
+  RefreshCw,
+  Settings,
+  Sprout,
+  Star,
+  Zap,
+} from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
 import { Alert } from "../../components/ui/Alert.tsx";
-import { Badge } from "../../components/ui/Badge.tsx";
 import { Button } from "../../components/ui/Button.tsx";
-import { Card } from "../../components/ui/Card.tsx";
 import { Modal } from "../../components/ui/Modal.tsx";
+import { useMarketingPricing } from "../../context/MarketingPricingContext.tsx";
 import { pricingDisclaimer } from "../../data/pricing.ts";
 import { site } from "../../data/site.ts";
-import { useMarketingPricing } from "../../context/MarketingPricingContext.tsx";
+import {
+  fetchGrowMonthlyConsent,
+  startGrowMonthlyCheckout,
+  type GrowMonthlyConsent,
+} from "../../lib/billingApi.ts";
 import { cx } from "../../lib/cx.ts";
-import { fetchGrowMonthlyConsent, startGrowMonthlyCheckout, type GrowMonthlyConsent } from "../../lib/billingApi.ts";
 import { fetchTenantProfile, type TenantProfile } from "../../lib/identityApi.ts";
 import { StudioShell } from "./Shell.tsx";
 
 type BillingCycle = "monthly" | "yearly" | "biennial" | "triennial";
+
+type PlanCodeKey = "starter" | "grow" | "pro" | "elite";
+
+type BillingRecord = {
+  id: string;
+  date: string;
+  reference: string;
+  description: string;
+  status: string;
+  amount: string;
+};
 
 const BILLING_CYCLES: ReadonlyArray<{ id: BillingCycle; label: string; months: number }> = [
   { id: "monthly", label: "Bulanan", months: 1 },
@@ -31,6 +66,86 @@ function formatRm(amount: number): string {
   return Number.isInteger(amount) ? `RM${amount}` : `RM${amount.toFixed(2)}`;
 }
 
+function normalizePlanKey(rawCode: string | null | undefined): PlanCodeKey {
+  const code = (rawCode ?? "").trim().toLowerCase();
+  if (code === "grow") return "grow";
+  if (code === "pro" || code === "professional") return "pro";
+  if (code === "elite" || code === "business") return "elite";
+  return "starter";
+}
+
+function planDisplayMeta(key: PlanCodeKey): {
+  label: string;
+  isPaid: boolean;
+  badgeText: string;
+  cycleLabel: string;
+  renewalLabel: string;
+} {
+  switch (key) {
+    case "grow":
+      return {
+        label: "Grow",
+        isPaid: true,
+        badgeText: "Aktif",
+        cycleLabel: "Bulanan",
+        renewalLabel: "Mengikut rekod langganan",
+      };
+    case "pro":
+      return {
+        label: "Pro",
+        isPaid: true,
+        badgeText: "Aktif",
+        cycleLabel: "Mengikut rekod pelan",
+        renewalLabel: "Mengikut rekod langganan",
+      };
+    case "elite":
+      return {
+        label: "Elite",
+        isPaid: true,
+        badgeText: "Aktif",
+        cycleLabel: "Mengikut skop projek",
+        renewalLabel: "Mengikut rekod langganan",
+      };
+    default:
+      return {
+        label: "Starter",
+        isPaid: false,
+        badgeText: "Percuma",
+        cycleLabel: "Tiada caj berkala",
+        renewalLabel: "Tiada tarikh tamat",
+      };
+  }
+}
+
+function renderPlanIcon(key: PlanCodeKey) {
+  switch (key) {
+    case "grow":
+      return <Zap size={18} className="text-[#0B7A5C]" aria-hidden="true" />;
+    case "pro":
+      return <Star size={18} className="text-[#0B7A5C]" aria-hidden="true" />;
+    case "elite":
+      return <Gem size={18} className="text-[#0B7A5C]" aria-hidden="true" />;
+    default:
+      return <Sprout size={18} className="text-[#0B7A5C]" aria-hidden="true" />;
+  }
+}
+
+function BillingLoadingSkeleton() {
+  return (
+    <div className="space-y-3" aria-busy="true" aria-label="Memuatkan maklumat pelan">
+      <div className="flex items-start gap-4">
+        <div className="hidden h-28 w-24 shrink-0 animate-pulse rounded-2xl bg-[#E5E3DC] sm:block" />
+        <div className="flex-1 space-y-2.5">
+          <div className="h-4 w-28 animate-pulse rounded bg-[#E5E3DC]" />
+          <div className="h-7 w-36 animate-pulse rounded bg-[#E5E3DC]" />
+          <div className="h-4 w-full max-w-sm animate-pulse rounded bg-[#E5E3DC]" />
+          <div className="h-10 w-full animate-pulse rounded-xl bg-[#F3F2EC]" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function BillingPage() {
   const { plans } = useMarketingPricing();
   const [cycle, setCycle] = useState<BillingCycle>("triennial");
@@ -38,18 +153,43 @@ export function BillingPage() {
   const paypalState = searchParams.get("paypal");
 
   const [tenant, setTenant] = useState<TenantProfile | null>(null);
+  const [tenantLoading, setTenantLoading] = useState(true);
+  const [tenantError, setTenantError] = useState<string | null>(null);
   const [consent, setConsent] = useState<GrowMonthlyConsent | null>(null);
+  const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const [refreshingStatus, setRefreshingStatus] = useState(false);
+
   const [open, setOpen] = useState(false);
   const [promoCode, setPromoCode] = useState("");
   const [consentChecked, setConsentChecked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    void fetchTenantProfile()
-      .then(setTenant)
-      .catch(() => setTenant(null));
+  // Invoice / payment history endpoint is not yet exposed by Laravel API.
+  // Keep empty and honest — never fabricate customer transactions.
+  const billingRecords: readonly BillingRecord[] = [];
+
+  const loadTenant = useCallback(async () => {
+    setTenantLoading(true);
+    setTenantError(null);
+    try {
+      const profile = await fetchTenantProfile();
+      setTenant(profile);
+    } catch (e) {
+      setTenant(null);
+      setTenantError(
+        e instanceof Error
+          ? e.message
+          : "Gagal memuatkan maklumat pelan dan langganan buat masa ini.",
+      );
+    } finally {
+      setTenantLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void loadTenant();
+  }, [loadTenant]);
 
   useEffect(() => {
     void fetchGrowMonthlyConsent(cycle)
@@ -59,29 +199,58 @@ export function BillingPage() {
       });
   }, [cycle]);
 
-  const isLiveBilling = consent?.sandbox_test_only === false;
+  const refreshBillingState = useCallback(
+    async (opts?: { scrollToHistory?: boolean; announce?: boolean }) => {
+      setRefreshingStatus(true);
+      setStatusNotice(null);
+      try {
+        await Promise.all([
+          loadTenant(),
+          fetchGrowMonthlyConsent(cycle)
+            .then(setConsent)
+            .catch(() => null),
+        ]);
+        if (opts?.announce) {
+          setStatusNotice(
+            "Status langganan semasa telah disemak semula. Rekod invois terperinci belum tersedia daripada pelayan.",
+          );
+        }
+        if (opts?.scrollToHistory && typeof document !== "undefined") {
+          document.getElementById("sejarah-bil")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      } finally {
+        setRefreshingStatus(false);
+      }
+    },
+    [cycle, loadTenant],
+  );
 
-  const currentPlanLabel = useMemo(() => {
-    const code = tenant?.plan_code;
-    if (code === "grow") return "Grow";
-    if (code === "free") return "Starter";
-    return "Starter";
-  }, [tenant?.plan_code]);
+  const isLiveBilling = consent?.sandbox_test_only === false;
+  const activePlanKey = normalizePlanKey(tenant?.plan_code);
+  const activePlanMeta = planDisplayMeta(activePlanKey);
 
   const planSummary = useMemo(() => {
-    if (tenant?.plan_code === "grow") {
+    if (activePlanKey === "grow") {
       return isLiveBilling
         ? "Langganan Grow bulanan aktif melalui PayPal."
-        : "Langganan Grow bulanan aktif (sandbox) melalui PayPal.";
+        : consent !== null
+          ? "Langganan Grow bulanan aktif (sandbox) melalui PayPal."
+          : "Langganan Grow aktif mengikut rekod akaun anda.";
+    }
+    if (activePlanKey === "pro") {
+      return "Pelan Pro aktif mengikut rekod akaun anda untuk kapasiti dan ciri lanjutan.";
+    }
+    if (activePlanKey === "elite") {
+      return "Pelan Elite aktif mengikut skop projek yang dipersetujui bersama pasukan VividWorks.";
     }
     if (consent && isLiveBilling) {
-      return `Starter (Free) — naik taraf ke Grow bulanan (${consent.amount} ${consent.currency}/bulan) melalui PayPal Live.`;
+      return `Pelan Starter (Percuma) — naik taraf ke Grow (${consent.amount} ${consent.currency}) tersedia melalui PayPal Live.`;
     }
     if (consent && !isLiveBilling) {
-      return `Starter (Free) — naik taraf ke Grow bulanan tersedia dengan harga ujian sandbox ${consent.amount} ${consent.currency}.`;
+      return `Pelan Starter (Percuma) — naik taraf ke Grow tersedia dengan harga ujian sandbox ${consent.amount} ${consent.currency}.`;
     }
-    return "Starter (Free) — naik taraf ke Grow bulanan tersedia melalui PayPal selepas onboarding siap.";
-  }, [tenant?.plan_code, consent, isLiveBilling]);
+    return "Pelan Starter (Percuma) — naik taraf ke Grow tersedia melalui PayPal selepas onboarding siap.";
+  }, [activePlanKey, consent, isLiveBilling]);
 
   const upgradeButtonLabel = useMemo(() => {
     if (consent === null) {
@@ -140,166 +309,614 @@ export function BillingPage() {
     }
   };
 
+  function scrollToPlans() {
+    if (typeof document !== "undefined") {
+      document.getElementById("pilihan-pelan")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
   return (
-    <StudioShell title="Langganan dan bil">
-      {paypalState === "return" ? (
-        <Alert tone="warning" title="Kelulusan PayPal diterima" className="mb-4">
-          Pelan Grow diaktifkan selepas pengesahan server — muat semula halaman ini sebentar lagi.
-        </Alert>
-      ) : null}
-      {paypalState === "cancel" ? (
-        <Alert tone="info" className="mb-4">
-          Checkout PayPal dibatalkan. Tiada caj dibuat.
-        </Alert>
-      ) : null}
-      {error ? (
-        <Alert tone="danger" className="mb-4">
-          {error}
-        </Alert>
-      ) : null}
-
-      <Card as="section" variant="gosme">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Badge tone={tenant?.plan_code === "grow" ? "success" : "gosme"} dot>
-            Pelan semasa
-          </Badge>
-          {consent !== null ? (
-            <Badge tone={isLiveBilling ? "success" : "warning"} size="sm">
-              {isLiveBilling ? "PayPal Live" : "PayPal Sandbox"}
-            </Badge>
-          ) : null}
+    <StudioShell title="Langganan & Bil" hidePageTitle>
+      <div className="space-y-6">
+        {/* Page Header */}
+        <div>
+          <h1 className="text-2xl font-bold tracking-[-0.025em] text-[#111827] sm:text-[1.75rem]">
+            Langganan &amp; Bil
+          </h1>
+          <p className="mt-1 text-sm text-[#6B7280]">
+            Urus pelan, pembayaran dan rekod bil anda.
+          </p>
+          <div className="mt-3 h-1 w-10 rounded-full bg-[#0B7A5C]" />
         </div>
-        <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-vivid-navy">{currentPlanLabel}</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-ink/90">{planSummary}</p>
-      </Card>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="font-mono text-[11px] tracking-[0.08em] text-[#52525B] uppercase">Pilih Kitaran Bil</p>
-        <div
-          role="group"
-          aria-label="Tempoh bil"
-          className="grid w-full grid-cols-2 gap-1 rounded-2xl border border-line bg-white p-1 sm:inline-flex sm:w-auto sm:items-center sm:rounded-full"
-        >
-          {BILLING_CYCLES.map((item) => {
-            const active = cycle === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setCycle(item.id)}
-                aria-pressed={active}
-                className={cx(
-                  "cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-medium transition-colors sm:rounded-full",
-                  active ? "bg-[#051303] text-white" : "text-muted hover:text-[#051303]",
-                )}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {plans.map((plan) => {
-          const nameLower = plan.name.toLowerCase();
-          const isFreeCard = plan.id === "free" || nameLower.includes("starter");
-          const isGrowCard = nameLower.includes("grow");
-          const isProCard = nameLower.includes("pro");
-          const isCurrentPlan =
-            (isFreeCard && (tenant?.plan_code === "free" || !tenant?.plan_code)) ||
-            (isGrowCard && tenant?.plan_code === "grow");
-
-          const fixed = isGrowCard
-            ? FIXED_LUMPSUM_PRICES.grow
-            : isProCard
-              ? FIXED_LUMPSUM_PRICES.pro
-              : undefined;
-          const activeCycle = BILLING_CYCLES.find((c) => c.id === cycle) ?? BILLING_CYCLES[3];
-          let priceDisplay = plan.price.display;
-          let priceNote = plan.price.note;
-
-          if (isFreeCard) {
-            priceDisplay = "RM0";
-            priceNote = "Percuma selamanya untuk 1 laman web.";
-          } else if (fixed) {
-            if (activeCycle.months > 1) {
-              const total = fixed[cycle];
-              const perMonth = total / activeCycle.months;
-              const save = Math.round(fixed.monthly * activeCycle.months - total);
-              priceDisplay = `${formatRm(Math.round(perMonth * 100) / 100)}/bln*`;
-              priceNote = `Bayaran sekali ${formatRm(total)} untuk ${activeCycle.months} bulan · Jimat ${formatRm(save)}`;
-            } else {
-              priceDisplay = `${formatRm(fixed.monthly)}/bln`;
-              priceNote = `Fleksibel, batal bila-bila masa — atau jimat dengan pakej 3 tahun (${formatRm(fixed.triennial)}).`;
-            }
-          }
-
-          return (
-            <Card
-              as="article"
-              key={plan.id}
-              padding="md"
-              className={cx(
-                "flex flex-col",
-                isGrowCard && "border-gosme ring-1 ring-gosme/30",
-              )}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <h3 className="text-lg font-bold text-vivid-navy">{plan.name}</h3>
-                {isCurrentPlan ? <Badge tone="gosme" size="sm">Aktif</Badge> : null}
-              </div>
-              <p className="vw-tabular-nums mt-3 text-2xl font-extrabold tracking-tight text-vivid-navy">
-                {priceDisplay}
+        {/* PayPal Return / Cancel & Error Alerts */}
+        {paypalState === "return" ? (
+          <Alert tone="warning" title="Kelulusan PayPal diterima">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm leading-6">
+                Pelan Grow diaktifkan selepas pengesahan server — muat semula halaman ini sebentar lagi.
               </p>
-              <p className="mt-2 flex-1 text-sm leading-6 text-muted">{priceNote}</p>
-              <div className="mt-5 border-t border-line pt-4">
-                {isFreeCard ? (
-                  <p className="text-sm font-semibold text-gosme-dark">
-                    {tenant?.plan_code === "free" || !tenant?.plan_code ? "Pelan semasa" : "Termasuk dalam sejarah pelan"}
-                  </p>
-                ) : isGrowCard ? (
-                  tenant?.plan_code === "grow" ? (
-                    <p className="text-sm font-semibold text-gosme-dark">Pelan semasa</p>
-                  ) : (
-                    <Button
-                      type="button"
-                      variant="gosme"
-                      fullWidth
-                      disabled={!tenant?.onboarded}
-                      onClick={() => void loadConsent()}
-                    >
-                      {upgradeButtonLabel}
-                    </Button>
-                  )
-                ) : isProCard ? (
-                  <button
-                    type="button"
-                    disabled
-                    aria-disabled="true"
-                    className="inline-flex min-h-10 w-full cursor-not-allowed items-center justify-center rounded-full border border-line bg-[#F3F4F3] px-4 py-2 text-xs font-medium text-muted"
-                  >
-                    Akan Datang
-                  </button>
-                ) : (
-                  <p className="text-sm text-muted">Custom — hubungi jualan.</p>
-                )}
+              <button
+                type="button"
+                disabled={refreshingStatus}
+                onClick={() => void refreshBillingState({ announce: true })}
+                className="inline-flex min-h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-amber-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-amber-900 transition-colors hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <RefreshCw size={13} className={refreshingStatus ? "animate-spin" : ""} aria-hidden="true" />
+                Muat Semula Status
+              </button>
+            </div>
+          </Alert>
+        ) : null}
+
+        {paypalState === "cancel" ? (
+          <Alert tone="info">
+            Checkout PayPal dibatalkan. Tiada caj dibuat.
+          </Alert>
+        ) : null}
+
+        {error ? (
+          <Alert tone="danger">
+            {error}
+          </Alert>
+        ) : null}
+
+        {statusNotice ? (
+          <div
+            role="status"
+            className="flex items-start gap-2.5 rounded-2xl border border-[#D4ECDF] bg-[#EDF7F2] px-4 py-3 text-xs leading-5 text-[#0F3F30]"
+          >
+            <Info size={15} className="mt-0.5 shrink-0 text-[#0B7A5C]" aria-hidden="true" />
+            <p>{statusNotice}</p>
+          </div>
+        ) : null}
+
+        {/* Top Summary Row: Pelan Semasa / Kaedah Pembayaran / Bantuan bil */}
+        <div className="grid gap-5 lg:grid-cols-12">
+          {/* Pelan Semasa */}
+          <section
+            aria-labelledby="pelan-semasa-title"
+            className="rounded-2xl border border-[#E5E3DC] bg-white p-5 shadow-xs lg:col-span-6"
+          >
+            {tenantLoading ? (
+              <BillingLoadingSkeleton />
+            ) : tenantError ? (
+              <div className="flex flex-col items-start gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-red-50 text-red-600">
+                    <AlertCircle size={20} aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-[#6B7280]">Pelan Semasa</p>
+                    <h2 id="pelan-semasa-title" className="text-lg font-bold text-[#111827]">
+                      Tidak dapat dimuatkan
+                    </h2>
+                  </div>
+                </div>
+                <p className="text-xs leading-5 text-[#6B7280]">{tenantError}</p>
+                <button
+                  type="button"
+                  onClick={() => void loadTenant()}
+                  className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-[#E5E3DC] bg-white px-4 py-2 text-xs font-semibold text-[#111827] transition-colors hover:bg-[#F5F4F0]"
+                >
+                  <RefreshCw size={13} aria-hidden="true" />
+                  Cuba Semula
+                </button>
               </div>
-            </Card>
-          );
-        })}
+            ) : (
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-stretch">
+                <div className="flex h-20 w-full shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0B7A5C] via-[#09644B] to-[#064E3B] text-amber-300 shadow-xs sm:h-auto sm:w-24">
+                  <Crown size={36} aria-hidden="true" />
+                </div>
+
+                <div className="flex min-w-0 flex-1 flex-col justify-between gap-4">
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-semibold text-[#4B5563]">Pelan Semasa</p>
+                      {consent !== null ? (
+                        <span
+                          className={cx(
+                            "rounded-full px-2.5 py-0.5 text-[10px] font-semibold",
+                            isLiveBilling
+                              ? "border border-[#D4ECDF] bg-[#EDF7F2] text-[#0B7A5C]"
+                              : "border border-amber-200 bg-amber-50 text-amber-800",
+                          )}
+                        >
+                          {isLiveBilling ? "PayPal Live" : "PayPal Sandbox"}
+                        </span>
+                      ) : null}
+                    </div>
+
+                    <div className="mt-1 flex flex-wrap items-center gap-2.5">
+                      <h2
+                        id="pelan-semasa-title"
+                        className="text-2xl font-bold tracking-tight text-[#0B7A5C]"
+                      >
+                        {activePlanMeta.label}
+                      </h2>
+                      <span
+                        className={cx(
+                          "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
+                          activePlanMeta.isPaid
+                            ? "bg-[#0B7A5C] text-white"
+                            : "border border-[#D4ECDF] bg-[#EDF7F2] text-[#0B7A5C]",
+                        )}
+                      >
+                        {activePlanMeta.isPaid ? (
+                          <CheckCircle2 size={11} aria-hidden="true" />
+                        ) : null}
+                        {activePlanMeta.badgeText}
+                      </span>
+                    </div>
+
+                    <p className="mt-1.5 text-xs leading-5 text-[#6B7280]">{planSummary}</p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E3DC] pt-3">
+                    <div className="flex flex-wrap items-center gap-4 text-[11px]">
+                      <div className="flex items-start gap-1.5">
+                        <CalendarClock size={14} className="mt-0.5 shrink-0 text-[#6B7280]" aria-hidden="true" />
+                        <div>
+                          <p className="text-[#6B7280]">Kitaran bil</p>
+                          <p className="font-semibold text-[#111827]">{activePlanMeta.cycleLabel}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-start gap-1.5">
+                        <CalendarClock size={14} className="mt-0.5 shrink-0 text-[#6B7280]" aria-hidden="true" />
+                        <div>
+                          <p className="text-[#6B7280]">Tarikh pembaharuan</p>
+                          <p className="font-semibold text-[#111827]">{activePlanMeta.renewalLabel}</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={scrollToPlans}
+                      className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#D4ECDF] bg-[#EDF7F2]/60 px-3.5 py-1.5 text-xs font-semibold text-[#0F3F30] transition-colors hover:bg-[#EDF7F2]"
+                    >
+                      <Settings size={13} className="text-[#0B7A5C]" aria-hidden="true" />
+                      Urus langganan
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </section>
+
+          {/* Kaedah Pembayaran */}
+          <section
+            aria-labelledby="kaedah-pembayaran-title"
+            className="flex flex-col justify-between rounded-2xl border border-[#E5E3DC] bg-white p-5 shadow-xs lg:col-span-3"
+          >
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#EDF7F2] text-[#0B7A5C]">
+                  <CreditCard size={16} aria-hidden="true" />
+                </span>
+                <h2 id="kaedah-pembayaran-title" className="text-sm font-bold text-[#111827]">
+                  Kaedah Pembayaran
+                </h2>
+              </div>
+
+              <div className="mt-4 rounded-xl border border-[#E5E3DC] bg-[#F9F8F5] px-4 py-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-base font-extrabold tracking-tight">
+                    <span className="text-[#003087]">Pay</span>
+                    <span className="text-[#0079C1]">Pal</span>
+                  </span>
+                  {consent !== null ? (
+                    <span
+                      className={cx(
+                        "rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                        isLiveBilling
+                          ? "bg-[#EDF7F2] text-[#0B7A5C]"
+                          : "bg-amber-100 text-amber-800",
+                      )}
+                    >
+                      {isLiveBilling ? "Live" : "Sandbox"}
+                    </span>
+                  ) : null}
+                </div>
+                <p className="mt-1 text-xs leading-5 text-[#4B5563]">
+                  {activePlanMeta.isPaid
+                    ? "Akaun PayPal berdaftar"
+                    : "Tersedia untuk naik taraf pelan"}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled={refreshingStatus}
+              onClick={() => void refreshBillingState({ scrollToHistory: true, announce: true })}
+              className="mt-4 inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#E5E3DC] bg-white px-3.5 py-2 text-xs font-semibold text-[#111827] transition-colors hover:bg-[#F5F4F0] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <ExternalLink size={13} className="text-[#0B7A5C]" aria-hidden="true" />
+              {refreshingStatus ? "Menyemak…" : "Lihat status pembayaran"}
+            </button>
+          </section>
+
+          {/* Bantuan bil */}
+          <section
+            aria-labelledby="bantuan-bil-title"
+            className="flex flex-col justify-between rounded-2xl border border-[#D4ECDF] bg-[#EDF7F2]/75 p-5 shadow-xs lg:col-span-3"
+          >
+            <div>
+              <div className="flex items-center gap-2.5">
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white text-[#0B7A5C] shadow-xs">
+                  <Headphones size={16} aria-hidden="true" />
+                </span>
+                <h2 id="bantuan-bil-title" className="text-sm font-bold text-[#111827]">
+                  Bantuan bil
+                </h2>
+              </div>
+              <p className="mt-2.5 text-xs leading-5 text-[#2F5F4F]">
+                Perlukan bantuan berkaitan langganan, pembayaran atau invois?
+              </p>
+            </div>
+
+            <div className="mt-4 space-y-2">
+              <Link
+                to="/faq"
+                className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#D4ECDF] bg-white px-3.5 py-2 text-xs font-semibold text-[#111827] transition-colors hover:bg-[#F9F8F5]"
+              >
+                <BookOpen size={14} className="text-[#0B7A5C]" aria-hidden="true" />
+                Pusat Bantuan
+              </Link>
+              <Link
+                to="/studio/tiket"
+                className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#0B7A5C] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#09644B]"
+              >
+                <Mail size={14} aria-hidden="true" />
+                Hantar Tiket
+              </Link>
+            </div>
+          </section>
+        </div>
+
+        {/* Pilihan Pelan */}
+        <section id="pilihan-pelan" aria-labelledby="pilihan-pelan-title" className="space-y-4 scroll-mt-20">
+          <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+            <div className="flex items-start gap-2.5">
+              <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-[#EDF7F2] text-[#0B7A5C]">
+                <Layers size={16} aria-hidden="true" />
+              </span>
+              <div>
+                <h2 id="pilihan-pelan-title" className="text-base font-bold text-[#111827]">
+                  Pilihan Pelan
+                </h2>
+                <p className="text-xs text-[#6B7280]">
+                  Pilih pelan yang sesuai dengan keperluan perniagaan anda.
+                </p>
+              </div>
+            </div>
+
+            <div
+              role="group"
+              aria-label="Tempoh bil"
+              className="grid w-full grid-cols-2 gap-1 rounded-xl border border-[#E5E3DC] bg-white p-1 sm:inline-flex sm:w-auto sm:items-center"
+            >
+              {BILLING_CYCLES.map((item) => {
+                const active = cycle === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setCycle(item.id)}
+                    aria-pressed={active}
+                    className={cx(
+                      "min-h-8 cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
+                      active
+                        ? "bg-[#0B7A5C] text-white"
+                        : "text-[#4B5563] hover:bg-[#F5F4F0] hover:text-[#111827]",
+                    )}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {plans.map((plan) => {
+              const nameLower = plan.name.toLowerCase();
+              const isFreeCard = plan.id === "free" || nameLower.includes("starter");
+              const isGrowCard = nameLower.includes("grow");
+              const isProCard = nameLower.includes("pro");
+              const cardKey: PlanCodeKey = isFreeCard
+                ? "starter"
+                : isGrowCard
+                  ? "grow"
+                  : isProCard
+                    ? "pro"
+                    : "elite";
+              const isCurrentPlan = !tenantLoading && !tenantError && activePlanKey === cardKey;
+
+              const fixed = isGrowCard
+                ? FIXED_LUMPSUM_PRICES.grow
+                : isProCard
+                  ? FIXED_LUMPSUM_PRICES.pro
+                  : undefined;
+              const activeCycle = BILLING_CYCLES.find((c) => c.id === cycle) ?? BILLING_CYCLES[3];
+              let priceDisplay = plan.price.display;
+              let priceNote = plan.price.note;
+
+              if (isFreeCard) {
+                priceDisplay = "RM0";
+                priceNote = "Percuma selamanya untuk 1 laman web.";
+              } else if (fixed) {
+                if (activeCycle.months > 1) {
+                  const total = fixed[cycle];
+                  const perMonth = total / activeCycle.months;
+                  const save = Math.round(fixed.monthly * activeCycle.months - total);
+                  priceDisplay = `${formatRm(Math.round(perMonth * 100) / 100)}/bln*`;
+                  priceNote = `Bayaran sekali ${formatRm(total)} untuk ${activeCycle.months} bulan · Jimat ${formatRm(save)}`;
+                } else {
+                  priceDisplay = `${formatRm(fixed.monthly)}/bln`;
+                  priceNote = `Fleksibel, batal bila-bila masa — atau jimat dengan pakej 3 tahun (${formatRm(fixed.triennial)}).`;
+                }
+              }
+
+              const quotaList = plan.quotas && plan.quotas.length > 0 ? plan.quotas : [];
+
+              return (
+                <article
+                  key={plan.id}
+                  className={cx(
+                    "flex h-full flex-col rounded-2xl border bg-white p-5 shadow-xs transition-colors",
+                    isCurrentPlan
+                      ? "border-[#0B7A5C] ring-1 ring-[#0B7A5C]/25"
+                      : isGrowCard
+                        ? "border-[#CBE7D9]"
+                        : "border-[#E5E3DC] hover:border-[#0B7A5C]/40",
+                  )}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#EDF7F2]">
+                        {renderPlanIcon(cardKey)}
+                      </span>
+                      <h3 className="text-base font-bold text-[#111827]">{plan.name}</h3>
+                    </div>
+                    {isCurrentPlan ? (
+                      <span className="shrink-0 rounded-full bg-[#0B7A5C] px-2.5 py-0.5 text-[10px] font-semibold text-white">
+                        Pelan semasa
+                      </span>
+                    ) : isGrowCard ? (
+                      <span className="shrink-0 rounded-full bg-[#EDF7F2] px-2.5 py-0.5 text-[10px] font-semibold text-[#0B7A5C]">
+                        Disyorkan
+                      </span>
+                    ) : null}
+                  </div>
+
+                  <p className="mt-2 text-xs leading-5 text-[#6B7280]">{plan.summary}</p>
+
+                  <div className="mt-4">
+                    <p className="vw-tabular-nums text-2xl font-extrabold tracking-tight text-[#111827]">
+                      {priceDisplay}
+                    </p>
+                    <p className="mt-1 text-[11px] leading-4.5 text-[#6B7280]">{priceNote}</p>
+                  </div>
+
+                  {quotaList.length > 0 ? (
+                    <ul className="mt-4 flex-1 space-y-2 border-t border-[#E5E3DC] pt-3.5 text-xs text-[#374151]">
+                      {quotaList.map((item) => (
+                        <li key={item} className="flex items-start gap-2">
+                          <Check size={14} className="mt-0.5 shrink-0 text-[#0B7A5C]" aria-hidden="true" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <div className="flex-1" />
+                  )}
+
+                  <div className="mt-5 pt-2">
+                    {isFreeCard ? (
+                      <div
+                        className={cx(
+                          "inline-flex min-h-10 w-full items-center justify-center rounded-xl border px-3.5 py-2 text-xs font-semibold",
+                          isCurrentPlan
+                            ? "border-[#D4ECDF] bg-[#EDF7F2] text-[#0F3F30]"
+                            : "border-[#E5E3DC] bg-[#F9F8F5] text-[#6B7280]",
+                        )}
+                      >
+                        {isCurrentPlan ? "Pelan semasa" : "Pelan asas"}
+                      </div>
+                    ) : isGrowCard ? (
+                      isCurrentPlan ? (
+                        <div className="inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-[#D4ECDF] bg-[#EDF7F2] px-3.5 py-2 text-xs font-semibold text-[#0F3F30]">
+                          Pelan semasa
+                        </div>
+                      ) : (
+                        <div>
+                          <button
+                            type="button"
+                            disabled={!tenant?.onboarded}
+                            onClick={() => void loadConsent()}
+                            className="inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#0B7A5C] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#09644B] disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            <span>{upgradeButtonLabel}</span>
+                            <ChevronRight size={14} aria-hidden="true" />
+                          </button>
+                          {!tenantLoading && !tenant?.onboarded ? (
+                            <p className="mt-1.5 text-center text-[11px] text-[#6B7280]">
+                              Lengkapkan onboarding untuk naik taraf.
+                            </p>
+                          ) : null}
+                        </div>
+                      )
+                    ) : isProCard ? (
+                      isCurrentPlan ? (
+                        <div className="inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-[#D4ECDF] bg-[#EDF7F2] px-3.5 py-2 text-xs font-semibold text-[#0F3F30]">
+                          Pelan semasa
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled
+                          aria-disabled="true"
+                          className="inline-flex min-h-10 w-full cursor-not-allowed items-center justify-center rounded-xl border border-[#E5E3DC] bg-[#F5F4F0] px-3.5 py-2 text-xs font-semibold text-[#6B7280]"
+                        >
+                          Akan Datang
+                        </button>
+                      )
+                    ) : isCurrentPlan ? (
+                      <div className="inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-[#D4ECDF] bg-[#EDF7F2] px-3.5 py-2 text-xs font-semibold text-[#0F3F30]">
+                        Pelan semasa
+                      </div>
+                    ) : (
+                      <Link
+                        to="/contact"
+                        className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-[#E5E3DC] bg-white px-3.5 py-2 text-xs font-semibold text-[#111827] transition-colors hover:bg-[#F5F4F0]"
+                      >
+                        <span>Hubungi Jualan</span>
+                        <ChevronRight size={14} className="text-[#0B7A5C]" aria-hidden="true" />
+                      </Link>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-col gap-2 pt-1 text-xs leading-5 text-[#6B7280] sm:flex-row sm:items-center sm:justify-between">
+            <p className="max-w-3xl">{pricingDisclaimer}</p>
+            <a
+              href={`${site.marketingUrl}/pricing`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#0B7A5C] underline-offset-4 hover:underline"
+            >
+              Bandingkan di halaman harga
+              <ExternalLink size={12} aria-hidden="true" />
+            </a>
+          </div>
+        </section>
+
+        {/* Sejarah Bil & Pembayaran */}
+        <section
+          id="sejarah-bil"
+          aria-labelledby="sejarah-bil-title"
+          className="scroll-mt-20 rounded-2xl border border-[#E5E3DC] bg-white p-5 shadow-xs sm:p-6"
+        >
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-2.5">
+              <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-[#EDF7F2] text-[#0B7A5C]">
+                <FileText size={16} aria-hidden="true" />
+              </span>
+              <div>
+                <h2 id="sejarah-bil-title" className="text-base font-bold text-[#111827]">
+                  Sejarah Bil &amp; Pembayaran
+                </h2>
+                <p className="text-xs text-[#6B7280]">
+                  Rekod invois, pembayaran dan status langganan anda.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled={refreshingStatus}
+              onClick={() => void refreshBillingState({ announce: true })}
+              className="inline-flex min-h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#E5E3DC] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#111827] transition-colors hover:bg-[#F5F4F0] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <RefreshCw size={13} className={refreshingStatus ? "animate-spin" : ""} aria-hidden="true" />
+              Muat Semula
+            </button>
+          </div>
+
+          <div
+            tabIndex={0}
+            role="region"
+            aria-labelledby="sejarah-bil-title"
+            className="mt-4 overflow-x-auto rounded-xl border border-[#E5E3DC]"
+          >
+            <table className="w-full min-w-[600px] border-collapse text-left text-xs">
+              <thead className="bg-[#EDF7F2] text-[#0F3F30]">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-semibold">Tarikh</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Rujukan</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Perkara</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Status</th>
+                  <th scope="col" className="px-4 py-3 text-right font-semibold">Jumlah</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tenantLoading ? (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-8">
+                      <div className="mx-auto max-w-md space-y-2" aria-busy="true">
+                        <div className="h-4 animate-pulse rounded bg-[#E5E3DC]" />
+                        <div className="h-4 w-3/4 animate-pulse rounded bg-[#F3F2EC]" />
+                      </div>
+                    </td>
+                  </tr>
+                ) : tenantError ? (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-10 text-center">
+                      <div className="mx-auto flex size-10 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                        <AlertCircle size={18} aria-hidden="true" />
+                      </div>
+                      <p className="mt-3 text-xs font-semibold text-[#111827]">
+                        Ralat memuatkan status bil
+                      </p>
+                      <p className="mx-auto mt-1 max-w-md text-xs text-[#6B7280]">
+                        {tenantError}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => void loadTenant()}
+                        className="mt-3 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-[#E5E3DC] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#111827] hover:bg-[#F5F4F0]"
+                      >
+                        <RefreshCw size={13} aria-hidden="true" />
+                        Cuba Semula
+                      </button>
+                    </td>
+                  </tr>
+                ) : billingRecords.length > 0 ? (
+                  billingRecords.map((row) => (
+                    <tr key={row.id} className="border-t border-[#E5E3DC] bg-white text-[#374151]">
+                      <td className="px-4 py-3 whitespace-nowrap">{row.date}</td>
+                      <td className="px-4 py-3 font-mono text-[11px]">{row.reference}</td>
+                      <td className="px-4 py-3">{row.description}</td>
+                      <td className="px-4 py-3">{row.status}</td>
+                      <td className="vw-tabular-nums px-4 py-3 text-right font-semibold text-[#111827]">
+                        {row.amount}
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-10 text-center">
+                      <div className="mx-auto flex size-12 items-center justify-center rounded-2xl border border-[#D4ECDF] bg-[#EDF7F2] text-[#0B7A5C]">
+                        <FileText size={22} aria-hidden="true" />
+                      </div>
+                      <p className="mt-3 text-sm font-semibold text-[#111827]">
+                        Rekod bil akan dipaparkan di sini apabila tersedia.
+                      </p>
+                      <p className="mx-auto mt-1 max-w-md text-xs text-[#6B7280]">
+                        Data sejarah invois belum tersedia daripada pelayan buat masa ini.
+                      </p>
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-[#D4ECDF] bg-[#EDF7F2]/60 px-4 py-3 text-xs leading-5 text-[#0F3F30]">
+            <Info size={15} className="mt-0.5 shrink-0 text-[#0B7A5C]" aria-hidden="true" />
+            <p>
+              Status langganan akan dikemas kini selepas pengesahan daripada penyedia pembayaran (contoh: PayPal), bukan semata-mata selepas anda kembali dari halaman pembayaran.
+            </p>
+          </div>
+        </section>
       </div>
 
-      <p className="mt-5 text-sm leading-6 text-muted">{pricingDisclaimer}</p>
-      <a
-        href={`${site.marketingUrl}/pricing`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-2 inline-flex text-sm font-semibold text-gosme underline-offset-4 hover:underline"
-      >
-        Bandingkan di halaman harga
-      </a>
-
+      {/* PayPal Checkout Confirmation Modal (Preserved) */}
       <Modal
         open={open}
         size="md"
