@@ -23,6 +23,7 @@ return [
         'api/forgot-password',
         'api/reset-password',
         // SPA-API-INTEGRATION-1: wizard, studio reload, design invoke
+        'api/subdomains/check',
         'api/projects',
         'api/projects/*',
         'api/generations/*',
