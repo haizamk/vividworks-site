@@ -4,6 +4,7 @@ import {
   ChevronUp,
   Clock,
   Coins,
+  Globe,
   HelpCircle,
   Leaf,
   Mail,
@@ -58,8 +59,9 @@ export function WizardLivePreview({
       ? draft.customCategory.trim()
       : draft.businessCategory;
 
-  const sampleTitle =
-    selectedCategoryObj?.sampleTitle ?? (draft.businessName.trim() || "Dapur Warisan Selera");
+  const sampleTitle = isStepTwoOrLater
+    ? draft.businessName.trim() || selectedCategoryObj?.sampleTitle || "Dapur Warisan Selera"
+    : selectedCategoryObj?.sampleTitle ?? (draft.businessName.trim() || "Dapur Warisan Selera");
 
   const sampleEyebrow = selectedCategoryObj?.sampleEyebrow ?? "RESTORAN & KATERING";
   const sampleTagline = selectedCategoryObj?.sampleTagline ?? "Laman web profesional untuk perniagaan anda.";
@@ -193,6 +195,18 @@ export function WizardLivePreview({
           </div>
         </div>
       )}
+
+      {isStepTwoOrLater ? (
+        <div
+          data-testid="wizard-preview-subdomain-url"
+          className="flex items-center gap-1.5 rounded-lg border border-[#EFECE6] bg-[#FAF9F6] px-2.5 py-1.5 font-mono text-[11px] font-medium text-[#0B7A5C]"
+        >
+          <Globe size={12} className="shrink-0" aria-hidden="true" />
+          <span className="truncate">
+            https://{draft.slug.trim() || "nama-perniagaan"}.gosme.my
+          </span>
+        </div>
+      ) : null}
 
       {!hasSelectedCategory && !isStepTwoOrLater ? (
         <div className="rounded-xl border border-dashed border-[#C7C2B8] bg-[#FAF9F6] p-6 text-center">

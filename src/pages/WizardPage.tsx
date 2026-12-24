@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Info, Sparkles } from "lucide-react";
 import { templates } from "../data/templates.ts";
 import { IdentityApiError, laravelIdentityApiBase, postOnboarding } from "../lib/identityApi.ts";
 import {
+  checkSubdomainAvailability,
   fetchSelfContainedPreviewHtml,
   getGeneration,
   getProject,
@@ -12,6 +13,7 @@ import {
   listProjects,
   postGenerationRender,
 } from "../lib/projectApi.ts";
+import { generateSuggestedSlug, validateSlug } from "../lib/slugHelper.ts";
 import {
   createGenerationRequestId,
   ensureWizardAttempt,
@@ -54,7 +56,7 @@ import { WizardHeader } from "../components/wizard/WizardHeader.tsx";
 import { WizardStepper } from "../components/wizard/WizardStepper.tsx";
 import { WizardLivePreview } from "../components/wizard/WizardLivePreview.tsx";
 import { StepBusinessIdentity } from "../components/wizard/StepBusinessIdentity.tsx";
-import { StepBusinessInfo } from "../components/wizard/StepBusinessInfo.tsx";
+import { StepBusinessInfo, type SubdomainCheckState } from "../components/wizard/StepBusinessInfo.tsx";
 import { StepContactAndContent } from "../components/wizard/StepContactAndContent.tsx";
 import { StepDesignSelection } from "../components/wizard/StepDesignSelection.tsx";
 import {
@@ -88,6 +90,9 @@ export default function WizardPage() {
   const [planCode, setPlanCode] = useState<string>("starter");
   const [flowError, setFlowError] = useState<string | null>(null);
   const [generationNote, setGenerationNote] = useState<string | null>(null);
+  const [subdomainCheckState, setSubdomainCheckState] = useState<SubdomainCheckState>("idle");
+  const [subdomainCheckMessage, setSubdomainCheckMessage] = useState<string | null>(null);
+  const subdomainInputRef = useRef<HTMLInputElement | null>(null);
   const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
   const [productImageUrls, setProductImageUrls] = useState<Record<string, string>>({});
   const [step5Phase, setStep5Phase] = useState<Step5Phase>("review");
@@ -193,6 +198,63 @@ export default function WizardPage() {
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (draft.step !== 1) return;
+    const slug = draft.slug.trim().toLowerCase();
+    const validation = validateSlug(slug);
+    if (!validation.valid) {
+      setSubdomainCheckState("idle");
+      setSubdomainCheckMessage(null);
+      return;
+    }
+
+    const hasApi = Boolean(laravelIdentityApiBase());
+    if (!hasApi) {
+      setSubdomainCheckState("offline");
+      setSubdomainCheckMessage(
+        "Format subdomain sah. Semakan ketersediaan sebenar memerlukan sambungan pelayan.",
+      );
+      return;
+    }
+
+    setSubdomainCheckState("checking");
+    setSubdomainCheckMessage(null);
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      void checkSubdomainAvailability(slug, {
+        projectId: activeProjectIdState ?? undefined,
+        signal: controller.signal,
+      })
+        .then((result) => {
+          if (controller.signal.aborted) return;
+          if (result.available) {
+            setSubdomainCheckState("available");
+            setSubdomainCheckMessage(result.message ?? "Subdomain tersedia");
+          } else if (result.reason === "taken") {
+            setSubdomainCheckState("taken");
+            setSubdomainCheckMessage(
+              result.message ?? "Subdomain ini telah digunakan. Sila pilih nama lain.",
+            );
+          } else {
+            setSubdomainCheckState("error");
+            setSubdomainCheckMessage(result.message ?? "Subdomain tidak sah.");
+          }
+        })
+        .catch((err) => {
+          if (controller.signal.aborted) return;
+          setSubdomainCheckState("error");
+          setSubdomainCheckMessage(
+            err instanceof Error ? err.message : "Gagal menyemak ketersediaan subdomain.",
+          );
+        });
+    }, 350);
+
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [draft.step, draft.slug, activeProjectIdState]);
 
   function updateDraft(patch: Partial<WizardDraftState>) {
     setDraft((prev) => {
@@ -479,6 +541,23 @@ export default function WizardPage() {
     }
 
     if (draft.step === 1) {
+      if (!draft.businessName.trim()) {
+        setFlowError("Sila masukkan nama perniagaan anda sebelum meneruskan.");
+        return;
+      }
+      const slugCheck = validateSlug(draft.slug);
+      if (!slugCheck.valid) {
+        setFlowError(slugCheck.error ?? "Format subdomain tidak sah.");
+        return;
+      }
+      if (subdomainCheckState === "checking") {
+        setFlowError("Sila tunggu semakan ketersediaan subdomain selesai.");
+        return;
+      }
+      if (subdomainCheckState === "taken") {
+        setFlowError("Subdomain ini telah digunakan. Sila pilih nama lain.");
+        return;
+      }
       if (!draft.servicesSummary.trim()) {
         setFlowError("Sila isi penerangan ringkas perniagaan anda sebelum meneruskan.");
         return;
@@ -699,6 +778,29 @@ export default function WizardPage() {
               {draft.step === 1 ? (
                 <StepBusinessInfo
                   draft={draft}
+                  subdomainCheckState={subdomainCheckState}
+                  subdomainCheckMessage={subdomainCheckMessage}
+                  subdomainInputRef={subdomainInputRef}
+                  onBusinessNameChange={(value) => {
+                    setFlowError(null);
+                    setDraft((prev) => {
+                      const next: WizardDraftState = {
+                        ...prev,
+                        businessName: value,
+                        slug: prev.isSlugManuallyEdited ? prev.slug : generateSuggestedSlug(value),
+                      };
+                      writeWizardDraft(next);
+                      return next;
+                    });
+                  }}
+                  onSubdomainChange={(value) => {
+                    setFlowError(null);
+                    const sanitized = value
+                      .toLowerCase()
+                      .replace(/\s+/g, "-")
+                      .replace(/[^a-z0-9-]/g, "");
+                    updateDraft({ slug: sanitized, isSlugManuallyEdited: true });
+                  }}
                   onTaglineChange={(value) => updateDraft({ tagline: value })}
                   onSummaryChange={(value) => {
                     setFlowError(null);
@@ -755,6 +857,12 @@ export default function WizardPage() {
                   projectId={activeProjectIdState}
                   generationId={activeGenerationId}
                   onJumpToStep={goToStep}
+                  onEditSubdomain={() => {
+                    goToStep(1);
+                    window.setTimeout(() => {
+                      subdomainInputRef.current?.focus();
+                    }, 80);
+                  }}
                   onRetryGeneration={() => {
                     const syntheticEvent = {
                       preventDefault: () => undefined,

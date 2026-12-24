@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\Auth\RegisterController;
 use App\Http\Controllers\Api\Auth\ResendVerificationController;
 use App\Http\Controllers\Api\Auth\ResetPasswordController;
 use App\Http\Controllers\Api\Auth\VerifyEmailController;
+use App\Http\Controllers\Api\CheckSubdomainController;
 use App\Http\Controllers\Api\MediaLibraryController;
 use App\Http\Controllers\Api\ContactController;
 use App\Http\Controllers\Api\DesignCallbackController;
@@ -75,6 +76,8 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
         ->middleware(['verified', 'throttle:12,1']);
     Route::middleware(['tenant.operational'])->group(function (): void {
     Route::get('/tenant', TenantProfileController::class)
+        ->middleware(['verified', 'throttle:60,1']);
+    Route::get('/subdomains/check', CheckSubdomainController::class)
         ->middleware(['verified', 'throttle:60,1']);
     Route::post('/projects', StoreProjectController::class)
         ->middleware(['verified', 'throttle:12,1']);

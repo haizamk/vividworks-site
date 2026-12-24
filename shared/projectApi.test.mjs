@@ -20,6 +20,7 @@ const {
   listProjects,
   postDesignGeneration,
   postProject,
+  checkSubdomainAvailability,
 } = await import("../src/lib/projectApi.ts");
 
 describe("projectApi", () => {
@@ -194,5 +195,33 @@ describe("projectApi", () => {
 
     await assert.rejects(() => getProject("vw_test"), (error) => error.httpStatus === 401);
     assert.equal(storage.get("vividworks.auth.session"), undefined);
+  });
+
+  it("checkSubdomainAvailability returns real available and taken states", async () => {
+    globalThis.fetch = async (url) => {
+      const target = String(url);
+      assert.ok(target.includes("/api/subdomains/check?slug="));
+      const slug = new URL(target).searchParams.get("slug");
+      const taken = slug === "sudah-diguna";
+      return new Response(
+        JSON.stringify({
+          slug,
+          available: !taken,
+          reason: taken ? "taken" : "available",
+          message: taken
+            ? "Subdomain ini telah digunakan. Sila pilih nama lain."
+            : "Subdomain tersedia",
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    };
+
+    const okRes = await checkSubdomainAvailability("klinik-mesra-damai");
+    assert.equal(okRes.available, true);
+    assert.equal(okRes.reason, "available");
+
+    const takenRes = await checkSubdomainAvailability("sudah-diguna");
+    assert.equal(takenRes.available, false);
+    assert.equal(takenRes.reason, "taken");
   });
 });

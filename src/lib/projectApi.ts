@@ -568,3 +568,36 @@ export function openPreviewHtmlInNewTab(html: string): void {
 export function previewStudioPath(generationId: string): string {
   return `/studio/preview?generation=${encodeURIComponent(generationId)}`;
 }
+
+export type SubdomainCheckResult = {
+  slug: string;
+  effective_slug?: string;
+  available: boolean;
+  reason: "available" | "taken" | "invalid_format" | "reserved";
+  url?: string;
+  message?: string;
+};
+
+export async function checkSubdomainAvailability(
+  slug: string,
+  options: { projectId?: string; signal?: AbortSignal } = {},
+): Promise<SubdomainCheckResult> {
+  const base = apiBase();
+  if (!base) throw missingApiError();
+  requireToken();
+
+  const params = new URLSearchParams({ slug: slug.trim().toLowerCase() });
+  if (options.projectId && options.projectId.trim().length > 0) {
+    params.set("project_id", options.projectId.trim());
+  }
+
+  const response = await fetch(`${base}/api/subdomains/check?${params.toString()}`, {
+    headers: authRequestHeaders({ Accept: "application/json" }),
+    signal: options.signal,
+  });
+  const parsed = await parseJsonBody(response);
+  if (response.status === 200 && parsed && typeof parsed.available === "boolean") {
+    return parsed as unknown as SubdomainCheckResult;
+  }
+  throwFromResponse(response, parsed, "Gagal menyemak ketersediaan subdomain.");
+}

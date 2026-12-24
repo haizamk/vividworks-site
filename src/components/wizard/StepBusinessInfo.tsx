@@ -1,23 +1,39 @@
+import type { RefObject } from "react";
 import { useState } from "react";
-import { Award, Check, Pencil, Trash2, X } from "lucide-react";
+import { AlertTriangle, Award, Check, CheckCircle2, Globe, Loader2, Pencil, Trash2, X } from "lucide-react";
+import { validateSlug } from "../../lib/slugHelper.ts";
 import type { WizardDraftState } from "../../lib/wizardDraft.ts";
 import { WizardCard, WizardField, WizardInput, WizardTextarea } from "./WizardFormControls.tsx";
 
 const MAX_SELLING_POINTS = 5;
 
+export type SubdomainCheckState = "idle" | "checking" | "available" | "taken" | "offline" | "error";
+
 export function StepBusinessInfo({
   draft,
+  subdomainCheckState,
+  subdomainCheckMessage,
+  subdomainInputRef,
+  onBusinessNameChange,
+  onSubdomainChange,
   onTaglineChange,
   onSummaryChange,
   onLocationChange,
   onSellingPointsChange,
 }: {
   draft: WizardDraftState;
+  subdomainCheckState: SubdomainCheckState;
+  subdomainCheckMessage?: string | null;
+  subdomainInputRef?: RefObject<HTMLInputElement | null>;
+  onBusinessNameChange: (value: string) => void;
+  onSubdomainChange: (value: string) => void;
   onTaglineChange: (value: string) => void;
   onSummaryChange: (value: string) => void;
   onLocationChange: (value: string) => void;
   onSellingPointsChange: (points: string[]) => void;
 }) {
+  const slugValidation = validateSlug(draft.slug);
+  const displaySlug = draft.slug.trim() || "nama-perniagaan";
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [editingValue, setEditingValue] = useState("");
   const [addingSlotIndex, setAddingSlotIndex] = useState<number | null>(null);
@@ -97,6 +113,81 @@ export function StepBusinessInfo({
 
       {/* Main White Form Card */}
       <WizardCard className="space-y-5">
+        <WizardField id="wizard-business-name" label="Nama Perniagaan" required>
+          <WizardInput
+            id="wizard-business-name"
+            required
+            value={draft.businessName}
+            onChange={(e) => onBusinessNameChange(e.target.value)}
+            placeholder="Klinik Mesra Damai"
+          />
+        </WizardField>
+
+        {/* Subdomain Percuma Laman Web (tepat selepas Nama Perniagaan) */}
+        <WizardField id="wizard-subdomain" label="Subdomain Percuma Laman Web" required>
+          <div className="space-y-2">
+            <div className="flex min-h-11 w-full items-stretch overflow-hidden rounded-xl border border-[#DDD9D0] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-colors focus-within:border-[#0B7A5C] focus-within:ring-3 focus-within:ring-[#0B7A5C]/15">
+              <span className="inline-flex shrink-0 items-center border-r border-[#EFECE6] bg-[#FAF9F6] px-3 font-mono text-xs font-medium text-[#52525B] select-none sm:text-sm">
+                https://
+              </span>
+              <input
+                ref={subdomainInputRef}
+                id="wizard-subdomain"
+                type="text"
+                inputMode="url"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                required
+                value={draft.slug}
+                onChange={(e) => onSubdomainChange(e.target.value)}
+                placeholder="klinik-mesra-damai"
+                className="min-w-0 flex-1 bg-white px-3 py-2 font-mono text-sm font-semibold text-[#18181B] placeholder:font-normal placeholder:text-[#A1A1AA] focus:outline-none"
+              />
+              <span className="inline-flex shrink-0 items-center border-l border-[#EFECE6] bg-[#FAF9F6] px-3 font-mono text-xs font-semibold text-[#0B7A5C] select-none sm:text-sm">
+                .gosme.my
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-[11px] text-[#52525B]">
+                <Globe size={12} className="shrink-0 text-[#0B7A5C]" aria-hidden="true" />
+                <span className="truncate">https://{displaySlug}.gosme.my</span>
+              </span>
+
+              {!slugValidation.valid ? (
+                <span className="inline-flex items-center gap-1.5 font-semibold text-red-700" role="alert">
+                  <AlertTriangle size={13} className="shrink-0" aria-hidden="true" />
+                  <span>{slugValidation.error}</span>
+                </span>
+              ) : subdomainCheckState === "checking" ? (
+                <span className="inline-flex items-center gap-1.5 font-medium text-[#52525B]" role="status">
+                  <Loader2 size={13} className="shrink-0 animate-spin text-[#0B7A5C]" aria-hidden="true" />
+                  <span>Sedang menyemak subdomain...</span>
+                </span>
+              ) : subdomainCheckState === "taken" ? (
+                <span className="inline-flex items-center gap-1.5 font-semibold text-red-700" role="alert">
+                  <AlertTriangle size={13} className="shrink-0" aria-hidden="true" />
+                  <span>{subdomainCheckMessage || "Subdomain ini telah digunakan. Sila pilih nama lain."}</span>
+                </span>
+              ) : subdomainCheckState === "available" ? (
+                <span className="inline-flex items-center gap-1.5 font-semibold text-[#0B7A5C]" role="status">
+                  <CheckCircle2 size={13} className="shrink-0" aria-hidden="true" />
+                  <span>Subdomain tersedia</span>
+                </span>
+              ) : subdomainCheckState === "offline" || subdomainCheckState === "error" ? (
+                <span className="inline-flex items-center gap-1.5 text-[#71717A]" role="status">
+                  <AlertTriangle size={12} className="shrink-0 text-amber-600" aria-hidden="true" />
+                  <span>
+                    {subdomainCheckMessage ||
+                      "Format subdomain sah. Semakan ketersediaan sebenar memerlukan sambungan pelayan."}
+                  </span>
+                </span>
+              ) : null}
+            </div>
+          </div>
+        </WizardField>
+
         <WizardField id="wizard-tagline" label="Tagline / Moto Perniagaan">
           <WizardInput
             id="wizard-tagline"

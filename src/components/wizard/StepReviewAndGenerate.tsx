@@ -64,6 +64,7 @@ export function StepReviewAndGenerate({
   projectId,
   generationId,
   onJumpToStep,
+  onEditSubdomain,
   onRetryGeneration,
   onRetryRender,
   onCheckStatus,
@@ -85,6 +86,7 @@ export function StepReviewAndGenerate({
   projectId: string | null;
   generationId: string | null;
   onJumpToStep: (step: WizardStepIndex) => void;
+  onEditSubdomain: () => void;
   onRetryGeneration: () => void;
   onRetryRender: () => void;
   onCheckStatus: () => void;
@@ -405,12 +407,22 @@ export function StepReviewAndGenerate({
             </div>
 
             <div className="min-w-0">
-              <span className="block text-[10px] font-semibold text-[#71717A] uppercase">
-                Subdomain
-              </span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="block text-[10px] font-semibold text-[#71717A] uppercase">
+                  Subdomain Website
+                </span>
+                <button
+                  type="button"
+                  onClick={onEditSubdomain}
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-bold text-[#0B7A5C] transition hover:bg-[#EDF7F2]"
+                >
+                  <Pencil size={10} aria-hidden="true" />
+                  Ubah
+                </button>
+              </div>
               <p className="flex items-center gap-1 truncate font-mono text-[11px] font-bold text-[#0B7A5C]">
                 <Globe size={11} className="shrink-0" aria-hidden="true" />
-                <span className="truncate">{draft.slug}.gosme.my</span>
+                <span className="truncate">https://{draft.slug}.gosme.my</span>
               </p>
             </div>
           </div>
