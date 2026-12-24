@@ -39,6 +39,7 @@ use App\Http\Controllers\Api\ShowProjectController;
 use App\Http\Controllers\Api\StoreProjectController;
 use App\Http\Controllers\Api\SupportEmailInboundWebhookController;
 use App\Http\Controllers\Api\SupportTicketsController;
+use App\Http\Controllers\Api\TenantHostingUsageController;
 use App\Http\Controllers\Api\TenantProfileController;
 use App\Http\Middleware\AuthenticateDesignCallback;
 use App\Http\Middleware\LimitContactRequests;
@@ -76,6 +77,8 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
         ->middleware(['verified', 'throttle:12,1']);
     Route::middleware(['tenant.operational'])->group(function (): void {
     Route::get('/tenant', TenantProfileController::class)
+        ->middleware(['verified', 'throttle:60,1']);
+    Route::get('/tenant/hosting-usage', TenantHostingUsageController::class)
         ->middleware(['verified', 'throttle:60,1']);
     Route::get('/subdomains/check', CheckSubdomainController::class)
         ->middleware(['verified', 'throttle:60,1']);

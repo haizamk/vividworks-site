@@ -17,6 +17,9 @@ class BillingPlan extends Model
         'plan_code',
         'display_name',
         'sort_order',
+        'disk_quota_bytes',
+        'bandwidth_quota_bytes',
+        'usage_reset_day',
     ];
 
     /** @return array<string, string> */
@@ -24,6 +27,9 @@ class BillingPlan extends Model
     {
         return [
             'sort_order' => 'integer',
+            'disk_quota_bytes' => 'integer',
+            'bandwidth_quota_bytes' => 'integer',
+            'usage_reset_day' => 'integer',
         ];
     }
 }

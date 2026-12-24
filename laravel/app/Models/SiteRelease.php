@@ -27,6 +27,7 @@ class SiteRelease extends Model
         'output_sha256',
         'manifest',
         'storage_prefix',
+        'total_bytes',
         'created_by_user_id',
     ];
 
@@ -37,6 +38,7 @@ class SiteRelease extends Model
     {
         return [
             'manifest' => JsonValueCast::class,
+            'total_bytes' => 'integer',
         ];
     }
 

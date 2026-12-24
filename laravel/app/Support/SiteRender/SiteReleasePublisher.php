@@ -5,13 +5,17 @@ namespace App\Support\SiteRender;
 use App\Models\Generation;
 use App\Models\SiteRelease;
 use App\Models\User;
+use App\Services\Hosting\TenantDiskUsageService;
 use App\Support\GrapesEditor\GrapesDraftRenderOverlay;
 use App\Support\Identity\PersonalTenantResolver;
 use App\Support\Identity\ProjectAuthorizer;
 use App\Support\SitePublish\Cloudflare\SitePublishDeliveryCoordinator;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Throwable;
 
 final class SiteReleasePublisher
 {
@@ -22,6 +26,7 @@ final class SiteReleasePublisher
         private SitePublishDeliveryCoordinator $deliveryCoordinator,
         private GrapesDraftRenderOverlay $grapesOverlay,
         private GosmeFooterBadgeEnforcer $badgeEnforcer,
+        private TenantDiskUsageService $diskUsageService,
     ) {}
 
     public function publish(User $user, string $generationId): SiteReleasePublishResult
@@ -62,7 +67,8 @@ final class SiteReleasePublisher
             return SiteReleasePublishResult::failure('Render manifest missing output_sha256.', 'invalid_manifest');
         }
 
-        $release = SiteRelease::query()->create([
+        $totalBytes = $this->diskUsageService->measureDirectoryBytes($destination);
+        $releaseAttributes = [
             'id' => $releaseId,
             'tenant_id' => $tenant->id,
             'project_id' => $generation->project_id,
@@ -71,7 +77,22 @@ final class SiteReleasePublisher
             'manifest' => $render->manifest ?? [],
             'storage_prefix' => $prefix,
             'created_by_user_id' => $user->id,
-        ]);
+        ];
+        if (Schema::hasColumn('site_releases', 'total_bytes')) {
+            $releaseAttributes['total_bytes'] = $totalBytes;
+        }
+
+        $release = SiteRelease::query()->create($releaseAttributes);
+
+        try {
+            $this->diskUsageService->applyDiskDelta($tenant->id, $totalBytes);
+        } catch (Throwable $exception) {
+            Log::warning('hosting_usage.release_delta_failed', [
+                'tenant_id' => $tenant->id,
+                'release_id' => $release->id,
+                'message' => $exception->getMessage(),
+            ]);
+        }
 
         $this->deliveryCoordinator->afterReleaseCreated($release);
 
