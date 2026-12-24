@@ -7,6 +7,7 @@ import {
   ChevronDown,
   CreditCard,
   Globe,
+  HardDrive,
   Headphones,
   LayoutDashboard,
   LogOut,
@@ -46,7 +47,7 @@ function buildStudioNav(
   hasProjects: boolean,
 ): readonly StudioNavItem[] {
   return [
-    { id: "dashboard", to: "/studio", label: "Papan Pemuka", icon: LayoutDashboard, end: true },
+    { id: "dashboard", to: "/studio", label: "Dashboard", icon: LayoutDashboard, end: true },
     {
       id: "sites",
       to: "/studio/laman",
@@ -71,6 +72,7 @@ function buildStudioNav(
       end: false,
       matchPaths: ["/studio/analitik", "/studio/whatsapp"],
     },
+    { id: "usage", to: "/studio/penggunaan", label: "Penggunaan Hosting", icon: HardDrive, end: false },
     { id: "billing", to: "/studio/langganan", label: "Langganan & Bil", icon: CreditCard, end: false },
     { id: "tickets", to: "/studio/tiket", label: "Tiket Sokongan", icon: Headphones, end: false },
     { id: "settings", to: "/studio/tetapan", label: "Tetapan", icon: Settings, end: false },

@@ -16,7 +16,7 @@ import { futureTarget } from "../lib/actions.ts";
 import { cx } from "../lib/cx.ts";
 
 const studioNavItems = [
-  { label: "Papan Pemuka", icon: LayoutDashboard, active: false },
+  { label: "Dashboard", icon: LayoutDashboard, active: false },
   { label: "Laman Web Saya", icon: Globe, active: true, badge: "02" },
   { label: "AI Generator", icon: Sparkles, active: false },
   { label: "WhatsApp", icon: MessageSquare, active: false },

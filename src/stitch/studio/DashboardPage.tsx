@@ -362,7 +362,7 @@ export function DashboardPage() {
 
   return (
     <StudioShell
-      title="Papan Pemuka"
+      title="Dashboard"
       hidePageTitle
       hasProjects={projects.length > 0}
       activeProjectId={selectedProject?.project_id ?? null}
@@ -376,7 +376,7 @@ export function DashboardPage() {
             <AlertCircle size={22} aria-hidden="true" />
           </div>
           <h1 className="mt-4 text-xl font-semibold text-[#111827]">
-            Gagal memuatkan Papan Pemuka
+            Gagal memuatkan Dashboard
           </h1>
           <p className="mx-auto mt-1.5 max-w-md text-sm leading-6 text-[#6B7280]">
             Kami tidak dapat memuatkan maklumat laman web anda buat masa ini. Sila cuba semula sebentar lagi.
