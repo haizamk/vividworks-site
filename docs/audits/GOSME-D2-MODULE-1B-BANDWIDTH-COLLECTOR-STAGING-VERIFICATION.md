@@ -3,7 +3,7 @@
 - **Tarikh:** 24 Disember 2026
 - **Branch:** `redesign/gosme-dashboard-d2`
 - **Persekitaran:** PHP `8.4.28` (`vividworks-platform-staging:20261128T142623Z`) + klon terasing PostgreSQL 15 daripada *read-only* `pg_dump` `vividworks_staging_db` (DB staging langsung & DB production tidak disentuh).
-- **Live GraphQL Integration:** **`LIVE GRAPHQL INTEGRATION: NOT VERIFIED`** *(ujian menggunakan mock GraphQL responses yang deterministik sahaja; tiada token Cloudflare production digunakan).*
+- **Live GraphQL Integration:** **`PARTIAL ACCEPTED — CORE LIVE INTEGRATION VERIFIED — CUSTOMER HOSTNAME MAPPING PENDING REAL CUSTOMER PUBLICATION`** *(lihat [GOSME-D2-MODULE-1B-LIVE-CLOUDFLARE-GRAPHQL-STAGING-VERIFICATION.md](GOSME-D2-MODULE-1B-LIVE-CLOUDFLARE-GRAPHQL-STAGING-VERIFICATION.md) untuk keputusan rasmi 24 Disember 2026; ujian awal di bawah menggunakan mock GraphQL responses).*
 
 ---
 
@@ -81,3 +81,26 @@ Bandwidth sync date=2026-12-24 status=SKIPPED hostnames=0 tenants=0 inserted=0 u
 - `HOSTING_USAGE_BANDWIDTH_ENABLED=false`
 - Tiada perubahan production, tiada migration production, tiada merge ke `main`, tiada deployment.
 - **Isu Infrastruktur Berasingan (`OD-02-06`):** `vividworks-platform-staging-api` masih menghala ke host Supabase lama (`ENOTFOUND`) berbanding `ag-centralpg` / `vividworks_staging_db` — tidak diubah dalam tugas ini.
+
+---
+
+## 5. Live GraphQL Integration — Owner Partial Acceptance (24 Disember 2026)
+
+- **Status Rasmi:** **`PARTIAL ACCEPTED — CORE LIVE INTEGRATION VERIFIED — CUSTOMER HOSTNAME MAPPING PENDING REAL CUSTOMER PUBLICATION`**
+- **Rekod Bukti Rasmi:** `docs/audits/GOSME-D2-MODULE-1B-LIVE-CLOUDFLARE-GRAPHQL-STAGING-VERIFICATION.md`
+- **Diterima sebagai `VERIFIED` (10/10):**
+  1. Live Cloudflare GraphQL connectivity.
+  2. Canonical query schema (`clientRequestHttpHost`, `cacheStatus`, `sum.edgeResponseBytes`, `count`).
+  3. Read-only token boundary (GraphQL `200`, DNS records `403`).
+  4. Isolated PostgreSQL 15 staging clone.
+  5. Exclusion and quarantine logic.
+  6. Byte aggregation accuracy (`18,192` bytes / `30` requests pada `2026-12-23` MYT).
+  7. Cache accounting (`edgeResponseBytes` dikira sekali; tiada double counting).
+  8. Clone write accuracy.
+  9. Idempotency (2 larian berturut-turut, tiada duplikasi).
+  10. Failure handling (8/8 senario lulus).
+- **Kekal `NOT VERIFIED` (Outstanding Verification Item):**
+  - **Active customer hostname-to-tenant mapping:** Tiada active non-`demo-` customer publication dalam isolated staging clone; tiada synthetic mapping direka. Boleh diuji semula apabila publication pelanggan aktif tersedia atau melalui dedicated approved staging publication.
+- **Kebersihan Secret:** Fail secret sementara `/tmp/gosme-cf-analytics-ro.env` di `ag-coolify` telah **dipadam** (`TEMP_SECRET_DELETED=YES`); tiada nilai token dicetak atau dilog.
+- **Sempadan Produksi:** **Tiada production activation dibenarkan.** Sebarang pengaktifan production memerlukan kelulusan pemilik berasingan selepas semakan pelan operasi, jadual sync, data validation, dan kesediaan customer mapping.
+- **Kawalan Runtime Kekal OFF:** `HOSTING_USAGE_SCHEDULER_ENABLED=false`, `HOSTING_USAGE_ENFORCEMENT_ENABLED=false`, `HOSTING_USAGE_BANDWIDTH_ENABLED=false`, `HOSTING_USAGE_BANDWIDTH_SOURCE=none`.

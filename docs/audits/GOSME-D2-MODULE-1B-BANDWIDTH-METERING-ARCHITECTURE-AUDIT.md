@@ -5,7 +5,7 @@
 - **Commit Rujukan:** `5bb121f` (`test(backend): set joined_at in HostingUsageApiTest tenant membership helper`)
 - **Skop:** Audit & cadangan seni bina sahaja (**read-only** terhadap production & infrastruktur Cloudflare/DB). Tiada kod Bandwidth Collector dibangunkan.
 - **Kawalan Kekal Aktif:** `HOSTING_USAGE_SCHEDULER_ENABLED=false` · `HOSTING_USAGE_ENFORCEMENT_ENABLED=false` · `HOSTING_USAGE_BANDWIDTH_SOURCE=none`
-- **Status Akhir:** **`GOSME-D2-OD-02 APPROVED (6/6) — IMPLEMENTED ON BRANCH (SEE IMPLEMENTATION & STAGING VERIFICATION DOCS)`**
+- **Status Akhir:** **`GOSME-D2-OD-02 APPROVED (6/6) — LIVE GRAPHQL INTEGRATION: PARTIAL ACCEPTED — CORE LIVE INTEGRATION VERIFIED — CUSTOMER HOSTNAME MAPPING PENDING REAL CUSTOMER PUBLICATION`**
 
 ---
 
@@ -255,4 +255,6 @@ Jadual sedia ada `tenant_bandwidth_daily` mempunyai `UNIQUE (tenant_id, usage_da
 
 ---
 
-**`GOSME-D2-OD-02 APPROVED — IMPLEMENTED IN D2 MODULE 1B`**
+**`GOSME-D2-OD-02 APPROVED — D2 MODULE 1B LIVE GRAPHQL INTEGRATION: PARTIAL ACCEPTED — CORE LIVE INTEGRATION VERIFIED — CUSTOMER HOSTNAME MAPPING PENDING REAL CUSTOMER PUBLICATION (2026-12-24)`**
+
+> **Rekod Keputusan Pemilik (24 Disember 2026):** 10 item integrasi teras diterima sebagai `VERIFIED` (lihat `docs/audits/GOSME-D2-MODULE-1B-LIVE-CLOUDFLARE-GRAPHQL-STAGING-VERIFICATION.md`). **Active customer hostname-to-tenant mapping** kekal **`NOT VERIFIED`** sehingga publication pelanggan aktif tersedia atau diuji melalui dedicated approved staging publication. Fail secret sementara `/tmp/gosme-cf-analytics-ro.env` telah dipadam. Semua kawalan runtime kekal OFF (`scheduler_enabled=false`, `enforcement_enabled=false`, `bandwidth_enabled=false`, `bandwidth_source=none`); tiada pengaktifan production dibenarkan tanpa kelulusan berasingan.

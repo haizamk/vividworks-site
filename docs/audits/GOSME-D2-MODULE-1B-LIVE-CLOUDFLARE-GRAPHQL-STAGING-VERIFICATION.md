@@ -5,7 +5,7 @@
 **Accepted Implementation Commit:** `a19cef7`
 **Audit Reference Commit:** `3403b2d`
 **Test Date:** `2026-12-24` (MYT / `UTC+8`)
-**Overall Status:** `PARTIAL — LIVE GRAPHQL & CLONE IDEMPOTENCY VERIFIED; ACTIVE CUSTOMER HOSTNAME MAPPING NOT VERIFIED (ZERO ACTIVE CUSTOMER TRAFFIC IN CLONE) — AWAITING OWNER REVIEW`
+**Overall Status:** `PARTIAL ACCEPTED — CORE LIVE INTEGRATION VERIFIED — CUSTOMER HOSTNAME MAPPING PENDING REAL CUSTOMER PUBLICATION`
 
 ---
 
@@ -51,9 +51,9 @@ Credential source: `/tmp/gosme-cf-analytics-ro.env` on `ag-coolify` (owner-injec
 | `POST /client/v4/graphql` (1-row `httpRequestsAdaptiveGroups` read-only check) | **HTTP `200`** | `{"data":{"viewer":{"zones":[{"httpRequestsAdaptiveGroups":[{"count":1}]}]}},"errors":null}` |
 | `GET /client/v4/zones/{zone_id}/dns_records?per_page=1` (scope boundary check) | **HTTP `403`** | `{"success":false,"errors":[{"code":10000,"message":"Authentication error"}]}` — confirms token lacks DNS read/write access |
 
-> **Operational Hygiene Note for Owner:**
-> 1. The token value inside `/tmp/gosme-cf-analytics-ro.env` is wrapped in literal angle brackets (`<...>`), which breaks shell `source` parsing and standard Docker `--env-file` loading. Remove the `<` and `>` brackets if reusing the file.
-> 2. Current file permissions are `-rw-rw-r--` (`664`). Run `chmod 600 /tmp/gosme-cf-analytics-ro.env` or delete the file once review is complete.
+> **Operational Hygiene Resolution (2026-12-24):**
+> - The token value inside `/tmp/gosme-cf-analytics-ro.env` had originally been wrapped in literal angle brackets (`<...>`) with permissions `664` (`-rw-rw-r--`).
+> - Following owner authorization on `2026-12-24`, the temporary secret file `/tmp/gosme-cf-analytics-ro.env` has been **deleted** from `ag-coolify` (`TEMP_SECRET_DELETED=YES`) without reading, printing, or logging its token value.
 
 ---
 
@@ -270,7 +270,7 @@ OK (15 tests, 98 assertions) — Time: 00:00.447
 ## 12. Limitations and Unresolved Issues
 
 1. **Active customer hostname live mapping (`NOT VERIFIED`):** Staging clone `site_publications` contains only `demo-spae2e-demo.gosme.my`, and production has no published customer websites yet. End-to-end live mapping of an active customer `*.gosme.my` hostname into `tenant_bandwidth_daily` should be verified once the first real customer publication goes live (or in a dedicated staging test with an approved non-`demo-` publication).
-2. **Owner secret file hygiene:** `/tmp/gosme-cf-analytics-ro.env` on `ag-coolify` wraps the token in `<...>` brackets and has permissions `664`. Remove the brackets if reusing the file and run `chmod 600` (or remove it after review).
+2. **Temporary secret file hygiene (`RESOLVED`):** `/tmp/gosme-cf-analytics-ro.env` on `ag-coolify` (which originally had `<...>` angle brackets and mode `664`) has been deleted on `2026-12-24` (`TEMP_SECRET_DELETED=YES`) as it is no longer required.
 3. **Cloudflare Adaptive Sampling:** `httpRequestsAdaptiveGroups` may sample data at high traffic volumes on the Free plan. No sampling/truncation occurred at the observed volume (`26–30` reqs/day).
 4. **Separate Ops Issue (Unchanged, Out of Scope):** `vividworks-platform-staging-api` on `ag-coolify` still points to the retired Supabase pooler hostname (`aws-1-ap-northeast-1.pooler.supabase.com`). Not modified in this task.
 5. **Capability URL Exclusion (OD-02-03):** `/api/site-releases/*` on `api.vividworks.my` remains intentionally excluded from customer bandwidth quotas.
@@ -293,7 +293,7 @@ Cleanup confirmed on `ag-coolify`:
 - `d2-live-net` Docker network removed.
 - `/tmp/d2-live-verify` and `/tmp/d2-live-restore.log` removed.
 - `sudo docker ps -a | grep d2-live` returned `NONE`.
-- Owner-managed `/tmp/gosme-cf-analytics-ro.env` left untouched.
+- `/tmp/gosme-cf-analytics-ro.env` deleted on `ag-coolify` (`TEMP_SECRET_DELETED=YES`).
 - Zero production DB writes, zero production migrations, zero Cloudflare configuration changes, zero merge/push/deploy.
 
 ---
@@ -305,3 +305,45 @@ Cleanup confirmed on `ag-coolify`:
 Keep **Active Customer Hostname Live Mapping** flagged as **`NOT VERIFIED`** until the first real active customer `*.gosme.my` publication receives live traffic.
 
 Do **NOT** activate `HOSTING_USAGE_BANDWIDTH_ENABLED`, `HOSTING_USAGE_SCHEDULER_ENABLED`, `HOSTING_USAGE_ENFORCEMENT_ENABLED`, or change `HOSTING_USAGE_BANDWIDTH_SOURCE=none` in production yet. Separate owner approval is required for production activation.
+
+---
+
+## 15. Owner Partial Acceptance Decision (`2026-12-24`)
+
+**Decision:** **`PARTIAL ACCEPTANCE`** — Approved by Project Owner on `2026-12-24`.
+**Final Status:** **`PARTIAL ACCEPTED — CORE LIVE INTEGRATION VERIFIED — CUSTOMER HOSTNAME MAPPING PENDING REAL CUSTOMER PUBLICATION`**
+
+### Accepted as `VERIFIED` (10/10 Core Items)
+
+1. Live Cloudflare GraphQL connectivity (`POST /client/v4/graphql`).
+2. Canonical query schema (`clientRequestHttpHost`, `cacheStatus`, `sum.edgeResponseBytes`, `count`).
+3. Read-only token boundary (`cfat_...` Account API Token accepted on GraphQL Analytics `200`, rejected on DNS records `403`).
+4. Isolated PostgreSQL 15 staging clone (`d2-live-pg` / `vividworks_staging_clone`).
+5. Exclusion and quarantine logic (`reserved_subdomain`, `apex_host`, `staging_prefix_excluded`, `no_active_publication`).
+6. Byte aggregation accuracy (`18,192` bytes / `30` requests exact match for `2026-12-23` MYT).
+7. Cache accounting (single-count `edgeResponseBytes`; `cacheStatus = "none"` bucketed as `miss`).
+8. Clone write accuracy (`hosting_bandwidth_unmapped_daily` exact parity with Cloudflare GraphQL source).
+9. Idempotency (2 consecutive runs, 2 `SUCCESS` sync run records, 0 duplicate rows, 0 byte drift).
+10. Failure handling (8/8 scenarios passed via PHPUnit 15/15 + inline `MISSING_CONFIG` / timeout checks with `[REDACTED]` token protection).
+
+### Explicitly `NOT VERIFIED` (Outstanding Verification Item)
+
+- **Active customer hostname-to-tenant mapping:** No active non-`demo-` customer publication existed in the isolated staging clone. No synthetic customer mapping was fabricated.
+- **Re-test condition:** Re-verify once a real active customer `*.gosme.my` publication receives live traffic, or through a dedicated owner-approved staging publication.
+
+### Follow-Up & Hygiene Actions Recorded
+
+- This report is retained as the official live integration evidence record.
+- Partial acceptance recorded across `docs/audits/GOSME-D2-MODULE-1B-BANDWIDTH-COLLECTOR-STAGING-VERIFICATION.md` and `docs/audits/GOSME-D2-MODULE-1B-BANDWIDTH-METERING-ARCHITECTURE-AUDIT.md`.
+- Temporary secret file `/tmp/gosme-cf-analytics-ro.env` on `ag-coolify` deleted (`TEMP_SECRET_DELETED=YES`); no token values printed or logged.
+- Zero application code modified (no bugs found during live verification).
+- Zero merge, push, or deployment performed.
+
+### Production Boundary & Runtime Controls
+
+- All runtime controls remain **OFF**:
+  - `HOSTING_USAGE_SCHEDULER_ENABLED=false`
+  - `HOSTING_USAGE_ENFORCEMENT_ENABLED=false`
+  - `HOSTING_USAGE_BANDWIDTH_ENABLED=false`
+  - `HOSTING_USAGE_BANDWIDTH_SOURCE=none`
+- **No production activation is authorized by this decision.** Any production activation requires separate owner approval after reviewing the operations plan, sync schedule, data validation, and customer hostname mapping readiness.
