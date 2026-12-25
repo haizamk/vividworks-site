@@ -149,7 +149,6 @@ describe("Fasa B Design Foundation", () => {
     fireEvent.change(searchInput, { target: { value: "Akaun" } });
     const searchPanel = screen.getByRole("region", { name: "Hasil carian modul" });
     expect(within(searchPanel).getByRole("link", { name: /Akaun Perniagaan/i })).toBeTruthy();
-    expect(within(searchPanel).getByText(/Fasa C/i)).toBeTruthy();
   });
 
   it("renders KpiMetricCard, StatusBadge, LoadingSkeleton, EmptyState, ErrorState, AccessDeniedState", () => {

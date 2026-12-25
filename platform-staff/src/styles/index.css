@@ -44,6 +44,8 @@
 
 :root {
   color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.28) #070d19;
 }
 
 body {

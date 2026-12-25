@@ -28,6 +28,8 @@ import { useEffect, useMemo, useRef, useState, type ComponentType } from "react"
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { usePlatformStaffAuth } from "@/app/auth/PlatformStaffAuthProvider";
 import { ActionMenu } from "@/components/ui/ActionMenu";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { platformStaffApi } from "@/lib/platformStaffApi";
 import {
   formatRoleLabel,
   NAV_GROUPS,
@@ -37,6 +39,33 @@ import {
   visibleSidebarNav,
   type NavGroup,
 } from "@/lib/platformStaffPermissions";
+
+type GlobalSearchPayload = {
+  query: string;
+  customers: Array<{
+    id: string;
+    name: string;
+    email: string;
+    account_status: string;
+    href: string;
+  }>;
+  business_accounts: Array<{
+    id: string;
+    name: string;
+    slug: string;
+    status: string;
+    href: string;
+  }>;
+  websites: Array<{
+    project_id: string;
+    display_name: string;
+    tenant_id: string;
+    tenant_name: string | null;
+    publication_status: "published" | "draft";
+    public_url: string | null;
+    href: string;
+  }>;
+};
 
 const NAV_ICONS: Record<string, ComponentType<{ size?: number; className?: string }>> = {
   "/": LayoutDashboard,
@@ -113,6 +142,9 @@ export function AdminShellLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const [searchResults, setSearchResults] = useState<GlobalSearchPayload | null>(null);
   const [notifOpen, setNotifOpen] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -155,6 +187,46 @@ export function AdminShellLayout() {
     setSearchOpen(false);
     setNotifOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    const trimmed = searchQuery.trim();
+    if (!searchOpen || trimmed.length < 2) {
+      setSearchLoading(false);
+      setSearchError(null);
+      setSearchResults(null);
+      return;
+    }
+
+    let cancelled = false;
+    setSearchLoading(true);
+    setSearchError(null);
+
+    const timer = window.setTimeout(() => {
+      void platformStaffApi
+        .get<{ data: GlobalSearchPayload }>("/search", { q: trimmed })
+        .then((res) => {
+          if (!cancelled) {
+            setSearchResults(res.data);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setSearchError("Carian gagal dimuatkan.");
+            setSearchResults(null);
+          }
+        })
+        .finally(() => {
+          if (!cancelled) {
+            setSearchLoading(false);
+          }
+        });
+    }, 220);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [searchQuery, searchOpen]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -453,16 +525,137 @@ export function AdminShellLayout() {
                 <div
                   role="region"
                   aria-label="Hasil carian modul"
-                  className="absolute right-0 z-40 mt-2 w-80 overflow-hidden rounded-2xl border border-slate-400/25 bg-[#101B2E] shadow-2xl"
+                  className="admin-scrollbar absolute right-0 z-40 mt-2 max-h-[28rem] w-80 overflow-y-auto rounded-2xl border border-slate-400/25 bg-[#101B2E] shadow-2xl sm:w-96"
                 >
-                  <div className="border-b border-slate-400/15 px-3.5 py-2">
+                  {searchQuery.trim().length >= 2 ? (
+                    <div className="divide-y divide-slate-400/15">
+                      <div className="px-3.5 py-2">
+                        <p className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+                          Hasil Rekod (Pelanggan, Akaun Perniagaan &amp; Laman Web)
+                        </p>
+                      </div>
+
+                      {searchLoading ? (
+                        <p className="px-3.5 py-4 text-center text-xs text-slate-400">
+                          Mencari &ldquo;{searchQuery.trim()}&rdquo;…
+                        </p>
+                      ) : searchError ? (
+                        <p className="px-3.5 py-4 text-center text-xs text-rose-300">
+                          {searchError}
+                        </p>
+                      ) : searchResults ? (
+                        searchResults.customers.length === 0 &&
+                        searchResults.business_accounts.length === 0 &&
+                        searchResults.websites.length === 0 ? (
+                          <p className="px-3.5 py-4 text-center text-xs text-slate-400">
+                            Tiada rekod sepadan dengan &ldquo;{searchQuery.trim()}&rdquo;.
+                          </p>
+                        ) : (
+                          <div className="space-y-2 p-2">
+                            {searchResults.customers.length > 0 ? (
+                              <div>
+                                <p className="px-2 pb-1 text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
+                                  Pelanggan
+                                </p>
+                                {searchResults.customers.map((c) => (
+                                  <Link
+                                    key={c.id}
+                                    to={c.href}
+                                    onClick={() => {
+                                      setSearchOpen(false);
+                                      setSearchQuery("");
+                                    }}
+                                    className="flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs text-slate-200 transition-colors hover:bg-white/10"
+                                  >
+                                    <span className="min-w-0">
+                                      <span className="block truncate font-semibold text-slate-100">
+                                        {c.name || "Tanpa Nama"}
+                                      </span>
+                                      <span className="block truncate text-[11px] text-slate-400">
+                                        {c.email}
+                                      </span>
+                                    </span>
+                                    <StatusBadge status={c.account_status} category="account" size="sm" />
+                                  </Link>
+                                ))}
+                              </div>
+                            ) : null}
+
+                            {searchResults.business_accounts.length > 0 ? (
+                              <div>
+                                <p className="px-2 pb-1 text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
+                                  Akaun Perniagaan
+                                </p>
+                                {searchResults.business_accounts.map((b) => (
+                                  <Link
+                                    key={b.id}
+                                    to={b.href}
+                                    onClick={() => {
+                                      setSearchOpen(false);
+                                      setSearchQuery("");
+                                    }}
+                                    className="flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs text-slate-200 transition-colors hover:bg-white/10"
+                                  >
+                                    <span className="min-w-0">
+                                      <span className="block truncate font-semibold text-slate-100">
+                                        {b.name}
+                                      </span>
+                                      <span className="block truncate text-[11px] text-slate-400">
+                                        {b.slug}
+                                      </span>
+                                    </span>
+                                    <StatusBadge status={b.status} category="account" size="sm" />
+                                  </Link>
+                                ))}
+                              </div>
+                            ) : null}
+
+                            {searchResults.websites.length > 0 ? (
+                              <div>
+                                <p className="px-2 pb-1 text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
+                                  Laman Web
+                                </p>
+                                {searchResults.websites.map((w) => (
+                                  <Link
+                                    key={w.project_id}
+                                    to={w.href}
+                                    onClick={() => {
+                                      setSearchOpen(false);
+                                      setSearchQuery("");
+                                    }}
+                                    className="flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs text-slate-200 transition-colors hover:bg-white/10"
+                                  >
+                                    <span className="min-w-0">
+                                      <span className="block truncate font-semibold text-slate-100">
+                                        {w.display_name}
+                                      </span>
+                                      <span className="block truncate text-[11px] text-slate-400">
+                                        {w.public_url ?? w.tenant_name ?? w.project_id}
+                                      </span>
+                                    </span>
+                                    <StatusBadge
+                                      status={w.publication_status}
+                                      category="publication"
+                                      size="sm"
+                                    />
+                                  </Link>
+                                ))}
+                              </div>
+                            ) : null}
+                          </div>
+                        )
+                      ) : null}
+                    </div>
+                  ) : null}
+
+                  <div className="border-t border-slate-400/15 px-3.5 py-2">
                     <p className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
                       Pintasan Modul
                     </p>
                   </div>
-                  <div className="max-h-64 overflow-y-auto p-1.5">
+                  <div className="max-h-56 overflow-y-auto p-1.5">
                     {searchMatches.length === 0 ? (
-                      <p className="px-3 py-4 text-center text-xs text-slate-400">
+                      <p className="px-3 py-3 text-center text-xs text-slate-400">
                         Tiada modul sepadan dengan &ldquo;{searchQuery}&rdquo;.
                       </p>
                     ) : (
@@ -489,9 +682,6 @@ export function AdminShellLayout() {
                         );
                       })
                     )}
-                  </div>
-                  <div className="border-t border-slate-400/15 bg-[#0B1324] px-3.5 py-2 text-[11px] text-slate-400">
-                    Carian rekod langsung merentas modul akan disambungkan pada Fasa C.
                   </div>
                 </div>
               ) : null}

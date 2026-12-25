@@ -4,7 +4,9 @@
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminLoginController; // pragma: allowlist secret
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminLogoutController; // pragma: allowlist secret
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminMeController; // pragma: allowlist secret
+use App\Http\Controllers\Api\Platform\Admin\PlatformAdminOverviewController; // pragma: allowlist secret
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminProjectsController; // pragma: allowlist secret
+use App\Http\Controllers\Api\Platform\Admin\PlatformAdminSearchController; // pragma: allowlist secret
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminTenantsController; // pragma: allowlist secret
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminUsersController; // pragma: allowlist secret
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminAccountingController;
@@ -28,6 +30,8 @@ Route::prefix('platform/admin') // pragma: allowlist secret
         Route::middleware(['auth:sanctum', 'account.active', 'platform.staff', 'throttle:platform-admin'])->group(function (): void { // pragma: allowlist secret
             Route::post('/logout', PlatformAdminLogoutController::class)->name('logout'); // pragma: allowlist secret
             Route::get('/me', PlatformAdminMeController::class)->name('me'); // pragma: allowlist secret
+            Route::get('/overview', PlatformAdminOverviewController::class)->name('overview'); // pragma: allowlist secret
+            Route::get('/search', PlatformAdminSearchController::class)->name('search'); // pragma: allowlist secret
 
             Route::get('/staff', [PlatformStaffController::class, 'index'])
                 ->middleware('platform.permission:staff.view')
