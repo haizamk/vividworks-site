@@ -402,6 +402,50 @@ class PlatformAuditRecorder
     /**
      * @param  array<string, mixed>  $metadata
      */
+    public function recordTicketReplied(User $actor, string $ticketId, array $metadata = []): PlatformAuditEvent
+    {
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($metadata[$sensitiveKey]);
+        }
+
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'support_ticket.replied',
+            'target_type' => 'support_ticket',
+            'target_id' => $ticketId,
+            'metadata' => $metadata,
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordTicketStatusChanged(
+        User $actor,
+        string $ticketId,
+        string $previous,
+        string $new,
+        array $metadata = [],
+    ): PlatformAuditEvent {
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($metadata[$sensitiveKey]);
+        }
+
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'support_ticket.status_changed',
+            'target_type' => 'support_ticket',
+            'target_id' => $ticketId,
+            'metadata' => array_merge($metadata, [
+                'previous_status' => $previous,
+                'new_status' => $new,
+            ]),
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
     private function recordCustomerMutation(User $actor, User $target, string $action, array $metadata): PlatformAuditEvent
     {
         return PlatformAuditEvent::query()->create([

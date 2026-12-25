@@ -173,4 +173,45 @@ class PlatformAdminInquiriesTest extends TestCase // pragma: allowlist secret
         $this->patchJson('/api/platform/admin/inquiries/x', [], $this->platformAdminHeadersForRequest($token)) // pragma: allowlist secret
             ->assertNotFound();
     }
+
+    public function test_inquiries_sort_oldest_summary_and_recent_activity(): void
+    {
+        Inquiry::query()->create([
+            'id' => 'inq-old',
+            'name' => 'Zul Lama',
+            'email' => 'zul@contoh.my',
+            'business' => 'Zul Trading',
+            'plan' => 'grow',
+            'message' => 'Pertanyaan lama',
+            'created_at' => now()->subDays(14),
+        ]);
+        Inquiry::query()->create([
+            'id' => 'inq-new',
+            'name' => 'Maya Baru',
+            'email' => 'maya@contoh.my',
+            'business' => 'Maya Kafe',
+            'plan' => 'pro',
+            'message' => 'Pertanyaan baharu',
+            'created_at' => now()->subDay(),
+        ]);
+
+        [, $adminToken] = $this->createPlatformStaffUser('ADMIN');
+
+        $this->getJson('/api/platform/admin/inquiries?sort=oldest', $this->platformAdminHeadersForRequest($adminToken))
+            ->assertOk()
+            ->assertJsonPath('data.0.id', 'inq-old')
+            ->assertJsonPath('summary.total', 2)
+            ->assertJsonPath('summary.last_7_days', 1)
+            ->assertJsonPath('summary.with_plan', 2);
+
+        $this->getJson('/api/platform/admin/inquiries?q=maya@contoh.my', $this->platformAdminHeadersForRequest($adminToken))
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.id', 'inq-new');
+
+        $this->getJson('/api/platform/admin/inquiries/inq-new', $this->platformAdminHeadersForRequest($adminToken))
+            ->assertOk()
+            ->assertJsonPath('data.id', 'inq-new')
+            ->assertJsonPath('recent_activity.0.action', 'inquiry.viewed');
+    }
 }

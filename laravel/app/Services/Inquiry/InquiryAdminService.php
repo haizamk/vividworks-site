@@ -33,10 +33,40 @@ class InquiryAdminService // pragma: allowlist secret
     public function paginateForPlatform(Request $request): LengthAwarePaginator
     {
         $perPage = min(max((int) $request->query('per_page', 25), 1), 100);
+        $query = $this->applyPlatformFilters(Inquiry::query(), $request);
 
-        return $this->applyPlatformFilters(Inquiry::query(), $request)
-            ->orderByDesc('created_at')
-            ->paginate($perPage);
+        if ((string) $request->query('sort', 'newest') === 'oldest') {
+            $query->orderBy('created_at');
+        } else {
+            $query->orderByDesc('created_at');
+        }
+
+        return $query->paginate($perPage);
+    }
+
+    /**
+     * @return array{total: int, last_7_days: int, with_plan: int, plans: list<string>}
+     */
+    public function summaryForPlatform(): array
+    {
+        $total = Inquiry::query()->count();
+        $last7Days = Inquiry::query()->where('created_at', '>=', now()->subDays(7))->count();
+        $withPlan = Inquiry::query()->whereNotNull('plan')->where('plan', '!=', '')->count();
+        $plans = Inquiry::query()
+            ->whereNotNull('plan')
+            ->where('plan', '!=', '')
+            ->distinct()
+            ->orderBy('plan')
+            ->pluck('plan')
+            ->values()
+            ->all();
+
+        return [
+            'total' => $total,
+            'last_7_days' => $last7Days,
+            'with_plan' => $withPlan,
+            'plans' => $plans,
+        ];
     }
 
   /**
@@ -104,6 +134,7 @@ class InquiryAdminService // pragma: allowlist secret
             $term = '%'.strtolower((string) $request->query('q')).'%';
             $query->where(function (Builder $inner) use ($term): void {
                 $inner->whereRaw('LOWER(name) LIKE ?', [$term])
+                    ->orWhereRaw('LOWER(email) LIKE ?', [$term])
                     ->orWhereRaw('LOWER(message) LIKE ?', [$term])
                     ->orWhereRaw('LOWER(business) LIKE ?', [$term]);
             });
