@@ -197,7 +197,7 @@ export function AdminShellLayout() {
         />
 
         <div
-          className={`relative z-10 flex h-16 shrink-0 items-center border-b border-slate-400/15 ${
+          className={`relative z-10 flex h-14 shrink-0 items-center border-b border-slate-400/15 ${
             isNarrow ? "justify-center px-2" : "justify-between px-4"
           }`}
         >
@@ -209,14 +209,14 @@ export function AdminShellLayout() {
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Tutup menu navigasi"
-              className="grid size-8 cursor-pointer place-items-center rounded-lg border border-slate-400/20 text-slate-300 hover:bg-white/5 hover:text-white"
+              className="grid size-10 cursor-pointer place-items-center rounded-xl border border-slate-400/20 text-slate-300 hover:bg-white/5 hover:text-white"
             >
-              <X size={16} aria-hidden="true" />
+              <X size={17} aria-hidden="true" />
             </button>
           ) : null}
         </div>
 
-        <div className={`relative z-10 shrink-0 px-3 pt-4 pb-2 ${isNarrow ? "flex justify-center" : ""}`}>
+        <div className={`relative z-10 shrink-0 px-3 pt-3 pb-1.5 ${isNarrow ? "flex justify-center" : ""}`}>
           {isNarrow ? (
             <div
               title={`${me?.user.email ?? "Admin"} · ${roleLabel}`}
@@ -225,9 +225,9 @@ export function AdminShellLayout() {
               {initials}
             </div>
           ) : (
-            <div className="rounded-2xl border border-slate-400/15 bg-[#101B2E] p-3">
-              <div className="flex items-center gap-3">
-                <div className="grid size-10 shrink-0 place-items-center rounded-full border border-emerald-500/35 bg-emerald-500/15 text-xs font-bold text-emerald-200">
+            <div className="rounded-2xl border border-slate-400/15 bg-[#101B2E] p-2.5">
+              <div className="flex items-center gap-2.5">
+                <div className="grid size-9 shrink-0 place-items-center rounded-full border border-emerald-500/35 bg-emerald-500/15 text-xs font-bold text-emerald-200">
                   {initials}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -235,7 +235,7 @@ export function AdminShellLayout() {
                     {me?.user.email ?? "Admin Sistem"}
                   </p>
                   <span
-                    className={`mt-1 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                    className={`mt-0.5 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
                       isSuperAdmin
                         ? "border-emerald-500/35 bg-emerald-500/15 text-emerald-300"
                         : "border-cyan-500/30 bg-cyan-500/15 text-cyan-300"
@@ -250,23 +250,23 @@ export function AdminShellLayout() {
                   </span>
                 </div>
               </div>
-              <p className="mt-2.5 truncate text-[11px] text-slate-400">{accessSummary}</p>
+              <p className="mt-2 truncate text-[11px] text-slate-400">{accessSummary}</p>
             </div>
           )}
         </div>
 
         <nav
           aria-label="Navigasi Admin"
-          className="relative z-10 flex-1 space-y-4 overflow-y-auto px-3 py-3"
+          className="admin-scrollbar relative z-10 flex-1 space-y-2.5 overflow-y-auto px-3 py-2"
         >
           {groupedNav.map(({ group, items }) => (
             <div key={group}>
               {!isNarrow ? (
-                <p className="mb-1.5 px-2.5 text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase">
+                <p className="mb-1 px-2.5 text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase">
                   {group}
                 </p>
               ) : (
-                <hr aria-hidden="true" className="my-2 border-slate-400/15" />
+                <hr aria-hidden="true" className="my-1.5 border-slate-400/15" />
               )}
               <ul className="space-y-0.5">
                 {items.map((item) => {
@@ -278,7 +278,7 @@ export function AdminShellLayout() {
                         end={item.to === "/"}
                         title={isNarrow ? item.label : undefined}
                         className={({ isActive }) =>
-                          `group flex h-10 items-center rounded-xl border text-[13px] font-medium transition-colors duration-150 ${
+                          `group flex h-9 items-center rounded-xl border text-[13px] font-medium transition-colors duration-150 ${
                             isNarrow ? "justify-center px-2" : "justify-between px-3"
                           } ${
                             isActive
@@ -373,9 +373,9 @@ export function AdminShellLayout() {
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Buka menu navigasi"
-              className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl border border-slate-400/20 text-slate-200 hover:bg-white/5 lg:hidden"
+              className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl border border-slate-400/20 text-slate-200 hover:bg-white/5 lg:hidden"
             >
-              <Menu size={17} aria-hidden="true" />
+              <Menu size={18} aria-hidden="true" />
             </button>
 
             <button
@@ -425,7 +425,7 @@ export function AdminShellLayout() {
           <div className="flex items-center gap-2 sm:gap-3">
             {/* Global Search UI */}
             <div ref={searchBoxRef} className="relative hidden md:block">
-              <label className="relative block w-56 lg:w-72">
+              <label className="relative block w-60 lg:w-72">
                 <span className="sr-only">Carian global</span>
                 <Search
                   size={15}
@@ -441,8 +441,8 @@ export function AdminShellLayout() {
                     setSearchQuery(e.target.value);
                     setSearchOpen(true);
                   }}
-                  placeholder="Cari pelanggan, laman web…"
-                  className="h-9 w-full rounded-xl border border-slate-400/20 bg-[#101B2E] pr-12 pl-9 text-xs text-slate-100 placeholder:text-slate-500 transition-colors focus:border-cyan-400/60 focus:outline-none"
+                  placeholder="Cari modul, pelanggan…"
+                  className="h-9 w-full rounded-xl border border-slate-400/20 bg-[#101B2E] pr-3 pl-9 text-xs text-slate-100 placeholder:text-slate-500 transition-colors focus:border-cyan-400/60 focus:outline-none lg:pr-12"
                 />
                 <kbd className="pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 rounded border border-slate-400/25 bg-[#070D19] px-1.5 py-0.5 font-mono text-[10px] text-slate-400 lg:inline-block">
                   ⌘K
@@ -504,7 +504,7 @@ export function AdminShellLayout() {
                 aria-label="Notifikasi admin"
                 aria-expanded={notifOpen}
                 onClick={() => setNotifOpen((prev) => !prev)}
-                className="grid size-9 cursor-pointer place-items-center rounded-xl border border-slate-400/20 bg-[#101B2E] text-slate-300 transition-colors hover:border-slate-400/40 hover:text-white"
+                className="grid size-10 cursor-pointer place-items-center rounded-xl border border-slate-400/20 bg-[#101B2E] text-slate-300 transition-colors hover:border-slate-400/40 hover:text-white lg:size-9"
               >
                 <Bell size={16} aria-hidden="true" />
               </button>
@@ -525,7 +525,7 @@ export function AdminShellLayout() {
             {/* Profile menu */}
             <ActionMenu
               triggerLabel="Menu profil admin"
-              triggerClassName="inline-flex h-9 cursor-pointer items-center gap-2 rounded-xl border border-slate-400/20 bg-[#101B2E] px-2 text-xs font-semibold text-slate-100 transition-colors hover:border-emerald-500/40"
+              triggerClassName="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-slate-400/20 bg-[#101B2E] px-2 text-xs font-semibold text-slate-100 transition-colors hover:border-emerald-500/40 lg:h-9"
               triggerContent={
                 <>
                   <span className="grid size-6 place-items-center rounded-lg bg-emerald-500/20 text-[10px] font-bold text-emerald-200">

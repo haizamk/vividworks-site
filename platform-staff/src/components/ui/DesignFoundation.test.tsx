@@ -144,7 +144,7 @@ describe("Fasa B Design Foundation", () => {
     expect(screen.getAllByRole("button", { name: "Tutup menu navigasi" }).length).toBeGreaterThan(0);
     fireEvent.keyDown(document, { key: "Escape" });
 
-    const searchInput = screen.getByPlaceholderText("Cari pelanggan, laman web…");
+    const searchInput = screen.getByPlaceholderText("Cari modul, pelanggan…");
     fireEvent.focus(searchInput);
     fireEvent.change(searchInput, { target: { value: "Akaun" } });
     const searchPanel = screen.getByRole("region", { name: "Hasil carian modul" });
