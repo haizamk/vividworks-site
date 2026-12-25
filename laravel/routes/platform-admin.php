@@ -60,6 +60,10 @@ Route::prefix('platform/admin') // pragma: allowlist secret
                 ->middleware('platform.permission:users.view')
                 ->name('users.index');
 
+            Route::post('/users', [PlatformAdminUsersController::class, 'store']) // pragma: allowlist secret
+                ->middleware('platform.permission:users.manage')
+                ->name('users.store');
+
             Route::get('/users/{userId}', [PlatformAdminUsersController::class, 'show']) // pragma: allowlist secret
                 ->middleware('platform.permission:users.view')
                 ->whereUuid('userId')
@@ -69,6 +73,11 @@ Route::prefix('platform/admin') // pragma: allowlist secret
                 ->middleware('platform.permission:users.manage')
                 ->whereUuid('userId')
                 ->name('users.update');
+
+            Route::delete('/users/{userId}', [PlatformAdminUsersController::class, 'destroy']) // pragma: allowlist secret
+                ->middleware('platform.permission:users.manage')
+                ->whereUuid('userId')
+                ->name('users.destroy');
 
             Route::post('/users/{userId}/suspend', [PlatformAdminUsersController::class, 'suspend']) // pragma: allowlist secret
                 ->middleware('platform.permission:users.manage')

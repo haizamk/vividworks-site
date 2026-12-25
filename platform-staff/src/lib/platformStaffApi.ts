@@ -96,8 +96,8 @@ export const platformStaffApi = {
   put<T>(path: string, body: unknown) {
     return request<T>(path, { method: "PUT", body });
   },
-  delete<T>(path: string) {
-    return request<T>(path, { method: "DELETE" });
+  delete<T>(path: string, body?: unknown) {
+    return request<T>(path, { method: "DELETE", body });
   },
   paginated<T>(path: string, searchParams?: Record<string, string | number | undefined>) {
     return request<Paginated<T>>(path, { searchParams });

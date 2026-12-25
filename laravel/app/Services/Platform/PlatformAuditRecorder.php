@@ -83,6 +83,33 @@ class PlatformAuditRecorder
         ]);
     }
 
+    public function recordCustomerUserCreated(User $actor, User $target, array $metadata = []): PlatformAuditEvent
+    {
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($metadata[$sensitiveKey]);
+        }
+
+        return $this->recordCustomerMutation($actor, $target, 'customer.user.created', $metadata);
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordCustomerUserDeleted(User $actor, string $targetUserId, array $metadata = []): PlatformAuditEvent
+    {
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($metadata[$sensitiveKey]);
+        }
+
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'customer.user.deleted',
+            'target_type' => 'user',
+            'target_id' => $targetUserId,
+            'metadata' => $metadata,
+        ]);
+    }
+
     /**
      * @param  array<string, mixed>  $metadata
      */
