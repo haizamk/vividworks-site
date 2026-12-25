@@ -41,10 +41,20 @@ Route::prefix('platform/admin') // pragma: allowlist secret
                 ->middleware('platform.permission:staff.manage')
                 ->name('staff.store');
 
+            Route::get('/staff/{staffId}', [PlatformStaffController::class, 'show'])
+                ->middleware('platform.permission:staff.view')
+                ->whereUuid('staffId')
+                ->name('staff.show');
+
             Route::patch('/staff/{staffId}', [PlatformStaffController::class, 'update'])
                 ->middleware('platform.permission:staff.manage')
                 ->whereUuid('staffId')
                 ->name('staff.update');
+
+            Route::put('/staff/{staffId}/permissions', [PlatformStaffController::class, 'updatePermissions'])
+                ->middleware('platform.permission:staff.manage')
+                ->whereUuid('staffId')
+                ->name('staff.permissions.update');
 
             Route::post('/staff/{staffId}/deactivate', [PlatformStaffController::class, 'deactivate'])
                 ->middleware('platform.permission:staff.manage')
@@ -55,6 +65,11 @@ Route::prefix('platform/admin') // pragma: allowlist secret
                 ->middleware('platform.permission:staff.manage')
                 ->whereUuid('staffId')
                 ->name('staff.reactivate');
+
+            Route::delete('/staff/{staffId}', [PlatformStaffController::class, 'destroy'])
+                ->middleware('platform.permission:staff.manage')
+                ->whereUuid('staffId')
+                ->name('staff.destroy');
 
             Route::get('/users', [PlatformAdminUsersController::class, 'index']) // pragma: allowlist secret
                 ->middleware('platform.permission:users.view')

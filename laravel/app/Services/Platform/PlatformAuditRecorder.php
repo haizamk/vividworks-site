@@ -59,6 +59,61 @@ class PlatformAuditRecorder
     }
 
     /**
+     * @param  array<string, mixed>  $changes
+     */
+    public function recordStaffUpdated(User $actor, PlatformStaff $staff, array $changes): PlatformAuditEvent
+    {
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($changes[$sensitiveKey]);
+        }
+
+        return $this->recordStaffMutation($actor, $staff, 'platform_staff.updated', [
+            'platform_role' => $staff->platform_role,
+            'changes' => $changes,
+        ]);
+    }
+
+    /**
+     * @param  list<string>  $granted
+     * @param  list<string>  $revoked
+     * @param  list<string>  $effectivePermissions
+     */
+    public function recordStaffPermissionsUpdated(
+        User $actor,
+        PlatformStaff $staff,
+        array $granted,
+        array $revoked,
+        array $effectivePermissions,
+    ): PlatformAuditEvent {
+        return $this->recordStaffMutation($actor, $staff, 'platform_staff.permissions_updated', [
+            'platform_role' => $staff->platform_role,
+            'granted' => array_values($granted),
+            'revoked' => array_values($revoked),
+            'effective_count' => count($effectivePermissions),
+            'has_custom_permissions' => $staff->getAttribute('permissions_override') !== null,
+        ]);
+    }
+
+    public function recordUnauthorizedAttempt(
+        User $actor,
+        string $permission,
+        ?string $method = null,
+        ?string $path = null,
+    ): PlatformAuditEvent {
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'platform_staff.unauthorized_attempt',
+            'target_type' => 'permission',
+            'target_id' => $permission,
+            'metadata' => array_filter([
+                'permission' => $permission,
+                'method' => $method,
+                'path' => $path,
+            ], static fn ($value): bool => $value !== null && $value !== ''),
+        ]);
+    }
+
+    /**
      * @param  array<string, mixed>  $metadata
      */
     public function recordProtectedSuperAdminAttempt(
