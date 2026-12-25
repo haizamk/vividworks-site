@@ -3,12 +3,14 @@
 
 namespace App\Services\Platform;
 
+use App\Console\Commands\PlatformBootstrapSuperAdmin;
 use App\Models\PlatformStaff;
 use App\Models\User;
 use App\Support\Platform\PlatformRole;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class PlatformStaffService
 {
@@ -41,6 +43,16 @@ class PlatformStaffService
 
         $role = $this->parseRole($input['platform_role']);
 
+        if ($role === PlatformRole::SuperAdmin && ! $this->isActorActiveSuperAdmin($actor)) { // pragma: allowlist secret
+            $this->rejectProtectedSuperAdminAttempt(
+                $actor,
+                'platform_staff.create_super_admin',
+                'user',
+                (string) $targetUser->getKey(),
+                ['attempted_role' => $role->value],
+            );
+        }
+
         return DB::transaction(function () use ($actor, $targetUser, $role): PlatformStaff {
             $staff = PlatformStaff::query()->create([
                 'user_id' => $targetUser->getKey(),
@@ -66,11 +78,42 @@ class PlatformStaffService
             ]);
         }
 
-        $staff = $staff->fresh();
+        $staff = $staff->fresh(['user']);
         $previousRole = $staff->platform_role;
+        $isTargetSuperAdminRole = $staff->platform_role === PlatformRole::SuperAdmin->value; // pragma: allowlist secret
+        $isTargetDesignated = $this->isDesignatedSuperAdminUser($staff->user);
 
         if (isset($input['platform_role'])) {
             $newRole = $this->parseRole($input['platform_role']);
+
+            if (
+                ! $this->isActorActiveSuperAdmin($actor)
+                && ($isTargetSuperAdminRole || $isTargetDesignated || $newRole === PlatformRole::SuperAdmin) // pragma: allowlist secret
+            ) {
+                $this->rejectProtectedSuperAdminAttempt(
+                    $actor,
+                    'platform_staff.update_role',
+                    'platform_staff',
+                    (string) $staff->getKey(),
+                    [
+                        'previous_role' => $previousRole,
+                        'attempted_role' => $newRole->value,
+                    ],
+                );
+            }
+
+            if ($isTargetDesignated && $newRole !== PlatformRole::SuperAdmin) { // pragma: allowlist secret
+                $this->rejectProtectedSuperAdminAttempt(
+                    $actor,
+                    'platform_staff.demote_designated_super_admin',
+                    'platform_staff',
+                    (string) $staff->getKey(),
+                    [
+                        'previous_role' => $previousRole,
+                        'attempted_role' => $newRole->value,
+                    ],
+                );
+            }
 
             if ($staff->user_id === $actor->getKey() && $newRole !== PlatformRole::tryFromStorage($previousRole)) {
                 throw ValidationException::withMessages([
@@ -107,7 +150,29 @@ class PlatformStaffService
 
     public function deactivateStaff(User $actor, PlatformStaff $staff): PlatformStaff
     {
-        $staff = $staff->fresh();
+        $staff = $staff->fresh(['user']);
+        $isTargetSuperAdminRole = $staff->platform_role === PlatformRole::SuperAdmin->value; // pragma: allowlist secret
+        $isTargetDesignated = $this->isDesignatedSuperAdminUser($staff->user);
+
+        if (! $this->isActorActiveSuperAdmin($actor) && ($isTargetSuperAdminRole || $isTargetDesignated)) {
+            $this->rejectProtectedSuperAdminAttempt(
+                $actor,
+                'platform_staff.deactivate_super_admin',
+                'platform_staff',
+                (string) $staff->getKey(),
+                ['target_status' => $staff->status],
+            );
+        }
+
+        if ($isTargetDesignated) {
+            $this->rejectProtectedSuperAdminAttempt(
+                $actor,
+                'platform_staff.deactivate_designated_super_admin',
+                'platform_staff',
+                (string) $staff->getKey(),
+                ['target_status' => $staff->status],
+            );
+        }
 
         if ($staff->status === 'inactive') {
             return $staff;
@@ -225,5 +290,51 @@ class PlatformStaffService
                 'staff' => ['Cannot remove or deactivate the last active SUPER_ADMIN.'], // pragma: allowlist secret
             ]);
         }
+    }
+
+    private function isDesignatedSuperAdminUser(?User $user): bool
+    {
+        if ($user === null) {
+            return false;
+        }
+
+        return User::normalizeEmail((string) $user->email)
+            === User::normalizeEmail(PlatformBootstrapSuperAdmin::DESIGNATED_EMAIL);
+    }
+
+    private function isActorActiveSuperAdmin(User $actor): bool
+    {
+        return PlatformStaff::query()
+            ->where('user_id', $actor->getKey())
+            ->where('platform_role', PlatformRole::SuperAdmin->value) // pragma: allowlist secret
+            ->where('status', 'active')
+            ->exists();
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    private function rejectProtectedSuperAdminAttempt(
+        User $actor,
+        string $operation,
+        string $targetType,
+        string $targetId,
+        array $metadata = [],
+    ): never {
+        try {
+            $this->auditRecorder->recordProtectedSuperAdminAttempt(
+                $actor,
+                $operation,
+                $targetType,
+                $targetId,
+                $metadata,
+            );
+        } catch (Throwable) {
+            // Audit failure must never allow a forbidden action against protected Super Admin.
+        }
+
+        abort(response()->json([
+            'message' => 'Tindakan terhadap akaun Super Admin terlindung tidak dibenarkan.',
+        ], 403));
     }
 }

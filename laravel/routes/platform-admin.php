@@ -185,24 +185,33 @@ Route::prefix('platform/admin') // pragma: allowlist secret
                 ->name('audit-events.support');
 
             Route::get('/promotions', [PlatformAdminPromotionsController::class, 'index'])
+                ->middleware('platform.permission:promotions.view')
                 ->name('promotions.index');
             Route::post('/promotions', [PlatformAdminPromotionsController::class, 'store'])
+                ->middleware('platform.permission:promotions.manage')
                 ->name('promotions.store');
             Route::patch('/promotions/{id}', [PlatformAdminPromotionsController::class, 'update'])
+                ->middleware('platform.permission:promotions.manage')
                 ->name('promotions.update');
             Route::delete('/promotions/{id}', [PlatformAdminPromotionsController::class, 'destroy'])
+                ->middleware('platform.permission:promotions.manage')
                 ->name('promotions.destroy');
 
             Route::get('/accounting/summary', [PlatformAdminAccountingController::class, 'summary'])
+                ->middleware('platform.permission:accounting.view')
                 ->name('accounting.summary');
 
             Route::get('/tickets', [PlatformAdminTicketsController::class, 'index'])
+                ->middleware('platform.permission:tickets.view')
                 ->name('tickets.index');
             Route::get('/tickets/{id}', [PlatformAdminTicketsController::class, 'show'])
+                ->middleware('platform.permission:tickets.view')
                 ->name('tickets.show');
             Route::post('/tickets/{id}/reply', [PlatformAdminTicketsController::class, 'reply'])
+                ->middleware('platform.permission:tickets.manage')
                 ->name('tickets.reply');
             Route::patch('/tickets/{id}/status', [PlatformAdminTicketsController::class, 'updateStatus'])
+                ->middleware('platform.permission:tickets.manage')
                 ->name('tickets.status');
         });
     });

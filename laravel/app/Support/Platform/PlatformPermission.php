@@ -26,6 +26,11 @@ enum PlatformPermission: string
     case AuditFull = 'audit.full';
     case AuditSupportFiltered = 'audit.support_filtered';
     case SystemHealthView = 'system.health.view';
+    case PromotionsView = 'promotions.view';
+    case PromotionsManage = 'promotions.manage';
+    case AccountingView = 'accounting.view';
+    case TicketsView = 'tickets.view';
+    case TicketsManage = 'tickets.manage';
 
     public static function tryFromName(string $name): ?self
     {

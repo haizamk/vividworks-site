@@ -61,6 +61,31 @@ class PlatformAuditRecorder
     /**
      * @param  array<string, mixed>  $metadata
      */
+    public function recordProtectedSuperAdminAttempt(
+        User $actor,
+        string $operation,
+        string $targetType,
+        string $targetId,
+        array $metadata = [],
+    ): PlatformAuditEvent {
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($metadata[$sensitiveKey]);
+        }
+
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'platform_staff.protected_super_admin_blocked',
+            'target_type' => $targetType,
+            'target_id' => $targetId,
+            'metadata' => array_merge($metadata, [
+                'operation' => $operation,
+            ]),
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
     public function recordCustomerUserUpdated(User $actor, User $target, array $changes): PlatformAuditEvent
     {
         return $this->recordCustomerMutation($actor, $target, 'customer.user.updated', [
