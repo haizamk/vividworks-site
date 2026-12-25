@@ -5,6 +5,7 @@ import { RequireNavPermission, RequirePlatformStaff } from "@/app/auth/RequirePl
 import { AdminShellLayout } from "@/components/layout/AdminShellLayout";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { AccountingPage } from "@/routes/AccountingPage";
+import { ActivityPage } from "@/routes/ActivityPage";
 import { AuditPage } from "@/routes/AuditPage";
 import { BillingPage } from "@/routes/BillingPage";
 import { InquiryDetailPage, InquiriesPage } from "@/routes/InquiriesPage";
@@ -63,7 +64,7 @@ export function App() {
                   <Route path="audit" element={<AuditPage />} />
                 </Route>
                 <Route element={<RequireNavPermission navPath="/activity" />}>
-                  <Route path="activity" element={<AuditPage />} />
+                  <Route path="activity" element={<ActivityPage />} />
                 </Route>
                 <Route element={<RequireNavPermission navPath="/inquiries" />}>
                   <Route path="inquiries" element={<InquiriesPage />} />

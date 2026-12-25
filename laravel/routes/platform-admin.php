@@ -235,6 +235,16 @@ Route::prefix('platform/admin') // pragma: allowlist secret
                 ->middleware('platform.permission:audit.support_filtered')
                 ->name('audit-events.support');
 
+            Route::get('/audit-events/support/{eventId}', [PlatformAuditEventsController::class, 'supportShow'])
+                ->middleware('platform.permission:audit.support_filtered')
+                ->whereUuid('eventId')
+                ->name('audit-events.support.show');
+
+            Route::get('/audit-events/{eventId}', [PlatformAuditEventsController::class, 'show'])
+                ->middleware('platform.permission:audit.full')
+                ->whereUuid('eventId')
+                ->name('audit-events.show');
+
             Route::get('/promotions', [PlatformAdminPromotionsController::class, 'index'])
                 ->middleware('platform.permission:promotions.view')
                 ->name('promotions.index');

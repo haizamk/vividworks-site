@@ -94,3 +94,44 @@ export type ApiError = {
   status: number;
   fields?: Record<string, string[]>;
 };
+
+export type AuditActor = {
+  id: string;
+  name?: string | null;
+  email?: string | null;
+};
+
+export type AuditSummary = {
+  total: number;
+  today: number;
+  blocked: number;
+  modules_count: number;
+};
+
+export type AuditEventItem = {
+  id: string;
+  action: string;
+  actor_user_id: string | null;
+  actor?: AuditActor | null;
+  target_type: string | null;
+  target_id: string | null;
+  target_label?: string | null;
+  module?: string;
+  category?: "security" | "mutation" | "view" | string;
+  outcome?: "blocked" | "success" | string;
+  metadata?: Record<string, unknown>;
+  created_at: string | null;
+};
+
+export type AuditEventDetail = AuditEventItem & {
+  request_id?: string | null;
+  ip_address?: string | null;
+};
+
+export type AuditListResponse = {
+  data: AuditEventItem[];
+  meta: PaginationMeta & {
+    summary?: AuditSummary;
+    actors?: AuditActor[];
+  };
+};
