@@ -93,6 +93,10 @@ Route::prefix('platform/admin') // pragma: allowlist secret
                 ->middleware('platform.permission:tenants.view')
                 ->name('tenants.index');
 
+            Route::post('/tenants', [PlatformAdminTenantsController::class, 'store']) // pragma: allowlist secret
+                ->middleware('platform.permission:tenants.manage')
+                ->name('tenants.store');
+
             Route::get('/tenants/{tenantId}', [PlatformAdminTenantsController::class, 'show']) // pragma: allowlist secret
                 ->middleware('platform.permission:tenants.view')
                 ->whereUuid('tenantId')
@@ -107,6 +111,11 @@ Route::prefix('platform/admin') // pragma: allowlist secret
                 ->middleware('platform.permission:tenants.manage')
                 ->whereUuid('tenantId')
                 ->name('tenants.update');
+
+            Route::delete('/tenants/{tenantId}', [PlatformAdminTenantsController::class, 'destroy']) // pragma: allowlist secret
+                ->middleware('platform.permission:tenants.manage')
+                ->whereUuid('tenantId')
+                ->name('tenants.destroy');
 
             Route::get('/tenants/{tenantId}/projects', [PlatformAdminTenantsController::class, 'projects']) // pragma: allowlist secret
                 ->middleware('platform.permission:projects.view')

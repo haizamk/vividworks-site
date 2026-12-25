@@ -134,6 +134,60 @@ class PlatformAuditRecorder
         ]));
     }
 
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordTenantCreated(User $actor, string $tenantId, array $metadata = []): PlatformAuditEvent
+    {
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($metadata[$sensitiveKey]);
+        }
+
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'tenant.created',
+            'target_type' => 'tenant',
+            'target_id' => $tenantId,
+            'metadata' => $metadata,
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $changes
+     */
+    public function recordTenantUpdated(User $actor, string $tenantId, array $changes): PlatformAuditEvent
+    {
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($changes[$sensitiveKey]);
+        }
+
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'tenant.updated',
+            'target_type' => 'tenant',
+            'target_id' => $tenantId,
+            'metadata' => ['changes' => $changes],
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordTenantDeleted(User $actor, string $tenantId, array $metadata = []): PlatformAuditEvent
+    {
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($metadata[$sensitiveKey]);
+        }
+
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'tenant.deleted',
+            'target_type' => 'tenant',
+            'target_id' => $tenantId,
+            'metadata' => $metadata,
+        ]);
+    }
+
     public function recordTenantStatusChanged(User $actor, string $tenantId, string $previous, string $new, ?string $reason = null): PlatformAuditEvent
     {
         return PlatformAuditEvent::query()->create([
