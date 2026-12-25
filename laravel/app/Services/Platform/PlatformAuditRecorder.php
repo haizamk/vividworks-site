@@ -203,6 +203,60 @@ class PlatformAuditRecorder
         ]);
     }
 
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordPromotionCreated(User $actor, string $promotionId, array $metadata = []): PlatformAuditEvent
+    {
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($metadata[$sensitiveKey]);
+        }
+
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'promotion.created',
+            'target_type' => 'promotion',
+            'target_id' => $promotionId,
+            'metadata' => $metadata,
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordPromotionUpdated(User $actor, string $promotionId, array $metadata = []): PlatformAuditEvent
+    {
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($metadata[$sensitiveKey]);
+        }
+
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'promotion.updated',
+            'target_type' => 'promotion',
+            'target_id' => $promotionId,
+            'metadata' => $metadata,
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordPromotionDeleted(User $actor, string $promotionId, array $metadata = []): PlatformAuditEvent
+    {
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($metadata[$sensitiveKey]);
+        }
+
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'promotion.deleted',
+            'target_type' => 'promotion',
+            'target_id' => $promotionId,
+            'metadata' => $metadata,
+        ]);
+    }
+
     public function recordSupportCustomerViewed(User $actor, User $target): PlatformAuditEvent
     {
         return $this->recordSupportView($actor, 'support.customer.viewed', 'user', $target->getKey());
