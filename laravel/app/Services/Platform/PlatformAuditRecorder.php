@@ -174,9 +174,38 @@ class PlatformAuditRecorder
         return $this->recordProjectMutation($actor, $project, 'project.updated', ['changes' => $changes]);
     }
 
-    public function recordProjectDeleted(User $actor, Project $project): PlatformAuditEvent
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordProjectPublished(User $actor, Project $project, array $metadata = []): PlatformAuditEvent
     {
-        return $this->recordProjectMutation($actor, $project, 'project.deleted', []);
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($metadata[$sensitiveKey]);
+        }
+
+        return $this->recordProjectMutation($actor, $project, 'project.published', $metadata);
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordProjectUnpublished(User $actor, Project $project, array $metadata = []): PlatformAuditEvent
+    {
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($metadata[$sensitiveKey]);
+        }
+
+        return $this->recordProjectMutation($actor, $project, 'project.unpublished', $metadata);
+    }
+
+    public function recordProjectDeleted(User $actor, Project $project, ?string $reason = null): PlatformAuditEvent
+    {
+        $metadata = [];
+        if ($reason !== null && trim($reason) !== '') {
+            $metadata['reason'] = trim($reason);
+        }
+
+        return $this->recordProjectMutation($actor, $project, 'project.deleted', $metadata);
     }
 
     /**

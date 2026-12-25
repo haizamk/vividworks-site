@@ -113,6 +113,10 @@ Route::prefix('platform/admin') // pragma: allowlist secret
                 ->whereUuid('tenantId')
                 ->name('tenants.projects.index');
 
+            Route::get('/projects', [PlatformAdminProjectsController::class, 'index']) // pragma: allowlist secret
+                ->middleware('platform.permission:projects.view')
+                ->name('projects.index');
+
             Route::get('/projects/{projectId}', [PlatformAdminProjectsController::class, 'show']) // pragma: allowlist secret
                 ->middleware('platform.permission:projects.view')
                 ->where('projectId', '[A-Za-z0-9_]+')
@@ -127,6 +131,16 @@ Route::prefix('platform/admin') // pragma: allowlist secret
                 ->middleware('platform.permission:projects.manage')
                 ->where('projectId', '[A-Za-z0-9_]+')
                 ->name('projects.update');
+
+            Route::post('/projects/{projectId}/publish', [PlatformAdminProjectsController::class, 'publish']) // pragma: allowlist secret
+                ->middleware('platform.permission:projects.manage')
+                ->where('projectId', '[A-Za-z0-9_]+')
+                ->name('projects.publish');
+
+            Route::post('/projects/{projectId}/unpublish', [PlatformAdminProjectsController::class, 'unpublish']) // pragma: allowlist secret
+                ->middleware('platform.permission:projects.manage')
+                ->where('projectId', '[A-Za-z0-9_]+')
+                ->name('projects.unpublish');
 
             Route::delete('/projects/{projectId}', [PlatformAdminProjectsController::class, 'destroy']) // pragma: allowlist secret
                 ->middleware('platform.permission:projects.manage')
