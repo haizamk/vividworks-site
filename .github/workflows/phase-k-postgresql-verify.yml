@@ -21,6 +21,9 @@ concurrency:
 jobs:
   laravel-pgsql-verify:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
     container:
       image: php:8.4.29-cli-bookworm
     services:
@@ -61,15 +64,29 @@ jobs:
           fetch-depth: 0
 
       - name: Install required PHP 8.4.29 extensions, system deps & Composer
+        env:
+          DEBIAN_FRONTEND: noninteractive
         run: |
           set -euo pipefail
-          apt-get update
-          apt-get install -y --no-install-recommends git unzip ca-certificates curl libpq-dev libicu-dev libzip-dev zlib1g-dev
-          docker-php-ext-install -j"$(nproc)" pdo_pgsql pgsql bcmath intl zip
-          curl -fsSL https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          mkdir -p /tmp/phasek-artifacts laravel/bootstrap/cache laravel/storage/logs laravel/storage/framework/cache/data laravel/storage/framework/sessions laravel/storage/framework/views
-          chmod -R u+rwX laravel/bootstrap/cache laravel/storage
+          mkdir -p /tmp/phasek-artifacts
+          emit_err() {
+            rc=$?
+            if [ "$rc" -ne 0 ]; then
+              msg="$(tail -c 400 /tmp/step4.log 2>/dev/null | tr '\n' ' ' | sed 's/%/%25/g;s/\r//g' || true)"
+              echo "::error title=Step4 Install Failure (exit $rc)::${msg}"
+            fi
+          }
+          trap emit_err EXIT
+          {
+            apt-get update
+            apt-get install -y --no-install-recommends git unzip ca-certificates curl libpq-dev libicu-dev libzip-dev zlib1g-dev
+            docker-php-ext-install -j"$(nproc)" pdo_pgsql pgsql bcmath intl zip
+            curl -fsSL https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+            git config --global --add safe.directory "$GITHUB_WORKSPACE"
+            mkdir -p laravel/bootstrap/cache laravel/storage/logs laravel/storage/framework/cache/data laravel/storage/framework/sessions laravel/storage/framework/views
+            chmod -R u+rwX laravel/bootstrap/cache laravel/storage
+          } 2>&1 | tee /tmp/step4.log
+          trap - EXIT
 
       - name: Stage 1 — Environment, Baseline, Scope & DB Isolation Gate
         run: |
@@ -231,6 +248,7 @@ jobs:
             ];
             file_put_contents("/tmp/phasek-artifacts/laravel-stage-summary.json", json_encode($out, JSON_PRETTY_PRINT) . "\n");
           '
+          echo "::notice title=Laravel Stage Exit Codes::D1D3=$RC_S3_D1D3 D4=$RC_S3_D4 F1F7=$RC_S4 I1=$RC_S5 Platform=$RC_S6 Full=$RC_S7"
 
           if [ "$RC_S3_D1D3" -ne 0 ] || [ "$RC_S3_D4" -ne 0 ] || [ "$RC_S4" -ne 0 ] || [ "$RC_S5" -ne 0 ] || [ "$RC_S6" -ne 0 ] || [ "$RC_S7" -ne 0 ]; then
             exit 1
@@ -245,6 +263,9 @@ jobs:
 
   admin-spa-verify:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
     env:
       TARGET_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_sha || github.sha }}
 
@@ -319,6 +340,9 @@ jobs:
 
   consolidate-report:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
     needs: [laravel-pgsql-verify, admin-spa-verify]
     if: always()
     env:
