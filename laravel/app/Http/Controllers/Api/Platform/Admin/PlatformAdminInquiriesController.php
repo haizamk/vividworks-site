@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\Inquiry\InquiryAdminService; // pragma: allowlist secret
 use App\Services\Platform\PlatformAuditRecorder;
 use App\Services\Platform\PlatformAuthorizer;
+use App\Support\CsvFormulaNeutralizer;
 use App\Support\Platform\PlatformPermission;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -99,13 +100,13 @@ class PlatformAdminInquiriesController extends Controller // pragma: allowlist s
             foreach ($rows as $inquiry) {
                 $payload = $inquiries->toPlatformPayload($inquiry);
                 fputcsv($out, [
-                    $payload['id'],
-                    $payload['name'],
-                    $payload['email'],
-                    $payload['business'],
-                    $payload['plan'],
-                    $payload['message'],
-                    $payload['created_at'],
+                    CsvFormulaNeutralizer::neutralize($payload['id']),
+                    CsvFormulaNeutralizer::neutralize($payload['name']),
+                    CsvFormulaNeutralizer::neutralize($payload['email']),
+                    CsvFormulaNeutralizer::neutralize($payload['business']),
+                    CsvFormulaNeutralizer::neutralize($payload['plan']),
+                    CsvFormulaNeutralizer::neutralize($payload['message']),
+                    CsvFormulaNeutralizer::neutralize($payload['created_at']),
                 ]);
             }
             fclose($out);

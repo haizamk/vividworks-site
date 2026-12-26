@@ -178,7 +178,7 @@ final class PlatformAuditRepository
 
     public static function moduleForAction(string $action): string
     {
-        if (in_array($action, self::blockedActions(), true)) {
+        if (in_array($action, self::blockedActions(), true) || str_starts_with($action, 'platform_auth.')) {
             return 'security';
         }
         if (str_starts_with($action, 'platform_staff.') || str_starts_with($action, 'staff.')) {
@@ -234,6 +234,7 @@ final class PlatformAuditRepository
         return [
             'platform_staff.protected_super_admin_blocked',
             'platform_staff.unauthorized_attempt',
+            'platform_auth.login_failed',
         ];
     }
 
@@ -359,7 +360,10 @@ final class PlatformAuditRepository
     private function applyModuleFilter(Builder $query, string $module): Builder
     {
         return match ($module) {
-            'security' => $query->whereIn('action', self::blockedActions()),
+            'security' => $query->where(static function (Builder $sub): void {
+                $sub->whereIn('action', self::blockedActions())
+                    ->orWhere('action', 'like', 'platform_auth.%');
+            }),
             'staff' => $query->whereNotIn('action', self::blockedActions())->where(static function (Builder $sub): void {
                 $sub->where('action', 'like', 'platform_staff.%')
                     ->orWhere('action', 'like', 'staff.%');

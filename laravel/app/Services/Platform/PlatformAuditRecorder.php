@@ -7,12 +7,89 @@ use App\Models\PlatformAuditEvent;
 use App\Models\PlatformStaff;
 use App\Models\Project;
 use App\Models\User;
+use Illuminate\Http\Request;
 
 /**
  * Append-only platform audit writes (create via Eloquent only).
  */
 class PlatformAuditRecorder
 {
+    public function recordStaffLoginSucceeded(
+        User $actor,
+        PlatformStaff $staff,
+        ?string $deviceName = null,
+        ?string $expiresAt = null,
+        ?Request $request = null,
+    ): PlatformAuditEvent {
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'platform_auth.login_succeeded',
+            'target_type' => 'platform_staff',
+            'target_id' => $staff->getKey(),
+            'request_id' => $this->resolveRequestId($request),
+            'ip_address' => $request?->ip(),
+            'user_agent' => $request?->userAgent(),
+            'metadata' => array_filter([
+                'platform_role' => $staff->platform_role,
+                'device_name' => $deviceName,
+                'expires_at' => $expiresAt,
+            ], static fn ($value): bool => $value !== null && $value !== ''),
+        ]);
+    }
+
+    public function recordStaffLoginFailed(
+        User $actor,
+        string $reason,
+        ?Request $request = null,
+    ): PlatformAuditEvent {
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'platform_auth.login_failed',
+            'target_type' => 'user',
+            'target_id' => $actor->getKey(),
+            'request_id' => $this->resolveRequestId($request),
+            'ip_address' => $request?->ip(),
+            'user_agent' => $request?->userAgent(),
+            'metadata' => [
+                'reason' => $reason,
+            ],
+        ]);
+    }
+
+    public function recordStaffLogout(
+        User $actor,
+        ?PlatformStaff $staff = null,
+        ?string $deviceName = null,
+        ?Request $request = null,
+    ): PlatformAuditEvent {
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'platform_auth.logout',
+            'target_type' => 'platform_staff',
+            'target_id' => $staff?->getKey(),
+            'request_id' => $this->resolveRequestId($request),
+            'ip_address' => $request?->ip(),
+            'user_agent' => $request?->userAgent(),
+            'metadata' => array_filter([
+                'platform_role' => $staff?->platform_role,
+                'device_name' => $deviceName,
+            ], static fn ($value): bool => $value !== null && $value !== ''),
+        ]);
+    }
+
+    private function resolveRequestId(?Request $request): ?string
+    {
+        if ($request === null) {
+            return null;
+        }
+
+        $header = $request->header('X-Request-Id');
+        if (! is_string($header) || trim($header) === '') {
+            return null;
+        }
+
+        return substr(trim($header), 0, 64);
+    }
     public function recordBootstrapStaffCreated(User $actor, PlatformStaff $staff): PlatformAuditEvent
     {
         return PlatformAuditEvent::query()->create([
