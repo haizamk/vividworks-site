@@ -14,6 +14,7 @@ use App\Support\CsvFormulaNeutralizer;
 use App\Support\Platform\PlatformPermission;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PlatformAdminInquiriesController extends Controller // pragma: allowlist secret
@@ -47,7 +48,14 @@ class PlatformAdminInquiriesController extends Controller // pragma: allowlist s
 
         $events = PlatformAuditEvent::query()
             ->where('target_type', 'inquiry')
-            ->where('target_id', $inquiry->id)
+            ->where(static function ($sub) use ($inquiry): void {
+                if (Str::isUuid((string) $inquiry->id)) {
+                    $sub->where('target_id', $inquiry->id)
+                        ->orWhere('metadata->inquiry_id', $inquiry->id);
+                } else {
+                    $sub->where('metadata->inquiry_id', $inquiry->id);
+                }
+            })
             ->orderByDesc('created_at')
             ->limit(15)
             ->get();
