@@ -4,6 +4,8 @@
 namespace Tests\Feature\Platform;
 
 use App\Models\PlatformAuditEvent;
+use App\Models\Project;
+use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Platform\PlatformAuditRecorder;
 use Illuminate\Database\QueryException;
@@ -59,6 +61,12 @@ class PhaseKPostgresqlCompatibilityTest extends TestCase // pragma: allowlist se
             $fixed->copy()->addMinutes(720)->toIso8601String(),
         );
 
+        $precisionRow = DB::selectOne(
+            "SELECT datetime_precision FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'platform_audit_events' AND column_name = 'created_at'",
+        );
+        $this->assertNotNull($precisionRow);
+        $this->assertSame(6, (int) $precisionRow->datetime_precision);
+
         $row = DB::selectOne(
             'SELECT pg_typeof(created_at)::text AS col_type, created_at::text AS raw_ts FROM platform_audit_events WHERE id = ?',
             [$event->id],
@@ -69,7 +77,7 @@ class PhaseKPostgresqlCompatibilityTest extends TestCase // pragma: allowlist se
 
         $fresh = PlatformAuditEvent::query()->findOrFail($event->id);
         $this->assertInstanceOf(Carbon::class, $fresh->created_at);
-        $this->assertSame('UTC', $fresh->created_at->getTimezone()->getName());
+        $this->assertSame(0, $fresh->created_at->utcOffset());
         $this->assertSame($fixed->toIso8601String(), $fresh->created_at->utc()->toIso8601String());
         $this->assertSame(123456, $fresh->created_at->microsecond);
     }
@@ -164,5 +172,50 @@ class PhaseKPostgresqlCompatibilityTest extends TestCase // pragma: allowlist se
             ->assertUnauthorized();
         $this->getJson('/api/platform/admin/me', $this->platformAdminHeadersForRequest($legacyNullToken))
             ->assertOk();
+    }
+
+    public function test_audit_recorder_never_sends_non_uuid_to_target_id_and_project_mutations_use_uuid_pk(): void
+    {
+        $this->assertSame('pgsql', DB::getDriverName());
+
+        [$user] = $this->createPlatformStaffUser('ADMIN');
+        $recorder = app(PlatformAuditRecorder::class);
+
+        $tenant = Tenant::create([
+            'slug' => 'pg-audit-'.Str::lower(Str::random(6)),
+            'name' => 'PG Audit Tenant',
+            'status' => 'active',
+        ]);
+        $project = Project::create([
+            'tenant_id' => $tenant->id,
+            'project_id' => 'site_pg_regression',
+            'public_id' => (string) Str::uuid(),
+            'display_name' => 'PG Regression Site',
+        ]);
+
+        $created = $recorder->recordProjectCreated($user, $project);
+        $updated = $recorder->recordProjectUpdated($user, $project, ['display_name' => 'Renamed']);
+        $deleted = $recorder->recordProjectDeleted($user, $project);
+        $viewed = $recorder->recordSupportProjectViewed($user, (string) $project->getKey(), $project->project_id, $project->tenant_id);
+
+        foreach ([$created, $updated, $deleted, $viewed] as $event) {
+            $fresh = PlatformAuditEvent::query()->findOrFail($event->id);
+            $this->assertSame((string) $project->getKey(), (string) $fresh->target_id);
+            $this->assertTrue(Str::isUuid((string) $fresh->target_id));
+            $this->assertSame('site_pg_regression', $fresh->metadata['project_id'] ?? null);
+            $this->assertSame((string) $tenant->id, $fresh->metadata['tenant_id'] ?? null);
+        }
+
+        // Direct non-UUID string IDs must not trigger PostgreSQL SQLSTATE 22P02.
+        $inquiryEvent = $recorder->recordInquiryViewed($user, 'inq-non-uuid', 'free');
+        $freshInquiry = PlatformAuditEvent::query()->findOrFail($inquiryEvent->id);
+        $this->assertNull($freshInquiry->target_id);
+        $this->assertSame('inq-non-uuid', $freshInquiry->metadata['inquiry_id'] ?? null);
+        $this->assertSame('free', $freshInquiry->metadata['plan'] ?? null);
+
+        $slugEvent = $recorder->recordSupportProjectViewed($user, 'non-uuid-project-slug');
+        $freshSlug = PlatformAuditEvent::query()->findOrFail($slugEvent->id);
+        $this->assertNull($freshSlug->target_id);
+        $this->assertSame('non-uuid-project-slug', $freshSlug->metadata['project_id'] ?? null);
     }
 }

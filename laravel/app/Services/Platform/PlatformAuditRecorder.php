@@ -8,6 +8,7 @@ use App\Models\PlatformStaff;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /**
  * Append-only platform audit writes (create via Eloquent only).
@@ -166,7 +167,7 @@ class PlatformAuditRecorder
             'actor_user_id' => $actor->getKey(),
             'action' => 'tenant.status_changed',
             'target_type' => 'tenant',
-            'target_id' => $tenantId,
+            'target_id' => $this->normalizeTargetId($tenantId),
             'metadata' => array_filter([
                 'previous_status' => $previous,
                 'new_status' => $new,
@@ -185,9 +186,19 @@ class PlatformAuditRecorder
         return $this->recordSupportView($actor, 'support.tenant.viewed', 'tenant', $tenantId);
     }
 
-    public function recordSupportProjectViewed(User $actor, string $projectId): PlatformAuditEvent
-    {
-        return $this->recordSupportView($actor, 'support.project.viewed', 'project', $projectId);
+    public function recordSupportProjectViewed(
+        User $actor,
+        string $projectId,
+        ?string $projectBusinessId = null,
+        ?string $tenantId = null,
+    ): PlatformAuditEvent {
+        $normalizedTargetId = $this->normalizeTargetId($projectId);
+        $metadata = array_filter([
+            'project_id' => $projectBusinessId ?? ($normalizedTargetId === null ? $projectId : null),
+            'tenant_id' => $tenantId,
+        ], static fn ($value): bool => $value !== null && $value !== '');
+
+        return $this->recordSupportView($actor, 'support.project.viewed', 'project', $projectId, $metadata);
     }
 
     public function recordProjectCreated(User $actor, Project $project): PlatformAuditEvent
@@ -214,7 +225,7 @@ class PlatformAuditRecorder
             'actor_user_id' => $actor->getKey(),
             'action' => 'billing.subscription_adjusted',
             'target_type' => 'tenant',
-            'target_id' => $tenantId,
+            'target_id' => $this->normalizeTargetId($tenantId),
             'metadata' => $metadata,
         ]);
     }
@@ -228,7 +239,7 @@ class PlatformAuditRecorder
             'actor_user_id' => $actor->getKey(),
             'action' => 'billing.webhook_replayed',
             'target_type' => 'billing_webhook_event',
-            'target_id' => $eventId,
+            'target_id' => $this->normalizeTargetId($eventId),
             'metadata' => $metadata,
         ]);
     }
@@ -238,11 +249,13 @@ class PlatformAuditRecorder
      */
     public function recordBillingSandboxCatalogUpdated(User $actor, array $metadata): PlatformAuditEvent
     {
+        $catalogRowId = $metadata['catalog_row_id'] ?? null;
+
         return PlatformAuditEvent::query()->create([
             'actor_user_id' => $actor->getKey(),
             'action' => 'billing.sandbox_catalog_updated',
             'target_type' => 'billing_catalog',
-            'target_id' => $metadata['catalog_row_id'] ?? null,
+            'target_id' => $this->normalizeTargetId(is_scalar($catalogRowId) ? (string) $catalogRowId : null),
             'metadata' => $metadata,
         ]);
     }
@@ -252,11 +265,13 @@ class PlatformAuditRecorder
      */
     public function recordBillingLiveCatalogUpdated(User $actor, array $metadata): PlatformAuditEvent
     {
+        $catalogRowId = $metadata['catalog_row_id'] ?? null;
+
         return PlatformAuditEvent::query()->create([
             'actor_user_id' => $actor->getKey(),
             'action' => 'billing.live_catalog_updated',
             'target_type' => 'billing_catalog',
-            'target_id' => $metadata['catalog_row_id'] ?? null,
+            'target_id' => $this->normalizeTargetId(is_scalar($catalogRowId) ? (string) $catalogRowId : null),
             'metadata' => $metadata,
         ]);
     }
@@ -267,10 +282,11 @@ class PlatformAuditRecorder
             'actor_user_id' => $actor->getKey(),
             'action' => 'inquiry.viewed',
             'target_type' => 'inquiry',
-            'target_id' => $inquiryId,
+            'target_id' => $this->normalizeTargetId($inquiryId),
             'metadata' => array_filter([
+                'inquiry_id' => $inquiryId,
                 'plan' => $plan,
-            ]),
+            ], static fn ($value): bool => $value !== null && $value !== ''),
         ]);
     }
 
@@ -302,31 +318,49 @@ class PlatformAuditRecorder
         ]);
     }
 
-    private function recordSupportView(User $actor, string $action, string $targetType, string $targetId): PlatformAuditEvent
-    {
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    private function recordSupportView(
+        User $actor,
+        string $action,
+        string $targetType,
+        string $targetId,
+        array $metadata = [],
+    ): PlatformAuditEvent {
         return PlatformAuditEvent::query()->create([
             'actor_user_id' => $actor->getKey(),
             'action' => $action,
             'target_type' => $targetType,
-            'target_id' => $targetId,
-            'metadata' => [],
+            'target_id' => $this->normalizeTargetId($targetId),
+            'metadata' => $metadata,
         ]);
     }
 
-  /**
-   * @param  array<string, mixed>  $metadata
-   */
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
     private function recordProjectMutation(User $actor, Project $project, string $action, array $metadata): PlatformAuditEvent
     {
         return PlatformAuditEvent::query()->create([
             'actor_user_id' => $actor->getKey(),
             'action' => $action,
             'target_type' => 'project',
-            'target_id' => $project->project_id,
+            'target_id' => $this->normalizeTargetId((string) $project->getKey()),
             'metadata' => array_merge($metadata, [
+                'project_id' => $project->project_id,
                 'tenant_id' => $project->tenant_id,
             ]),
         ]);
+    }
+
+    private function normalizeTargetId(?string $value): ?string
+    {
+        if ($value === null || $value === '' || ! Str::isUuid($value)) {
+            return null;
+        }
+
+        return $value;
     }
 
     private function recordStaffMutation(

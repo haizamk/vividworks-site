@@ -332,7 +332,15 @@ const esc = (s) => String(s ?? "").replace(/%/g, "%25").replace(/\r/g, "").repla
 console.log(`::notice title=Phase K Verdict::verdict=${verdict} sha=${summary.commit_sha} shaMatch=${shaMatch} php=${summary.php_version} pg=${summary.postgresql_version}`);
 console.log(`::notice title=Phase K Laravel Metrics::S1=${s1Status} S2=${s2Status}(mig=${stage2?.migration_count ?? "?"},phaseI_absent=${stage2?.phase_i_migration_absent ?? "?"}) D1D3=${fmtJunit(jD1D3, s3D1D3Status)} D4=${fmtJunit(jD4, s3D4Status)} F1F7=${fmtJunit(jF1F7, s4Status)} I1=${fmtJunit(jI1, s5Status)} Platform=${fmtJunit(jPlatform, s6Status)} Full=${fmtJunit(jFull, s7Status)} rendererSkips=${rendererSkips.length} unexpectedSkips=${unexpectedSkips.length}`);
 console.log(`::notice title=Phase K Admin SPA Metrics::tscExit=${spaSummary?.typecheck_exit_code ?? "?"} tscErr=${spaSummary?.typecheck_error_count ?? "?"} roleMatrixErr=${spaSummary?.platform_role_matrix_ts_errors ?? "?"} vitest=${vitestJson?.numPassedTests ?? "?"}/${vitestJson?.numTotalTests ?? "?"}(fail=${vitestJson?.numFailedTests ?? "?"}) buildExit=${spaSummary?.build_exit_code ?? "?"}`);
-for (const f of allFailures.slice(0, 10)) {
+const seenFailures = new Set();
+const uniqueFailures = [];
+for (const f of allFailures) {
+  const key = `${f.class}::${f.name}`;
+  if (seenFailures.has(key)) continue;
+  seenFailures.add(key);
+  uniqueFailures.push(f);
+}
+for (const f of uniqueFailures.slice(0, 30)) {
   console.log(`::error title=Phase K Failed Test (${esc(f.stage)})::${esc(f.class)}::${esc(f.name)} - ${esc(f.message).slice(0, 220)}`);
 }
 if (verdict === "FAIL" || verdict === "INSUFFICIENT EVIDENCE") {

@@ -9,7 +9,7 @@ on:
         type: string
   push:
     branches:
-      - release/gosme-phase-k-api-only-780d24c
+      - fix/gosme-pg18-audit-uuid-timestamp6
 
 permissions:
   contents: read
@@ -108,7 +108,7 @@ jobs:
             git config --system --add safe.directory "$PWD" || true
             git config --global --add safe.directory "$PWD" || true
             if [[ "${{ github.event_name }}" == "push" ]]; then
-              test "${{ github.ref }}" = "refs/heads/release/gosme-phase-k-api-only-780d24c"
+              test "${{ github.ref }}" = "refs/heads/fix/gosme-pg18-audit-uuid-timestamp6"
             fi
             [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]]
             ACTUAL_SHA="$(git -c safe.directory="$PWD" rev-parse HEAD)"
