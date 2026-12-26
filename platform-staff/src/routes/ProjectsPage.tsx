@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { usePlatformStaffAuth } from "@/app/auth/PlatformStaffAuthProvider";
-import { ErrorState, LoadingState, PageHeader } from "@/components/feedback/PageState";
+import { ErrorState, LoadingState } from "@/components/feedback/PageState";
 import { hasPermission } from "@/lib/platformStaffPermissions";
 import { platformStaffApi } from "@/lib/platformStaffApi";
 import type { ApiError } from "@/lib/platformStaffTypes";
