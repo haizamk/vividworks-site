@@ -33,7 +33,7 @@ class ShowProjectGenerationTest extends TestCase
             'project_id' => $projectId,
             'request_id' => 'req-show-1',
             'status' => 'invoking',
-            'current_attempt_id' => $attemptId,
+            'current_attempt_id' => null,
         ]);
 
         GenerationAttempt::query()->create([
@@ -42,6 +42,10 @@ class ShowProjectGenerationTest extends TestCase
             'job_id' => null,
             'attempt_number' => 1,
             'status' => 'ambiguous',
+        ]);
+
+        Generation::query()->whereKey($generationId)->update([
+            'current_attempt_id' => $attemptId,
         ]);
 
         $this->getJson("/api/projects/{$projectId}")

@@ -49,7 +49,7 @@ class DesignSyncInvokeApplierTest extends TestCase
             'project_id' => 'project-applier',
             'request_id' => 'request-applier',
             'status' => 'pending_invoke',
-            'current_attempt_id' => 'a1b2c3d4-e5f6-4789-a012-3456789abcde',
+            'current_attempt_id' => null,
         ]);
 
         $attempt = GenerationAttempt::query()->create([
@@ -60,6 +60,9 @@ class DesignSyncInvokeApplierTest extends TestCase
             'status' => 'pending_invoke',
             'invoke_correlation_key' => null,
         ]);
+
+        $generation->current_attempt_id = $attempt->id;
+        $generation->save();
 
         $outbox = GenerationOutbox::query()->create([
             'id' => 'c1b2c3d4-e5f6-4789-a012-3456789abcde',

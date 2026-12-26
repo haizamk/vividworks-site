@@ -1,0 +1,409 @@
+name: Phase K Consolidated PostgreSQL Verification (API-Only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: "Exact 40-char SHA of isolated Phase K API-only release branch (based on 780d24c)"
+        required: true
+        type: string
+  push:
+    branches:
+      - release/gosme-phase-k-api-only-rc-780d24c
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase-k-pgsql-verify-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  laravel-pgsql-verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    container:
+      image: php:8.4.29-cli-bookworm
+    services:
+      postgres:
+        image: postgres:18.7-alpine
+        env:
+          POSTGRES_DB: gosme_phasek_ci_test
+          POSTGRES_USER: phasek_ci_user
+          POSTGRES_PASSWORD: ci-ephemeral-${{ github.run_id }}-${{ github.run_attempt }}
+          POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+          TZ: UTC
+          PGTZ: UTC
+        options: >-
+          --health-cmd="pg_isready -U phasek_ci_user -d gosme_phasek_ci_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=12
+    env:
+      APP_ENV: testing
+      APP_DEBUG: "false"
+      APP_KEY: "base64:YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWE="
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_DATABASE: gosme_phasek_ci_test
+      DB_USERNAME: phasek_ci_user
+      DB_PASSWORD: ci-ephemeral-${{ github.run_id }}-${{ github.run_attempt }}
+      DB_URL: ""
+      DATABASE_URL: ""
+      TZ: UTC
+      TARGET_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_sha || github.sha }}
+
+    steps:
+      - name: Install git, required PHP 8.4.29 extensions, system deps & Composer
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/phasek-artifacts
+          emit_err() {
+            rc=$?
+            if [ "$rc" -ne 0 ]; then
+              msg="$(tail -c 400 /tmp/step4.log 2>/dev/null | tr '\n' ' ' | sed 's/%/%25/g;s/\r//g' || true)"
+              echo "::error title=Step4 Install Failure (exit $rc)::${msg}"
+            fi
+          }
+          trap emit_err EXIT
+          {
+            apt-get update
+            apt-get install -y --no-install-recommends git unzip ca-certificates curl libpq-dev libicu-dev libzip-dev zlib1g-dev
+            docker-php-ext-install -j"$(nproc)" pdo_pgsql pgsql bcmath intl zip
+            curl -fsSL https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+          } 2>&1 | tee /tmp/step4.log
+          trap - EXIT
+
+      - name: Checkout exact resolved SHA
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Prepare writable Laravel storage directories
+        run: |
+          set -euo pipefail
+          git config --system --add safe.directory "$PWD" || true
+          mkdir -p /tmp/phasek-artifacts laravel/bootstrap/cache laravel/storage/logs laravel/storage/framework/cache/data laravel/storage/framework/sessions laravel/storage/framework/views
+          chmod -R u+rwX laravel/bootstrap/cache laravel/storage
+
+      - name: Stage 1 — Environment, Baseline, Scope & DB Isolation Gate
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/phasek-artifacts
+          emit_s1_err() {
+            rc=$?
+            if [ "$rc" -ne 0 ]; then
+              msg="$(tail -c 450 /tmp/stage1.log 2>/dev/null | tr '\n' ' ' | sed 's/%/%25/g;s/\r//g' || true)"
+              echo "::error title=Stage1 Failure (exit $rc)::${msg}"
+            fi
+          }
+          trap emit_s1_err EXIT
+          {
+            git config --system --add safe.directory "$PWD" || true
+            git config --global --add safe.directory "$PWD" || true
+            if [[ "${{ github.event_name }}" == "push" ]]; then
+              test "${{ github.ref }}" = "refs/heads/release/gosme-phase-k-api-only-rc-780d24c"
+            fi
+            [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]]
+            ACTUAL_SHA="$(git -c safe.directory="$PWD" rev-parse HEAD)"
+            echo "TARGET_SHA=$TARGET_SHA ACTUAL_SHA=$ACTUAL_SHA PWD=$PWD"
+            test "$ACTUAL_SHA" = "$TARGET_SHA"
+            git -c safe.directory="$PWD" merge-base --is-ancestor 780d24c2be40535c942d96008c3937f23a6b4469 HEAD
+            test ! -e laravel/database/migrations/2026_12_25_220000_add_permissions_override_to_platform_staff_table.php
+            test ! -e laravel/tests/Feature/Platform/PlatformAdminCustomersManagementTest.php
+            test "$DB_CONNECTION" = "pgsql"
+            test "$DB_HOST" = "postgres"
+            test "$DB_DATABASE" = "gosme_phasek_ci_test"
+            test -z "${DB_URL:-}"
+            test -z "${DATABASE_URL:-}"
+            php -r '
+              $required = ["pdo", "pdo_pgsql", "pgsql", "mbstring", "xml", "curl", "zip", "bcmath", "intl", "tokenizer", "fileinfo", "sqlite3", "pdo_sqlite"];
+              if (PHP_VERSION !== "8.4.29") {
+                fwrite(STDERR, "PHP version mismatch: expected 8.4.29, got " . PHP_VERSION . "\n");
+                exit(1);
+              }
+              $missing = array_values(array_filter($required, static fn (string $e): bool => !extension_loaded($e)));
+              if ($missing !== []) {
+                fwrite(STDERR, "Missing PHP extensions: " . implode(", ", $missing) . "\n");
+                exit(1);
+              }
+              $dsn = sprintf("pgsql:host=%s;port=%s;dbname=%s", getenv("DB_HOST"), getenv("DB_PORT"), getenv("DB_DATABASE"));
+              $pdo = new PDO($dsn, getenv("DB_USERNAME"), getenv("DB_PASSWORD"), [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+              $row = $pdo->query("SELECT current_setting('\''server_version'\'') AS sv, current_setting('\''TimeZone'\'') AS tz, current_setting('\''server_encoding'\'') AS enc, current_database() AS db")->fetch(PDO::FETCH_ASSOC);
+              if (!str_starts_with((string) $row["sv"], "18.7")) {
+                fwrite(STDERR, "PostgreSQL version mismatch: expected 18.7, got " . $row["sv"] . "\n");
+                exit(1);
+              }
+              if ($row["tz"] !== "UTC" || $row["enc"] !== "UTF8" || $row["db"] !== "gosme_phasek_ci_test") {
+                fwrite(STDERR, "PostgreSQL config mismatch: " . json_encode($row) . "\n");
+                exit(1);
+              }
+              $out = [
+                "status" => "PASS",
+                "commit_sha" => trim((string) shell_exec("git -c safe.directory=" . escapeshellarg(getcwd()) . " rev-parse HEAD")),
+                "php_version" => PHP_VERSION,
+                "loaded_extensions" => $required,
+                "postgresql_version" => $row["sv"],
+                "isolation" => [
+                  "db_connection" => getenv("DB_CONNECTION"),
+                  "db_host" => getenv("DB_HOST"),
+                  "db_database" => getenv("DB_DATABASE"),
+                  "db_timezone" => $row["tz"],
+                  "db_encoding" => $row["enc"],
+                  "db_url_empty" => getenv("DB_URL") === "",
+                  "database_url_empty" => getenv("DATABASE_URL") === "",
+                ],
+              ];
+              file_put_contents("/tmp/phasek-artifacts/stage1-env.json", json_encode($out, JSON_PRETTY_PRINT) . "\n");
+            '
+          } 2>&1 | tee /tmp/stage1.log
+          trap - EXIT
+          echo "::notice title=Stage1 PASS::PHP=8.4.29 PG=18.7 SHA=$TARGET_SHA"
+
+      - name: Install Laravel dependencies
+        working-directory: laravel
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Stage 2 — Verify Laravel DB Config, Migrate & Schema Check
+        working-directory: laravel
+        run: |
+          set -euo pipefail
+          emit_s2_err() {
+            rc=$?
+            if [ "$rc" -ne 0 ]; then
+              msg="$(tail -c 450 /tmp/stage2.log 2>/dev/null | tr '\n' ' ' | sed 's/%/%25/g;s/\r//g' || true)"
+              echo "::error title=Stage2 Failure (exit $rc)::${msg}"
+            fi
+          }
+          trap emit_s2_err EXIT
+          {
+            php -r '
+              require "vendor/autoload.php";
+              $app = require "bootstrap/app.php";
+              $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+              $def = config("database.default");
+              $pg = config("database.connections.pgsql");
+              if ($def !== "pgsql" || ($pg["host"] ?? "") !== "postgres" || ($pg["database"] ?? "") !== "gosme_phasek_ci_test" || !empty($pg["url"])) {
+                fwrite(STDERR, "Laravel DB config isolation failed\n");
+                exit(1);
+              }
+            '
+            php artisan migrate:fresh --force --no-interaction
+            php artisan migrate:status --no-interaction > /tmp/phasek-artifacts/stage2-migrate-status.txt
+            php -r '
+              require "vendor/autoload.php";
+              $app = require "bootstrap/app.php";
+              $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+              $db = Illuminate\Support\Facades\DB::connection();
+              $migCount = $db->table("migrations")->count();
+              $phaseIRan = $db->table("migrations")->where("migration", "2026_12_25_220000_add_permissions_override_to_platform_staff_table")->exists();
+              $hasOverrideCol = Illuminate\Support\Facades\Schema::hasColumn("platform_staff", "permissions_override");
+              $checks = [
+                "platform_staff" => ["id", "user_id", "platform_role", "status"],
+                "platform_audit_events" => ["id", "actor_user_id", "action", "target_type", "target_id", "metadata", "request_id", "ip_address", "user_agent", "created_at"],
+                "personal_access_tokens" => ["id", "tokenable_id", "name", "token", "expires_at"],
+              ];
+              $missingCols = [];
+              foreach ($checks as $table => $cols) {
+                foreach ($cols as $col) {
+                  if (!Illuminate\Support\Facades\Schema::hasColumn($table, $col)) {
+                    $missingCols[] = "$table.$col";
+                  }
+                }
+              }
+              $ok = !$phaseIRan && !$hasOverrideCol && $missingCols === [];
+              $out = [
+                "status" => $ok ? "PASS" : "FAIL",
+                "migration_count" => $migCount,
+                "phase_i_migration_absent" => !$phaseIRan,
+                "permissions_override_absent" => !$hasOverrideCol,
+                "missing_columns" => $missingCols,
+              ];
+              file_put_contents("/tmp/phasek-artifacts/stage2-migrations.json", json_encode($out, JSON_PRETTY_PRINT) . "\n");
+              if (!$ok) {
+                fwrite(STDERR, json_encode($out) . "\n");
+                exit(1);
+              }
+            '
+          } 2>&1 | tee /tmp/stage2.log
+          trap - EXIT
+          echo "::notice title=Stage2 PASS::migrations verified cleanly"
+
+      - name: Stages 3–7 — Execute Full Laravel & PostgreSQL Verification Suites
+        working-directory: laravel
+        run: |
+          set +e
+          mkdir -p /tmp/phasek-artifacts
+
+          echo "=== STAGE 3 (D1-D3) ==="
+          ./vendor/bin/phpunit --log-junit /tmp/phasek-artifacts/stage3-d1-d3.xml tests/Feature/Platform/PhaseKPostgresqlCompatibilityTest.php
+          RC_S3_D1D3=$?
+
+          echo "=== STAGE 3 (D4 Composite FK) ==="
+          ./vendor/bin/phpunit --log-junit /tmp/phasek-artifacts/stage3-d4.xml --filter=test_composite_foreign_key_rejects_another_generations_attempt tests/Feature/DesignCallbackTest.php
+          RC_S3_D4=$?
+
+          echo "=== STAGE 4 (Phase K F1-F7) ==="
+          ./vendor/bin/phpunit --log-junit /tmp/phasek-artifacts/stage4-f1-f7.xml tests/Unit/Platform/PhaseKHardeningHelpersTest.php tests/Feature/Platform/PlatformPhaseKHardeningTest.php
+          RC_S4=$?
+
+          echo "=== STAGE 5 (I1 & Auth Regression) ==="
+          ./vendor/bin/phpunit --log-junit /tmp/phasek-artifacts/stage5-i1-auth.xml tests/Feature/Auth/I1IdentityTest.php tests/Feature/Auth/I1PasswordResetTest.php tests/Feature/Auth/I1EmailNormalizationTest.php tests/Feature/Auth/AuthUiStagingCorsTest.php
+          RC_S5=$?
+
+          echo "=== STAGE 6 (Platform Admin Regression) ==="
+          ./vendor/bin/phpunit --log-junit /tmp/phasek-artifacts/stage6-platform.xml tests/Unit/Platform tests/Feature/Platform
+          RC_S6=$?
+
+          echo "=== STAGE 7 (Full Laravel Suite) ==="
+          ./vendor/bin/phpunit --log-junit /tmp/phasek-artifacts/stage7-full-laravel.xml
+          RC_S7=$?
+
+          RC_S3_D1D3=$RC_S3_D1D3 RC_S3_D4=$RC_S3_D4 RC_S4=$RC_S4 RC_S5=$RC_S5 RC_S6=$RC_S6 RC_S7=$RC_S7 TARGET_SHA="$TARGET_SHA" php -r '
+            $out = [
+              "commit_sha" => getenv("TARGET_SHA"),
+              "stages" => [
+                "stage3_d1_d3" => ["exit_code" => (int) getenv("RC_S3_D1D3")],
+                "stage3_d4" => ["exit_code" => (int) getenv("RC_S3_D4")],
+                "stage4_f1_f7" => ["exit_code" => (int) getenv("RC_S4")],
+                "stage5_i1_auth" => ["exit_code" => (int) getenv("RC_S5")],
+                "stage6_platform" => ["exit_code" => (int) getenv("RC_S6")],
+                "stage7_full_laravel" => ["exit_code" => (int) getenv("RC_S7")],
+              ],
+            ];
+            file_put_contents("/tmp/phasek-artifacts/laravel-stage-summary.json", json_encode($out, JSON_PRETTY_PRINT) . "\n");
+          '
+          echo "::notice title=Laravel Stage Exit Codes::D1D3=$RC_S3_D1D3 D4=$RC_S3_D4 F1F7=$RC_S4 I1=$RC_S5 Platform=$RC_S6 Full=$RC_S7"
+
+          if [ "$RC_S3_D1D3" -ne 0 ] || [ "$RC_S3_D4" -ne 0 ] || [ "$RC_S4" -ne 0 ] || [ "$RC_S5" -ne 0 ] || [ "$RC_S6" -ne 0 ] || [ "$RC_S7" -ne 0 ]; then
+            exit 1
+          fi
+
+      - name: Upload Laravel & PostgreSQL artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-k-laravel-pgsql-artifacts
+          path: /tmp/phasek-artifacts/
+
+  admin-spa-verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_sha || github.sha }}
+
+    steps:
+      - name: Checkout exact resolved SHA
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_sha || github.sha }}
+          fetch-depth: 1
+
+      - name: Verify exact SHA
+        run: |
+          set -euo pipefail
+          [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]]
+          ACTUAL_SHA="$(git rev-parse HEAD)"
+          echo "TARGET_SHA=$TARGET_SHA ACTUAL_SHA=$ACTUAL_SHA"
+          test "$ACTUAL_SHA" = "$TARGET_SHA"
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: platform-staff/package-lock.json
+
+      - name: Stage 8 — Admin SPA Typecheck, Vitest & Vite Build
+        working-directory: platform-staff
+        run: |
+          set +e
+          mkdir -p /tmp/phasek-spa-artifacts
+          npm ci
+          RC_CI=$?
+
+          npm run typecheck > /tmp/phasek-spa-artifacts/typecheck.log 2>&1
+          RC_TSC=$?
+          cat /tmp/phasek-spa-artifacts/typecheck.log
+
+          npx vitest run --maxWorkers=2 --testTimeout=15000 --reporter=json --outputFile=/tmp/phasek-spa-artifacts/vitest-results.json
+          RC_VITEST=$?
+
+          npx vite build > /tmp/phasek-spa-artifacts/vite-build.log 2>&1
+          RC_BUILD=$?
+          cat /tmp/phasek-spa-artifacts/vite-build.log
+
+          RC_CI=$RC_CI RC_TSC=$RC_TSC RC_VITEST=$RC_VITEST RC_BUILD=$RC_BUILD TARGET_SHA="$TARGET_SHA" node -e '
+            const fs = require("node:fs");
+            const tc = fs.readFileSync("/tmp/phasek-spa-artifacts/typecheck.log", "utf8");
+            const errLines = tc.split(/\r?\n/).filter((l) => /error TS\d+:/.test(l));
+            const roleMatrixErrors = errLines.filter((l) => l.includes("platformRoleMatrixCanonical.test.ts")).length;
+            const out = {
+              commit_sha: process.env.TARGET_SHA,
+              npm_ci_exit_code: Number(process.env.RC_CI),
+              typecheck_exit_code: Number(process.env.RC_TSC),
+              typecheck_error_count: errLines.length,
+              platform_role_matrix_ts_errors: roleMatrixErrors,
+              typecheck_output_excerpt: errLines.slice(0, 30).join("\n"),
+              vitest_exit_code: Number(process.env.RC_VITEST),
+              build_exit_code: Number(process.env.RC_BUILD),
+            };
+            fs.writeFileSync("/tmp/phasek-spa-artifacts/admin-spa-summary.json", JSON.stringify(out, null, 2) + "\n");
+            if (out.npm_ci_exit_code !== 0 || out.vitest_exit_code !== 0 || out.build_exit_code !== 0 || out.platform_role_matrix_ts_errors > 0) {
+              process.exit(1);
+            }
+          '
+
+      - name: Upload Admin SPA artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-k-admin-spa-artifacts
+          path: /tmp/phasek-spa-artifacts/
+
+  consolidate-report:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    needs: [laravel-pgsql-verify, admin-spa-verify]
+    if: always()
+    env:
+      TARGET_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_sha || github.sha }}
+
+    steps:
+      - name: Checkout exact resolved SHA
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_sha || github.sha }}
+          fetch-depth: 1
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Download job artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: /tmp/phasek-download
+
+      - name: Stage 9 — Generate Consolidated Markdown & JSON Reports
+        run: node scripts/phase-k-ci-consolidate.mjs /tmp/phasek-download /tmp/phasek-consolidated
+
+      - name: Upload Consolidated Verification Report Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-k-consolidated-verification-report
+          path: |
+            /tmp/phasek-consolidated/GOSME-PHASE-K-CONSOLIDATED-POSTGRESQL-VERIFICATION-REPORT.md
+            /tmp/phasek-consolidated/phase-k-consolidated-summary.json

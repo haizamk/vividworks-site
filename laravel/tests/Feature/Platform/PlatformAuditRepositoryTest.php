@@ -8,6 +8,7 @@ use App\Models\PlatformStaff;
 use App\Models\User;
 use App\Services\Platform\PlatformAuditRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -32,9 +33,9 @@ class PlatformAuditRepositoryTest extends TestCase
             'status' => 'active',
         ]);
 
-        $this->seedEvent($user, 'inquiry.viewed');
-        $this->seedEvent($user, 'staff.deactivated');
-        $this->seedEvent($user, 'support.tenant.viewed');
+        $this->seedEvent($user, 'inquiry.viewed', now()->subSeconds(3));
+        $this->seedEvent($user, 'staff.deactivated', now()->subSeconds(2));
+        $this->seedEvent($user, 'support.tenant.viewed', now()->subSecond());
 
         $actions = $this->repository->listForStaff($staff)->pluck('action')->all();
 
@@ -107,13 +108,18 @@ class PlatformAuditRepositoryTest extends TestCase
         $this->assertCount(0, $this->repository->listForStaff($staff));
     }
 
-    private function seedEvent(User $actor, string $action): void
+    private function seedEvent(User $actor, string $action, ?Carbon $createdAt = null): void
     {
-        PlatformAuditEvent::query()->create([
+        $attributes = [
             'id' => (string) Str::uuid(),
             'actor_user_id' => $actor->id,
             'action' => $action,
             'metadata' => [],
-        ]);
+        ];
+        if ($createdAt !== null) {
+            $attributes['created_at'] = $createdAt;
+        }
+
+        PlatformAuditEvent::query()->create($attributes);
     }
 }

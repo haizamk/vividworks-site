@@ -50,7 +50,7 @@ class DesignCallbackTest extends TestCase
         $generation = Generation::query()->findOrFail(self::GENERATION);
         $attempt = GenerationAttempt::query()->findOrFail(self::ATTEMPT);
 
-        $this->assertSame($this->validSiteSpec(), $generation->sitespec);
+        $this->assertSameCanonicalJson($this->validSiteSpec(), $generation->sitespec);
         $this->assertSame(['prompt_version' => 'v1.1.0'], $generation->revision_metadata);
         $this->assertArrayNotHasKey('schema_version', $generation->revision_metadata);
         $this->assertSame(['tokens' => 12], $generation->usage);
@@ -323,7 +323,7 @@ class DesignCallbackTest extends TestCase
             'sitespec' => $this->validSiteSpec('Kedai Lain'),
         ]))->assertStatus(409)->assertJsonPath('message', 'Terminal attempt received a different callback payload.');
 
-        $this->assertSame($this->validSiteSpec(), Generation::query()->findOrFail(self::GENERATION)->sitespec);
+        $this->assertSameCanonicalJson($this->validSiteSpec(), Generation::query()->findOrFail(self::GENERATION)->sitespec);
     }
 
     public function test_stale_callback_updates_only_the_old_attempt(): void
@@ -367,7 +367,7 @@ class DesignCallbackTest extends TestCase
 
         $this->assertSame(self::ATTEMPT, Generation::query()->findOrFail(self::GENERATION)->current_attempt_id);
         $this->assertSame('completed', Generation::query()->findOrFail(self::GENERATION)->status);
-        $this->assertSame($this->validSiteSpec(), Generation::query()->findOrFail(self::GENERATION)->sitespec);
+        $this->assertSameCanonicalJson($this->validSiteSpec(), Generation::query()->findOrFail(self::GENERATION)->sitespec);
     }
 
     public function test_null_payload_hash_on_a_terminal_attempt_is_not_treated_as_a_duplicate(): void
@@ -504,14 +504,19 @@ class DesignCallbackTest extends TestCase
         ]);
 
         try {
-            GenerationAttempt::query()->create([
-                'id' => 'c1b2c3d4-e5f6-4789-a012-3456789abcde',
-                'generation_id' => self::GENERATION,
-                'attempt_number' => 3,
-                'status' => 'accepted',
-            ]);
+            DB::transaction(static function (): void {
+                GenerationAttempt::query()->create([
+                    'id' => 'c1b2c3d4-e5f6-4789-a012-3456789abcde',
+                    'generation_id' => self::GENERATION,
+                    'attempt_number' => 3,
+                    'status' => 'accepted',
+                ]);
+            });
             $this->fail('A second open attempt was stored.');
-        } catch (QueryException) {
+        } catch (QueryException $e) {
+            if (DB::getDriverName() === 'pgsql') {
+                $this->assertSame('23505', (string) ($e->errorInfo[0] ?? $e->getCode()));
+            }
             $this->assertSame(2, GenerationAttempt::query()->count());
         }
     }
@@ -847,5 +852,31 @@ class DesignCallbackTest extends TestCase
         }
 
         return $this->call('POST', '/api/ai/design-callback', server: $server, content: $json);
+    }
+
+    private function assertSameCanonicalJson(mixed $expected, mixed $actual): void
+    {
+        $this->assertSame(
+            $this->canonicalizeJsonKeys($expected),
+            $this->canonicalizeJsonKeys($actual),
+        );
+    }
+
+    private function canonicalizeJsonKeys(mixed $value): mixed
+    {
+        if (! is_array($value)) {
+            return $value;
+        }
+
+        if (array_is_list($value)) {
+            return array_map(fn (mixed $item): mixed => $this->canonicalizeJsonKeys($item), $value);
+        }
+
+        ksort($value);
+        foreach ($value as $key => $item) {
+            $value[$key] = $this->canonicalizeJsonKeys($item);
+        }
+
+        return $value;
     }
 }

@@ -6,6 +6,7 @@ namespace Tests\Feature\Platform;
 use App\Models\Inquiry;
 use App\Models\PlatformAuditEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\Feature\Platform\Concerns\InteractsWithPlatformAdminApi; // pragma: allowlist secret
 use Tests\TestCase;
 
@@ -54,11 +55,53 @@ class PlatformAdminInquiriesTest extends TestCase // pragma: allowlist secret
             ->assertOk()
             ->assertJsonPath('data.email', 'aina@example.com');
 
-        $this->assertDatabaseHas('platform_audit_events', [
-            'action' => 'inquiry.viewed',
-            'target_type' => 'inquiry',
-            'target_id' => $inquiry->id,
-        ]);
+        $event = PlatformAuditEvent::query()
+            ->where('action', 'inquiry.viewed')
+            ->where('target_type', 'inquiry')
+            ->latest('created_at')
+            ->firstOrFail();
+
+        $this->assertNull($event->target_id);
+        $this->assertSame($inquiry->id, $event->metadata['inquiry_id'] ?? null);
+    }
+
+    public function test_viewing_inquiry_with_uuid_id_populates_audit_target_id_and_metadata(): void
+    {
+        $uuid = (string) Str::uuid();
+        $this->seedInquiry($uuid);
+        [, $token] = $this->createPlatformStaffUser('SUPER_ADMIN'); // pragma: allowlist secret
+
+        $this->getJson('/api/platform/admin/inquiries/'.$uuid, $this->platformAdminHeadersForRequest($token)) // pragma: allowlist secret
+            ->assertOk()
+            ->assertJsonPath('data.id', $uuid);
+
+        $event = PlatformAuditEvent::query()
+            ->where('action', 'inquiry.viewed')
+            ->where('target_type', 'inquiry')
+            ->where('target_id', $uuid)
+            ->firstOrFail();
+
+        $this->assertSame($uuid, (string) $event->target_id);
+        $this->assertSame($uuid, $event->metadata['inquiry_id'] ?? null);
+    }
+
+    public function test_viewing_inquiry_with_non_uuid_id_does_not_fail_and_records_metadata_only(): void
+    {
+        $this->seedInquiry('inq-non-uuid-regression');
+        [, $token] = $this->createPlatformStaffUser('SUPER_ADMIN'); // pragma: allowlist secret
+
+        $this->getJson('/api/platform/admin/inquiries/inq-non-uuid-regression', $this->platformAdminHeadersForRequest($token)) // pragma: allowlist secret
+            ->assertOk()
+            ->assertJsonPath('data.id', 'inq-non-uuid-regression');
+
+        $event = PlatformAuditEvent::query()
+            ->where('action', 'inquiry.viewed')
+            ->where('target_type', 'inquiry')
+            ->latest('created_at')
+            ->firstOrFail();
+
+        $this->assertNull($event->target_id);
+        $this->assertSame('inq-non-uuid-regression', $event->metadata['inquiry_id'] ?? null);
     }
 
     public function test_admin_can_list_inquiries(): void // pragma: allowlist secret
@@ -117,7 +160,6 @@ class PlatformAdminInquiriesTest extends TestCase // pragma: allowlist secret
 
         $this->assertDatabaseMissing('platform_audit_events', [
             'action' => 'inquiry.viewed',
-            'target_id' => 'export',
         ]);
     }
 

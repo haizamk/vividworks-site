@@ -38,7 +38,13 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->throttleApi(null);
-        $middleware->trustProxies(at: '127.0.0.1');
+        $middleware->trustProxies(
+            at: \App\Support\TrustedProxyConfig::resolve(env('TRUSTED_PROXIES')),
+            headers: Request::HEADER_X_FORWARDED_FOR
+                | Request::HEADER_X_FORWARDED_HOST
+                | Request::HEADER_X_FORWARDED_PORT
+                | Request::HEADER_X_FORWARDED_PROTO,
+        );
         $middleware->prependToGroup('api', RejectOversizedJson::class);
         // API-first app: never redirect unauthenticated clients to a web login route.
         $middleware->redirectGuestsTo(static fn (): ?string => null);

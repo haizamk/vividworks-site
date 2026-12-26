@@ -44,7 +44,7 @@ class GenerationSemanticTemplateScopeTest extends TestCase
         $generation->save();
 
         GenerationOutbox::query()->create([
-            'id' => 'o1000000-0000-4000-8000-000000000001',
+            'id' => 'b1000000-0000-4000-8000-000000000001',
             'attempt_id' => $attempt->id,
             'state' => 'dead',
             'body' => [
@@ -65,7 +65,7 @@ class GenerationSemanticTemplateScopeTest extends TestCase
     private function seedGenerationRow(): Generation
     {
         $generation = Generation::query()->create([
-            'id' => 'g1000000-0000-4000-8000-000000000001',
+            'id' => 'c1000000-0000-4000-8000-000000000001',
             'project_id' => 'proj-scope',
             'request_id' => 'req-scope',
             'status' => 'completed',

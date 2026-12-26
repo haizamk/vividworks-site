@@ -3,7 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
-use Illuminate\Auth\Notifications\VerifyEmail;
+use App\Notifications\GosmeVerifyEmailNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
@@ -31,7 +31,7 @@ class I1IdentityTest extends TestCase
         ]);
 
         $user = User::query()->where('email', 'test@example.com')->firstOrFail();
-        Notification::assertSentTo($user, VerifyEmail::class);
+        Notification::assertSentTo($user, GosmeVerifyEmailNotification::class);
     }
 
     public function test_login_returns_token_and_verification_flag(): void

@@ -18,7 +18,7 @@ class PlatformAdminProjectsController extends Controller // pragma: allowlist se
     public function show(Request $request, string $projectId, PlatformAuditRecorder $audit, PlatformAuthorizer $authorizer): JsonResponse
     {
         $project = Project::query()->where('project_id', $projectId)->firstOrFail();
-        $this->maybeRecordSupportProjectView($request, $audit, $authorizer, $project->project_id);
+        $this->maybeRecordSupportProjectView($request, $audit, $authorizer, $project);
 
         return response()->json(['data' => $this->projectPayload($project)]);
     }
@@ -78,10 +78,15 @@ class PlatformAdminProjectsController extends Controller // pragma: allowlist se
         Request $request,
         PlatformAuditRecorder $audit,
         PlatformAuthorizer $authorizer,
-        string $projectId,
+        Project $project,
     ): void {
         if ($authorizer->roleForUser($request->user()) === PlatformRole::Support) {
-            $audit->recordSupportProjectViewed($request->user(), $projectId);
+            $audit->recordSupportProjectViewed(
+                $request->user(),
+                (string) $project->getKey(),
+                $project->project_id,
+                $project->tenant_id,
+            );
         }
     }
 }

@@ -3,7 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Notifications\GosmeResetPasswordNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
@@ -27,7 +27,7 @@ class I1PasswordResetTest extends TestCase
         $response->assertOk()
             ->assertJsonPath('message', 'Jika e-mel ini berdaftar, pautan set semula kata laluan akan dihantar.');
 
-        Notification::assertSentTo($user, ResetPassword::class);
+        Notification::assertSentTo($user, GosmeResetPasswordNotification::class);
     }
 
     public function test_unknown_email_returns_same_generic_success_without_notification(): void
@@ -55,9 +55,9 @@ class I1PasswordResetTest extends TestCase
 
         $this->postJson('/api/forgot-password', ['email' => $user->email])->assertOk();
 
-        Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use ($user): bool {
+        Notification::assertSentTo($user, GosmeResetPasswordNotification::class, function (GosmeResetPasswordNotification $notification) use ($user): bool {
             $mail = $notification->toMail($user);
-            $url = (string) $mail->actionUrl;
+            $url = (string) ($mail->viewData['url'] ?? '');
             $expectedOrigin = rtrim((string) config('app.frontend_url'), '/');
 
             return str_starts_with($url, $expectedOrigin.'/reset-password?')
@@ -221,7 +221,7 @@ class I1PasswordResetTest extends TestCase
 
         Notification::assertSentTo(
             User::query()->where('id', $user->id)->firstOrFail(),
-            ResetPassword::class,
+            GosmeResetPasswordNotification::class,
         );
     }
 

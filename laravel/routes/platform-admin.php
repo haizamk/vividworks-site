@@ -22,7 +22,7 @@ Route::prefix('platform/admin') // pragma: allowlist secret
     ->middleware(['platform.admin.enabled']) // pragma: allowlist secret
     ->group(function (): void {
         Route::post('/login', PlatformAdminLoginController::class) // pragma: allowlist secret
-            ->middleware(['identity.email', 'throttle:platform-admin']) // pragma: allowlist secret
+            ->middleware(['identity.email', 'throttle:platform-admin-login']) // pragma: allowlist secret
             ->name('login');
 
         Route::middleware(['auth:sanctum', 'account.active', 'platform.staff', 'throttle:platform-admin'])->group(function (): void { // pragma: allowlist secret
