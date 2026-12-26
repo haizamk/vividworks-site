@@ -1,8 +1,10 @@
 // pragma: allowlist secret
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-import { usePlatformStaffAuth } from "./PlatformStaffAuthProvider";
-import { readSession } from "@/lib/platformStaffSession";
+import { AccessDeniedState } from "@/components/ui/AccessDeniedState";
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { canSeeNavItem, NAV_ITEMS } from "@/lib/platformStaffPermissions";
+import { readSession } from "@/lib/platformStaffSession";
+import { usePlatformStaffAuth } from "./PlatformStaffAuthProvider";
 
 export function RequirePlatformStaff() {
   const { me, loading } = usePlatformStaffAuth();
@@ -15,8 +17,8 @@ export function RequirePlatformStaff() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-100 text-slate-600">
-        Loading session…
+      <div className="flex min-h-screen items-center justify-center bg-[#070D19] px-4 text-slate-300">
+        <LoadingSkeleton variant="inline" label="Memuatkan sesi admin…" />
       </div>
     );
   }
@@ -33,11 +35,7 @@ export function RequireNavPermission({ navPath }: { navPath: string }) {
   const { me } = usePlatformStaffAuth();
   const item = NAV_ITEMS.find((n) => n.to === navPath);
   if (!me || !item || !canSeeNavItem(me, item)) {
-    return (
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 text-amber-900">
-        You do not have access to this section.
-      </div>
-    );
+    return <AccessDeniedState />;
   }
   return <Outlet />;
 }

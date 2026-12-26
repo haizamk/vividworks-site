@@ -138,6 +138,118 @@ class PlatformAuditRecorder
     }
 
     /**
+     * @param  array<string, mixed>  $changes
+     */
+    public function recordStaffUpdated(User $actor, PlatformStaff $staff, array $changes): PlatformAuditEvent
+    {
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($changes[$sensitiveKey]);
+        }
+
+        return $this->recordStaffMutation($actor, $staff, 'platform_staff.updated', [
+            'platform_role' => $staff->platform_role,
+            'changes' => $changes,
+        ]);
+    }
+
+    /**
+     * @param  list<string>  $granted
+     * @param  list<string>  $revoked
+     * @param  list<string>  $effectivePermissions
+     */
+    public function recordStaffPermissionsUpdated(
+        User $actor,
+        PlatformStaff $staff,
+        array $granted,
+        array $revoked,
+        array $effectivePermissions,
+    ): PlatformAuditEvent {
+        return $this->recordStaffMutation($actor, $staff, 'platform_staff.permissions_updated', [
+            'platform_role' => $staff->platform_role,
+            'granted' => array_values($granted),
+            'revoked' => array_values($revoked),
+            'effective_count' => count($effectivePermissions),
+            'has_custom_permissions' => $staff->getAttribute('permissions_override') !== null,
+        ]);
+    }
+
+    public function recordUnauthorizedAttempt(
+        User $actor,
+        string $permission,
+        ?string $method = null,
+        ?string $path = null,
+    ): PlatformAuditEvent {
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'platform_staff.unauthorized_attempt',
+            'target_type' => 'permission',
+            'target_id' => $this->normalizeTargetId($permission),
+            'metadata' => array_filter([
+                'permission' => $permission,
+                'method' => $method,
+                'path' => $path,
+            ], static fn ($value): bool => $value !== null && $value !== ''),
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordProtectedSuperAdminAttempt(
+        User $actor,
+        string $operation,
+        string $targetType,
+        string $targetId,
+        array $metadata = [],
+    ): PlatformAuditEvent {
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($metadata[$sensitiveKey]);
+        }
+
+        $normalizedTargetId = $this->normalizeTargetId($targetId);
+        if ($normalizedTargetId === null && $targetId !== '') {
+            $metadata['target_id_ref'] = $targetId;
+        }
+
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'platform_staff.protected_super_admin_blocked',
+            'target_type' => $targetType,
+            'target_id' => $normalizedTargetId,
+            'metadata' => array_merge($metadata, [
+                'operation' => $operation,
+            ]),
+        ]);
+    }
+
+    public function recordCustomerUserCreated(User $actor, User $target, array $metadata = []): PlatformAuditEvent
+    {
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($metadata[$sensitiveKey]);
+        }
+
+        return $this->recordCustomerMutation($actor, $target, 'customer.user.created', $metadata);
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordCustomerUserDeleted(User $actor, string $targetUserId, array $metadata = []): PlatformAuditEvent
+    {
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($metadata[$sensitiveKey]);
+        }
+
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'customer.user.deleted',
+            'target_type' => 'user',
+            'target_id' => $this->normalizeTargetId($targetUserId),
+            'metadata' => $metadata,
+        ]);
+    }
+
+    /**
      * @param  array<string, mixed>  $metadata
      */
     public function recordCustomerUserUpdated(User $actor, User $target, array $changes): PlatformAuditEvent
@@ -161,6 +273,60 @@ class PlatformAuditRecorder
         ]));
     }
 
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordTenantCreated(User $actor, string $tenantId, array $metadata = []): PlatformAuditEvent
+    {
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($metadata[$sensitiveKey]);
+        }
+
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'tenant.created',
+            'target_type' => 'tenant',
+            'target_id' => $this->normalizeTargetId($tenantId),
+            'metadata' => $metadata,
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $changes
+     */
+    public function recordTenantUpdated(User $actor, string $tenantId, array $changes): PlatformAuditEvent
+    {
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($changes[$sensitiveKey]);
+        }
+
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'tenant.updated',
+            'target_type' => 'tenant',
+            'target_id' => $this->normalizeTargetId($tenantId),
+            'metadata' => ['changes' => $changes],
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordTenantDeleted(User $actor, string $tenantId, array $metadata = []): PlatformAuditEvent
+    {
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($metadata[$sensitiveKey]);
+        }
+
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'tenant.deleted',
+            'target_type' => 'tenant',
+            'target_id' => $this->normalizeTargetId($tenantId),
+            'metadata' => $metadata,
+        ]);
+    }
+
     public function recordTenantStatusChanged(User $actor, string $tenantId, string $previous, string $new, ?string $reason = null): PlatformAuditEvent
     {
         return PlatformAuditEvent::query()->create([
@@ -173,6 +339,75 @@ class PlatformAuditRecorder
                 'new_status' => $new,
                 'reason' => $reason,
             ]),
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordPromotionCreated(User $actor, string $promotionId, array $metadata = []): PlatformAuditEvent
+    {
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($metadata[$sensitiveKey]);
+        }
+
+        $normalizedTargetId = $this->normalizeTargetId($promotionId);
+        if ($normalizedTargetId === null && $promotionId !== '') {
+            $metadata['promotion_id'] = $promotionId;
+        }
+
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'promotion.created',
+            'target_type' => 'promotion',
+            'target_id' => $normalizedTargetId,
+            'metadata' => $metadata,
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordPromotionUpdated(User $actor, string $promotionId, array $metadata = []): PlatformAuditEvent
+    {
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($metadata[$sensitiveKey]);
+        }
+
+        $normalizedTargetId = $this->normalizeTargetId($promotionId);
+        if ($normalizedTargetId === null && $promotionId !== '') {
+            $metadata['promotion_id'] = $promotionId;
+        }
+
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'promotion.updated',
+            'target_type' => 'promotion',
+            'target_id' => $normalizedTargetId,
+            'metadata' => $metadata,
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordPromotionDeleted(User $actor, string $promotionId, array $metadata = []): PlatformAuditEvent
+    {
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($metadata[$sensitiveKey]);
+        }
+
+        $normalizedTargetId = $this->normalizeTargetId($promotionId);
+        if ($normalizedTargetId === null && $promotionId !== '') {
+            $metadata['promotion_id'] = $promotionId;
+        }
+
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'promotion.deleted',
+            'target_type' => 'promotion',
+            'target_id' => $normalizedTargetId,
+            'metadata' => $metadata,
         ]);
     }
 
@@ -211,9 +446,38 @@ class PlatformAuditRecorder
         return $this->recordProjectMutation($actor, $project, 'project.updated', ['changes' => $changes]);
     }
 
-    public function recordProjectDeleted(User $actor, Project $project): PlatformAuditEvent
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordProjectPublished(User $actor, Project $project, array $metadata = []): PlatformAuditEvent
     {
-        return $this->recordProjectMutation($actor, $project, 'project.deleted', []);
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($metadata[$sensitiveKey]);
+        }
+
+        return $this->recordProjectMutation($actor, $project, 'project.published', $metadata);
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordProjectUnpublished(User $actor, Project $project, array $metadata = []): PlatformAuditEvent
+    {
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($metadata[$sensitiveKey]);
+        }
+
+        return $this->recordProjectMutation($actor, $project, 'project.unpublished', $metadata);
+    }
+
+    public function recordProjectDeleted(User $actor, Project $project, ?string $reason = null): PlatformAuditEvent
+    {
+        $metadata = [];
+        if ($reason !== null && trim($reason) !== '') {
+            $metadata['reason'] = trim($reason);
+        }
+
+        return $this->recordProjectMutation($actor, $project, 'project.deleted', $metadata);
     }
 
     /**
@@ -301,6 +565,60 @@ class PlatformAuditRecorder
             'target_type' => 'inquiry_export',
             'target_id' => null,
             'metadata' => $metadata,
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordTicketReplied(User $actor, string $ticketId, array $metadata = []): PlatformAuditEvent
+    {
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($metadata[$sensitiveKey]);
+        }
+
+        $normalizedTargetId = $this->normalizeTargetId($ticketId);
+        if ($normalizedTargetId === null && $ticketId !== '') {
+            $metadata['ticket_id'] = $ticketId;
+        }
+
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'support_ticket.replied',
+            'target_type' => 'support_ticket',
+            'target_id' => $normalizedTargetId,
+            'metadata' => $metadata,
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordTicketStatusChanged(
+        User $actor,
+        string $ticketId,
+        string $previous,
+        string $new,
+        array $metadata = [],
+    ): PlatformAuditEvent {
+        foreach (['password', 'token', 'authorization', 'secret'] as $sensitiveKey) {
+            unset($metadata[$sensitiveKey]);
+        }
+
+        $normalizedTargetId = $this->normalizeTargetId($ticketId);
+        if ($normalizedTargetId === null && $ticketId !== '') {
+            $metadata['ticket_id'] = $ticketId;
+        }
+
+        return PlatformAuditEvent::query()->create([
+            'actor_user_id' => $actor->getKey(),
+            'action' => 'support_ticket.status_changed',
+            'target_type' => 'support_ticket',
+            'target_id' => $normalizedTargetId,
+            'metadata' => array_merge($metadata, [
+                'previous_status' => $previous,
+                'new_status' => $new,
+            ]),
         ]);
     }
 

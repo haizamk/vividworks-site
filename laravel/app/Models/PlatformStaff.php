@@ -24,6 +24,7 @@ class PlatformStaff extends Model
         'user_id',
         'platform_role',
         'status',
+        'permissions_override',
         'created_by_user_id',
         'deactivated_at',
         'deactivated_by_user_id',
@@ -35,6 +36,7 @@ class PlatformStaff extends Model
     protected function casts(): array
     {
         return [
+            'permissions_override' => 'array',
             'deactivated_at' => 'datetime',
         ];
     }

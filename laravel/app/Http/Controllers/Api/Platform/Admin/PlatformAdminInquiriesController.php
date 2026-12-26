@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api\Platform\Admin; // pragma: allowlist secret
 
 use App\Http\Controllers\Controller;
 use App\Models\Inquiry;
+use App\Models\PlatformAuditEvent;
+use App\Models\User;
 use App\Services\Inquiry\InquiryAdminService; // pragma: allowlist secret
 use App\Services\Platform\PlatformAuditRecorder;
 use App\Services\Platform\PlatformAuthorizer;
@@ -30,6 +32,7 @@ class PlatformAdminInquiriesController extends Controller // pragma: allowlist s
                 'per_page' => $paginator->perPage(),
                 'total' => $paginator->total(),
             ],
+            'summary' => $inquiries->summaryForPlatform(),
         ]);
     }
 
@@ -42,8 +45,33 @@ class PlatformAdminInquiriesController extends Controller // pragma: allowlist s
         $inquiry = $inquiries->findOrFail($inquiryId);
         $audit->recordInquiryViewed($request->user(), $inquiry->id, $inquiry->plan);
 
+        $events = PlatformAuditEvent::query()
+            ->where('target_type', 'inquiry')
+            ->where('target_id', $inquiry->id)
+            ->orderByDesc('created_at')
+            ->limit(15)
+            ->get();
+
+        $actorIds = $events->pluck('actor_user_id')->filter()->unique()->values()->all();
+        $actorsById = $actorIds === []
+            ? collect()
+            : User::query()->whereIn('id', $actorIds)->get(['id', 'name', 'email'])->keyBy('id');
+
+        $recentActivity = $events->map(function (PlatformAuditEvent $event) use ($actorsById): array {
+            $actor = $event->actor_user_id ? $actorsById->get($event->actor_user_id) : null;
+
+            return [
+                'id' => (string) $event->id,
+                'action' => (string) $event->action,
+                'actor_name' => $actor?->name,
+                'actor_email' => $actor?->email,
+                'created_at' => $event->created_at?->toIso8601String(),
+            ];
+        })->values();
+
         return response()->json([
             'data' => $inquiries->toPlatformPayload($inquiry),
+            'recent_activity' => $recentActivity,
         ]);
     }
 

@@ -1,5 +1,6 @@
 {
     "SUPER_@DMIN@": [
+        "accounting.view",
         "audit.full",
         "audit.support_filtered",
         "billing.catalog.live.write",
@@ -12,6 +13,8 @@
         "payment_transactions.view",
         "projects.manage",
         "projects.view",
+        "promotions.manage",
+        "promotions.view",
         "staff.manage",
         "staff.view",
         "subscriptions.manage",
@@ -19,10 +22,13 @@
         "system.health.view",
         "tenants.manage",
         "tenants.view",
+        "tickets.manage",
+        "tickets.view",
         "users.manage",
         "users.view"
     ],
     "@DMIN@": [
+        "accounting.view",
         "audit.full",
         "audit.support_filtered",
         "billing.webhooks.view",
@@ -31,19 +37,26 @@
         "payment_transactions.view",
         "projects.manage",
         "projects.view",
+        "promotions.manage",
+        "promotions.view",
         "staff.view",
         "subscriptions.view",
         "system.health.view",
         "tenants.manage",
         "tenants.view",
+        "tickets.manage",
+        "tickets.view",
         "users.manage",
         "users.view"
     ],
     "BILLING_@DMIN@": [
+        "accounting.view",
         "billing.catalog.sandbox.write",
         "billing.webhooks.view",
         "payment_transactions.view",
         "projects.view",
+        "promotions.manage",
+        "promotions.view",
         "subscriptions.manage",
         "subscriptions.view",
         "tenants.view",
@@ -56,6 +69,8 @@
         "subscriptions.view",
         "system.health.view",
         "tenants.view",
+        "tickets.manage",
+        "tickets.view",
         "users.view"
     ]
 }

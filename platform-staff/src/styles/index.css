@@ -1,6 +1,25 @@
 @import "tailwindcss";
 
 @theme {
+  /* GOSME Admin Control Center — Dark Navy + Emerald/Cyan Tokens */
+  --color-admin-bg: #070d19;
+  --color-admin-sidebar: #0b1324;
+  --color-admin-header: #0b1324;
+  --color-admin-card: #101b2e;
+  --color-admin-elevated: #14223b;
+  --color-admin-border: rgba(148, 163, 184, 0.16);
+  --color-admin-border-strong: rgba(148, 163, 184, 0.28);
+  --color-admin-ink: #f8fafc;
+  --color-admin-secondary: #94a3b8;
+  --color-admin-muted: #64748b;
+  --color-admin-emerald: #10b981;
+  --color-admin-emerald-bright: #34d399;
+  --color-admin-emerald-soft: rgba(16, 185, 129, 0.14);
+  --color-admin-cyan: #06b6d4;
+  --color-admin-cyan-bright: #22d3ee;
+  --color-admin-cyan-soft: rgba(6, 182, 212, 0.14);
+
+  /* Legacy tokens retained for untouched pages during phased migration */
   --color-canvas: #fafaf8;
   --color-surface: #f3f2ee;
   --color-ink: #141923;
@@ -19,15 +38,67 @@
   --color-gosme: #0f6b54;
   --color-gosme-soft: #eaf5f0;
 
-  --shadow-card: 0 1px 3px 0 rgb(13 27 42 / 0.06), 0 10px 28px -20px rgb(13 27 42 / 0.25);
-  --shadow-elevated: 0 6px 20px -8px rgb(13 27 42 / 0.14), 0 2px 6px -2px rgb(13 27 42 / 0.06);
+  --shadow-card: 0 1px 3px 0 rgb(2 6 23 / 0.4), 0 12px 28px -18px rgb(2 6 23 / 0.7);
+  --shadow-elevated: 0 12px 32px -10px rgb(2 6 23 / 0.65), 0 2px 8px -2px rgb(2 6 23 / 0.4);
+}
+
+:root {
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.28) #070d19;
+}
+
+body {
+  background-color: #070d19;
+  color: #f1f5f9;
 }
 
 :focus-visible {
-  outline: 2px solid #1b4fd8;
+  outline: 2px solid #22d3ee;
   outline-offset: 2px;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(4, 9, 18, 0.72);
+  backdrop-filter: blur(4px);
 }
 
 .vw-tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.admin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
+}
+
+.admin-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.admin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.26);
+  border-radius: 9999px;
+}
+
+.admin-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(148, 163, 184, 0.42);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-safe-transition {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

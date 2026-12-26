@@ -4,7 +4,9 @@
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminLoginController; // pragma: allowlist secret
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminLogoutController; // pragma: allowlist secret
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminMeController; // pragma: allowlist secret
+use App\Http\Controllers\Api\Platform\Admin\PlatformAdminOverviewController; // pragma: allowlist secret
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminProjectsController; // pragma: allowlist secret
+use App\Http\Controllers\Api\Platform\Admin\PlatformAdminSearchController; // pragma: allowlist secret
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminTenantsController; // pragma: allowlist secret
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminUsersController; // pragma: allowlist secret
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminAccountingController;
@@ -28,6 +30,8 @@ Route::prefix('platform/admin') // pragma: allowlist secret
         Route::middleware(['auth:sanctum', 'account.active', 'platform.staff', 'throttle:platform-admin'])->group(function (): void { // pragma: allowlist secret
             Route::post('/logout', PlatformAdminLogoutController::class)->name('logout'); // pragma: allowlist secret
             Route::get('/me', PlatformAdminMeController::class)->name('me'); // pragma: allowlist secret
+            Route::get('/overview', PlatformAdminOverviewController::class)->name('overview'); // pragma: allowlist secret
+            Route::get('/search', PlatformAdminSearchController::class)->name('search'); // pragma: allowlist secret
 
             Route::get('/staff', [PlatformStaffController::class, 'index'])
                 ->middleware('platform.permission:staff.view')
@@ -37,10 +41,20 @@ Route::prefix('platform/admin') // pragma: allowlist secret
                 ->middleware('platform.permission:staff.manage')
                 ->name('staff.store');
 
+            Route::get('/staff/{staffId}', [PlatformStaffController::class, 'show'])
+                ->middleware('platform.permission:staff.view')
+                ->whereUuid('staffId')
+                ->name('staff.show');
+
             Route::patch('/staff/{staffId}', [PlatformStaffController::class, 'update'])
                 ->middleware('platform.permission:staff.manage')
                 ->whereUuid('staffId')
                 ->name('staff.update');
+
+            Route::put('/staff/{staffId}/permissions', [PlatformStaffController::class, 'updatePermissions'])
+                ->middleware('platform.permission:staff.manage')
+                ->whereUuid('staffId')
+                ->name('staff.permissions.update');
 
             Route::post('/staff/{staffId}/deactivate', [PlatformStaffController::class, 'deactivate'])
                 ->middleware('platform.permission:staff.manage')
@@ -52,9 +66,18 @@ Route::prefix('platform/admin') // pragma: allowlist secret
                 ->whereUuid('staffId')
                 ->name('staff.reactivate');
 
+            Route::delete('/staff/{staffId}', [PlatformStaffController::class, 'destroy'])
+                ->middleware('platform.permission:staff.manage')
+                ->whereUuid('staffId')
+                ->name('staff.destroy');
+
             Route::get('/users', [PlatformAdminUsersController::class, 'index']) // pragma: allowlist secret
                 ->middleware('platform.permission:users.view')
                 ->name('users.index');
+
+            Route::post('/users', [PlatformAdminUsersController::class, 'store']) // pragma: allowlist secret
+                ->middleware('platform.permission:users.manage')
+                ->name('users.store');
 
             Route::get('/users/{userId}', [PlatformAdminUsersController::class, 'show']) // pragma: allowlist secret
                 ->middleware('platform.permission:users.view')
@@ -65,6 +88,11 @@ Route::prefix('platform/admin') // pragma: allowlist secret
                 ->middleware('platform.permission:users.manage')
                 ->whereUuid('userId')
                 ->name('users.update');
+
+            Route::delete('/users/{userId}', [PlatformAdminUsersController::class, 'destroy']) // pragma: allowlist secret
+                ->middleware('platform.permission:users.manage')
+                ->whereUuid('userId')
+                ->name('users.destroy');
 
             Route::post('/users/{userId}/suspend', [PlatformAdminUsersController::class, 'suspend']) // pragma: allowlist secret
                 ->middleware('platform.permission:users.manage')
@@ -79,6 +107,10 @@ Route::prefix('platform/admin') // pragma: allowlist secret
             Route::get('/tenants', [PlatformAdminTenantsController::class, 'index']) // pragma: allowlist secret
                 ->middleware('platform.permission:tenants.view')
                 ->name('tenants.index');
+
+            Route::post('/tenants', [PlatformAdminTenantsController::class, 'store']) // pragma: allowlist secret
+                ->middleware('platform.permission:tenants.manage')
+                ->name('tenants.store');
 
             Route::get('/tenants/{tenantId}', [PlatformAdminTenantsController::class, 'show']) // pragma: allowlist secret
                 ->middleware('platform.permission:tenants.view')
@@ -95,10 +127,19 @@ Route::prefix('platform/admin') // pragma: allowlist secret
                 ->whereUuid('tenantId')
                 ->name('tenants.update');
 
+            Route::delete('/tenants/{tenantId}', [PlatformAdminTenantsController::class, 'destroy']) // pragma: allowlist secret
+                ->middleware('platform.permission:tenants.manage')
+                ->whereUuid('tenantId')
+                ->name('tenants.destroy');
+
             Route::get('/tenants/{tenantId}/projects', [PlatformAdminTenantsController::class, 'projects']) // pragma: allowlist secret
                 ->middleware('platform.permission:projects.view')
                 ->whereUuid('tenantId')
                 ->name('tenants.projects.index');
+
+            Route::get('/projects', [PlatformAdminProjectsController::class, 'index']) // pragma: allowlist secret
+                ->middleware('platform.permission:projects.view')
+                ->name('projects.index');
 
             Route::get('/projects/{projectId}', [PlatformAdminProjectsController::class, 'show']) // pragma: allowlist secret
                 ->middleware('platform.permission:projects.view')
@@ -114,6 +155,16 @@ Route::prefix('platform/admin') // pragma: allowlist secret
                 ->middleware('platform.permission:projects.manage')
                 ->where('projectId', '[A-Za-z0-9_]+')
                 ->name('projects.update');
+
+            Route::post('/projects/{projectId}/publish', [PlatformAdminProjectsController::class, 'publish']) // pragma: allowlist secret
+                ->middleware('platform.permission:projects.manage')
+                ->where('projectId', '[A-Za-z0-9_]+')
+                ->name('projects.publish');
+
+            Route::post('/projects/{projectId}/unpublish', [PlatformAdminProjectsController::class, 'unpublish']) // pragma: allowlist secret
+                ->middleware('platform.permission:projects.manage')
+                ->where('projectId', '[A-Za-z0-9_]+')
+                ->name('projects.unpublish');
 
             Route::delete('/projects/{projectId}', [PlatformAdminProjectsController::class, 'destroy']) // pragma: allowlist secret
                 ->middleware('platform.permission:projects.manage')
@@ -184,25 +235,44 @@ Route::prefix('platform/admin') // pragma: allowlist secret
                 ->middleware('platform.permission:audit.support_filtered')
                 ->name('audit-events.support');
 
+            Route::get('/audit-events/support/{eventId}', [PlatformAuditEventsController::class, 'supportShow'])
+                ->middleware('platform.permission:audit.support_filtered')
+                ->whereUuid('eventId')
+                ->name('audit-events.support.show');
+
+            Route::get('/audit-events/{eventId}', [PlatformAuditEventsController::class, 'show'])
+                ->middleware('platform.permission:audit.full')
+                ->whereUuid('eventId')
+                ->name('audit-events.show');
+
             Route::get('/promotions', [PlatformAdminPromotionsController::class, 'index'])
+                ->middleware('platform.permission:promotions.view')
                 ->name('promotions.index');
             Route::post('/promotions', [PlatformAdminPromotionsController::class, 'store'])
+                ->middleware('platform.permission:promotions.manage')
                 ->name('promotions.store');
             Route::patch('/promotions/{id}', [PlatformAdminPromotionsController::class, 'update'])
+                ->middleware('platform.permission:promotions.manage')
                 ->name('promotions.update');
             Route::delete('/promotions/{id}', [PlatformAdminPromotionsController::class, 'destroy'])
+                ->middleware('platform.permission:promotions.manage')
                 ->name('promotions.destroy');
 
             Route::get('/accounting/summary', [PlatformAdminAccountingController::class, 'summary'])
+                ->middleware('platform.permission:accounting.view')
                 ->name('accounting.summary');
 
             Route::get('/tickets', [PlatformAdminTicketsController::class, 'index'])
+                ->middleware('platform.permission:tickets.view')
                 ->name('tickets.index');
             Route::get('/tickets/{id}', [PlatformAdminTicketsController::class, 'show'])
+                ->middleware('platform.permission:tickets.view')
                 ->name('tickets.show');
             Route::post('/tickets/{id}/reply', [PlatformAdminTicketsController::class, 'reply'])
+                ->middleware('platform.permission:tickets.manage')
                 ->name('tickets.reply');
             Route::patch('/tickets/{id}/status', [PlatformAdminTicketsController::class, 'updateStatus'])
+                ->middleware('platform.permission:tickets.manage')
                 ->name('tickets.status');
         });
     });

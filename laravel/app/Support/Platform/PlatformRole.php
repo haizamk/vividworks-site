@@ -42,6 +42,11 @@ enum PlatformRole: string
                 PlatformPermission::AuditFull,
                 PlatformPermission::AuditSupportFiltered,
                 PlatformPermission::SystemHealthView,
+                PlatformPermission::PromotionsView,
+                PlatformPermission::PromotionsManage,
+                PlatformPermission::AccountingView,
+                PlatformPermission::TicketsView,
+                PlatformPermission::TicketsManage,
             ],
             self::BillingAdmin => [ // pragma: allowlist secret
                 PlatformPermission::UsersView,
@@ -52,6 +57,9 @@ enum PlatformRole: string
                 PlatformPermission::PaymentTransactionsView,
                 PlatformPermission::BillingCatalogSandboxWrite,
                 PlatformPermission::BillingWebhooksView,
+                PlatformPermission::PromotionsView,
+                PlatformPermission::PromotionsManage,
+                PlatformPermission::AccountingView,
             ],
             self::Support => [
                 PlatformPermission::UsersView,
@@ -61,6 +69,8 @@ enum PlatformRole: string
                 PlatformPermission::InquiriesView,
                 PlatformPermission::AuditSupportFiltered,
                 PlatformPermission::SystemHealthView,
+                PlatformPermission::TicketsView,
+                PlatformPermission::TicketsManage,
             ],
         };
     }

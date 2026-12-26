@@ -96,10 +96,37 @@ export const platformStaffApi = {
   put<T>(path: string, body: unknown) {
     return request<T>(path, { method: "PUT", body });
   },
-  delete<T>(path: string) {
-    return request<T>(path, { method: "DELETE" });
+  delete<T>(path: string, body?: unknown) {
+    return request<T>(path, { method: "DELETE", body });
   },
   paginated<T>(path: string, searchParams?: Record<string, string | number | undefined>) {
     return request<Paginated<T>>(path, { searchParams });
+  },
+  async downloadBlob(
+    path: string,
+    searchParams?: Record<string, string | number | undefined>,
+  ): Promise<Blob> {
+    const session = readSession();
+    const url = new URL(`${baseUrl()}${path}`, window.location.origin);
+    if (searchParams) {
+      for (const [key, value] of Object.entries(searchParams)) {
+        if (value !== undefined && value !== "") url.searchParams.set(key, String(value));
+      }
+    }
+    const headers: Record<string, string> = {};
+    if (session?.token) headers.Authorization = `Bearer ${session.token}`;
+    const response = await fetch(url.pathname + url.search, { headers });
+    if (response.status === 401) {
+      clearSession();
+      throw { message: "Unauthorized", status: 401 } satisfies ApiError;
+    }
+    if (!response.ok) {
+      const json = (await response.json().catch(() => ({}))) as { message?: string };
+      throw {
+        message: json.message ?? `Request failed (${response.status})`,
+        status: response.status,
+      } satisfies ApiError;
+    }
+    return response.blob();
   },
 };
