@@ -74,17 +74,35 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        RateLimiter::for('platform-admin', function (Request $request) { // pragma: allowlist secret
-            if (app()->environment('testing')) {
+        RateLimiter::for('platform-admin-login', function (Request $request) { // pragma: allowlist secret
+            if (app()->environment('testing') && ! config('platform.enforce_rate_limits_in_testing', false)) {
                 return Limit::none();
             }
 
-            $perMinute = (int) config('platform.api_requests_per_minute', 6);
+            $perMinute = (int) config('platform.login_requests_per_minute', 6);
             if ($perMinute <= 0) {
                 return Limit::none();
             }
 
-            return Limit::perMinute($perMinute)->by($request->ip());
+            return Limit::perMinute($perMinute)->by('platform-login:'.$request->ip());
+        });
+
+        RateLimiter::for('platform-admin', function (Request $request) { // pragma: allowlist secret
+            if (app()->environment('testing') && ! config('platform.enforce_rate_limits_in_testing', false)) {
+                return Limit::none();
+            }
+
+            $perMinute = (int) config('platform.api_requests_per_minute', 60);
+            if ($perMinute <= 0) {
+                return Limit::none();
+            }
+
+            $userId = $request->user()?->getKey();
+            $key = is_string($userId) && $userId !== ''
+                ? 'platform-api-user:'.$userId
+                : 'platform-api-ip:'.$request->ip();
+
+            return Limit::perMinute($perMinute)->by($key);
         });
 
         ResetPassword::createUrlUsing(function (object $notifiable, string $token): string {

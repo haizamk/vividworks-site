@@ -4,6 +4,7 @@
 namespace App\Services\Platform;
 
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Laravel\Sanctum\PersonalAccessToken;
 
 class PlatformStaffTokenService
@@ -17,6 +18,28 @@ class PlatformStaffTokenService
             : 'admin-api';
 
         return self::TOKEN_PREFIX.$device;
+    }
+
+    public function tokenExpiresAt(): ?CarbonInterface
+    {
+        $ttlMinutes = (int) config('platform.token_ttl_minutes', 720);
+        if ($ttlMinutes <= 0) {
+            return null;
+        }
+
+        return now()->addMinutes($ttlMinutes);
+    }
+
+    public function deviceNameFromToken(?PersonalAccessToken $token): ?string
+    {
+        if (! $this->isPlatformAdminToken($token)) {
+            return null;
+        }
+
+        $name = (string) $token->name;
+        $device = substr($name, strlen(self::TOKEN_PREFIX));
+
+        return $device !== '' ? $device : null;
     }
 
     public function isPlatformAdminToken(?PersonalAccessToken $token): bool // pragma: allowlist secret
