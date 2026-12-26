@@ -91,61 +91,76 @@ jobs:
       - name: Stage 1 — Environment, Baseline, Scope & DB Isolation Gate
         run: |
           set -euo pipefail
-          if [[ "${{ github.event_name }}" == "push" ]]; then
-            test "${{ github.ref }}" = "refs/heads/release/gosme-phase-k-api-only-780d24c"
-          fi
-          [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]]
-          ACTUAL_SHA="$(git rev-parse HEAD)"
-          echo "TARGET_SHA=$TARGET_SHA ACTUAL_SHA=$ACTUAL_SHA"
-          test "$ACTUAL_SHA" = "$TARGET_SHA"
-          git merge-base --is-ancestor 780d24c2be40535c942d96008c3937f23a6b4469 HEAD
-          test ! -e laravel/database/migrations/2026_12_25_220000_add_permissions_override_to_platform_staff_table.php
-          test ! -e laravel/tests/Feature/Platform/PlatformAdminCustomersManagementTest.php
-          test "$DB_CONNECTION" = "pgsql"
-          test "$DB_HOST" = "postgres"
-          test "$DB_DATABASE" = "gosme_phasek_ci_test"
-          test -z "${DB_URL:-}"
-          test -z "${DATABASE_URL:-}"
-          php -r '
-            $required = ["pdo", "pdo_pgsql", "pgsql", "mbstring", "xml", "curl", "zip", "bcmath", "intl", "tokenizer", "fileinfo", "sqlite3", "pdo_sqlite"];
-            if (PHP_VERSION !== "8.4.29") {
-              fwrite(STDERR, "PHP version mismatch: expected 8.4.29, got " . PHP_VERSION . "\n");
-              exit(1);
-            }
-            $missing = array_values(array_filter($required, static fn (string $e): bool => !extension_loaded($e)));
-            if ($missing !== []) {
-              fwrite(STDERR, "Missing PHP extensions: " . implode(", ", $missing) . "\n");
-              exit(1);
-            }
-            $dsn = sprintf("pgsql:host=%s;port=%s;dbname=%s", getenv("DB_HOST"), getenv("DB_PORT"), getenv("DB_DATABASE"));
-            $pdo = new PDO($dsn, getenv("DB_USERNAME"), getenv("DB_PASSWORD"), [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-            $row = $pdo->query("SELECT current_setting('\''server_version'\'') AS sv, current_setting('\''TimeZone'\'') AS tz, current_setting('\''server_encoding'\'') AS enc, current_database() AS db")->fetch(PDO::FETCH_ASSOC);
-            if (!str_starts_with((string) $row["sv"], "18.7")) {
-              fwrite(STDERR, "PostgreSQL version mismatch: expected 18.7, got " . $row["sv"] . "\n");
-              exit(1);
-            }
-            if ($row["tz"] !== "UTC" || $row["enc"] !== "UTF8" || $row["db"] !== "gosme_phasek_ci_test") {
-              fwrite(STDERR, "PostgreSQL config mismatch: " . json_encode($row) . "\n");
-              exit(1);
-            }
-            $out = [
-              "status" => "PASS",
-              "commit_sha" => trim((string) shell_exec("git rev-parse HEAD")),
-              "php_version" => PHP_VERSION,
-              "loaded_extensions" => $required,
-              "postgresql_version" => $row["sv"],
-              "isolation" => [
-                "db_connection" => getenv("DB_CONNECTION"),
-                "db_host" => getenv("DB_HOST"),
-                "db_database" => getenv("DB_DATABASE"),
-                "db_timezone" => $row["tz"],
-                "db_encoding" => $row["enc"],
-                "db_url_empty" => getenv("DB_URL") === "",
-                "database_url_empty" => getenv("DATABASE_URL") === "",
-              ],
-            ];
-            file_put_contents("/tmp/phasek-artifacts/stage1-env.json", json_encode($out, JSON_PRETTY_PRINT) . "\n");
-          '
+          mkdir -p /tmp/phasek-artifacts
+          emit_s1_err() {
+            rc=$?
+            if [ "$rc" -ne 0 ]; then
+              msg="$(tail -c 450 /tmp/stage1.log 2>/dev/null | tr '\n' ' ' | sed 's/%/%25/g;s/\r//g' || true)"
+              echo "::error title=Stage1 Failure (exit $rc)::${msg}"
+            fi
+          }
+          trap emit_s1_err EXIT
+          {
+            git config --system --add safe.directory "$PWD" || true
+            git config --global --add safe.directory "$PWD" || true
+            if [[ "${{ github.event_name }}" == "push" ]]; then
+              test "${{ github.ref }}" = "refs/heads/release/gosme-phase-k-api-only-780d24c"
+            fi
+            [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]]
+            ACTUAL_SHA="$(git -c safe.directory="$PWD" rev-parse HEAD)"
+            echo "TARGET_SHA=$TARGET_SHA ACTUAL_SHA=$ACTUAL_SHA PWD=$PWD"
+            test "$ACTUAL_SHA" = "$TARGET_SHA"
+            git -c safe.directory="$PWD" merge-base --is-ancestor 780d24c2be40535c942d96008c3937f23a6b4469 HEAD
+            test ! -e laravel/database/migrations/2026_12_25_220000_add_permissions_override_to_platform_staff_table.php
+            test ! -e laravel/tests/Feature/Platform/PlatformAdminCustomersManagementTest.php
+            test "$DB_CONNECTION" = "pgsql"
+            test "$DB_HOST" = "postgres"
+            test "$DB_DATABASE" = "gosme_phasek_ci_test"
+            test -z "${DB_URL:-}"
+            test -z "${DATABASE_URL:-}"
+            php -r '
+              $required = ["pdo", "pdo_pgsql", "pgsql", "mbstring", "xml", "curl", "zip", "bcmath", "intl", "tokenizer", "fileinfo", "sqlite3", "pdo_sqlite"];
+              if (PHP_VERSION !== "8.4.29") {
+                fwrite(STDERR, "PHP version mismatch: expected 8.4.29, got " . PHP_VERSION . "\n");
+                exit(1);
+              }
+              $missing = array_values(array_filter($required, static fn (string $e): bool => !extension_loaded($e)));
+              if ($missing !== []) {
+                fwrite(STDERR, "Missing PHP extensions: " . implode(", ", $missing) . "\n");
+                exit(1);
+              }
+              $dsn = sprintf("pgsql:host=%s;port=%s;dbname=%s", getenv("DB_HOST"), getenv("DB_PORT"), getenv("DB_DATABASE"));
+              $pdo = new PDO($dsn, getenv("DB_USERNAME"), getenv("DB_PASSWORD"), [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+              $row = $pdo->query("SELECT current_setting('\''server_version'\'') AS sv, current_setting('\''TimeZone'\'') AS tz, current_setting('\''server_encoding'\'') AS enc, current_database() AS db")->fetch(PDO::FETCH_ASSOC);
+              if (!str_starts_with((string) $row["sv"], "18.7")) {
+                fwrite(STDERR, "PostgreSQL version mismatch: expected 18.7, got " . $row["sv"] . "\n");
+                exit(1);
+              }
+              if ($row["tz"] !== "UTC" || $row["enc"] !== "UTF8" || $row["db"] !== "gosme_phasek_ci_test") {
+                fwrite(STDERR, "PostgreSQL config mismatch: " . json_encode($row) . "\n");
+                exit(1);
+              }
+              $out = [
+                "status" => "PASS",
+                "commit_sha" => trim((string) shell_exec("git -c safe.directory=" . escapeshellarg(getcwd()) . " rev-parse HEAD")),
+                "php_version" => PHP_VERSION,
+                "loaded_extensions" => $required,
+                "postgresql_version" => $row["sv"],
+                "isolation" => [
+                  "db_connection" => getenv("DB_CONNECTION"),
+                  "db_host" => getenv("DB_HOST"),
+                  "db_database" => getenv("DB_DATABASE"),
+                  "db_timezone" => $row["tz"],
+                  "db_encoding" => $row["enc"],
+                  "db_url_empty" => getenv("DB_URL") === "",
+                  "database_url_empty" => getenv("DATABASE_URL") === "",
+                ],
+              ];
+              file_put_contents("/tmp/phasek-artifacts/stage1-env.json", json_encode($out, JSON_PRETTY_PRINT) . "\n");
+            '
+          } 2>&1 | tee /tmp/stage1.log
+          trap - EXIT
+          echo "::notice title=Stage1 PASS::PHP=8.4.29 PG=18.7 SHA=$TARGET_SHA"
 
       - name: Install Laravel dependencies
         working-directory: laravel
@@ -155,54 +170,66 @@ jobs:
         working-directory: laravel
         run: |
           set -euo pipefail
-          php -r '
-            require "vendor/autoload.php";
-            $app = require "bootstrap/app.php";
-            $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-            $def = config("database.default");
-            $pg = config("database.connections.pgsql");
-            if ($def !== "pgsql" || ($pg["host"] ?? "") !== "postgres" || ($pg["database"] ?? "") !== "gosme_phasek_ci_test" || !empty($pg["url"])) {
-              fwrite(STDERR, "Laravel DB config isolation failed\n");
-              exit(1);
-            }
-          '
-          php artisan migrate:fresh --force --no-interaction
-          php artisan migrate:status --no-interaction > /tmp/phasek-artifacts/stage2-migrate-status.txt
-          php -r '
-            require "vendor/autoload.php";
-            $app = require "bootstrap/app.php";
-            $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-            $db = Illuminate\Support\Facades\DB::connection();
-            $migCount = $db->table("migrations")->count();
-            $phaseIRan = $db->table("migrations")->where("migration", "2026_12_25_220000_add_permissions_override_to_platform_staff_table")->exists();
-            $hasOverrideCol = Illuminate\Support\Facades\Schema::hasColumn("platform_staff", "permissions_override");
-            $checks = [
-              "platform_staff" => ["id", "user_id", "platform_role", "status"],
-              "platform_audit_events" => ["id", "actor_user_id", "action", "target_type", "target_id", "metadata", "request_id", "ip_address", "user_agent", "created_at"],
-              "personal_access_tokens" => ["id", "tokenable_id", "name", "token", "expires_at"],
-            ];
-            $missingCols = [];
-            foreach ($checks as $table => $cols) {
-              foreach ($cols as $col) {
-                if (!Illuminate\Support\Facades\Schema::hasColumn($table, $col)) {
-                  $missingCols[] = "$table.$col";
+          emit_s2_err() {
+            rc=$?
+            if [ "$rc" -ne 0 ]; then
+              msg="$(tail -c 450 /tmp/stage2.log 2>/dev/null | tr '\n' ' ' | sed 's/%/%25/g;s/\r//g' || true)"
+              echo "::error title=Stage2 Failure (exit $rc)::${msg}"
+            fi
+          }
+          trap emit_s2_err EXIT
+          {
+            php -r '
+              require "vendor/autoload.php";
+              $app = require "bootstrap/app.php";
+              $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+              $def = config("database.default");
+              $pg = config("database.connections.pgsql");
+              if ($def !== "pgsql" || ($pg["host"] ?? "") !== "postgres" || ($pg["database"] ?? "") !== "gosme_phasek_ci_test" || !empty($pg["url"])) {
+                fwrite(STDERR, "Laravel DB config isolation failed\n");
+                exit(1);
+              }
+            '
+            php artisan migrate:fresh --force --no-interaction
+            php artisan migrate:status --no-interaction > /tmp/phasek-artifacts/stage2-migrate-status.txt
+            php -r '
+              require "vendor/autoload.php";
+              $app = require "bootstrap/app.php";
+              $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+              $db = Illuminate\Support\Facades\DB::connection();
+              $migCount = $db->table("migrations")->count();
+              $phaseIRan = $db->table("migrations")->where("migration", "2026_12_25_220000_add_permissions_override_to_platform_staff_table")->exists();
+              $hasOverrideCol = Illuminate\Support\Facades\Schema::hasColumn("platform_staff", "permissions_override");
+              $checks = [
+                "platform_staff" => ["id", "user_id", "platform_role", "status"],
+                "platform_audit_events" => ["id", "actor_user_id", "action", "target_type", "target_id", "metadata", "request_id", "ip_address", "user_agent", "created_at"],
+                "personal_access_tokens" => ["id", "tokenable_id", "name", "token", "expires_at"],
+              ];
+              $missingCols = [];
+              foreach ($checks as $table => $cols) {
+                foreach ($cols as $col) {
+                  if (!Illuminate\Support\Facades\Schema::hasColumn($table, $col)) {
+                    $missingCols[] = "$table.$col";
+                  }
                 }
               }
-            }
-            $ok = !$phaseIRan && !$hasOverrideCol && $missingCols === [];
-            $out = [
-              "status" => $ok ? "PASS" : "FAIL",
-              "migration_count" => $migCount,
-              "phase_i_migration_absent" => !$phaseIRan,
-              "permissions_override_absent" => !$hasOverrideCol,
-              "missing_columns" => $missingCols,
-            ];
-            file_put_contents("/tmp/phasek-artifacts/stage2-migrations.json", json_encode($out, JSON_PRETTY_PRINT) . "\n");
-            if (!$ok) {
-              fwrite(STDERR, json_encode($out) . "\n");
-              exit(1);
-            }
-          '
+              $ok = !$phaseIRan && !$hasOverrideCol && $missingCols === [];
+              $out = [
+                "status" => $ok ? "PASS" : "FAIL",
+                "migration_count" => $migCount,
+                "phase_i_migration_absent" => !$phaseIRan,
+                "permissions_override_absent" => !$hasOverrideCol,
+                "missing_columns" => $missingCols,
+              ];
+              file_put_contents("/tmp/phasek-artifacts/stage2-migrations.json", json_encode($out, JSON_PRETTY_PRINT) . "\n");
+              if (!$ok) {
+                fwrite(STDERR, json_encode($out) . "\n");
+                exit(1);
+              }
+            '
+          } 2>&1 | tee /tmp/stage2.log
+          trap - EXIT
+          echo "::notice title=Stage2 PASS::migrations verified cleanly"
 
       - name: Stages 3–7 — Execute Full Laravel & PostgreSQL Verification Suites
         working-directory: laravel
