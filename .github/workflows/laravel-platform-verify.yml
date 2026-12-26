@@ -14,6 +14,10 @@ on:
       - "laravel/bin/export-platform-role-matrix.php"
       - "platform-staff/fixtures/**"
       - "platform-staff/**"
+      - "docs/infrastructure/scripts/deploy-prod-platform-staff-spa.sh"
+      - "docs/infrastructure/scripts/gosme-platform-staff-spa-remote-deploy.sh"
+      - "docs/infrastructure/scripts/test-platform-staff-spa-deploy-harness.sh"
+      - "docs/infrastructure/platform-staff-spa/**"
       - "package.json"
       - ".github/workflows/laravel-platform-verify.yml"
   push:
@@ -31,6 +35,10 @@ on:
       - "laravel/bin/export-platform-role-matrix.php"
       - "platform-staff/fixtures/**"
       - "platform-staff/**"
+      - "docs/infrastructure/scripts/deploy-prod-platform-staff-spa.sh"
+      - "docs/infrastructure/scripts/gosme-platform-staff-spa-remote-deploy.sh"
+      - "docs/infrastructure/scripts/test-platform-staff-spa-deploy-harness.sh"
+      - "docs/infrastructure/platform-staff-spa/**"
       - "package.json"
       - ".github/workflows/laravel-platform-verify.yml"
   workflow_dispatch:
@@ -76,3 +84,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:platform-staff-spa
+      - name: Shell syntax check (Admin SPA deploy scripts)
+        run: |
+          bash -n docs/infrastructure/scripts/deploy-prod-platform-staff-spa.sh
+          bash -n docs/infrastructure/scripts/gosme-platform-staff-spa-remote-deploy.sh
+          bash -n docs/infrastructure/scripts/test-platform-staff-spa-deploy-harness.sh
+      - name: Admin SPA deploy harness (mocked SPA-01/SPA-02)
+        run: bash docs/infrastructure/scripts/test-platform-staff-spa-deploy-harness.sh
