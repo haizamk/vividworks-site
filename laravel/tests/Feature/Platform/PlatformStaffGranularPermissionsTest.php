@@ -123,7 +123,7 @@ class PlatformStaffGranularPermissionsTest extends TestCase
         $unauthorizedEvent = PlatformAuditEvent::query()
             ->where('action', 'platform_staff.unauthorized_attempt')
             ->where('actor_user_id', $supportUser->id)
-            ->where('target_id', 'promotions.view')
+            ->where('metadata->permission', 'promotions.view')
             ->first();
         $this->assertNotNull($unauthorizedEvent);
 

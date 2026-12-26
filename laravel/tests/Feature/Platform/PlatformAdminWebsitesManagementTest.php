@@ -237,7 +237,8 @@ class PlatformAdminWebsitesManagementTest extends TestCase // pragma: allowlist 
             PlatformAuditEvent::query()
                 ->where('action', 'support.project.viewed')
                 ->where('actor_user_id', $supportUser->id)
-                ->where('target_id', $project->project_id)
+                ->where('target_id', $project->id)
+                ->where('metadata->project_id', $project->project_id)
                 ->exists(),
         );
     }
@@ -311,7 +312,8 @@ class PlatformAdminWebsitesManagementTest extends TestCase // pragma: allowlist 
             PlatformAuditEvent::query()
                 ->where('action', 'project.published')
                 ->where('actor_user_id', $adminUser->id)
-                ->where('target_id', $project->project_id)
+                ->where('target_id', $project->id)
+                ->where('metadata->project_id', $project->project_id)
                 ->exists(),
         );
 
@@ -331,7 +333,8 @@ class PlatformAdminWebsitesManagementTest extends TestCase // pragma: allowlist 
         $this->assertTrue(
             PlatformAuditEvent::query()
                 ->where('action', 'project.unpublished')
-                ->where('target_id', $project->project_id)
+                ->where('target_id', $project->id)
+                ->where('metadata->project_id', $project->project_id)
                 ->exists(),
         );
 
@@ -437,7 +440,8 @@ class PlatformAdminWebsitesManagementTest extends TestCase // pragma: allowlist 
         $this->assertTrue(
             PlatformAuditEvent::query()
                 ->where('action', 'project.deleted')
-                ->where('target_id', $emptyProject->project_id)
+                ->where('target_id', $emptyProject->id)
+                ->where('metadata->project_id', $emptyProject->project_id)
                 ->where('metadata->reason', 'Draf kosong')
                 ->exists(),
         );
