@@ -34,7 +34,10 @@ class PlatformAdminCustomersManagementTest extends TestCase // pragma: allowlist
 
     public function test_index_supports_search_filters_sorting_pagination_and_real_counts(): void
     {
-        [, $adminToken] = $this->createPlatformStaffUser('ADMIN'); // pragma: allowlist secret
+        [, $adminToken] = $this->createPlatformStaffUser('ADMIN', [
+            'name' => 'Zainal Admin',
+            'email' => 'zainal.admin@gosme.my',
+        ]); // pragma: allowlist secret
 
         $alice = User::factory()->create([
             'name' => 'Alice Ahmad',

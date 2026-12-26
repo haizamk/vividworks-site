@@ -11,7 +11,7 @@ class GosmeResetPasswordNotification extends ResetPassword
 {
     protected function resetUrl($notifiable): string
     {
-        $frontendBase = rtrim((string) env('FRONTEND_APP_URL', 'https://app.gosme.my'), '/');
+        $frontendBase = rtrim((string) config('app.frontend_url', 'https://app.gosme.my'), '/');
         $email = urlencode((string) $notifiable->getEmailForPasswordReset());
 
         return "{$frontendBase}/reset-password?token={$this->token}&email={$email}";
