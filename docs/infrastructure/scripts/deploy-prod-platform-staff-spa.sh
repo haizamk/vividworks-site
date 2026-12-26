@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # pragma: allowlist secret
-# Deterministic git-archive packaging and canonical remote script driver for GOSME platform staff (Admin) SPA.
-# Scope: SPA-01 + SPA-02 only (build-only remote contract; container cutover/rollback belongs to SPA-03).
+# Deterministic git-archive packaging and canonical remote driver for GOSME platform staff (Admin) SPA.
+# Supports SPA-01/02 (build-only, default) and SPA-03 (deploy with canary, health check, and auto rollback).
 set -euo pipefail
 
 REMOTE_SCRIPT_RELPATH="docs/infrastructure/scripts/gosme-platform-staff-spa-remote-deploy.sh"
@@ -15,12 +15,15 @@ TAR_BIN="${PLATFORM_STAFF_TAR_BIN:-tar}"
 TMP_DIR=""
 COMMIT=""
 VW_SITE=""
-PREVIEW_HOST=""
-PREVIEW_USER=""
+TARGET_HOST=""
+TARGET_USER=""
+DEPLOY_MODE=""
+ROUTING_HOST=""
+GO_LIVE_APPROVAL=""
 ARCHIVE_TAR=""
 ARCHIVE_SHA256=""
 REMOTE_SCRIPT_TMP=""
-PREVIEW_KEY=""
+SSH_IDENTITY_FILE=""
 REMOTE_BIN_DIR=""
 REMOTE_SCRIPT_DEST=""
 REMOTE_STAGING_DIR=""
@@ -82,7 +85,7 @@ cleanup() {
   fi
 }
 
-# Stage 1 — Validate inputs (fail closed; never substitute HEAD)
+# Stage 1 — Validate inputs (fail closed; never substitute HEAD or preview defaults)
 validate_inputs() {
   if [[ $# -ne 1 ]]; then
     die "usage: $0 <full-40-char-commit-sha>"
@@ -93,20 +96,56 @@ validate_inputs() {
     die "commit argument must be an explicit 40-character lowercase hex SHA (got '${COMMIT}')"
   fi
 
-  PREVIEW_HOST="${VIVIDPREVIEW_SSH_HOST:-51.79.159.241}"
-  PREVIEW_USER="${VIVIDPREVIEW_SSH_USER:-}"
-  if [[ -z "$PREVIEW_USER" ]]; then
-    die "VIVIDPREVIEW_SSH_USER must be set"
+  TARGET_HOST="${PLATFORM_STAFF_SSH_HOST:-}"
+  TARGET_USER="${PLATFORM_STAFF_SSH_USER:-}"
+  if [[ -z "$TARGET_HOST" ]]; then
+    die "PLATFORM_STAFF_SSH_HOST must be explicitly set (no preview default)"
   fi
-  if [[ -z "${VIVIDPREVIEW_SSH_KEY:-}" ]]; then
-    die "VIVIDPREVIEW_SSH_KEY must be set"
+  if [[ -z "$TARGET_USER" ]]; then
+    die "PLATFORM_STAFF_SSH_USER must be explicitly set"
+  fi
+  if [[ -z "${PLATFORM_STAFF_SSH_KEY:-}" && -z "${PLATFORM_STAFF_SSH_IDENTITY_FILE:-}" ]]; then
+    die "either PLATFORM_STAFF_SSH_KEY or PLATFORM_STAFF_SSH_IDENTITY_FILE must be set"
+  fi
+  if [[ -n "${PLATFORM_STAFF_SSH_IDENTITY_FILE:-}" && ! -r "${PLATFORM_STAFF_SSH_IDENTITY_FILE}" ]]; then
+    die "PLATFORM_STAFF_SSH_IDENTITY_FILE is missing or unreadable: ${PLATFORM_STAFF_SSH_IDENTITY_FILE}"
   fi
 
-  if [[ ! "$PREVIEW_HOST" =~ ^[a-zA-Z0-9._-]+$ ]]; then
-    die "invalid VIVIDPREVIEW_SSH_HOST: '${PREVIEW_HOST}'"
+  if [[ ! "$TARGET_HOST" =~ ^[a-zA-Z0-9._-]+$ ]]; then
+    die "invalid PLATFORM_STAFF_SSH_HOST: '${TARGET_HOST}'"
   fi
-  if [[ ! "$PREVIEW_USER" =~ ^[a-zA-Z0-9._-]+$ ]]; then
-    die "invalid VIVIDPREVIEW_SSH_USER: '${PREVIEW_USER}'"
+  if [[ ! "$TARGET_USER" =~ ^[a-zA-Z0-9._-]+$ ]]; then
+    die "invalid PLATFORM_STAFF_SSH_USER: '${TARGET_USER}'"
+  fi
+
+  DEPLOY_MODE="${PLATFORM_STAFF_DEPLOY_MODE:-build-only}"
+  case "$DEPLOY_MODE" in
+    build-only | deploy) ;;
+    *)
+      die "invalid PLATFORM_STAFF_DEPLOY_MODE: '${DEPLOY_MODE}' (expected build-only or deploy)"
+      ;;
+  esac
+
+  if [[ "$DEPLOY_MODE" == "deploy" ]]; then
+    ROUTING_HOST="${PLATFORM_STAFF_ROUTING_HOST:-}"
+    GO_LIVE_APPROVAL="${PLATFORM_STAFF_GO_LIVE_APPROVAL:-}"
+    if [[ -z "$ROUTING_HOST" ]]; then
+      die "PLATFORM_STAFF_ROUTING_HOST must be explicitly set in deploy mode"
+    fi
+    if [[ ! "$ROUTING_HOST" =~ ^[a-zA-Z0-9.-]+$ ]]; then
+      die "invalid PLATFORM_STAFF_ROUTING_HOST: '${ROUTING_HOST}'"
+    fi
+    case "${ROUTING_HOST,,}" in
+      preview.vividworks.my | vividworks.my | www.vividworks.my | gosme.my | www.gosme.my | app.gosme.my)
+        die "refusing non-admin routing host for Admin SPA deploy: '${ROUTING_HOST}'"
+        ;;
+    esac
+    if [[ "$GO_LIVE_APPROVAL" != "approved-by-owner" ]]; then
+      die "PLATFORM_STAFF_GO_LIVE_APPROVAL must equal approved-by-owner in deploy mode"
+    fi
+    if [[ -z "${VITE_PLATFORM_STAFF_API_URL:-}" || "${VITE_PLATFORM_STAFF_API_URL}" == "/api/platform/placeholder" ]]; then
+      die "VITE_PLATFORM_STAFF_API_URL must be explicitly set to a non-placeholder value in deploy mode"
+    fi
   fi
 }
 
@@ -133,7 +172,6 @@ verify_repository_and_commit() {
     die "git object is not a commit: ${COMMIT} (type=${obj_type})"
   fi
 
-  # Confirm commit belongs to the intended repository layout
   local required_committed_paths=(
     "$REMOTE_SCRIPT_RELPATH"
     "$CANONICAL_DOCKERFILE_RELPATH"
@@ -146,7 +184,7 @@ verify_repository_and_commit() {
       || die "required committed file missing at ${COMMIT}: ${rel}"
   done
 
-  log "verified repo=${VW_SITE} commit=${COMMIT}"
+  log "verified repo=${VW_SITE} commit=${COMMIT} mode=${DEPLOY_MODE}"
 }
 
 # Stage 3 — Create deterministic temporary package from git archive (never working-tree tar)
@@ -180,12 +218,16 @@ create_source_archive() {
 
 # Stage 4 — Transfer package and canonical remote script
 transfer_artifacts() {
-  PREVIEW_KEY="${TMP_DIR}/preview_ssh_key"
-  local key_writer="${PLATFORM_STAFF_SSH_KEY_WRITER:-${VW_SITE}/.github/scripts/write-ssh-key.sh}"
-  SSH_KEY="${VIVIDPREVIEW_SSH_KEY}" "$key_writer" "$PREVIEW_KEY"
+  if [[ -n "${PLATFORM_STAFF_SSH_IDENTITY_FILE:-}" ]]; then
+    SSH_IDENTITY_FILE="${PLATFORM_STAFF_SSH_IDENTITY_FILE}"
+  else
+    SSH_IDENTITY_FILE="${TMP_DIR}/platform_staff_ssh_key"
+    local key_writer="${PLATFORM_STAFF_SSH_KEY_WRITER:-${VW_SITE}/.github/scripts/write-ssh-key.sh}"
+    SSH_KEY="${PLATFORM_STAFF_SSH_KEY}" "$key_writer" "$SSH_IDENTITY_FILE"
+  fi
 
-  local known="${VIVIDPREVIEW_KNOWN_HOSTS:-${VW_SITE}/.github/preview_known_hosts}"
-  SSH_OPTS=(-i "$PREVIEW_KEY" -o IdentitiesOnly=yes -o BatchMode=yes)
+  local known="${PLATFORM_STAFF_KNOWN_HOSTS:-${VW_SITE}/.github/preview_known_hosts}"
+  SSH_OPTS=(-i "$SSH_IDENTITY_FILE" -o IdentitiesOnly=yes -o BatchMode=yes)
   if [[ -f "$known" ]]; then
     SSH_OPTS+=(-o "UserKnownHostsFile=${known}")
   else
@@ -202,10 +244,10 @@ transfer_artifacts() {
   local chmod_cmd=""
   chmod_cmd="$(build_quoted_command chmod +x -- "$(remote_path_expr "$REMOTE_SCRIPT_DEST")")"
 
-  "$SSH_BIN" "${SSH_OPTS[@]}" "${PREVIEW_USER}@${PREVIEW_HOST}" "$mkdir_cmd"
-  "$SCP_BIN" "${SSH_OPTS[@]}" "$REMOTE_SCRIPT_TMP" "${PREVIEW_USER}@${PREVIEW_HOST}:${REMOTE_SCRIPT_DEST}"
-  "$SCP_BIN" "${SSH_OPTS[@]}" "$ARCHIVE_TAR" "${PREVIEW_USER}@${PREVIEW_HOST}:${REMOTE_ARCHIVE_DEST}"
-  "$SSH_BIN" "${SSH_OPTS[@]}" "${PREVIEW_USER}@${PREVIEW_HOST}" "$chmod_cmd"
+  "$SSH_BIN" "${SSH_OPTS[@]}" "${TARGET_USER}@${TARGET_HOST}" "$mkdir_cmd"
+  "$SCP_BIN" "${SSH_OPTS[@]}" "$REMOTE_SCRIPT_TMP" "${TARGET_USER}@${TARGET_HOST}:${REMOTE_SCRIPT_DEST}"
+  "$SCP_BIN" "${SSH_OPTS[@]}" "$ARCHIVE_TAR" "${TARGET_USER}@${TARGET_HOST}:${REMOTE_ARCHIVE_DEST}"
+  "$SSH_BIN" "${SSH_OPTS[@]}" "${TARGET_USER}@${TARGET_HOST}" "$chmod_cmd"
 
   log "transferred remote_script=${REMOTE_SCRIPT_DEST} package=${REMOTE_ARCHIVE_DEST}"
 }
@@ -218,6 +260,7 @@ invoke_remote_deploy() {
     "--package" "$(remote_path_expr "$REMOTE_ARCHIVE_DEST")"
     "--archive-sha256" "$(shell_quote "$ARCHIVE_SHA256")"
     "--dockerfile" "$(shell_quote "$CANONICAL_DOCKERFILE_RELPATH")"
+    "--mode" "$(shell_quote "$DEPLOY_MODE")"
     "--cleanup-package"
   )
 
@@ -227,26 +270,44 @@ invoke_remote_deploy() {
   if [[ -n "${PLATFORM_STAFF_RELEASES_DIR:-}" ]]; then
     cmd_tokens+=("--releases-dir" "$(remote_path_expr "$PLATFORM_STAFF_RELEASES_DIR")")
   fi
+  if [[ -n "${PLATFORM_STAFF_APP_ROOT:-}" ]]; then
+    cmd_tokens+=("--app-root" "$(remote_path_expr "$PLATFORM_STAFF_APP_ROOT")")
+  fi
   if [[ -n "${PLATFORM_STAFF_IMAGE_REPO:-}" ]]; then
     cmd_tokens+=("--image-repo" "$(shell_quote "$PLATFORM_STAFF_IMAGE_REPO")")
+  fi
+  if [[ "$DEPLOY_MODE" == "deploy" ]]; then
+    cmd_tokens+=("--routing-host" "$(shell_quote "$ROUTING_HOST")")
+    cmd_tokens+=("--go-live-approval" "$(shell_quote "$GO_LIVE_APPROVAL")")
+  fi
+  if [[ -n "${PLATFORM_STAFF_CONTAINER_NAME:-}" ]]; then
+    cmd_tokens+=("--container-name" "$(shell_quote "$PLATFORM_STAFF_CONTAINER_NAME")")
+  fi
+  if [[ -n "${PLATFORM_STAFF_DOCKER_NETWORK:-}" ]]; then
+    cmd_tokens+=("--docker-network" "$(shell_quote "$PLATFORM_STAFF_DOCKER_NETWORK")")
+  fi
+  if [[ -n "${PLATFORM_STAFF_HEALTH_RETRIES:-}" ]]; then
+    cmd_tokens+=("--health-retries" "$(shell_quote "$PLATFORM_STAFF_HEALTH_RETRIES")")
+  fi
+  if [[ -n "${PLATFORM_STAFF_HEALTH_DELAY:-}" ]]; then
+    cmd_tokens+=("--health-delay" "$(shell_quote "$PLATFORM_STAFF_HEALTH_DELAY")")
   fi
 
   local remote_cmd=""
   remote_cmd="$(build_quoted_command "${cmd_tokens[@]}")"
 
   local remote_rc=0
-  "$SSH_BIN" -T "${SSH_OPTS[@]}" "${PREVIEW_USER}@${PREVIEW_HOST}" "$remote_cmd" || remote_rc=$?
+  "$SSH_BIN" -T "${SSH_OPTS[@]}" "${TARGET_USER}@${TARGET_HOST}" "$remote_cmd" || remote_rc=$?
   return "$remote_rc"
 }
 
 # Stage 6 — Report exit status
 report_result() {
   local remote_rc="$1"
-  log "result commit=${COMMIT} archive_sha256=${ARCHIVE_SHA256} remote_rc=${remote_rc}"
+  log "result commit=${COMMIT} mode=${DEPLOY_MODE} archive_sha256=${ARCHIVE_SHA256} remote_rc=${remote_rc}"
   if [[ "$remote_rc" -ne 0 ]]; then
     return "$remote_rc"
   fi
-  log "note: SPA-03 container cutover and rollback are NOT implemented in the canonical remote script"
 }
 
 main() {

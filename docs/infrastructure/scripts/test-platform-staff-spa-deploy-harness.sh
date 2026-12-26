@@ -42,10 +42,11 @@ MOCK_RELEASES_DIR="$HARNESS_TMP/remote-releases"
 MOCK_AUDIT_LOG="$HARNESS_TMP/mock-audit.log"
 DOCKER_CALLS_LOG="$HARNESS_TMP/docker-calls.log"
 DOCKER_LAST_ARGV_FILE="$HARNESS_TMP/docker-last-argv.txt"
+MOCK_DOCKER_STATE_DIR="$HARNESS_TMP/mock-docker-state"
 TEMP_REPO="$HARNESS_TMP/temp-repo"
 REAL_TMP_BASE="$HARNESS_TMP/local-tmpdir"
 
-mkdir -p "$SAFE_PATH_DIR" "$MOCK_BIN" "$MOCK_REMOTE_HOME/bin" "$MOCK_REMOTE_TMP" "$MOCK_RELEASES_DIR" "$REAL_TMP_BASE"
+mkdir -p "$SAFE_PATH_DIR" "$MOCK_BIN" "$MOCK_REMOTE_HOME/bin" "$MOCK_REMOTE_TMP" "$MOCK_RELEASES_DIR" "$REAL_TMP_BASE" "$MOCK_DOCKER_STATE_DIR"
 : >"$MOCK_AUDIT_LOG"
 : >"$DOCKER_CALLS_LOG"
 : >"$DOCKER_LAST_ARGV_FILE"
@@ -119,6 +120,10 @@ HOME="${MOCK_REMOTE_HOME:?}" \
   PLATFORM_STAFF_DOCKER_BIN="${MOCK_BIN:?}/docker" \
   PLATFORM_STAFF_RELEASES_DIR="${MOCK_RELEASES_DIR:?}" \
   MOCK_DOCKER_FAIL="${MOCK_DOCKER_FAIL:-0}" \
+  MOCK_ALLOW_DEPLOY_OPS="${MOCK_ALLOW_DEPLOY_OPS:-0}" \
+  MOCK_CANARY_FAIL="${MOCK_CANARY_FAIL:-0}" \
+  MOCK_LIVE_HEALTH_FAIL="${MOCK_LIVE_HEALTH_FAIL:-0}" \
+  MOCK_DOCKER_STATE_DIR="${MOCK_DOCKER_STATE_DIR:?}" \
   DOCKER_LAST_ARGV_FILE="${DOCKER_LAST_ARGV_FILE:?}" \
   bash -c "$shift_cmd"
 EOF
@@ -172,27 +177,143 @@ cp "$src" "$local_dest"
 EOF
 chmod +x "$MOCK_BIN/scp"
 
-# Mock docker: strictly permits ONLY `build`, records exact argv boundaries, and supports simulated failure
+# Mock docker:
+# - In build-only mode (MOCK_ALLOW_DEPLOY_OPS!=1): strictly permits ONLY `build`.
+# - In deploy mode (MOCK_ALLOW_DEPLOY_OPS=1): simulates stateful network/inspect/run/exec/rm
+#   ONLY for vividworks-platform-staff and vividworks-platform-staff-canary-*.
+# - ALWAYS forbids rmi/image/system/prune/volume and any other container name.
 cat >"$MOCK_BIN/docker" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 subcmd="${1:-}"
+state_dir="${MOCK_DOCKER_STATE_DIR:?}"
 printf 'DOCKER subcmd=%s cwd=%s argv=%s\n' "$subcmd" "$(pwd)" "$*" >>"${MOCK_AUDIT_LOG:?}"
-if [[ "$subcmd" != "build" ]]; then
+
+case "$subcmd" in
+  build)
+    : >"${DOCKER_LAST_ARGV_FILE:?}"
+    for arg in "$@"; do
+      printf '%s\n' "$arg" >>"${DOCKER_LAST_ARGV_FILE:?}"
+    done
+    printf 'CWD=%s|ARGS=%s\n' "$(pwd)" "$*" >>"${DOCKER_CALLS_LOG:?}"
+    if [[ "${MOCK_DOCKER_FAIL:-0}" == "1" ]]; then
+      echo "simulated docker build failure" >&2
+      exit 1
+    fi
+    exit 0
+    ;;
+  rmi | image | system | prune | volume)
+    printf 'FORBIDDEN_DOCKER_CMD %s\n' "$*" >>"${MOCK_AUDIT_LOG:?}"
+    echo "ERROR: forbidden docker subcommand: $subcmd" >&2
+    exit 99
+    ;;
+esac
+
+if [[ "${MOCK_ALLOW_DEPLOY_OPS:-0}" != "1" ]]; then
   printf 'FORBIDDEN_DOCKER_CMD %s\n' "$*" >>"${MOCK_AUDIT_LOG:?}"
-  echo "ERROR: forbidden docker subcommand in SPA-01/SPA-02 mock: $subcmd" >&2
+  echo "ERROR: non-build docker subcommand outside deploy mode: $subcmd" >&2
   exit 99
 fi
-: >"${DOCKER_LAST_ARGV_FILE:?}"
-for arg in "$@"; do
-  printf '%s\n' "$arg" >>"${DOCKER_LAST_ARGV_FILE:?}"
-done
-printf 'CWD=%s|ARGS=%s\n' "$(pwd)" "$*" >>"${DOCKER_CALLS_LOG:?}"
-if [[ "${MOCK_DOCKER_FAIL:-0}" == "1" ]]; then
-  echo "simulated docker build failure" >&2
-  exit 1
-fi
-exit 0
+
+is_allowed_container() {
+  local name="$1"
+  [[ "$name" == "vividworks-platform-staff" || "$name" == vividworks-platform-staff-canary-* ]]
+}
+
+case "$subcmd" in
+  network)
+    if [[ "${2:-}" == "inspect" && "${3:-}" == "coolify" ]]; then
+      exit 0
+    fi
+    exit 1
+    ;;
+  inspect)
+    cname="${2:-}"
+    if ! is_allowed_container "$cname"; then
+      printf 'FORBIDDEN_DOCKER_CMD %s\n' "$*" >>"${MOCK_AUDIT_LOG:?}"
+      exit 99
+    fi
+    cfile="${state_dir}/${cname}.env"
+    [[ -f "$cfile" ]] || exit 1
+    # shellcheck disable=SC1090
+    source "$cfile"
+    fmt="${4:-}"
+    if [[ "${3:-}" == "--format" ]]; then
+      case "$fmt" in
+        "{{.Config.Image}}") printf '%s\n' "${MOCK_C_IMAGE:-}" ;;
+        "{{.Image}}") printf '%s\n' "${MOCK_C_IMAGE_ID:-sha256:mockprev}" ;;
+        '{{index .Config.Labels "vividworks.git.sha"}}') printf '%s\n' "${MOCK_C_SHA:-}" ;;
+        '{{.Config.Image}}|{{index .Config.Labels "vividworks.git.sha"}}|{{index .Config.Labels "traefik.http.routers.vw-platform-staff-https.rule"}}')
+          printf '%s|%s|%s\n' "${MOCK_C_IMAGE:-}" "${MOCK_C_SHA:-}" "${MOCK_C_RULE:-}"
+          ;;
+        *) printf '%s\n' "${MOCK_C_IMAGE:-}" ;;
+      esac
+    fi
+    exit 0
+    ;;
+  rm)
+    cname="${3:-}"
+    if ! is_allowed_container "$cname"; then
+      printf 'FORBIDDEN_DOCKER_CMD %s\n' "$*" >>"${MOCK_AUDIT_LOG:?}"
+      exit 99
+    fi
+    printf 'DOCKER_RM %s\n' "$cname" >>"${state_dir}/events.log"
+    rm -f "${state_dir}/${cname}.env"
+    exit 0
+    ;;
+  run)
+    shift 2 || true
+    cname=""
+    csha=""
+    crule=""
+    prev=""
+    last=""
+    for arg in "$@"; do
+      if [[ "$prev" == "--name" ]]; then cname="$arg"; fi
+      if [[ "$prev" == "--label" && "$arg" == vividworks.git.sha=* ]]; then csha="${arg#vividworks.git.sha=}"; fi
+      if [[ "$prev" == "--label" && "$arg" == traefik.http.routers.vw-platform-staff-https.rule=* ]]; then crule="${arg#traefik.http.routers.vw-platform-staff-https.rule=}"; fi
+      prev="$arg"
+      last="$arg"
+    done
+    if ! is_allowed_container "$cname"; then
+      printf 'FORBIDDEN_DOCKER_CMD %s\n' "$*" >>"${MOCK_AUDIT_LOG:?}"
+      exit 99
+    fi
+    {
+      printf 'MOCK_C_IMAGE=%q\n' "$last"
+      printf 'MOCK_C_IMAGE_ID=%q\n' "sha256:mock-${last##*:}"
+      printf 'MOCK_C_SHA=%q\n' "$csha"
+      printf 'MOCK_C_RULE=%q\n' "$crule"
+    } >"${state_dir}/${cname}.env"
+    printf 'DOCKER_RUN name=%s image=%s rule=%s\n' "$cname" "$last" "$crule" >>"${state_dir}/events.log"
+    echo "mock-container-id-${cname}"
+    exit 0
+    ;;
+  exec)
+    cname="${2:-}"
+    if ! is_allowed_container "$cname"; then
+      printf 'FORBIDDEN_DOCKER_CMD %s\n' "$*" >>"${MOCK_AUDIT_LOG:?}"
+      exit 99
+    fi
+    cfile="${state_dir}/${cname}.env"
+    [[ -f "$cfile" ]] || exit 1
+    # shellcheck disable=SC1090
+    source "$cfile"
+    if [[ "$cname" == vividworks-platform-staff-canary-* ]]; then
+      [[ "${MOCK_CANARY_FAIL:-0}" == "1" ]] && exit 1
+      exit 0
+    fi
+    if [[ "${MOCK_LIVE_HEALTH_FAIL:-0}" == "1" && "${MOCK_C_IMAGE:-}" == *:sha-* ]]; then
+      exit 1
+    fi
+    exit 0
+    ;;
+  *)
+    printf 'FORBIDDEN_DOCKER_CMD %s\n' "$*" >>"${MOCK_AUDIT_LOG:?}"
+    echo "ERROR: unsupported docker subcommand: $subcmd" >&2
+    exit 99
+    ;;
+esac
 EOF
 chmod +x "$MOCK_BIN/docker"
 
@@ -207,7 +328,7 @@ EOF
   chmod +x "$MOCK_BIN/$forbidden"
 done
 
-export MOCK_BIN MOCK_REMOTE_HOME MOCK_REMOTE_TMP MOCK_RELEASES_DIR MOCK_AUDIT_LOG DOCKER_CALLS_LOG DOCKER_LAST_ARGV_FILE
+export MOCK_BIN MOCK_REMOTE_HOME MOCK_REMOTE_TMP MOCK_RELEASES_DIR MOCK_AUDIT_LOG DOCKER_CALLS_LOG DOCKER_LAST_ARGV_FILE MOCK_DOCKER_STATE_DIR
 
 # Helper to run commands with strictly isolated PATH and temp dir
 run_isolated() {
@@ -222,6 +343,7 @@ run_isolated() {
     MOCK_AUDIT_LOG="$MOCK_AUDIT_LOG" \
     DOCKER_CALLS_LOG="$DOCKER_CALLS_LOG" \
     DOCKER_LAST_ARGV_FILE="$DOCKER_LAST_ARGV_FILE" \
+    MOCK_DOCKER_STATE_DIR="$MOCK_DOCKER_STATE_DIR" \
     "$@"
 }
 
@@ -282,9 +404,9 @@ run_local_deploy() {
   shift
   run_isolated \
     env \
-    VIVIDPREVIEW_SSH_HOST="mock-host.invalid" \
-    VIVIDPREVIEW_SSH_USER="mock-user" \
-    VIVIDPREVIEW_SSH_KEY="mock-key-value" \
+    PLATFORM_STAFF_SSH_HOST="mock-host.invalid" \
+    PLATFORM_STAFF_SSH_USER="mock-user" \
+    PLATFORM_STAFF_SSH_KEY="mock-key-value" \
     PLATFORM_STAFF_REPO_ROOT="$target_repo" \
     PLATFORM_STAFF_SSH_KEY_WRITER="$MOCK_BIN/write-ssh-key.sh" \
     PLATFORM_STAFF_REMOTE_BIN_DIR="$MOCK_REMOTE_HOME/bin" \
@@ -419,9 +541,9 @@ chmod +x "$FAIL_GIT_WRAP"
 
 docker_calls_before="$(wc -l <"$DOCKER_CALLS_LOG")"
 if run_isolated env \
-  VIVIDPREVIEW_SSH_HOST="mock-host.invalid" \
-  VIVIDPREVIEW_SSH_USER="mock-user" \
-  VIVIDPREVIEW_SSH_KEY="mock-key-value" \
+  PLATFORM_STAFF_SSH_HOST="mock-host.invalid" \
+  PLATFORM_STAFF_SSH_USER="mock-user" \
+  PLATFORM_STAFF_SSH_KEY="mock-key-value" \
   PLATFORM_STAFF_REPO_ROOT="$TEMP_REPO" \
   PLATFORM_STAFF_GIT_BIN="$FAIL_GIT_WRAP" \
   PLATFORM_STAFF_SSH_KEY_WRITER="$MOCK_BIN/write-ssh-key.sh" \
@@ -653,9 +775,9 @@ echo "=== Group E: Adversarial Quoting & Argument Integrity ==="
 QUERY_URL='https://api.example.invalid/platform?mode=admin&env=prod&k=1'
 : >"$DOCKER_LAST_ARGV_FILE"
 if run_isolated env \
-  VIVIDPREVIEW_SSH_HOST="mock-host.invalid" \
-  VIVIDPREVIEW_SSH_USER="mock-user" \
-  VIVIDPREVIEW_SSH_KEY="mock-key-value" \
+  PLATFORM_STAFF_SSH_HOST="mock-host.invalid" \
+  PLATFORM_STAFF_SSH_USER="mock-user" \
+  PLATFORM_STAFF_SSH_KEY="mock-key-value" \
   VITE_PLATFORM_STAFF_API_URL="$QUERY_URL" \
   PLATFORM_STAFF_REPO_ROOT="$TEMP_REPO" \
   PLATFORM_STAFF_SSH_KEY_WRITER="$MOCK_BIN/write-ssh-key.sh" \
@@ -679,9 +801,9 @@ SPACE_TMP="$HARNESS_TMP/remote tmp with spaces"
 SPACE_REL="$HARNESS_TMP/remote releases with spaces"
 : >"$DOCKER_LAST_ARGV_FILE"
 if run_isolated env \
-  VIVIDPREVIEW_SSH_HOST="mock-host.invalid" \
-  VIVIDPREVIEW_SSH_USER="mock-user" \
-  VIVIDPREVIEW_SSH_KEY="mock-key-value" \
+  PLATFORM_STAFF_SSH_HOST="mock-host.invalid" \
+  PLATFORM_STAFF_SSH_USER="mock-user" \
+  PLATFORM_STAFF_SSH_KEY="mock-key-value" \
   PLATFORM_STAFF_REPO_ROOT="$TEMP_REPO" \
   PLATFORM_STAFF_SSH_KEY_WRITER="$MOCK_BIN/write-ssh-key.sh" \
   PLATFORM_STAFF_REMOTE_BIN_DIR="$SPACE_BIN" \
@@ -708,9 +830,9 @@ rm -f "$SENTINEL_SUB" "$SENTINEL_BT" "$SENTINEL_SEMI"
 ADV_URL="https://api.example.invalid/p?a=1&b=2;touch ${SENTINEL_SEMI};\$(touch ${SENTINEL_SUB});\`touch ${SENTINEL_BT}\`;x='q'"
 : >"$DOCKER_LAST_ARGV_FILE"
 if run_isolated env \
-  VIVIDPREVIEW_SSH_HOST="mock-host.invalid" \
-  VIVIDPREVIEW_SSH_USER="mock-user" \
-  VIVIDPREVIEW_SSH_KEY="mock-key-value" \
+  PLATFORM_STAFF_SSH_HOST="mock-host.invalid" \
+  PLATFORM_STAFF_SSH_USER="mock-user" \
+  PLATFORM_STAFF_SSH_KEY="mock-key-value" \
   VITE_PLATFORM_STAFF_API_URL="$ADV_URL" \
   PLATFORM_STAFF_REPO_ROOT="$TEMP_REPO" \
   PLATFORM_STAFF_SSH_KEY_WRITER="$MOCK_BIN/write-ssh-key.sh" \
@@ -735,9 +857,9 @@ rm -f "$SENTINEL_REPO"
 ADV_REPO="vividworks-platform-staff;touch ${SENTINEL_REPO}"
 docker_calls_before="$(wc -l <"$DOCKER_CALLS_LOG")"
 if run_isolated env \
-  VIVIDPREVIEW_SSH_HOST="mock-host.invalid" \
-  VIVIDPREVIEW_SSH_USER="mock-user" \
-  VIVIDPREVIEW_SSH_KEY="mock-key-value" \
+  PLATFORM_STAFF_SSH_HOST="mock-host.invalid" \
+  PLATFORM_STAFF_SSH_USER="mock-user" \
+  PLATFORM_STAFF_SSH_KEY="mock-key-value" \
   PLATFORM_STAFF_IMAGE_REPO="$ADV_REPO" \
   PLATFORM_STAFF_REPO_ROOT="$TEMP_REPO" \
   PLATFORM_STAFF_SSH_KEY_WRITER="$MOCK_BIN/write-ssh-key.sh" \
@@ -764,9 +886,9 @@ printf 'keep-unrelated-staging\n' >"$CLEANUP_STG_DIR/unrelated-file.txt"
 
 # F1: Build failure cleans up ONLY current process release dir and staging archive
 if run_isolated env \
-  VIVIDPREVIEW_SSH_HOST="mock-host.invalid" \
-  VIVIDPREVIEW_SSH_USER="mock-user" \
-  VIVIDPREVIEW_SSH_KEY="mock-key-value" \
+  PLATFORM_STAFF_SSH_HOST="mock-host.invalid" \
+  PLATFORM_STAFF_SSH_USER="mock-user" \
+  PLATFORM_STAFF_SSH_KEY="mock-key-value" \
   MOCK_DOCKER_FAIL="1" \
   PLATFORM_STAFF_REPO_ROOT="$TEMP_REPO" \
   PLATFORM_STAFF_SSH_KEY_WRITER="$MOCK_BIN/write-ssh-key.sh" \
@@ -831,9 +953,9 @@ fi
 
 # F3: Build success retains release dir, cleans up staging archive, and preserves unrelated files
 if run_isolated env \
-  VIVIDPREVIEW_SSH_HOST="mock-host.invalid" \
-  VIVIDPREVIEW_SSH_USER="mock-user" \
-  VIVIDPREVIEW_SSH_KEY="mock-key-value" \
+  PLATFORM_STAFF_SSH_HOST="mock-host.invalid" \
+  PLATFORM_STAFF_SSH_USER="mock-user" \
+  PLATFORM_STAFF_SSH_KEY="mock-key-value" \
   PLATFORM_STAFF_REPO_ROOT="$TEMP_REPO" \
   PLATFORM_STAFF_SSH_KEY_WRITER="$MOCK_BIN/write-ssh-key.sh" \
   PLATFORM_STAFF_REMOTE_BIN_DIR="$MOCK_REMOTE_HOME/bin" \
@@ -860,6 +982,207 @@ if grep -q "FORBIDDEN_DOCKER_CMD\|UNEXPECTED_EXTERNAL_CMD\|FORBIDDEN_SSH_TARGET\
   fail_test "D5 forbidden command or real target detected after Groups E/F"
 else
   pass_test "D5 zero forbidden commands or real targets across all Groups A-F"
+fi
+
+echo "=== Group G: SPA-03 Cutover, Canary & Automatic Rollback ==="
+# G1: Missing PLATFORM_STAFF_SSH_HOST fails closed (no preview default IP)
+if run_isolated env \
+  PLATFORM_STAFF_SSH_USER="mock-user" \
+  PLATFORM_STAFF_SSH_KEY="mock-key-value" \
+  PLATFORM_STAFF_REPO_ROOT="$TEMP_REPO" \
+  bash "$LOCAL_SCRIPT" "$SHA2" >/dev/null 2>&1; then
+  fail_test "G1 missing PLATFORM_STAFF_SSH_HOST should fail closed"
+else
+  pass_test "G1 missing PLATFORM_STAFF_SSH_HOST fails closed (no preview default IP)"
+fi
+
+# G2: Deploy mode rejects preview.vividworks.my, missing approval, and placeholder API URL
+g2_fail=0
+if run_isolated env \
+  PLATFORM_STAFF_SSH_HOST="mock-host.invalid" \
+  PLATFORM_STAFF_SSH_USER="mock-user" \
+  PLATFORM_STAFF_SSH_KEY="mock-key-value" \
+  PLATFORM_STAFF_DEPLOY_MODE="deploy" \
+  PLATFORM_STAFF_ROUTING_HOST="preview.vividworks.my" \
+  PLATFORM_STAFF_GO_LIVE_APPROVAL="approved-by-owner" \
+  VITE_PLATFORM_STAFF_API_URL="/api/platform/admin" \
+  PLATFORM_STAFF_REPO_ROOT="$TEMP_REPO" \
+  bash "$LOCAL_SCRIPT" "$SHA2" >/dev/null 2>&1; then
+  g2_fail=1
+  echo "  G2 unexpectedly accepted preview.vividworks.my"
+fi
+if run_isolated env \
+  PLATFORM_STAFF_SSH_HOST="mock-host.invalid" \
+  PLATFORM_STAFF_SSH_USER="mock-user" \
+  PLATFORM_STAFF_SSH_KEY="mock-key-value" \
+  PLATFORM_STAFF_DEPLOY_MODE="deploy" \
+  PLATFORM_STAFF_ROUTING_HOST="admin.vividworks.my" \
+  VITE_PLATFORM_STAFF_API_URL="/api/platform/admin" \
+  PLATFORM_STAFF_REPO_ROOT="$TEMP_REPO" \
+  bash "$LOCAL_SCRIPT" "$SHA2" >/dev/null 2>&1; then
+  g2_fail=1
+  echo "  G2 unexpectedly accepted missing go-live approval"
+fi
+if run_isolated env \
+  PLATFORM_STAFF_SSH_HOST="mock-host.invalid" \
+  PLATFORM_STAFF_SSH_USER="mock-user" \
+  PLATFORM_STAFF_SSH_KEY="mock-key-value" \
+  PLATFORM_STAFF_DEPLOY_MODE="deploy" \
+  PLATFORM_STAFF_ROUTING_HOST="admin.vividworks.my" \
+  PLATFORM_STAFF_GO_LIVE_APPROVAL="approved-by-owner" \
+  VITE_PLATFORM_STAFF_API_URL="/api/platform/placeholder" \
+  PLATFORM_STAFF_REPO_ROOT="$TEMP_REPO" \
+  bash "$LOCAL_SCRIPT" "$SHA2" >/dev/null 2>&1; then
+  g2_fail=1
+  echo "  G2 unexpectedly accepted placeholder API URL"
+fi
+if [[ "$g2_fail" -eq 0 ]]; then
+  pass_test "G2 deploy mode rejects preview host, missing approval, and placeholder API URL"
+else
+  fail_test "G2 one or more deploy-mode safety guards failed"
+fi
+
+# Seed mock previous live container state (vividworks-platform-staff:20261221-v7)
+G_APP_ROOT="$HARNESS_TMP/spa03-app-root"
+G_REL_DIR="$G_APP_ROOT/releases"
+G_STG_DIR="$HARNESS_TMP/spa03-staging"
+G_OLD_REL="$G_REL_DIR/old-20261221"
+mkdir -p "$G_OLD_REL" "$G_STG_DIR"
+
+seed_prev_live_container() {
+  : >"$MOCK_DOCKER_STATE_DIR/events.log"
+  rm -f "$MOCK_DOCKER_STATE_DIR"/vividworks-platform-staff*.env
+  cat >"$MOCK_DOCKER_STATE_DIR/vividworks-platform-staff.env" <<'SEED'
+MOCK_C_IMAGE='vividworks-platform-staff:20261221-v7'
+MOCK_C_IMAGE_ID='sha256:aec110d98106'
+MOCK_C_SHA='339b424'
+MOCK_C_RULE='Host(`admin.vividworks.my`)'
+SEED
+  ln -sfn "$G_OLD_REL" "$G_APP_ROOT/current"
+}
+
+# G3: Successful SPA-03 deploy (canary -> cutover -> health + config verify -> symlink update)
+seed_prev_live_container
+if run_isolated env \
+  PLATFORM_STAFF_SSH_HOST="mock-host.invalid" \
+  PLATFORM_STAFF_SSH_USER="mock-user" \
+  PLATFORM_STAFF_SSH_KEY="mock-key-value" \
+  PLATFORM_STAFF_DEPLOY_MODE="deploy" \
+  PLATFORM_STAFF_ROUTING_HOST="admin.vividworks.my" \
+  PLATFORM_STAFF_GO_LIVE_APPROVAL="approved-by-owner" \
+  PLATFORM_STAFF_CONTAINER_NAME="vividworks-platform-staff" \
+  PLATFORM_STAFF_DOCKER_NETWORK="coolify" \
+  PLATFORM_STAFF_HEALTH_RETRIES="2" \
+  PLATFORM_STAFF_HEALTH_DELAY="0" \
+  PLATFORM_STAFF_APP_ROOT="$G_APP_ROOT" \
+  PLATFORM_STAFF_RELEASES_DIR="$G_REL_DIR" \
+  PLATFORM_STAFF_REMOTE_BIN_DIR="$MOCK_REMOTE_HOME/bin" \
+  PLATFORM_STAFF_REMOTE_STAGING_DIR="$G_STG_DIR" \
+  PLATFORM_STAFF_SSH_KEY_WRITER="$MOCK_BIN/write-ssh-key.sh" \
+  PLATFORM_STAFF_REPO_ROOT="$TEMP_REPO" \
+  VITE_PLATFORM_STAFF_API_URL="/api/platform/admin" \
+  MOCK_ALLOW_DEPLOY_OPS="1" \
+  bash "$LOCAL_SCRIPT" "$SHA2" >"$HARNESS_TMP/g3.log" 2>&1; then
+  # shellcheck disable=SC1091
+  source "$MOCK_DOCKER_STATE_DIR/vividworks-platform-staff.env"
+  canary_left="$(find "$MOCK_DOCKER_STATE_DIR" -name 'vividworks-platform-staff-canary-*.env' | wc -l | awk '{print $1}')"
+  if [[ "$MOCK_C_IMAGE" == "vividworks-platform-staff:sha-${SHA2}" ]] \
+    && [[ "$MOCK_C_SHA" == "$SHA2" ]] \
+    && [[ "$MOCK_C_RULE" == 'Host(`admin.vividworks.my`)' ]] \
+    && [[ "$canary_left" -eq 0 ]] \
+    && [[ "$(readlink -f "$G_APP_ROOT/current")" == "$G_REL_DIR/sha-${SHA2}."* ]] \
+    && grep -q "DEPLOY_STATUS=SUCCESS" "$HARNESS_TMP/g3.log"; then
+    pass_test "G3 SPA-03 deploy ran canary, replaced live container, verified config, and updated current"
+  else
+    fail_test "G3 SPA-03 deploy state mismatch (img='$MOCK_C_IMAGE' sha='$MOCK_C_SHA' rule='$MOCK_C_RULE' canary_left=$canary_left)"
+  fi
+else
+  cat "$HARNESS_TMP/g3.log"
+  fail_test "G3 SPA-03 deploy failed unexpectedly"
+fi
+
+# G4: Canary failure aborts BEFORE touching live container
+seed_prev_live_container
+if run_isolated env \
+  PLATFORM_STAFF_SSH_HOST="mock-host.invalid" \
+  PLATFORM_STAFF_SSH_USER="mock-user" \
+  PLATFORM_STAFF_SSH_KEY="mock-key-value" \
+  PLATFORM_STAFF_DEPLOY_MODE="deploy" \
+  PLATFORM_STAFF_ROUTING_HOST="admin.vividworks.my" \
+  PLATFORM_STAFF_GO_LIVE_APPROVAL="approved-by-owner" \
+  PLATFORM_STAFF_CONTAINER_NAME="vividworks-platform-staff" \
+  PLATFORM_STAFF_DOCKER_NETWORK="coolify" \
+  PLATFORM_STAFF_HEALTH_RETRIES="2" \
+  PLATFORM_STAFF_HEALTH_DELAY="0" \
+  PLATFORM_STAFF_APP_ROOT="$G_APP_ROOT" \
+  PLATFORM_STAFF_RELEASES_DIR="$G_REL_DIR" \
+  PLATFORM_STAFF_REMOTE_BIN_DIR="$MOCK_REMOTE_HOME/bin" \
+  PLATFORM_STAFF_REMOTE_STAGING_DIR="$G_STG_DIR" \
+  PLATFORM_STAFF_SSH_KEY_WRITER="$MOCK_BIN/write-ssh-key.sh" \
+  PLATFORM_STAFF_REPO_ROOT="$TEMP_REPO" \
+  VITE_PLATFORM_STAFF_API_URL="/api/platform/admin" \
+  MOCK_ALLOW_DEPLOY_OPS="1" \
+  MOCK_CANARY_FAIL="1" \
+  bash "$LOCAL_SCRIPT" "$SHA1" >"$HARNESS_TMP/g4.log" 2>&1; then
+  fail_test "G4 expected non-zero exit when canary fails"
+else
+  # shellcheck disable=SC1091
+  source "$MOCK_DOCKER_STATE_DIR/vividworks-platform-staff.env"
+  canary_left="$(find "$MOCK_DOCKER_STATE_DIR" -name 'vividworks-platform-staff-canary-*.env' | wc -l | awk '{print $1}')"
+  if [[ "$MOCK_C_IMAGE" == "vividworks-platform-staff:20261221-v7" ]] \
+    && ! grep -q "DOCKER_RM vividworks-platform-staff$" "$MOCK_DOCKER_STATE_DIR/events.log" \
+    && [[ "$canary_left" -eq 0 ]] \
+    && [[ "$(readlink -f "$G_APP_ROOT/current")" == "$(readlink -f "$G_OLD_REL")" ]]; then
+    pass_test "G4 canary failure aborted with zero live container cutover and cleaned up canary"
+  else
+    fail_test "G4 canary failure mutated live container or left canary behind"
+  fi
+fi
+
+# G5: Post-cutover health failure triggers automatic rollback to previous image
+seed_prev_live_container
+if run_isolated env \
+  PLATFORM_STAFF_SSH_HOST="mock-host.invalid" \
+  PLATFORM_STAFF_SSH_USER="mock-user" \
+  PLATFORM_STAFF_SSH_KEY="mock-key-value" \
+  PLATFORM_STAFF_DEPLOY_MODE="deploy" \
+  PLATFORM_STAFF_ROUTING_HOST="admin.vividworks.my" \
+  PLATFORM_STAFF_GO_LIVE_APPROVAL="approved-by-owner" \
+  PLATFORM_STAFF_CONTAINER_NAME="vividworks-platform-staff" \
+  PLATFORM_STAFF_DOCKER_NETWORK="coolify" \
+  PLATFORM_STAFF_HEALTH_RETRIES="2" \
+  PLATFORM_STAFF_HEALTH_DELAY="0" \
+  PLATFORM_STAFF_APP_ROOT="$G_APP_ROOT" \
+  PLATFORM_STAFF_RELEASES_DIR="$G_REL_DIR" \
+  PLATFORM_STAFF_REMOTE_BIN_DIR="$MOCK_REMOTE_HOME/bin" \
+  PLATFORM_STAFF_REMOTE_STAGING_DIR="$G_STG_DIR" \
+  PLATFORM_STAFF_SSH_KEY_WRITER="$MOCK_BIN/write-ssh-key.sh" \
+  PLATFORM_STAFF_REPO_ROOT="$TEMP_REPO" \
+  VITE_PLATFORM_STAFF_API_URL="/api/platform/admin" \
+  MOCK_ALLOW_DEPLOY_OPS="1" \
+  MOCK_LIVE_HEALTH_FAIL="1" \
+  bash "$LOCAL_SCRIPT" "$SHA1" >"$HARNESS_TMP/g5.log" 2>&1; then
+  fail_test "G5 expected non-zero exit when post-cutover health fails"
+else
+  # shellcheck disable=SC1091
+  source "$MOCK_DOCKER_STATE_DIR/vividworks-platform-staff.env"
+  g5_failed_rel="$(find "$G_REL_DIR" -mindepth 1 -maxdepth 1 -type d -name "sha-${SHA1}.*" | wc -l | awk '{print $1}')"
+  if [[ "$MOCK_C_IMAGE" == "vividworks-platform-staff:20261221-v7" ]] \
+    && grep -q "ROLLBACK_STATUS=SUCCESS restored_image=vividworks-platform-staff:20261221-v7" "$HARNESS_TMP/g5.log" \
+    && [[ "$g5_failed_rel" -eq 0 ]] \
+    && [[ "$(readlink -f "$G_APP_ROOT/current")" == "$(readlink -f "$G_OLD_REL")" ]]; then
+    pass_test "G5 post-cutover health failure rolled back to 20261221-v7 and preserved current symlink"
+  else
+    cat "$HARNESS_TMP/g5.log"
+    fail_test "G5 automatic rollback verification failed (img='$MOCK_C_IMAGE' failed_rel=$g5_failed_rel)"
+  fi
+fi
+
+# G6: Zero forbidden docker/rmi/prune/cross-container calls across all Groups A-G
+if grep -q "FORBIDDEN_DOCKER_CMD\|UNEXPECTED_EXTERNAL_CMD\|FORBIDDEN_SSH_TARGET\|FORBIDDEN_SCP_TARGET" "$MOCK_AUDIT_LOG"; then
+  fail_test "G6 forbidden command or cross-container/real target detected"
+else
+  pass_test "G6 zero forbidden docker/rmi/prune/cross-container commands across Groups A-G"
 fi
 
 echo "=== summary pass=$pass fail=$fail skip=$skip ==="
