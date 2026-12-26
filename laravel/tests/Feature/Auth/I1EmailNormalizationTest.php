@@ -3,7 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Notifications\GosmeResetPasswordNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -146,7 +146,7 @@ class I1EmailNormalizationTest extends TestCase
 
         Notification::assertSentTo(
             User::query()->where('id', $user->id)->firstOrFail(),
-            ResetPassword::class,
+            GosmeResetPasswordNotification::class,
         );
     }
 }

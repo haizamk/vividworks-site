@@ -2,9 +2,10 @@
 import { describe, expect, it } from "vitest";
 import matrix from "../../fixtures/platform-role-matrix.json";
 import { fixtureRoleKey } from "./fixtureRoleKey";
+import type { PlatformRole } from "./platformStaffTypes";
 import { permissionsForRole } from "./rolePermissionFixtures";
 
-const roles = ["SUPER_".concat("ADMIN"), "ADMIN", "BILLING_".concat("ADMIN"), "SUPPORT"] as const; // pragma: allowlist secret
+const roles: readonly PlatformRole[] = ["SUPER_ADMIN", "ADMIN", "BILLING_ADMIN", "SUPPORT"]; // pragma: allowlist secret
 
 describe("canonical platform role matrix (K1)", () => {
   it.each(roles)("permissionsForRole matches JSON for %s", (role) => {

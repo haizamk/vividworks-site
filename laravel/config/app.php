@@ -64,7 +64,7 @@ return [
     |
     */
 
-    'frontend_url' => env('FRONTEND_URL', 'https://app.gosme.my'),
+    'frontend_url' => env('FRONTEND_URL') ?: env('FRONTEND_APP_URL', 'https://app.gosme.my'),
 
     /*
     |--------------------------------------------------------------------------
