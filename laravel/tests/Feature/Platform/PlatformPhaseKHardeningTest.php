@@ -390,4 +390,64 @@ class PlatformPhaseKHardeningTest extends TestCase // pragma: allowlist secret
         $this->assertContains('172.18.0.0/16', TrustedProxyConfig::DEFAULT_PROXIES);
         $this->assertContains('10.0.1.0/24', TrustedProxyConfig::DEFAULT_PROXIES);
     }
+
+    // ---- SPA-05: Per-Client-IP Login Rate Limiting Behind Trusted Proxy ----
+
+    public function test_spa05_login_rate_limit_isolates_client_ips_via_trusted_proxy_x_forwarded_for(): void
+    {
+        RateLimiter::clear('platform-login:203.0.113.10');
+        RateLimiter::clear('platform-login:203.0.113.20');
+        RateLimiter::clear('platform-login:203.0.113.99');
+
+        [$user] = $this->createPlatformStaffUser('ADMIN');
+        config([
+            'platform.enforce_rate_limits_in_testing' => true,
+            'platform.login_requests_per_minute' => 2,
+        ]);
+
+        // Exhaust login limit for client IP .10 behind trusted proxy 172.18.0.1.
+        for ($i = 0; $i < 2; $i++) {
+            $this->withServerVariables([
+                'REMOTE_ADDR' => '172.18.0.1',
+                'HTTP_X_FORWARDED_FOR' => '203.0.113.10',
+            ])->postJson('/api/platform/admin/login', [
+                'email' => $user->email,
+                'password' => 'wrong-password',
+            ])->assertUnprocessable();
+        }
+        $this->withServerVariables([
+            'REMOTE_ADDR' => '172.18.0.1',
+            'HTTP_X_FORWARDED_FOR' => '203.0.113.10',
+        ])->postJson('/api/platform/admin/login', [
+            'email' => $user->email,
+            'password' => 'wrong-password',
+        ])->assertStatus(429);
+
+        // Distinct client IP .20 behind the SAME trusted proxy gets its own independent bucket.
+        $this->withServerVariables([
+            'REMOTE_ADDR' => '172.18.0.1',
+            'HTTP_X_FORWARDED_FOR' => '203.0.113.20',
+        ])->postJson('/api/platform/admin/login', [
+            'email' => $user->email,
+            'password' => 'wrong-password',
+        ])->assertUnprocessable();
+
+        // Untrusted peer rotating spoofed X-Forwarded-For values cannot bypass its own rate limit.
+        foreach (['198.51.100.1', '198.51.100.2'] as $spoofed) {
+            $this->withServerVariables([
+                'REMOTE_ADDR' => '203.0.113.99',
+                'HTTP_X_FORWARDED_FOR' => $spoofed,
+            ])->postJson('/api/platform/admin/login', [
+                'email' => $user->email,
+                'password' => 'wrong-password',
+            ])->assertUnprocessable();
+        }
+        $this->withServerVariables([
+            'REMOTE_ADDR' => '203.0.113.99',
+            'HTTP_X_FORWARDED_FOR' => '198.51.100.3',
+        ])->postJson('/api/platform/admin/login', [
+            'email' => $user->email,
+            'password' => 'wrong-password',
+        ])->assertStatus(429);
+    }
 }
