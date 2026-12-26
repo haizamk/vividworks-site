@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Sajian Signature",
+    "language": "ms",
+    "category": "Makanan Malaysia Sejati"
+  },
+  "design": {
+    "recommended_template_id": "sajian-signature",
+    "selected_template_id": "sajian-signature",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#0F3828",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Rasa Tradisi, Sentuhan Istimewa",
+          "description": "Nikmati pelbagai hidangan kegemaran rakyat Malaysia, dimasak segar dengan resipi tradisi dan bahan berkualiti.",
+          "image_ref": "hero-nasi-lemak",
+          "cta": {
+            "label": "Lihat Menu",
+            "href": "#menu"
+          }
+        },
+        {
+          "id": "kelebihan",
+          "type": "services",
+          "heading": "Keistimewaan Kami",
+          "items": [
+            {
+              "heading": "Bahan Segar",
+              "description": "Dipilih setiap hari untuk kualiti terbaik."
+            },
+            {
+              "heading": "Resipi Asli",
+              "description": "Gabungan cita rasa tradisi dan pilihan masa kini."
+            },
+            {
+              "heading": "Dimasak Dengan Kasih",
+              "description": "Setiap hidangan disediakan segar untuk anda."
+            }
+          ]
+        },
+        {
+          "id": "menu",
+          "type": "products",
+          "heading": "Hidangan Istimewa Pilihan",
+          "description": "Antara menu kegemaran pelanggan di Sajian Signature.",
+          "items": [
+            {
+              "heading": "Nasi Lemak Signature | RM 9.90",
+              "description": "Nasi lemak wangi dengan sambal istimewa, ayam rangup dan hidangan lengkap.",
+              "image_ref": "menu-nasi-lemak"
+            },
+            {
+              "heading": "Nasi Campur Warisan | RM 12.90",
+              "description": "Pelbagai pilihan lauk kampung setiap hari dengan rasa yang menyelerakan.",
+              "image_ref": "menu-nasi-campur"
+            },
+            {
+              "heading": "Burger Daging Special | RM 14.90",
+              "description": "Burger daging premium dengan sos istimewa dan roti lembut.",
+              "image_ref": "menu-burger-special"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Dari Dapur Kami, Untuk Anda",
+          "description": "Sajian Signature ditubuhkan dengan satu matlamat — menyajikan hidangan tempatan yang asli, lazat dan berkualiti kepada semua. Kami menggabungkan resipi tradisi dengan pelayanan moden untuk pengalaman makan yang lebih istimewa.",
+          "image_ref": "about-chef-kitchen",
+          "cta": {
+            "label": "Ketahui Lebih Lanjut",
+            "href": "#contact"
+          }
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Suasana & Sajian Kami",
+          "items": [
+            { "heading": "Ruang makan dalaman", "image_ref": "gallery-dining-indoor" },
+            { "heading": "Nasi Lemak Signature", "image_ref": "menu-nasi-lemak" },
+            { "heading": "Nasi Campur Warisan", "image_ref": "menu-nasi-campur" },
+            { "heading": "Burger Daging Special", "image_ref": "menu-burger-special" },
+            { "heading": "Teh Tarik Kaw", "image_ref": "gallery-teh-tarik" },
+            { "heading": "Ruang makan luar", "image_ref": "gallery-dining-outdoor" }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan Kami",
+          "description": "Kepuasan anda adalah keutamaan kami.",
+          "items": [
+            {
+              "heading": "Aiman Hakim | 5",
+              "description": "Nasi lemak di sini memang lain dari yang lain. Sambal padu, ayam rangup dan suasana sangat selesa. Sangat disyorkan!"
+            },
+            {
+              "heading": "Nurul Izzati | 5",
+              "description": "Menu nasi campur memang banyak pilihan, sedap dan harga berpatutan. Layanan staf juga mesra dan cepat."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Lokasi & Hubungi Kami",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

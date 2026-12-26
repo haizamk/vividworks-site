@@ -65,19 +65,30 @@ export interface SiteSpecV11 {
   pages: SiteSpecPage[];
 }
 
+export interface ProjectSocialLinks {
+  facebook?: string | null;
+  instagram?: string | null;
+  tiktok?: string | null;
+  youtube?: string | null;
+}
+
 /**
- * Caller-supplied project profile (future: loaded from Laravel `projects` / profile row).
- * On main @ 713494f only `display_name` exists on `projects`; optional contact fields
- * are defined here for resolver + CLI without duplicating SiteSpec schema.
+ * Caller-supplied project profile (loaded from Laravel `projects` / `project_profiles` row).
+ * All new fields are optional for 100% backward compatibility with existing profiles and SiteSpec v1.1.
  */
 export interface ProjectContactProfile {
   project_id: string;
   display_name: string;
   business_name?: string | null;
   business_category?: string | null;
+  business_address?: string | null;
+  operating_hours?: string | null;
+  logo_url?: string | null;
+  tagline?: string | null;
   primary_whatsapp?: string | null;
   primary_email?: string | null;
   primary_phone?: string | null;
+  social_links?: ProjectSocialLinks | null;
 }
 
 export interface MediaAssetMap {

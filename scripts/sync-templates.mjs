@@ -1,13 +1,18 @@
 #!/usr/bin/env node
 /**
- * Single-source-of-truth template synchronizer (scales from 20 to 50+ templates).
+ * Single-source-of-truth dual-registry template synchronizer (Schema v2.0 — scales to 50+ templates).
  *
  * Reads `shared/template-registry.json` and atomically updates:
- *   1. `src/data/templates.ts`
- *   2. `packages/sitespec-renderer/src/catalogue.ts`
- *   3. `packages/sitespec-renderer/src/templates/config.ts`
- *   4. `laravel/app/Support/SiteSpec/ActiveTemplateCatalogue.php`
- *   5. `public/templates/<id>-{desktop,mobile}.svg` (for all non-builtin entries)
+ *   1. `packages/sitespec-renderer/src/catalogue.ts`
+ *   2. `packages/sitespec-renderer/src/templates/config.ts`
+ *   3. `laravel/app/Support/SiteSpec/ActiveTemplateCatalogue.php`
+ *   4. `src/data/templates.ts`
+ *   5. `public/templates/<id>-{desktop,mobile}.svg` (only for active/legacy entries with previewFormat="svg" and non-builtin previews)
+ *
+ * Dual-registry contract:
+ *   - `status: "active"`           -> selectable by customers AND renderable by backend/renderer
+ *   - `status: "legacy_preserved"` -> NOT selectable for new projects, still renderable & editable for existing projects
+ *   - `status: "planned"`          -> internal roadmap metadata ONLY; NEVER exposed in customer UI, SELECTABLE_IDS, or renderable allowlists
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -16,6 +21,42 @@ import { fileURLToPath } from "node:url";
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const registryPath = path.join(rootDir, "shared", "template-registry.json");
 const rawRegistry = JSON.parse(fs.readFileSync(registryPath, "utf8"));
+
+const STATUSES = new Set(["active", "legacy_preserved", "planned"]);
+const PREVIEW_FORMATS = new Set(["svg", "png", "webp"]);
+
+const OFFICIAL_ACTIVITY_CATEGORIES = [
+  { id: "makanan-minuman", label: "Makanan & Minuman" },
+  { id: "kedai-runcit", label: "Kedai & Runcit" },
+  { id: "fesyen-kecantikan", label: "Fesyen & Kecantikan" },
+  { id: "servis-profesional", label: "Servis Profesional" },
+  { id: "kesihatan-kesejahteraan", label: "Kesihatan & Kesejahteraan" },
+  { id: "pendidikan-latihan", label: "Pendidikan & Latihan" },
+  { id: "pelancongan-penginapan", label: "Pelancongan & Penginapan" },
+  { id: "rumah-pembinaan", label: "Rumah & Pembinaan" },
+  { id: "automotif", label: "Automotif" },
+  { id: "kreatif-digital", label: "Kreatif & Digital" },
+  { id: "pertanian-makanan-segar", label: "Pertanian & Makanan Segar" },
+  { id: "lain-lain", label: "Lain-lain" },
+];
+const ACTIVITY_CATEGORY_IDS = new Set(OFFICIAL_ACTIVITY_CATEGORIES.map((c) => c.id));
+const ACTIVITY_CATEGORY_LABEL_BY_ID = new Map(OFFICIAL_ACTIVITY_CATEGORIES.map((c) => [c.id, c.label]));
+
+const ARCHETYPES = new Set([
+  "legacy",
+  "editorial-hero-overlay",
+  "split-showcase-ribbon",
+  "asymmetric-bento-studio",
+  "lookbook-magazine-editorial",
+  "commerce-catalog-rail",
+  "authority-corporate-pillar",
+  "clinical-trust-panel",
+  "hospitality-gallery-stay",
+  "high-contrast-performance",
+  "warm-artisan-story",
+  "modern-saas-modular",
+  "portfolio-masonry-showcase",
+]);
 
 const HERO_STYLES = new Set([
   "centered",
@@ -50,8 +91,11 @@ if (!Array.isArray(rawRegistry.templates) || rawRegistry.templates.length < 1) {
   throw new Error("shared/template-registry.json must contain a non-empty `templates` array.");
 }
 
+const allEntries = rawRegistry.templates;
 const seenIds = new Set();
-for (const entry of rawRegistry.templates) {
+const entryById = new Map();
+
+for (const entry of allEntries) {
   if (!entry.id || !ID_PATTERN.test(entry.id)) {
     throw new Error(`Invalid template id in registry: ${JSON.stringify(entry.id)}`);
   }
@@ -59,6 +103,26 @@ for (const entry of rawRegistry.templates) {
     throw new Error(`Duplicate template id in registry: ${entry.id}`);
   }
   seenIds.add(entry.id);
+  entryById.set(entry.id, entry);
+}
+
+for (const entry of allEntries) {
+  const status = entry.status ?? "active";
+  if (!STATUSES.has(status)) {
+    throw new Error(`Template "${entry.id}" has invalid status: ${JSON.stringify(status)}`);
+  }
+  if (entry.activityCategoryId && !ACTIVITY_CATEGORY_IDS.has(entry.activityCategoryId)) {
+    throw new Error(`Template "${entry.id}" has invalid activityCategoryId: ${entry.activityCategoryId}`);
+  }
+  const previewFormat = entry.previewFormat ?? "svg";
+  if (!PREVIEW_FORMATS.has(previewFormat)) {
+    throw new Error(`Template "${entry.id}" has invalid previewFormat: ${previewFormat}`);
+  }
+  if (entry.replacedBy !== undefined && entry.replacedBy !== null) {
+    if (!entryById.has(entry.replacedBy)) {
+      throw new Error(`Template "${entry.id}" references unknown replacedBy target "${entry.replacedBy}".`);
+    }
+  }
   if (!entry.name || !entry.category || !entry.sampleName || !entry.description) {
     throw new Error(`Template "${entry.id}" is missing required display fields.`);
   }
@@ -73,9 +137,39 @@ for (const entry of rawRegistry.templates) {
   ) {
     throw new Error(`Template "${entry.id}" has invalid renderer recipe values.`);
   }
+  const archetype = entry.renderer.archetype ?? (entry.isLegacy ? "legacy" : "modern-saas-modular");
+  if (!ARCHETYPES.has(archetype)) {
+    throw new Error(`Template "${entry.id}" has invalid renderer archetype: ${archetype}`);
+  }
 }
 
-const templates = rawRegistry.templates;
+const selectableEntries = allEntries.filter((t) => (t.status ?? "active") === "active");
+const legacyEntries = allEntries.filter((t) => Boolean(t.isLegacy) || t.status === "legacy_preserved");
+const renderableEntries = allEntries.filter((t) => {
+  const s = t.status ?? "active";
+  return s === "active" || s === "legacy_preserved";
+});
+const plannedEntries = allEntries.filter((t) => t.status === "planned");
+
+if (selectableEntries.length < 1) {
+  throw new Error("At least 1 template must have status=\"active\" so Wizard/Gallery are never empty.");
+}
+
+const legacyReplacementEntries = allEntries
+  .filter((t) => (Boolean(t.isLegacy) || t.status === "legacy_preserved") && t.replacedBy)
+  .map((t) => [t.id, t.replacedBy]);
+
+function previewExtFor(t) {
+  return t.previewFormat ?? "svg";
+}
+
+function previewPathsFor(t) {
+  const ext = previewExtFor(t);
+  return {
+    desktop: `/templates/${t.id}-desktop.${ext}`,
+    mobile: `/templates/${t.id}-mobile.${ext}`,
+  };
+}
 
 /* --------------------------------------------------------------------------
  * 1. Generate `packages/sitespec-renderer/src/catalogue.ts`
@@ -83,15 +177,48 @@ const templates = rawRegistry.templates;
 const rendererCatalogueTs = `/**
  * AUTO-GENERATED by \`scripts/sync-templates.mjs\` from \`shared/template-registry.json\`.
  * Mirrors \`laravel/app/Support/SiteSpec/ActiveTemplateCatalogue.php\`.
+ *
+ * Dual-registry contract:
+ * - ACTIVE_TEMPLATE_IDS (alias RENDERABLE_TEMPLATE_IDS): all renderable IDs (active + legacy_preserved; excludes planned).
+ * - SELECTABLE_TEMPLATE_IDS: approved active IDs offered to customers for new projects.
+ * - LEGACY_TEMPLATE_IDS: preserved legacy IDs kept renderable for existing customer projects.
  */
 export const ACTIVE_TEMPLATE_IDS = [
-${templates.map((t) => `  ${JSON.stringify(t.id)},`).join("\n")}
+${renderableEntries.map((t) => `  ${JSON.stringify(t.id)},`).join("\n")}
 ] as const;
 
+export const RENDERABLE_TEMPLATE_IDS = ACTIVE_TEMPLATE_IDS;
+
+export const SELECTABLE_TEMPLATE_IDS = [
+${selectableEntries.map((t) => `  ${JSON.stringify(t.id)},`).join("\n")}
+] as const;
+
+export const LEGACY_TEMPLATE_IDS = [
+${legacyEntries.map((t) => `  ${JSON.stringify(t.id)},`).join("\n")}
+] as const;
+
+export const LEGACY_REPLACEMENT_MAP: Readonly<Record<string, string>> = {
+${legacyReplacementEntries.map(([oldId, newId]) => `  ${JSON.stringify(oldId)}: ${JSON.stringify(newId)},`).join("\n")}
+};
+
 export type ActiveTemplateId = (typeof ACTIVE_TEMPLATE_IDS)[number];
+export type RenderableTemplateId = ActiveTemplateId;
+export type SelectableTemplateId = (typeof SELECTABLE_TEMPLATE_IDS)[number];
 
 export function isActiveTemplateId(id: string): id is ActiveTemplateId {
   return (ACTIVE_TEMPLATE_IDS as readonly string[]).includes(id);
+}
+
+export function isRenderableTemplateId(id: string): id is RenderableTemplateId {
+  return isActiveTemplateId(id);
+}
+
+export function isSelectableTemplateId(id: string): id is SelectableTemplateId {
+  return (SELECTABLE_TEMPLATE_IDS as readonly string[]).includes(id);
+}
+
+export function isLegacyTemplateId(id: string): boolean {
+  return (LEGACY_TEMPLATE_IDS as readonly string[]).includes(id);
 }
 `;
 
@@ -104,13 +231,28 @@ fs.writeFileSync(
 /* --------------------------------------------------------------------------
  * 2. Generate `packages/sitespec-renderer/src/templates/config.ts`
  * -------------------------------------------------------------------------- */
-const rendererConfigEntries = templates
+const rendererConfigEntries = renderableEntries
   .map((t) => {
     const r = t.renderer;
+    const status = t.status ?? "active";
+    const isLegacy = Boolean(t.isLegacy) || status === "legacy_preserved";
+    const archetype = r.archetype ?? (isLegacy ? "legacy" : "modern-saas-modular");
+    const fontPairingBlock = r.fontPairing
+      ? `\n    fontPairing: {
+      display: ${JSON.stringify(r.fontPairing.display)},
+      body: ${JSON.stringify(r.fontPairing.body)},${r.fontPairing.googleFontsUrl ? `\n      googleFontsUrl: ${JSON.stringify(r.fontPairing.googleFontsUrl)},` : ""}
+    },`
+      : "";
     return `  ${JSON.stringify(t.id)}: {
     id: ${JSON.stringify(t.id)},
     label: ${JSON.stringify(t.name)},
     layoutClass: ${JSON.stringify(`tpl-${t.id}`)},
+    status: ${JSON.stringify(status)},
+    isLegacy: ${isLegacy ? "true" : "false"},
+    replacedBy: ${t.replacedBy ? JSON.stringify(t.replacedBy) : "null"},
+    activityCategoryId: ${t.activityCategoryId ? JSON.stringify(t.activityCategoryId) : "null"},
+    flagship: ${t.flagship ? "true" : "false"},
+    archetype: ${JSON.stringify(archetype)},
     heroStyle: ${JSON.stringify(r.heroStyle)},
     cardStyle: ${JSON.stringify(r.cardStyle)},
     navStyle: ${JSON.stringify(r.navStyle)},
@@ -121,7 +263,8 @@ const rendererConfigEntries = templates
     ink: ${JSON.stringify(r.ink ?? "#0F172A")},
     muted: ${JSON.stringify(r.muted ?? "#475569")},
     border: ${JSON.stringify(r.border ?? "#E2E8F0")},
-    radius: ${JSON.stringify(r.radius ?? "0.75rem")},
+    accent: ${JSON.stringify(r.accent ?? t.ai.defaultPrimaryColor)},
+    radius: ${JSON.stringify(r.radius ?? "0.75rem")},${r.sectionRhythm ? `\n    sectionRhythm: ${JSON.stringify(r.sectionRhythm)},` : ""}${fontPairingBlock}
   },`;
   })
   .join("\n");
@@ -131,10 +274,39 @@ const rendererConfigTs = `/**
  */
 import type { ActiveTemplateId } from "../catalogue.js";
 
+export type TemplateRegistryStatus = "active" | "legacy_preserved" | "planned";
+
+export type TemplateArchetype =
+  | "legacy"
+  | "editorial-hero-overlay"
+  | "split-showcase-ribbon"
+  | "asymmetric-bento-studio"
+  | "lookbook-magazine-editorial"
+  | "commerce-catalog-rail"
+  | "authority-corporate-pillar"
+  | "clinical-trust-panel"
+  | "hospitality-gallery-stay"
+  | "high-contrast-performance"
+  | "warm-artisan-story"
+  | "modern-saas-modular"
+  | "portfolio-masonry-showcase";
+
+export interface TemplateFontPairing {
+  display: string;
+  body: string;
+  googleFontsUrl?: string;
+}
+
 export interface TemplateConfig {
   id: ActiveTemplateId;
   label: string;
   layoutClass: string;
+  status: TemplateRegistryStatus;
+  isLegacy: boolean;
+  replacedBy: string | null;
+  activityCategoryId: string | null;
+  flagship: boolean;
+  archetype: TemplateArchetype;
   heroStyle:
     | "centered"
     | "split"
@@ -159,7 +331,10 @@ export interface TemplateConfig {
   ink?: string;
   muted?: string;
   border?: string;
+  accent?: string;
   radius?: string;
+  sectionRhythm?: string;
+  fontPairing?: TemplateFontPairing;
 }
 
 export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
@@ -184,19 +359,34 @@ function phpString(val) {
   return `'${String(val).replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
 }
 
-const phpIds = templates.map((t) => `        ${phpString(t.id)},`).join("\n");
-const phpProfiles = templates
-  .map(
-    (t) => `        ${phpString(t.id)} => [
+const phpIds = renderableEntries.map((t) => `        ${phpString(t.id)},`).join("\n");
+const phpSelectableIds = selectableEntries.map((t) => `        ${phpString(t.id)},`).join("\n");
+const phpLegacyIds = legacyEntries.map((t) => `        ${phpString(t.id)},`).join("\n");
+const phpLegacyReplacements = legacyReplacementEntries
+  .map(([oldId, newId]) => `        ${phpString(oldId)} => ${phpString(newId)},`)
+  .join("\n");
+
+const phpProfiles = renderableEntries
+  .map((t) => {
+    const status = t.status ?? "active";
+    const isLegacy = Boolean(t.isLegacy) || status === "legacy_preserved";
+    const archetype = t.renderer.archetype ?? (isLegacy ? "legacy" : "modern-saas-modular");
+    return `        ${phpString(t.id)} => [
             'id' => ${phpString(t.id)},
             'name' => ${phpString(t.name)},
             'category' => ${phpString(t.category)},
+            'activity_category_id' => ${t.activityCategoryId ? phpString(t.activityCategoryId) : "null"},
             'business_category' => ${phpString(t.businessCategorySlug || "general_business")},
+            'status' => ${phpString(status)},
+            'is_legacy' => ${isLegacy ? "true" : "false"},
+            'replaced_by' => ${t.replacedBy ? phpString(t.replacedBy) : "null"},
+            'flagship' => ${t.flagship ? "true" : "false"},
+            'archetype' => ${phpString(archetype)},
             'default_primary_color' => ${phpString(t.ai.defaultPrimaryColor)},
             'default_font_token' => ${phpString(t.ai.defaultFontToken)},
             'style_hint' => ${phpString(t.ai.styleHint || t.description)},
-        ],`,
-  )
+        ],`;
+  })
   .join("\n");
 
 const laravelCataloguePhp = `<?php
@@ -204,13 +394,17 @@ const laravelCataloguePhp = `<?php
 namespace App\\Support\\SiteSpec;
 
 /**
- * Official template catalogue (AUTO-GENERATED by \`scripts/sync-templates.mjs\` from \`shared/template-registry.json\`).
+ * Official dual-registry template catalogue (AUTO-GENERATED by \`scripts/sync-templates.mjs\` from \`shared/template-registry.json\`).
  *
- * Laravel is the authoritative source of \`active_templates\` sent to the W1 Design Agent.
+ * - IDS / ids() / isRenderable(): all renderable templates (active + legacy_preserved; excludes planned).
+ * - SELECTABLE_IDS / selectableIds() / isSelectable(): approved active templates offered for new projects.
+ * - LEGACY_IDS / LEGACY_REPLACEMENTS: preserved legacy IDs kept renderable for existing customer projects.
  */
 final class ActiveTemplateCatalogue
 {
     /**
+     * All renderable template IDs (active + legacy_preserved; planned IDs are excluded).
+     *
      * @var list<string>
      */
     public const IDS = [
@@ -218,11 +412,42 @@ ${phpIds}
     ];
 
     /**
+     * Approved active template IDs selectable for new customer projects.
+     *
+     * @var list<string>
+     */
+    public const SELECTABLE_IDS = [
+${phpSelectableIds}
+    ];
+
+    /**
+     * Preserved legacy template IDs kept renderable for existing customer projects.
+     *
+     * @var list<string>
+     */
+    public const LEGACY_IDS = [
+${phpLegacyIds}
+    ];
+
+    /**
+     * @var array<string, string>
+     */
+    public const LEGACY_REPLACEMENTS = [
+${phpLegacyReplacements}
+    ];
+
+    /**
      * @var array<string, array{
      *   id: string,
      *   name: string,
      *   category: string,
+     *   activity_category_id: string|null,
      *   business_category: string,
+     *   status: string,
+     *   is_legacy: bool,
+     *   replaced_by: string|null,
+     *   flagship: bool,
+     *   archetype: string,
      *   default_primary_color: string,
      *   default_font_token: string,
      *   style_hint: string
@@ -240,9 +465,53 @@ ${phpProfiles}
         return self::IDS;
     }
 
+    /**
+     * @return list<string>
+     */
+    public static function renderableIds(): array
+    {
+        return self::IDS;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function selectableIds(): array
+    {
+        return self::SELECTABLE_IDS;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function legacyIds(): array
+    {
+        return self::LEGACY_IDS;
+    }
+
     public static function contains(string $id): bool
     {
         return in_array($id, self::IDS, true);
+    }
+
+    public static function isRenderable(string $id): bool
+    {
+        return in_array($id, self::IDS, true);
+    }
+
+    public static function isSelectable(string $id): bool
+    {
+        return in_array($id, self::SELECTABLE_IDS, true);
+    }
+
+    public static function isLegacy(string $id): bool
+    {
+        return in_array($id, self::LEGACY_IDS, true);
+    }
+
+    public static function replacedBy(string $id): ?string
+    {
+        return self::LEGACY_REPLACEMENTS[$id] ?? null;
     }
 
     /**
@@ -250,7 +519,13 @@ ${phpProfiles}
      *   id: string,
      *   name: string,
      *   category: string,
+     *   activity_category_id: string|null,
      *   business_category: string,
+     *   status: string,
+     *   is_legacy: bool,
+     *   replaced_by: string|null,
+     *   flagship: bool,
+     *   archetype: string,
      *   default_primary_color: string,
      *   default_font_token: string,
      *   style_hint: string
@@ -266,7 +541,13 @@ ${phpProfiles}
      *   id: string,
      *   name: string,
      *   category: string,
+     *   activity_category_id: string|null,
      *   business_category: string,
+     *   status: string,
+     *   is_legacy: bool,
+     *   replaced_by: string|null,
+     *   flagship: bool,
+     *   archetype: string,
      *   default_primary_color: string,
      *   default_font_token: string,
      *   style_hint: string
@@ -288,37 +569,67 @@ fs.writeFileSync(
 /* --------------------------------------------------------------------------
  * 4. Generate `src/data/templates.ts`
  * -------------------------------------------------------------------------- */
-const frontendEntries = templates
-  .map((t) => {
-    const alt = t.alt || `Pratonton reka bentuk ${t.name} untuk contoh ${t.sampleName} pada desktop.`;
-    const mobileAlt =
-      t.mobileAlt || `Pratonton reka bentuk ${t.name} untuk contoh ${t.sampleName} pada telefon.`;
-    return `  {
+function formatFrontendEntry(t) {
+  const status = t.status ?? "active";
+  const isLegacy = Boolean(t.isLegacy) || status === "legacy_preserved";
+  const archetype = t.renderer.archetype ?? (isLegacy ? "legacy" : "modern-saas-modular");
+  const { desktop, mobile } = previewPathsFor(t);
+  const alt = t.alt || `Pratonton reka bentuk ${t.name} untuk contoh ${t.sampleName} pada desktop.`;
+  const mobileAlt =
+    t.mobileAlt || `Pratonton reka bentuk ${t.name} untuk contoh ${t.sampleName} pada telefon.`;
+  return `  {
     id: ${JSON.stringify(t.id)},
     name: ${JSON.stringify(t.name)},
     category: ${JSON.stringify(t.category)},
+    activityCategoryId: ${t.activityCategoryId ? JSON.stringify(t.activityCategoryId) : "null"},
     businessCategorySlug: ${JSON.stringify(t.businessCategorySlug || "general_business")},
+    status: ${JSON.stringify(status)},
+    isLegacy: ${isLegacy ? "true" : "false"},
+    replacedBy: ${t.replacedBy ? JSON.stringify(t.replacedBy) : "null"},
+    flagship: ${t.flagship ? "true" : "false"},
+    archetype: ${JSON.stringify(archetype)},
     sampleName: ${JSON.stringify(t.sampleName)},
     description: ${JSON.stringify(t.description)},
-    image: ${JSON.stringify(`/templates/${t.id}-desktop.svg`)},
-    mobileImage: ${JSON.stringify(`/templates/${t.id}-mobile.svg`)},
+    image: ${JSON.stringify(desktop)},
+    mobileImage: ${JSON.stringify(mobile)},
     alt: ${JSON.stringify(alt)},
     mobileAlt: ${JSON.stringify(mobileAlt)},
     defaultPrimaryColor: ${JSON.stringify(t.ai.defaultPrimaryColor)},
     defaultFontToken: ${JSON.stringify(t.ai.defaultFontToken)},
     styleHint: ${JSON.stringify(t.ai.styleHint || t.description)},
   },`;
-  })
-  .join("\n");
+}
+
+// Keep category filter pills ordered cleanly (official 12 categories first when present, then any remaining legacy labels)
+const presentCategories = new Set(selectableEntries.map((t) => t.category));
+const orderedOfficialCategories = OFFICIAL_ACTIVITY_CATEGORIES.map((c) => c.label).filter((lbl) =>
+  presentCategories.has(lbl),
+);
+const extraLegacyCategories = Array.from(presentCategories).filter(
+  (lbl) => !orderedOfficialCategories.includes(lbl),
+);
+const finalCategoryList = ["Semua", ...orderedOfficialCategories, ...extraLegacyCategories];
 
 const frontendTemplatesTs = `/**
  * AUTO-GENERATED by \`scripts/sync-templates.mjs\` from \`shared/template-registry.json\`.
+ *
+ * - \`templates\`: customer-selectable \`active\` templates only (NEVER includes \`planned\` or \`legacy_preserved\`).
+ * - \`legacyTemplates\`: preserved legacy metadata so existing projects render/display properly.
+ * - \`resolveTemplateById(id)\`: resolves both active and legacy templates for Studio/Editor.
  */
+export type TemplateRegistryStatus = "active" | "legacy_preserved" | "planned";
+
 export type TemplateItem = {
   id: string;
   name: string;
   category: string;
+  activityCategoryId: string | null;
   businessCategorySlug: string;
+  status: TemplateRegistryStatus;
+  isLegacy: boolean;
+  replacedBy: string | null;
+  flagship: boolean;
+  archetype: string;
   sampleName: string;
   description: string;
   image: string;
@@ -330,24 +641,51 @@ export type TemplateItem = {
   styleHint: string;
 };
 
+export const OFFICIAL_ACTIVITY_CATEGORIES = [
+${OFFICIAL_ACTIVITY_CATEGORIES.map((c) => `  { id: ${JSON.stringify(c.id)}, label: ${JSON.stringify(c.label)} },`).join("\n")}
+] as const;
+
 export const templates: TemplateItem[] = [
-${frontendEntries}
+${selectableEntries.map(formatFrontendEntry).join("\n")}
 ];
 
+export const legacyTemplates: TemplateItem[] = [
+${legacyEntries.map(formatFrontendEntry).join("\n")}
+];
+
+export const allRenderableTemplates: TemplateItem[] = [
+${renderableEntries.map(formatFrontendEntry).join("\n")}
+];
+
+export const LEGACY_REPLACEMENT_MAP: Readonly<Record<string, string>> = {
+${legacyReplacementEntries.map(([oldId, newId]) => `  ${JSON.stringify(oldId)}: ${JSON.stringify(newId)},`).join("\n")}
+};
+
+export const PLANNED_TEMPLATE_COUNT = ${plannedEntries.length};
+
 export const templateCategories = [
-  "Semua",
-  ...Array.from(new Set(templates.map((item) => item.category))),
+${finalCategoryList.map((lbl) => `  ${JSON.stringify(lbl)},`).join("\n")}
 ] as const;
 
 export function templateById(id: string | null | undefined): TemplateItem | undefined {
   return templates.find((item) => item.id === id);
+}
+
+export function resolveTemplateById(id: string | null | undefined): TemplateItem | undefined {
+  if (!id) return undefined;
+  return allRenderableTemplates.find((item) => item.id === id);
+}
+
+export function resolveActivityCategoryLabel(id: string | null | undefined): string | undefined {
+  if (!id) return undefined;
+  return OFFICIAL_ACTIVITY_CATEGORIES.find((item) => item.id === id)?.label;
 }
 `;
 
 fs.writeFileSync(path.join(rootDir, "src", "data", "templates.ts"), frontendTemplatesTs, "utf8");
 
 /* --------------------------------------------------------------------------
- * 5. Generate SVG Previews for non-builtin templates (supports 20 -> 50+)
+ * 5. Generate fallback SVG Previews ONLY for non-builtin SVG renderable templates
  * -------------------------------------------------------------------------- */
 const svgFont = "Plus Jakarta Sans, ui-sans-serif, system-ui, -apple-system, sans-serif";
 
@@ -405,30 +743,17 @@ function makeDesktopSvg(entry, p) {
   <rect x="44" y="24" width="34" height="34" rx="10" fill="${p.accent}"/>
   <text x="61" y="47" fill="#FFFFFF" font-family="${svgFont}" font-size="16" font-weight="800" text-anchor="middle">${escSvg(p.initial)}</text>
   <text x="90" y="47" fill="${p.navInk}" font-family="${svgFont}" font-size="18" font-weight="700">${escSvg(entry.sampleName)}</text>
-  <text x="650" y="47" fill="${p.navMuted}" font-family="${svgFont}" font-size="13" font-weight="500">Utama</text>
-  <text x="720" y="47" fill="${p.navMuted}" font-family="${svgFont}" font-size="13" font-weight="500">Servis</text>
-  <text x="790" y="47" fill="${p.navMuted}" font-family="${svgFont}" font-size="13" font-weight="500">Galeri</text>
   <rect x="844" y="25" width="76" height="32" rx="16" fill="${p.accent}"/>
   <text x="882" y="45" fill="#FFFFFF" font-family="${svgFont}" font-size="12" font-weight="700" text-anchor="middle">Hubungi</text>
-
   <rect x="56" y="114" width="160" height="26" rx="13" fill="${p.soft}"/>
   <text x="136" y="131" fill="${p.accent}" font-family="${svgFont}" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1.2">${escSvg(p.tag)}</text>
-
   <text x="56" y="198" fill="${p.ink}" font-family="${svgFont}" font-size="42" font-weight="800" letter-spacing="-1">${escSvg(p.headline1)}</text>
   <text x="56" y="250" fill="${p.accent}" font-family="${svgFont}" font-size="42" font-weight="800" letter-spacing="-1">${escSvg(p.headline2)}</text>
   <text x="56" y="294" fill="${p.muted}" font-family="${svgFont}" font-size="16" font-weight="500">${escSvg(p.subline)}</text>
-
   <rect x="56" y="330" width="184" height="48" rx="24" fill="${p.accent}"/>
   <text x="148" y="360" fill="#FFFFFF" font-family="${svgFont}" font-size="14" font-weight="700" text-anchor="middle">${escSvg(p.cta)}</text>
-  <rect x="254" y="330" width="150" height="48" rx="24" fill="${p.cardBg}" stroke="${p.line}"/>
-  <text x="329" y="360" fill="${p.ink}" font-family="${svgFont}" font-size="14" font-weight="600" text-anchor="middle">WhatsApp</text>
-
   <rect x="612" y="122" width="292" height="278" rx="22" fill="${p.soft}" stroke="${p.line}"/>
-  <circle cx="758" cy="240" r="56" fill="${p.accent}" opacity="0.16"/>
-  <circle cx="758" cy="240" r="30" fill="${p.accent}" opacity="0.28"/>
-  <text x="758" y="346" fill="${p.ink}" font-family="${svgFont}" font-size="15" font-weight="700" text-anchor="middle">${escSvg(p.visualLabel)}</text>
-  <text x="758" y="368" fill="${p.muted}" font-family="${svgFont}" font-size="12" text-anchor="middle">Ruang imej &amp; foto perniagaan</text>
-
+  <text x="758" y="268" fill="${p.ink}" font-family="${svgFont}" font-size="15" font-weight="700" text-anchor="middle">${escSvg(p.visualLabel)}</text>
   ${cards}
 </svg>
 `;
@@ -454,20 +779,12 @@ function makeMobileSvg(entry, p) {
   <rect x="24" y="20" width="32" height="32" rx="9" fill="${p.accent}"/>
   <text x="40" y="42" fill="#FFFFFF" font-family="${svgFont}" font-size="15" font-weight="800" text-anchor="middle">${escSvg(p.initial)}</text>
   <text x="68" y="42" fill="${p.navInk}" font-family="${svgFont}" font-size="16" font-weight="700">${escSvg(entry.sampleName)}</text>
-
-  <rect x="24" y="102" width="150" height="24" rx="12" fill="${p.soft}"/>
-  <text x="99" y="118" fill="${p.accent}" font-family="${svgFont}" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="1">${escSvg(p.tag)}</text>
-
   <text x="24" y="170" fill="${p.ink}" font-family="${svgFont}" font-size="30" font-weight="800">${escSvg(p.headline1)}</text>
   <text x="24" y="208" fill="${p.accent}" font-family="${svgFont}" font-size="30" font-weight="800">${escSvg(p.headline2)}</text>
-  <text x="24" y="246" fill="${p.muted}" font-family="${svgFont}" font-size="14">${escSvg(p.subline)}</text>
-
   <rect x="24" y="280" width="176" height="46" rx="23" fill="${p.accent}"/>
   <text x="112" y="308" fill="#FFFFFF" font-family="${svgFont}" font-size="14" font-weight="700" text-anchor="middle">${escSvg(p.cta)}</text>
-
   <rect x="24" y="352" width="342" height="140" rx="18" fill="${p.soft}" stroke="${p.line}"/>
   <text x="195" y="428" fill="${p.ink}" font-family="${svgFont}" font-size="15" font-weight="700" text-anchor="middle">${escSvg(p.visualLabel)}</text>
-
   ${cards}
 </svg>
 `;
@@ -477,12 +794,11 @@ const previewsOutDir = path.join(rootDir, "public", "templates");
 fs.mkdirSync(previewsOutDir, { recursive: true });
 let generatedSvgCount = 0;
 
-for (const entry of templates) {
+for (const entry of renderableEntries) {
   if (entry.preview?.builtin) continue;
+  if (previewExtFor(entry) !== "svg") continue;
   const desktopPath = path.join(previewsOutDir, `${entry.id}-desktop.svg`);
   const mobilePath = path.join(previewsOutDir, `${entry.id}-mobile.svg`);
-  // Preserve bespoke editorial SVGs written by `scripts/generate-template-previews.mjs`;
-  // only generate fallback SVGs for newly added registry entries (21..50+).
   if (fs.existsSync(desktopPath) && fs.existsSync(mobilePath)) continue;
   const model = buildPreviewModel(entry);
   fs.writeFileSync(desktopPath, makeDesktopSvg(entry, model), "utf8");
@@ -491,5 +807,5 @@ for (const entry of templates) {
 }
 
 console.log(
-  `Synced ${templates.length} templates across Frontend, SiteSpec Renderer, Laravel Catalogue, and ${generatedSvgCount} SVG previews.`,
+  `Synced dual registry v2.0: ${selectableEntries.length} selectable, ${legacyEntries.length} legacy (preserved), ${renderableEntries.length} renderable, ${plannedEntries.length} planned (hidden), ${generatedSvgCount} fallback SVGs.`,
 );

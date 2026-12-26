@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Info, Sparkles } from "lucide-react";
-import { templates } from "../data/templates.ts";
+import { LEGACY_REPLACEMENT_MAP, templates } from "../data/templates.ts";
 import { IdentityApiError, laravelIdentityApiBase, postOnboarding } from "../lib/identityApi.ts";
 import {
   checkSubdomainAvailability,
@@ -37,6 +37,7 @@ import {
   findCategoryByName,
   mapPlanCodeToPackage,
   readWizardDraft,
+  resolveSelectableTemplateId,
   validateWhatsappPhone,
   writeWizardDraft,
   type WizardDraftState,
@@ -69,16 +70,28 @@ export default function WizardPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const templateParam = params.get("templat") ?? params.get("template");
-  const requestedTemplateId = templates.some((item) => item.id === templateParam)
-    ? templateParam!
-    : "food-restaurant";
+  const requestedTemplateId = resolveSelectableTemplateId(
+    templateParam,
+    templates,
+    LEGACY_REPLACEMENT_MAP,
+    "sajian-signature",
+  );
 
   const [draft, setDraft] = useState<WizardDraftState>(() => {
     const saved = typeof window !== "undefined" ? readWizardDraft() : null;
     if (saved) {
-      return templateParam && templates.some((t) => t.id === templateParam)
-        ? { ...saved, templateId: requestedTemplateId }
-        : saved;
+      if (templateParam && templates.some((t) => t.id === templateParam)) {
+        return { ...saved, templateId: requestedTemplateId };
+      }
+      return {
+        ...saved,
+        templateId: resolveSelectableTemplateId(
+          saved.templateId,
+          templates,
+          LEGACY_REPLACEMENT_MAP,
+          "sajian-signature",
+        ),
+      };
     }
     return createDefaultWizardDraft(requestedTemplateId);
   });

@@ -93,7 +93,7 @@ export const WIZARD_BUSINESS_CATEGORIES: readonly WizardBusinessCategory[] = [
     name: "Makanan & Minuman",
     description: "Restoran, kafe, katering, bakeri, makanan ringan",
     icon: "utensils",
-    recommendedTemplateId: "food-restaurant",
+    recommendedTemplateId: "sajian-signature",
     businessCategorySlug: "food_beverage",
     keywords: "restoran kafe katering bakeri makanan minuman warung f&b",
     sampleEyebrow: "RESTORAN & KATERING",
@@ -452,12 +452,16 @@ export type TemplateRecommendationCandidate = {
   id: string;
   name: string;
   category: string;
+  activityCategoryId?: string | null;
   businessCategorySlug: string;
   description: string;
+  flagship?: boolean;
+  isLegacy?: boolean;
   styleHint?: string;
 };
 
 const VERSATILE_FALLBACK_IDS = new Set([
+  "sajian-signature",
   "modern-commerce",
   "minimal-clean",
   "corporate-pro",
@@ -466,7 +470,33 @@ const VERSATILE_FALLBACK_IDS = new Set([
 ]);
 
 /**
- * Mengembalikan tepat 5 templat terbaik daripada katalog aktif semasa (`templates.ts`).
+ * Resolve any saved/requested template ID against the currently selectable active catalogue.
+ * Handles Stage B cutover gracefully: stale legacy drafts map to `replacedBy` or first active template.
+ */
+export function resolveSelectableTemplateId(
+  candidateId: string | null | undefined,
+  selectableCatalogue: readonly { id: string }[],
+  replacementMap: Readonly<Record<string, string>> = {},
+  fallbackId?: string,
+): string {
+  const validIds = new Set(selectableCatalogue.map((t) => t.id));
+  if (candidateId && validIds.has(candidateId)) {
+    return candidateId;
+  }
+  if (candidateId) {
+    const replacement = replacementMap[candidateId];
+    if (replacement && validIds.has(replacement)) {
+      return replacement;
+    }
+  }
+  if (fallbackId && validIds.has(fallbackId)) {
+    return fallbackId;
+  }
+  return selectableCatalogue[0]?.id ?? "sajian-signature";
+}
+
+/**
+ * Mengembalikan tepat `limit` templat terbaik daripada katalog aktif semasa (`templates.ts`).
  * Apabila templat baharu ditambah ke `shared/template-registry.json`, ia dinilai secara automatik.
  */
 export function recommendTemplatesForActivity<T extends TemplateRecommendationCandidate>(
@@ -476,6 +506,7 @@ export function recommendTemplatesForActivity<T extends TemplateRecommendationCa
   limit = 5,
 ): T[] {
   const categoryObj = findCategoryByName(categoryName);
+  const targetActivityId = categoryObj?.id ?? null;
   const targetSlug = categoryObj?.businessCategorySlug ?? "general_business";
   const recommendedId = categoryObj?.recommendedTemplateId ?? "minimal-clean";
   const queryTokens = `${categoryObj?.keywords ?? ""} ${categoryName} ${customCategory}`
@@ -485,8 +516,11 @@ export function recommendTemplatesForActivity<T extends TemplateRecommendationCa
 
   const scored = catalogue.map((tpl, index) => {
     let score = 0;
-    if (tpl.id === recommendedId) score += 1000;
+    if (tpl.id === recommendedId) score += 1200;
+    if (targetActivityId && tpl.activityCategoryId === targetActivityId) score += 600;
+    if (tpl.flagship) score += 150;
     if (tpl.businessCategorySlug === targetSlug) score += 500;
+    if (tpl.isLegacy === false) score += 60;
 
     const haystack = `${tpl.name} ${tpl.category} ${tpl.description} ${tpl.styleHint ?? ""}`.toLowerCase();
     for (const token of queryTokens) {

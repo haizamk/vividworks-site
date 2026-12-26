@@ -16,7 +16,7 @@ final class ProjectTemplatePolicy
             return ['selected_template_id' => 'selected_template_id is required.'];
         }
 
-        if (! ActiveTemplateCatalogue::contains($selectedTemplateId)) {
+        if (! ActiveTemplateCatalogue::isSelectable($selectedTemplateId)) {
             return ['selected_template_id' => 'selected_template_id must be one of the official active templates.'];
         }
 
@@ -35,7 +35,7 @@ final class ProjectTemplatePolicy
         ?string $requestTemplateId,
     ): array {
         $main = $project->selected_template_id;
-        if ($main === null || ! ActiveTemplateCatalogue::contains($main)) {
+        if ($main === null || ! ActiveTemplateCatalogue::isRenderable($main)) {
             return ['errors' => [
                 'project' => 'Project main template is missing or invalid.',
             ]];
@@ -52,7 +52,10 @@ final class ProjectTemplatePolicy
         }
 
         if ($designMode === 'template_inspired') {
-            if (! is_string($inspirationId) || ! ActiveTemplateCatalogue::contains($inspirationId)) {
+            $inspirationAllowed = is_string($inspirationId)
+                && (ActiveTemplateCatalogue::isSelectable($inspirationId)
+                    || ($inspirationId === $main && ActiveTemplateCatalogue::isLegacy($main)));
+            if (! $inspirationAllowed) {
                 return ['errors' => [
                     'template_inspiration.template_id' => 'template_inspiration.template_id must be one of the official active templates.',
                 ]];

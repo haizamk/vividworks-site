@@ -1,5 +1,7 @@
 import type { FontToken } from "../types.js";
 import type { TemplateConfig } from "../templates/config.js";
+import { buildArchetypeFoundationCss } from "./archetypes.js";
+import { buildSajianSignatureCss } from "./templates/sajianSignature.js";
 
 const FONT_STACKS: Record<FontToken, string> = {
   "sans-modern": "'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif",
@@ -12,6 +14,11 @@ export function buildSiteCss(
   primaryColor: string,
   fontToken: FontToken,
 ): string {
+  // Dedicated Master Mockup stylesheet for Flagship Template #1
+  if (template.id === "sajian-signature") {
+    return buildSajianSignatureCss(template, primaryColor);
+  }
+
   const font = FONT_STACKS[fontToken];
   const bg = template.bg ?? "#ffffff";
   const surface = template.surface ?? "#ffffff";
@@ -20,11 +27,17 @@ export function buildSiteCss(
   const ink = template.ink ?? "#0f172a";
   const muted = template.muted ?? "#475569";
   const border = template.border ?? "#e2e8f0";
+  const accent = template.accent ?? primaryColor;
   const radius = template.radius ?? "0.75rem";
   const isDarkHeader = headerBg.toLowerCase() !== "#ffffff" && headerBg.toLowerCase() !== bg.toLowerCase();
+  const displayFont = template.fontPairing?.display ?? font;
+  const bodyFont = template.fontPairing?.body ?? font;
+
+  const archetypeCss = buildArchetypeFoundationCss(template);
 
   const lines = [
-    `html{--vw-primary:${primaryColor};--vw-font:${font};--vw-bg:${bg};--vw-surface:${surface};--vw-header-bg:${headerBg};--vw-header-ink:${headerInk};--vw-ink:${ink};--vw-muted:${muted};--vw-border:${border};--vw-radius:${radius};scroll-behavior:smooth}`,
+    archetypeCss,
+    `html{--vw-primary:${primaryColor};--vw-accent:${accent};--vw-font:${bodyFont};--vw-font-display:${displayFont};--vw-font-body:${bodyFont};--vw-bg:${bg};--vw-surface:${surface};--vw-header-bg:${headerBg};--vw-header-ink:${headerInk};--vw-ink:${ink};--vw-muted:${muted};--vw-border:${border};--vw-radius:${radius};scroll-behavior:smooth}`,
     `*{box-sizing:border-box}`,
     `body{margin:0;font-family:var(--vw-font);color:var(--vw-ink);background:var(--vw-bg);line-height:1.6;-webkit-font-smoothing:antialiased}`,
     `.site-header{padding:1.1rem 1.5rem;background:var(--vw-header-bg);color:var(--vw-header-ink);border-bottom:1px solid ${isDarkHeader ? "rgba(255,255,255,.12)" : "var(--vw-border)"};display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.85rem;position:sticky;top:0;z-index:20}`,

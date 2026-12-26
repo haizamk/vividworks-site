@@ -259,7 +259,7 @@ class DesignGenerationService
         }
 
         if (array_key_exists('template_id', $input) && $input['template_id'] !== null) {
-            if (! is_string($input['template_id']) || ! ActiveTemplateCatalogue::contains($input['template_id'])) {
+            if (! is_string($input['template_id']) || ! ActiveTemplateCatalogue::isRenderable($input['template_id'])) {
                 $errors['template_id'] = 'template_id must be one of the official active templates.';
             }
         }
@@ -267,7 +267,7 @@ class DesignGenerationService
         $inspiration = $input['template_inspiration'] ?? null;
         if ($mode === 'template_inspired') {
             $templateId = is_array($inspiration) ? ($inspiration['template_id'] ?? null) : null;
-            if (! is_string($templateId) || ! ActiveTemplateCatalogue::contains($templateId)) {
+            if (! is_string($templateId) || ! ActiveTemplateCatalogue::isRenderable($templateId)) {
                 $errors['template_inspiration.template_id'] = 'template_inspiration.template_id must be one of the official active templates.';
             }
         } elseif ($inspiration !== null) {

@@ -10,7 +10,7 @@ import {
 type EditorSourceState =
   | { kind: "idle" }
   | { kind: "loading" }
-  | { kind: "ready"; html: string; css: string; source: "draft" | "preview" }
+  | { kind: "ready"; html: string; css: string; fontUrls: string[]; source: "draft" | "preview" }
   | { kind: "error"; message: string };
 
 export function useGrapesEditorSource(generationId: string | null | undefined): EditorSourceState {
@@ -34,7 +34,7 @@ export function useGrapesEditorSource(generationId: string | null | undefined): 
           const rawCss = draft.css?.trim() || parsed.css;
           const css = adaptSiteCssForGrapesCanvas(rawCss, parsed.bodyClass);
           if (!cancelled) {
-            setState({ kind: "ready", html: parsed.html, css, source: "draft" });
+            setState({ kind: "ready", html: parsed.html, css, fontUrls: parsed.fontUrls, source: "draft" });
           }
           return;
         }
@@ -43,7 +43,7 @@ export function useGrapesEditorSource(generationId: string | null | undefined): 
         const raw = await fetchSelfContainedPreviewHtml(id);
         const parsed = parseHtmlForGrapesEditor(raw);
         if (!cancelled) {
-          setState({ kind: "ready", html: parsed.html, css: parsed.css, source: "preview" });
+          setState({ kind: "ready", html: parsed.html, css: parsed.css, fontUrls: parsed.fontUrls, source: "preview" });
         }
       } catch (caught) {
         if (cancelled) return;

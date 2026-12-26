@@ -2,8 +2,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { businessDisplayName } from "../contact/resolver.js";
 import { sha256Hex, stableJsonStringify } from "../hash.js";
-import { isActiveTemplateId } from "../catalogue.js";
-import { getTemplateConfig } from "../templates/config.js";
+import { isRenderableTemplateId } from "../catalogue.js";
+import { getTemplateConfig, type TemplateConfig } from "../templates/config.js";
 import type {
   RenderContext,
   RenderOptions,
@@ -14,9 +14,10 @@ import type {
 } from "../types.js";
 import { buildSiteCss } from "./css.js";
 import { renderSectionHtml } from "./sections.js";
+import { renderSajianSignaturePageHtml } from "./templates/sajianSignature.js";
 import { escapeHtml } from "../escape.js";
 
-export const RENDERER_VERSION = "0.1.0";
+export const RENDERER_VERSION = "0.2.0";
 
 export function renderSiteToDirectory(
   spec: SiteSpecV11,
@@ -25,7 +26,7 @@ export function renderSiteToDirectory(
   options: RenderOptions = {},
 ): RenderOutput {
   const templateId = spec.design.selected_template_id;
-  if (!isActiveTemplateId(templateId)) {
+  if (!isRenderableTemplateId(templateId)) {
     throw new Error(`Unknown template id: ${templateId}`);
   }
   const template = getTemplateConfig(templateId);
@@ -54,7 +55,10 @@ export function renderSiteToDirectory(
 
   for (const page of spec.pages) {
     const fileName = page.slug === "home" ? "index.html" : `${page.slug}.html`;
-    const html = renderPageHtml(spec, page, ctx, template.layoutClass, `../${cssRel}`);
+    const html =
+      template.id === "sajian-signature"
+        ? renderSajianSignaturePageHtml(spec, page, ctx, template, `../${cssRel}`)
+        : renderPageHtml(spec, page, ctx, template, `../${cssRel}`);
     const rel = `pages/${fileName}`;
     const abs = join(pagesDir, fileName);
     writeFileSync(abs, html, "utf8");
@@ -88,7 +92,7 @@ function renderPageHtml(
   spec: SiteSpecV11,
   page: SiteSpecPage,
   ctx: RenderContext,
-  layoutClass: string,
+  template: TemplateConfig,
   cssRel: string,
 ): string {
   const lang = spec.site.language;
@@ -96,9 +100,14 @@ function renderPageHtml(
   const siteName = escapeHtml(spec.site.name);
   const description = pageMetaDescription(page);
   const nav = renderNav(spec.pages, page.slug);
-  const sections = page.sections.map((s) => renderSectionHtml(s, page, ctx)).join("\n");
+  const sections = page.sections.map((s) => renderSectionHtml(s, page, ctx, template)).join("\n");
   const brand = escapeHtml(businessDisplayName(ctx.project));
   const year = "2026";
+  const fontLink =
+    template.archetype !== "legacy" && template.fontPairing?.googleFontsUrl
+      ? `<link rel="stylesheet" href="${escapeHtml(template.fontPairing.googleFontsUrl)}" />\n`
+      : "";
+  const archetypeAttr = template.archetype !== "legacy" ? ` data-archetype="${escapeHtml(template.archetype)}"` : "";
 
   return `<!DOCTYPE html>
 <html lang="${lang}">
@@ -107,9 +116,9 @@ function renderPageHtml(
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${title} — ${siteName}</title>
 <meta name="description" content="${escapeHtml(description)}" />
-<link rel="stylesheet" href="${escapeHtml(cssRel)}" />
+${fontLink}<link rel="stylesheet" href="${escapeHtml(cssRel)}" />
 </head>
-<body class="${escapeHtml(layoutClass)}">
+<body class="${escapeHtml(template.layoutClass)}"${archetypeAttr}>
 <header class="site-header">
 <a class="site-brand" href="${page.slug === "home" ? "index.html" : "index.html"}">${brand}</a>
 <nav aria-label="Utama">${nav}</nav>

@@ -1,0 +1,18 @@
+{
+  "project_id": "vw_sajian_demo",
+  "display_name": "Sajian Signature",
+  "business_name": "Sajian Signature",
+  "business_category": "food_beverage",
+  "business_address": "No. 12, Jalan Melati 3, Taman Seri Jaya, 43000 Kajang, Selangor.",
+  "operating_hours": "Isnin – Ahad, 7.00 pagi – 10.00 malam",
+  "tagline": "Hidangan Tempatan, Rasa Luar Biasa.",
+  "primary_whatsapp": "+60 12-345 6789",
+  "primary_phone": "+60 3-8765 4321",
+  "primary_email": "info@sajiansignature.my",
+  "social_links": {
+    "facebook": "https://facebook.com/sajiansignature",
+    "instagram": "https://instagram.com/sajiansignature",
+    "tiktok": "https://tiktok.com/@sajiansignature",
+    "youtube": "https://youtube.com/@sajiansignature"
+  }
+}

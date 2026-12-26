@@ -22,6 +22,7 @@ const {
   mapPlanCodeToPackage,
   readWizardDraft,
   recommendTemplatesForActivity,
+  resolveSelectableTemplateId,
   validateWhatsappPhone,
   writeWizardDraft,
 } = await import("../src/lib/wizardDraft.ts");
@@ -84,9 +85,27 @@ describe("wizardDraft foundation", () => {
     const other = WIZARD_BUSINESS_CATEGORIES.find((c) => c.name === "Lain-lain");
     assert.ok(other);
     assert.equal(other.isOther, true);
-    assert.equal(findTemplateForCategory("Makanan & Minuman"), "food-restaurant");
+    assert.equal(findTemplateForCategory("Makanan & Minuman"), "sajian-signature");
     assert.equal(findTemplateForCategory("Kesihatan & Kesejahteraan"), "klinik-kesihatan");
     assert.equal(findTemplateForCategory("Lain-lain"), "minimal-clean");
+  });
+
+  it("handles Stage B cutover safely via resolveSelectableTemplateId without empty Wizard", () => {
+    const stageBActive = [
+      { id: "sajian-signature" },
+      { id: "retail-avenue" },
+      { id: "maison-elegance" },
+      { id: "prestige-advisory" },
+    ];
+    const map = {
+      "food-restaurant": "sajian-signature",
+      "modern-commerce": "retail-avenue",
+      "premium-luxury": "maison-elegance",
+      "guaman-akaun": "prestige-advisory",
+    };
+    assert.equal(resolveSelectableTemplateId("food-restaurant", stageBActive, map), "sajian-signature");
+    assert.equal(resolveSelectableTemplateId("modern-commerce", stageBActive, map), "retail-avenue");
+    assert.equal(resolveSelectableTemplateId("unknown-old-id", stageBActive, map), "sajian-signature");
   });
 
   it("validates WhatsApp phone numbers accurately", () => {
@@ -100,7 +119,7 @@ describe("wizardDraft foundation", () => {
   it("dynamically recommends exactly 5 official templates per business activity and auto-ranks newly added templates", () => {
     const foodTop5 = recommendTemplatesForActivity("Makanan & Minuman", "", templates, 5);
     assert.equal(foodTop5.length, 5);
-    assert.equal(foodTop5[0].id, "food-restaurant");
+    assert.equal(foodTop5[0].id, "sajian-signature");
 
     const constructionTop5 = recommendTemplatesForActivity("Rumah & Pembinaan", "pembinaan", templates, 5);
     assert.equal(constructionTop5.length, 5);

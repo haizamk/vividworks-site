@@ -56,7 +56,11 @@ final class RendererInputFactory
                 $profilePath,
                 json_encode($profile, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
             );
-            file_put_contents($mediaPath, '{}');
+            $mediaMap = $this->resolveMediaMap($sitespecObject, $generation, $project);
+            file_put_contents(
+                $mediaPath,
+                json_encode($mediaMap === [] ? new stdClass : $mediaMap, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            );
         } catch (JsonException $exception) {
             throw new SiteRenderException('Failed to encode renderer input JSON: '.$exception->getMessage(), 0, $exception);
         }
@@ -161,6 +165,94 @@ final class RendererInputFactory
         $decoded = json_decode(json_encode($sitespec, JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR);
 
         return $decoded;
+    }
+
+    /**
+     * Resolve `image_ref` entries from SiteSpec into real renderable URLs when available.
+     *
+     * @return array<string, string>
+     */
+    private function resolveMediaMap(stdClass $sitespec, Generation $generation, Project $project): array
+    {
+        $refs = $this->collectImageRefs($sitespec);
+        if ($refs === []) {
+            return [];
+        }
+
+        $media = [];
+        $storedContext = GenerationContext::query()
+            ->where('generation_id', $generation->id)
+            ->first();
+        $allowlist = is_array($storedContext?->media_allowlist) ? $storedContext->media_allowlist : [];
+
+        // Allow direct https:// URLs or absolute relative paths already present on the allowlist.
+        foreach ($refs as $ref) {
+            if ($allowlist !== [] && ! in_array($ref, $allowlist, true)) {
+                continue;
+            }
+            if (str_starts_with($ref, 'https://') || str_starts_with($ref, 'http://') || str_starts_with($ref, '/')) {
+                $media[$ref] = $ref;
+            }
+        }
+
+        // Resolve matching MediaAsset records when the table exists in the local schema.
+        if (class_exists(\App\Models\MediaAsset::class) && \Illuminate\Support\Facades\Schema::hasTable('media_assets')) {
+            $unresolved = array_values(array_filter($refs, fn (string $ref) => ! isset($media[$ref])));
+            if ($unresolved !== []) {
+                $publicBase = rtrim((string) config('services.r2.public_base_url', config('filesystems.disks.r2.url', '')), '/');
+                $assets = \App\Models\MediaAsset::query()
+                    ->where(function ($query) use ($project): void {
+                        $query->where('is_shared_library', true);
+                        if ($project->tenant_id !== null) {
+                            $query->orWhere('tenant_id', (string) $project->tenant_id);
+                        }
+                    })
+                    ->whereIn('r2_key', $unresolved)
+                    ->get();
+
+                foreach ($assets as $asset) {
+                    $key = (string) $asset->r2_key;
+                    if ($key !== '' && $publicBase !== '') {
+                        $media[$key] = $publicBase.'/'.ltrim($key, '/');
+                    }
+                }
+            }
+        }
+
+        ksort($media);
+
+        return $media;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function collectImageRefs(stdClass $sitespec): array
+    {
+        $refs = [];
+        $pages = property_exists($sitespec, 'pages') && is_array($sitespec->pages) ? $sitespec->pages : [];
+        foreach ($pages as $page) {
+            if (! $page instanceof stdClass) {
+                continue;
+            }
+            $sections = property_exists($page, 'sections') && is_array($page->sections) ? $page->sections : [];
+            foreach ($sections as $section) {
+                if (! $section instanceof stdClass) {
+                    continue;
+                }
+                if (property_exists($section, 'image_ref') && is_string($section->image_ref) && trim($section->image_ref) !== '') {
+                    $refs[trim($section->image_ref)] = true;
+                }
+                $items = property_exists($section, 'items') && is_array($section->items) ? $section->items : [];
+                foreach ($items as $item) {
+                    if ($item instanceof stdClass && property_exists($item, 'image_ref') && is_string($item->image_ref) && trim($item->image_ref) !== '') {
+                        $refs[trim($item->image_ref)] = true;
+                    }
+                }
+            }
+        }
+
+        return array_keys($refs);
     }
 
     public function cleanupTemp(RendererPreparedInput $input): void
