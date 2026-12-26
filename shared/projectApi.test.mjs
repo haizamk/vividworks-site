@@ -94,7 +94,10 @@ describe("projectApi", () => {
     assert.equal(result.status, "invoking");
     assert.equal(result.applied, false);
     assert.ok(isGenerationInProgress(result.status));
-    assert.match(generationStatusLabel({ status: result.status, has_sitespec: false }), /sedang diproses/);
+    assert.equal(
+      generationStatusLabel({ status: result.status, has_sitespec: false }),
+      "Reka bentuk laman web anda sedang dijana.",
+    );
   });
 
   it("applied=true on POST cannot imply SiteSpec without GET has_sitespec", async () => {
