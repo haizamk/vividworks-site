@@ -12,13 +12,28 @@ afterEach(() => {
 });
 
 describe("saasStudioEnvironment copy", () => {
-  it("wizard banner uses production W1 when flag set", async () => {
+  it("wizard banner stays empty when production W1 flag is enabled", async () => {
     process.env.VITE_LARAVEL_API_URL = "https://api.vividworks.my";
     process.env.VITE_PROD_W1_ENABLED = "true";
     const mod = await import(`../src/lib/saasStudioEnvironment.ts?test=${Date.now()}`);
+    assert.equal(mod.isProductionLaravelApi(), true);
+    assert.equal(mod.isProductionW1Enabled(), true);
     const banner = mod.wizardApiInfoBanner();
-    assert.match(banner.label, /production \(W1\)/i);
+    assert.deepEqual(banner, { label: "", body: "" });
+    assert.equal(mod.generationInvokingLabel(), "Reka bentuk laman web anda sedang dijana.");
+  });
+
+  it("wizard banner shows maintenance notice when production W1 flag is disabled", async () => {
+    process.env.VITE_LARAVEL_API_URL = "https://api.vividworks.my";
+    process.env.VITE_PROD_W1_ENABLED = "false";
+    const mod = await import(`../src/lib/saasStudioEnvironment.ts?maint=${Date.now()}`);
+    assert.equal(mod.isProductionLaravelApi(), true);
+    assert.equal(mod.isProductionW1Enabled(), false);
+    const banner = mod.wizardApiInfoBanner();
+    assert.equal(banner.label, "Makluman");
+    assert.match(banner.body, /sedang diselenggara/i);
     assert.doesNotMatch(banner.body, /staging/i);
+    assert.match(mod.generationInvokingLabel(), /sedang diselenggara/i);
   });
 
   it("formatEntitlementApiMessage maps quota.generation to Malay", async () => {

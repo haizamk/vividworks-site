@@ -1,4 +1,5 @@
-import { FormEvent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { readSession } from "@/lib/platformStaffSession";
 
