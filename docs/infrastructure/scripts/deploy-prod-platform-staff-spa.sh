@@ -56,10 +56,11 @@ shell_quote() {
 # Safely quote remote paths while preserving leading tilde expansion to $HOME.
 remote_path_expr() {
   local path="$1"
+  local tilde_prefix='~/'
   if [[ "$path" == "~" ]]; then
     printf '"$HOME"'
-  elif [[ "$path" == "~/"* ]]; then
-    printf '"$HOME"/%s' "$(shell_quote "${path#~/}")"
+  elif [[ "$path" == "${tilde_prefix}"* ]]; then
+    printf '"$HOME"/%s' "$(shell_quote "${path#"$tilde_prefix"}")"
   else
     shell_quote "$path"
   fi
