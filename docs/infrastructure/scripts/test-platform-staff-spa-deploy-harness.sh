@@ -665,6 +665,13 @@ else
   fi
 fi
 
+# B6: Admin SPA nginx config forwards X-Forwarded-For (SPA-05)
+if grep -Fq 'proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;' "$ROOT/$CANONICAL_NGINX"; then
+  pass_test "B6 nginx.conf includes X-Forwarded-For forwarding header (SPA-05)"
+else
+  fail_test "B6 nginx.conf missing X-Forwarded-For forwarding header"
+fi
+
 echo "=== Group C: SHA Integrity ==="
 if grep -Fq -- "--expected-sha '${SHA2}'" "$MOCK_AUDIT_LOG"; then
   pass_test "C1 requested full 40-char SHA reached remote script (properly quoted)"

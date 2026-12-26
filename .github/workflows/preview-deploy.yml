@@ -5,6 +5,19 @@ on:
   push:
     branches:
       - main
+    paths:
+      - "Dockerfile"
+      - "package.json"
+      - "package-lock.json"
+      - "index.html"
+      - "vite.config.ts"
+      - "tsconfig*.json"
+      - "src/**"
+      - "server/**"
+      - "shared/**"
+      - "public/**"
+      - "deploy/preview/**"
+      - ".github/workflows/preview-deploy.yml"
 
 concurrency:
   group: vividpreview
