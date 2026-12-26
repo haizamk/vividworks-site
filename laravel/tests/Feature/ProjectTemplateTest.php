@@ -11,7 +11,9 @@ use App\Models\User;
 use App\Support\DesignAgent\DesignInvokeStub;
 use App\Support\DesignAgent\InvokeClassification;
 use App\Support\SiteSpec\ActiveTemplateCatalogue;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\AuthenticatesProjectOwner;
@@ -151,6 +153,22 @@ class ProjectTemplateTest extends TestCase
             'joined_at' => now(),
         ]);
         Subscription::create(['tenant_id' => $tenant->id, 'plan_code' => 'grow', 'status' => 'active', 'starts_at' => now()]);
+        if (DB::getDriverName() === 'pgsql') {
+            $caught = null;
+            try {
+                DB::transaction(static function () use ($tenant): void {
+                    Subscription::create(['tenant_id' => $tenant->id, 'plan_code' => 'grow', 'status' => 'active', 'starts_at' => now()]);
+                });
+            } catch (QueryException $e) {
+                $caught = $e;
+            }
+            $this->assertNotNull($caught, 'Expected PostgreSQL partial unique index subscriptions_one_active_per_tenant to reject duplicate active row.');
+            $this->assertSame('23505', (string) ($caught->errorInfo[0] ?? $caught->getCode()));
+            $this->assertStringContainsString('subscriptions_one_active_per_tenant', $caught->getMessage());
+            $this->assertSame(1, Subscription::query()->where('tenant_id', $tenant->id)->where('status', 'active')->count());
+
+            return;
+        }
         Subscription::create(['tenant_id' => $tenant->id, 'plan_code' => 'grow', 'status' => 'active', 'starts_at' => now()]);
         Project::create([
             'tenant_id' => $tenant->id,
@@ -182,14 +200,39 @@ class ProjectTemplateTest extends TestCase
             'role' => 'owner',
             'joined_at' => now(),
         ]);
-        foreach ([1, 2] as $i) {
-            Subscription::create([
-                'tenant_id' => $tenant->id,
-                'plan_code' => 'free',
-                'status' => 'active',
-                'starts_at' => now(),
-            ]);
+        Subscription::create([
+            'tenant_id' => $tenant->id,
+            'plan_code' => 'free',
+            'status' => 'active',
+            'starts_at' => now(),
+        ]);
+        if (DB::getDriverName() === 'pgsql') {
+            $caught = null;
+            try {
+                DB::transaction(static function () use ($tenant): void {
+                    Subscription::create([
+                        'tenant_id' => $tenant->id,
+                        'plan_code' => 'free',
+                        'status' => 'active',
+                        'starts_at' => now(),
+                    ]);
+                });
+            } catch (QueryException $e) {
+                $caught = $e;
+            }
+            $this->assertNotNull($caught, 'Expected PostgreSQL partial unique index subscriptions_one_active_per_tenant to reject duplicate active row.');
+            $this->assertSame('23505', (string) ($caught->errorInfo[0] ?? $caught->getCode()));
+            $this->assertStringContainsString('subscriptions_one_active_per_tenant', $caught->getMessage());
+            $this->assertSame(1, Subscription::query()->where('tenant_id', $tenant->id)->where('status', 'active')->count());
+
+            return;
         }
+        Subscription::create([
+            'tenant_id' => $tenant->id,
+            'plan_code' => 'free',
+            'status' => 'active',
+            'starts_at' => now(),
+        ]);
         Project::create([
             'tenant_id' => $tenant->id,
             'project_id' => 'proj-dup',
