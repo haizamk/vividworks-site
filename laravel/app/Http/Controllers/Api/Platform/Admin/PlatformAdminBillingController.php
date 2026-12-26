@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\Platform\Admin; // pragma: allowlist secret
 use App\Http\Controllers\Controller;
 use App\Models\BillingCheckoutSession;
 use App\Models\BillingWebhookEvent;
+use App\Models\Tenant;
 use App\Services\Billing\BillingCatalogService;
 use App\Services\Billing\PayPal\PayPalLiveProvider;
 use App\Services\Billing\PayPal\PayPalPlanSyncService;
@@ -39,19 +40,30 @@ class PlatformAdminBillingController extends Controller // pragma: allowlist sec
         }
 
         $paginator = $query->paginate($perPage);
+        $items = collect($paginator->items());
+        $tenantIds = $items->pluck('tenant_id')->filter()->unique()->values()->all();
+        $tenantsById = $tenantIds === []
+            ? collect()
+            : Tenant::query()->whereIn('id', $tenantIds)->get(['id', 'name', 'slug'])->keyBy('id');
 
         return response()->json([
-            'data' => collect($paginator->items())->map(fn (BillingCheckoutSession $s) => [
-                'id' => $s->id,
-                'tenant_id' => $s->tenant_id,
-                'plan_code' => $s->plan_code,
-                'status' => $s->status,
-                'payment_provider' => $s->payment_provider,
-                'provider_subscription_id' => $s->provider_subscription_id,
-                'expires_at' => $s->expires_at?->toIso8601String(),
-                'completed_at' => $s->completed_at?->toIso8601String(),
-                'created_at' => $s->created_at?->toIso8601String(),
-            ])->values(),
+            'data' => $items->map(function (BillingCheckoutSession $s) use ($tenantsById): array {
+                $tenant = $tenantsById->get($s->tenant_id);
+
+                return [
+                    'id' => $s->id,
+                    'tenant_id' => $s->tenant_id,
+                    'tenant_name' => $tenant?->name,
+                    'tenant_slug' => $tenant?->slug,
+                    'plan_code' => $s->plan_code,
+                    'status' => $s->status,
+                    'payment_provider' => $s->payment_provider,
+                    'provider_subscription_id' => $s->provider_subscription_id,
+                    'expires_at' => $s->expires_at?->toIso8601String(),
+                    'completed_at' => $s->completed_at?->toIso8601String(),
+                    'created_at' => $s->created_at?->toIso8601String(),
+                ];
+            })->values(),
             'meta' => [
                 'current_page' => $paginator->currentPage(),
                 'last_page' => $paginator->lastPage(),
@@ -287,7 +299,7 @@ class PlatformAdminBillingController extends Controller // pragma: allowlist sec
 
     public function paymentTransactions(Request $request, PlatformPaymentTransactionQuery $query): JsonResponse
     {
-        $filters = $request->only(['gateway', 'status', 'from', 'to', 'tenant_id', 'reference', 'page']);
+        $filters = $request->only(['gateway', 'status', 'from', 'to', 'tenant_id', 'reference', 'source', 'q', 'page']);
         $perPage = min(max((int) $request->query('per_page', 25), 1), 100);
         $paginator = $query->paginate($filters, $perPage);
 

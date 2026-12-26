@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Platform\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Tenant;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -16,7 +17,7 @@ class PlatformAdminAccountingController extends Controller
     public function summary(Request $request): JsonResponse
     {
         $period = strtolower((string) $request->query('period', 'monthly'));
-        if (!in_array($period, ['daily', 'weekly', 'monthly', 'yearly', 'all'], true)) {
+        if (! in_array($period, ['daily', 'weekly', 'monthly', 'yearly', 'all'], true)) {
             $period = 'monthly';
         }
 
@@ -32,6 +33,10 @@ class PlatformAdminAccountingController extends Controller
         $transactions = [];
         $grossTotal = 0.0;
         $paidCount = 0;
+        $pendingTotal = 0.0;
+        $pendingCount = 0;
+        $failedCount = 0;
+        $tenantIds = [];
 
         if (Schema::hasTable('billing_payments')) {
             $query = DB::table('billing_payments')->orderByDesc('created_at');
@@ -42,13 +47,24 @@ class PlatformAdminAccountingController extends Controller
             foreach ($rows as $row) {
                 $amount = isset($row->amount_sen) ? ((float) $row->amount_sen) / 100 : (float) ($row->amount ?? 0);
                 $status = (string) ($row->status ?? 'unknown');
-                if (in_array(strtolower($status), ['completed', 'paid', 'succeeded'], true)) {
+                $lowerStatus = strtolower($status);
+                if (in_array($lowerStatus, ['completed', 'paid', 'succeeded'], true)) {
                     $grossTotal += $amount;
                     $paidCount++;
+                } elseif (in_array($lowerStatus, ['pending', 'processing', 'open', 'unpaid'], true)) {
+                    $pendingTotal += $amount;
+                    $pendingCount++;
+                } elseif (in_array($lowerStatus, ['failed', 'cancelled', 'refunded', 'void'], true)) {
+                    $failedCount++;
+                }
+                $tenantId = (string) ($row->tenant_id ?? '');
+                if ($tenantId !== '') {
+                    $tenantIds[] = $tenantId;
                 }
                 $transactions[] = [
                     'id' => (string) ($row->id ?? ''),
-                    'tenant_id' => (string) ($row->tenant_id ?? ''),
+                    'tenant_id' => $tenantId,
+                    'tenant_name' => null,
                     'plan_code' => (string) ($row->plan_code ?? 'grow'),
                     'amount' => round($amount, 2),
                     'currency' => (string) ($row->currency ?? 'MYR'),
@@ -56,6 +72,20 @@ class PlatformAdminAccountingController extends Controller
                     'created_at' => (string) ($row->created_at ?? ''),
                 ];
             }
+        }
+
+        if ($tenantIds !== [] && Schema::hasTable('tenants')) {
+            $uniqueIds = array_values(array_unique($tenantIds));
+            $tenantsById = Tenant::query()
+                ->whereIn('id', $uniqueIds)
+                ->get(['id', 'name'])
+                ->keyBy('id');
+            foreach ($transactions as &$tx) {
+                if ($tx['tenant_id'] !== '') {
+                    $tx['tenant_name'] = $tenantsById->get($tx['tenant_id'])?->name;
+                }
+            }
+            unset($tx);
         }
 
         // Build clean bucketed series for chart display
@@ -71,7 +101,7 @@ class PlatformAdminAccountingController extends Controller
         for ($i = $bucketCount - 1; $i >= 0; $i--) {
             $label = match ($period) {
                 'daily' => $now->copy()->subDays($i)->format('d M'),
-                'weekly' => 'M' . $now->copy()->subWeeks($i)->format('W'),
+                'weekly' => 'M'.$now->copy()->subWeeks($i)->format('W'),
                 'yearly' => $now->copy()->subYears($i)->format('Y'),
                 default => $now->copy()->subMonths($i)->format('M Y'),
             };
@@ -79,7 +109,7 @@ class PlatformAdminAccountingController extends Controller
         }
 
         foreach ($transactions as $tx) {
-            if (!in_array(strtolower($tx['status']), ['completed', 'paid', 'succeeded'], true)) {
+            if (! in_array(strtolower($tx['status']), ['completed', 'paid', 'succeeded'], true)) {
                 continue;
             }
             if ($tx['created_at'] === '') {
@@ -88,7 +118,7 @@ class PlatformAdminAccountingController extends Controller
             $dt = Carbon::parse($tx['created_at']);
             $key = match ($period) {
                 'daily' => $dt->format('d M'),
-                'weekly' => 'M' . $dt->format('W'),
+                'weekly' => 'M'.$dt->format('W'),
                 'yearly' => $dt->format('Y'),
                 default => $dt->format('M Y'),
             };
@@ -108,6 +138,9 @@ class PlatformAdminAccountingController extends Controller
                 'gross_revenue' => round($grossTotal, 2),
                 'currency' => 'MYR',
                 'paid_transactions' => $paidCount,
+                'pending_amount' => round($pendingTotal, 2),
+                'pending_transactions' => $pendingCount,
+                'failed_transactions' => $failedCount,
                 'total_transactions' => count($transactions),
             ],
             'series' => $chart,
