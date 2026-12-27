@@ -2555,7 +2555,7 @@
       "category": "Lain-lain",
       "activityCategoryId": "lain-lain",
       "businessCategorySlug": "pet_care",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -2586,7 +2586,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "petcare-hub"
     },
     {
       "id": "eventcraft",
@@ -2594,7 +2595,7 @@
       "category": "Lain-lain",
       "activityCategoryId": "lain-lain",
       "businessCategorySlug": "event_management",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -2625,7 +2626,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "eventcraft"
     },
     {
       "id": "swiftlogistics",
@@ -2633,7 +2635,7 @@
       "category": "Lain-lain",
       "activityCategoryId": "lain-lain",
       "businessCategorySlug": "logistics_delivery",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -2664,7 +2666,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "swiftlogistics"
     },
     {
       "id": "laundry-express",
@@ -2672,7 +2675,7 @@
       "category": "Lain-lain",
       "activityCategoryId": "lain-lain",
       "businessCategorySlug": "laundry_service",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -2703,7 +2706,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "laundry-express"
     },
     {
       "id": "rentequip",
@@ -2711,7 +2715,7 @@
       "category": "Lain-lain",
       "activityCategoryId": "lain-lain",
       "businessCategorySlug": "equipment_rental",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -2742,7 +2746,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "rentequip"
     },
     {
       "id": "professional-resume",

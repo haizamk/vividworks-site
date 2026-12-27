@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "RentEquip",
+    "language": "ms",
+    "category": "Sewaan Peralatan"
+  },
+  "design": {
+    "recommended_template_id": "rentequip",
+    "selected_template_id": "rentequip",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#FACC15",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Alatan Berkualiti Sedia Untuk Projek Anda",
+          "description": "Sewaan mesin pembinaan, khemah acara dan peralatan audio visual mengikut kadar harian.",
+          "image_ref": "re_hero",
+          "cta": {
+            "label": "Lihat Lanjut",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Inventori Sewaan",
+          "description": "Pilihan terbaik yang disusun untuk keperluan anda.",
+          "items": [
+            {
+              "heading": "Set Generator 5kVA | RM 180.00",
+              "description": "Diselenggara penuh dan sesuai untuk tapak atau acara.",
+              "image_ref": "re_hero"
+            },
+            {
+              "heading": "Khemah Kanopi 20x20 | RM 220.00",
+              "description": "Lengkap lampu dan kipas untuk majlis luar.",
+              "image_ref": "re_hero"
+            },
+            {
+              "heading": "Sistem Audio Acara | RM 350.00",
+              "description": "Termasuk pembesar suara, pengadun dan mikrofon.",
+              "image_ref": "re_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Fleksibel & Jimat Kos",
+          "description": "RentEquip menyediakan peralatan siap guna tanpa beban kos pembelian dan penyelenggaraan.",
+          "image_ref": "re_hero"
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "RentEquip",
+              "image_ref": "re_hero"
+            },
+            {
+              "heading": "Set Generator 5kVA",
+              "image_ref": "re_hero"
+            },
+            {
+              "heading": "Fleksibel & Jimat Kos",
+              "image_ref": "re_hero"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Amira Zulkifli",
+              "description": "Perkhidmatan kemas, mesra dan hasil sangat memuaskan."
+            },
+            {
+              "heading": "Rizal Hakim",
+              "description": "Mudah berurusan dan sentiasa menepati jangkaan kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

@@ -64,6 +64,11 @@ export const ACTIVE_TEMPLATE_IDS = [
   "nova-business",
   "elevate-studio",
   "signature-works",
+  "petcare-hub",
+  "eventcraft",
+  "swiftlogistics",
+  "laundry-express",
+  "rentequip",
 ] as const;
 
 export const RENDERABLE_TEMPLATE_IDS = ACTIVE_TEMPLATE_IDS;
