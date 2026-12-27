@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Retail Avenue",
+    "language": "ms",
+    "category": "Kedai & Runcit Pilihan Keluarga"
+  },
+  "design": {
+    "recommended_template_id": "retail-avenue",
+    "selected_template_id": "retail-avenue",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#1F3D2B",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Keperluan Harian Lebih Mudah dan Berbaloi",
+          "description": "Pelbagai pilihan barangan runcit, segar dan berkualiti untuk keperluan seharian anda.",
+          "image_ref": "hero-grocery-basket",
+          "cta": { "label": "Beli Sekarang", "href": "#produk" }
+        },
+        {
+          "id": "kategori",
+          "type": "services",
+          "heading": "Kategori Pilihan",
+          "items": [
+            { "heading": "Runcit Harian" },
+            { "heading": "Makanan Segar" },
+            { "heading": "Barangan Dapur" },
+            { "heading": "Penjagaan Rumah" },
+            { "heading": "Produk Harian" }
+          ]
+        },
+        {
+          "id": "produk",
+          "type": "products",
+          "heading": "Produk Popular",
+          "items": [
+            { "heading": "Beras | RM27.90", "description": "5kg", "image_ref": "product-rice-bag" },
+            { "heading": "Telur Ayam | RM12.90", "description": "30 biji", "image_ref": "product-fresh-eggs" },
+            { "heading": "Minyak Masak | RM8.90", "description": "2kg", "image_ref": "product-cooking-oil" },
+            { "heading": "Detergen | RM14.90", "description": "2.3kg", "image_ref": "product-detergent" }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Tentang Retail Avenue",
+          "description": "Kedai runcit komuniti yang menyediakan pelbagai keperluan harian dengan harga berpatutan, barangan berkualiti dan layanan mesra. (Kandungan demo)",
+          "image_ref": "about-store-aisle",
+          "cta": { "label": "Ketahui Lagi", "href": "#contact" }
+        },
+        {
+          "id": "promosi",
+          "type": "gallery",
+          "heading": "Jimat Lebih Setiap Minggu",
+          "description": "Pelbagai tawaran istimewa untuk keperluan harian anda.",
+          "image_ref": "promo-grocery-cart",
+          "cta": { "label": "Lihat Promosi", "href": "#produk" }
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Apa Kata Pelanggan Kami",
+          "items": [
+            {
+              "heading": "Nur Aishah (Contoh Demo)",
+              "description": "Pilihan barang lengkap, harga berpatutan dan staf sangat mesra!",
+              "image_ref": "avatar-customer-aishah"
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Lawati & Hubungi Kami",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}
