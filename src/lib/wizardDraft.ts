@@ -64,6 +64,7 @@ export type WizardCategoryIconKey =
   | "car"
   | "code"
   | "sprout"
+  | "user"
   | "other";
 
 export type WizardBusinessCategory = {
@@ -252,6 +253,21 @@ export const WIZARD_BUSINESS_CATEGORIES: readonly WizardBusinessCategory[] = [
     sampleCta: "Tempah Bekalan",
     sampleSectionTitle: "Hasil Pilihan",
     sampleItems: ["Sayuran Organik", "Buah-buahan Tempatan", "Produk Tani Segar"],
+  },
+  {
+    id: "website-peribadi",
+    name: "Website Peribadi",
+    description: "Resume/CV, portfolio, profil individu, freelancer, blog, perkahwinan",
+    icon: "user",
+    recommendedTemplateId: "minimal-clean",
+    businessCategorySlug: "personal_brand",
+    keywords: "website peribadi resume cv portfolio profil individu freelancer blog jurugambar artis personal brand perkahwinan wedding",
+    sampleEyebrow: "PROFIL PERIBADI",
+    sampleTitle: "Nama & Jenama Anda",
+    sampleTagline: "Tonjolkan pengalaman, portfolio dan hasil karya terbaik anda secara profesional.",
+    sampleCta: "Hubungi Saya",
+    sampleSectionTitle: "Karya & Kepakaran",
+    sampleItems: ["Portfolio Pilihan", "Pengalaman & CV", "Khidmat & Tempahan"],
   },
   {
     id: "lain-lain",

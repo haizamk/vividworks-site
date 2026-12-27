@@ -80,8 +80,11 @@ describe("wizardDraft foundation", () => {
     assert.ok(description.includes("dapur-warisan-selera.gosme.my"));
   });
 
-  it("includes all 12 official activity categories plus Lain-lain with template mapping", () => {
-    assert.equal(WIZARD_BUSINESS_CATEGORIES.length, 12);
+  it("includes all 13 official activity categories including Website Peribadi and Lain-lain with template mapping", () => {
+    assert.equal(WIZARD_BUSINESS_CATEGORIES.length, 13);
+    const personal = WIZARD_BUSINESS_CATEGORIES.find((c) => c.id === "website-peribadi");
+    assert.ok(personal);
+    assert.equal(personal.name, "Website Peribadi");
     const other = WIZARD_BUSINESS_CATEGORIES.find((c) => c.name === "Lain-lain");
     assert.ok(other);
     assert.equal(other.isOther, true);
@@ -90,6 +93,7 @@ describe("wizardDraft foundation", () => {
     assert.equal(findTemplateForCategory("Fesyen & Kecantikan"), "maison-elegance");
     assert.equal(findTemplateForCategory("Servis Profesional"), "prestige-advisory");
     assert.equal(findTemplateForCategory("Kesihatan & Kesejahteraan"), "klinik-kesihatan");
+    assert.equal(findTemplateForCategory("Website Peribadi"), "minimal-clean");
     assert.equal(findTemplateForCategory("Lain-lain"), "minimal-clean");
   });
 

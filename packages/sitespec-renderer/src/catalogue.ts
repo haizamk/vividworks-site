@@ -90,7 +90,7 @@ export const LEGACY_REPLACEMENT_MAP: Readonly<Record<string, string>> = {
   "minimal-clean": "clarity-partners",
   "premium-luxury": "maison-elegance",
   "modern-commerce": "retail-avenue",
-  "corporate-pro": "prime-corporate",
+  "corporate-pro": "apex-consulting",
   "food-restaurant": "sajian-signature",
   "creative-tech": "pixelcraft",
   "klinik-kesihatan": "klinik-harmoni",
@@ -99,14 +99,14 @@ export const LEGACY_REPLACEMENT_MAP: Readonly<Record<string, string>> = {
   "hartanah-ejen": "rumah-impian",
   "homestay-penginapan": "villa-serenity",
   "tuisyen-pendidikan": "akademi-pro",
-  "katering-kenduri": "dapur-warisan",
+  "katering-kenduri": "rasa-artisan",
   "fesyen-muslimah": "modest-muse",
-  "gim-kecergasan": "activelife",
+  "gim-kecergasan": "pure-wellness",
   "servis-aircond": "buildcraft",
   "guaman-akaun": "prestige-advisory",
-  "pelancongan-umrah": "explore-journey",
-  "kedai-bunga": "market-luxe",
-  "fotografi-kreatif": "motion-studio",
+  "pelancongan-umrah": "wanderlust",
+  "kedai-bunga": "daily-essentials",
+  "fotografi-kreatif": "photography-portfolio",
 };
 
 export type ActiveTemplateId = (typeof ACTIVE_TEMPLATE_IDS)[number];

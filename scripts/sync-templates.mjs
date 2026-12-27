@@ -37,6 +37,7 @@ const OFFICIAL_ACTIVITY_CATEGORIES = [
   { id: "automotif", label: "Automotif" },
   { id: "kreatif-digital", label: "Kreatif & Digital" },
   { id: "pertanian-makanan-segar", label: "Pertanian & Makanan Segar" },
+  { id: "website-peribadi", label: "Website Peribadi" },
   { id: "lain-lain", label: "Lain-lain" },
 ];
 const ACTIVITY_CATEGORY_IDS = new Set(OFFICIAL_ACTIVITY_CATEGORIES.map((c) => c.id));

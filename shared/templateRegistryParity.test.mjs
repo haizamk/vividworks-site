@@ -46,9 +46,10 @@ describe("dual-registry template parity (Schema v2.0)", () => {
     assert.equal(new Set(ids).size, ids.length);
   });
 
-  it("maps every template to one of the 12 official Business Activity categories", () => {
+  it("maps every template to one of the 13 official Business Activity categories", () => {
     const validActivityIds = new Set(OFFICIAL_ACTIVITY_CATEGORIES.map((c) => c.id));
-    assert.equal(validActivityIds.size, 12);
+    assert.equal(validActivityIds.size, 13);
+    assert.ok(validActivityIds.has("website-peribadi"));
     for (const entry of allEntries) {
       assert.ok(
         validActivityIds.has(entry.activityCategoryId),
