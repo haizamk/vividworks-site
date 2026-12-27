@@ -45,7 +45,7 @@
             {
               "heading": "Cameron Highlands 2H1M | RM 320.00",
               "description": "Lawatan ladang teh, kebun strawberi dan penginapan nyaman.",
-              "image_ref": "wl_item1"
+              "image_ref": "wl_about"
             },
             {
               "heading": "Hokkaido Musim Sejuk | RM 5,490.00",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Pengalaman Melancong Tenang",
           "description": "Setiap jadual perjalanan disusun teliti untuk keselesaan keluarga, pasangan dan kumpulan korporat.",
-          "image_ref": "wl_item1"
+          "image_ref": "wl_about"
         },
         {
           "id": "gallery",
@@ -76,7 +76,7 @@
             },
             {
               "heading": "Pengalaman Melancong Tenang",
-              "image_ref": "wl_item1"
+              "image_ref": "wl_about"
             }
           ]
         },

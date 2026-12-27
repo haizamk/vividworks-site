@@ -1,4 +1,5 @@
 {
   "wl_hero": "/templates/media/wanderlust/hero.jpg",
-  "wl_item1": "/templates/media/wanderlust/item-1.jpg"
+  "wl_item1": "/templates/media/wanderlust/item-1.jpg",
+  "wl_about": "/templates/media/wanderlust/about.jpg"
 }

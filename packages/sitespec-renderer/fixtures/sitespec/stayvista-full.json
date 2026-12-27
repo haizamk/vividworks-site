@@ -45,7 +45,7 @@
             {
               "heading": "Chalet Keluarga | RM 620.00",
               "description": "Muat hingga 6 tetamu dengan ruang tamu dan dapur ringkas.",
-              "image_ref": "sv_item1"
+              "image_ref": "sv_about"
             },
             {
               "heading": "Vila Hujung Minggu | RM 950.00",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Direka Untuk Rehat Berkualiti",
           "description": "StayVista menggabungkan rekaan dalaman Scandinavia hangat dengan ketenangan alam semula jadi Malaysia.",
-          "image_ref": "sv_item1"
+          "image_ref": "sv_about"
         },
         {
           "id": "gallery",
@@ -76,7 +76,7 @@
             },
             {
               "heading": "Direka Untuk Rehat Berkualiti",
-              "image_ref": "sv_item1"
+              "image_ref": "sv_about"
             }
           ]
         },
