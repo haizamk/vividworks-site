@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Ruang Tenang Home",
+    "language": "ms",
+    "category": "Keperluan Rumah"
+  },
+  "design": {
+    "recommended_template_id": "daily-essentials",
+    "selected_template_id": "daily-essentials",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#2D6A6A",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Pilihan Rumah Minimalis",
+          "description": "Barangan asas rumah yang ringkas dan berkualiti."
+        },
+        {
+          "id": "katalog",
+          "type": "products",
+          "heading": "Produk Pilihan",
+          "items": [
+            {
+              "heading": "Bakul Anyaman",
+              "description": "Penyimpanan"
+            },
+            {
+              "heading": "Tuala Kapas",
+              "description": "Bilik Mandi"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

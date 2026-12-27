@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Daily Essentials",
+    "language": "ms",
+    "category": "Keperluan Rumah Minimalis"
+  },
+  "design": {
+    "recommended_template_id": "daily-essentials",
+    "selected_template_id": "daily-essentials",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#2D6A6A",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Tenang, Teratur & Lengkap Untuk Rumah Anda",
+          "description": "Keperluan harian rumah yang ringkas, mesra alam dan berkualiti tinggi.",
+          "image_ref": "de_hero",
+          "cta": {
+            "label": "Pesan via WhatsApp",
+            "href": "#contact"
+          }
+        },
+        {
+          "id": "katalog",
+          "type": "products",
+          "heading": "Katalog Keperluan Rumah",
+          "items": [
+            {
+              "heading": "Balang Seramik Minimalis | RM 38.00",
+              "description": "Dapur",
+              "image_ref": "de_jar"
+            },
+            {
+              "heading": "Sabun Pencuci Botani | RM 24.00",
+              "description": "Bilik Mandi",
+              "image_ref": "de_soap"
+            },
+            {
+              "heading": "Tuala Linen Asli | RM 45.00",
+              "description": "Bilik Mandi",
+              "image_ref": "de_towel"
+            },
+            {
+              "heading": "Bakul Anyaman Rotan | RM 52.00",
+              "description": "Penyimpanan",
+              "image_ref": "de_basket"
+            },
+            {
+              "heading": "Pembersih Serbaguna | RM 22.00",
+              "description": "Dapur",
+              "image_ref": "de_brush"
+            },
+            {
+              "heading": "Set Berus Buluh | RM 19.00",
+              "description": "Dapur",
+              "image_ref": "de_brush"
+            }
+          ]
+        },
+        {
+          "id": "kepercayaan",
+          "type": "services",
+          "heading": "Komitmen Kami",
+          "items": [
+            {
+              "heading": "Kualiti Terjamin",
+              "description": "Bahan selamat dan tahan lama."
+            },
+            {
+              "heading": "Penghantaran Teratur",
+              "description": "Dibungkus kemas ke seluruh Malaysia."
+            },
+            {
+              "heading": "Sokongan Mesra",
+              "description": "Tempahan pantas terus melalui WhatsApp."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Kunjungi Kedai Kami",
+          "description": "Hubungi kami untuk sebarang pertanyaan stok atau pesanan.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}
