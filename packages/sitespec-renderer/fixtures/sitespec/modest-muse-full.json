@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Modest Muse",
+    "language": "ms",
+    "category": "Fesyen Muslimah"
+  },
+  "design": {
+    "recommended_template_id": "modest-muse",
+    "selected_template_id": "modest-muse",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#B76E79",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Keanggunan Fesyen Sopan Moden",
+          "description": "Rekaan kurung, abaya dan tudung fabrik premium untuk setiap majlis istimewa.",
+          "image_ref": "mm_hero",
+          "cta": {
+            "label": "Lihat Pilihan",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Koleksi Musim Ini",
+          "description": "Pilihan eksklusif fabrik lembut dan potongan kemas untuk keselesaan sepanjang hari.",
+          "items": [
+            {
+              "heading": "Kurung Sutera Melati | RM 249.00",
+              "description": "Potongan moden dengan fabrik satin sutera beralun.",
+              "image_ref": "mm_item1"
+            },
+            {
+              "heading": "Abaya Linen Minimal | RM 199.00",
+              "description": "Gaya ringkas yang sejuk dan selesa dipakai.",
+              "image_ref": "mm_item2"
+            },
+            {
+              "heading": "Shawl Chiffon Rose | RM 59.00",
+              "description": "Mudah dibentuk dengan pilihan warna pastel.",
+              "image_ref": "mm_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Seni Rekaan Sopan",
+          "description": "Setiap helaian Modest Muse dijahit teliti dengan menekankan kualiti fabrik dan keselesaan pemakai.\n\nKami meraikan identiti wanita moden melalui gaya yang kekal abadi dan sopan.",
+          "image_ref": "mm_about",
+          "cta": {
+            "label": "Ketahui Lanjut",
+            "href": "#contact"
+          }
+        },
+        {
+          "id": "highlights",
+          "type": "services",
+          "heading": "Keistimewaan Butik",
+          "items": [
+            {
+              "heading": "Fabrik Bernafas",
+              "description": "Dipilih khas untuk cuaca tropika Malaysia."
+            },
+            {
+              "heading": "Jahitan Kemas",
+              "description": "Kawalan kualiti ketat di setiap butiran."
+            },
+            {
+              "heading": "Penukaran Saiz",
+              "description": "Sokongan penukaran saiz mudah dalam 14 hari."
+            }
+          ]
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri Pilihan",
+          "items": [
+            {
+              "heading": "Kurung Sutera Melati",
+              "image_ref": "mm_item1"
+            },
+            {
+              "heading": "Abaya Linen Minimal",
+              "image_ref": "mm_item2"
+            },
+            {
+              "heading": "Seni Rekaan Sopan",
+              "image_ref": "mm_about"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Aisyah Rahman",
+              "description": "Fabrik sangat lembut dan jatuh cantik bila dipakai ke majlis kahwin."
+            },
+            {
+              "heading": "Nadia Ismail",
+              "description": "Potongan kemas dan servis staf butik sangat mesra membantu."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Kunjungi Butik Kami",
+          "description": "Dapatkan khidmat nasihat padanan gaya terus melalui WhatsApp atau di butik Bangsar.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

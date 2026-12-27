@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Personal Blog",
+    "language": "ms",
+    "category": "Blog & Jurnal Peribadi"
+  },
+  "design": {
+    "recommended_template_id": "personal-blog",
+    "selected_template_id": "personal-blog",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#78350F",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Catatan Tentang Hidup, Kerja & Rekaan",
+          "description": "Kumpulan esei ringkas, panduan praktikal dan renungan harian yang ditulis dengan santai.",
+          "image_ref": "pb_hero",
+          "cta": {
+            "label": "Lihat Lanjut",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Artikel Terkini",
+          "description": "Pilihan terbaik yang disusun untuk keperluan anda.",
+          "items": [
+            {
+              "heading": "Seni Bekerja Secara Tenang",
+              "description": "Bagaimana menyusun fokus harian tanpa rasa terbeban.",
+              "image_ref": "pb_hero"
+            },
+            {
+              "heading": "Belajar Dari Projek Pertama",
+              "description": "Tiga pengajaran penting dalam membina produk sendiri.",
+              "image_ref": "pb_hero"
+            },
+            {
+              "heading": "Destinasi Kopi Pilihan",
+              "description": "Senarai kafe sunyi untuk membaca dan menulis.",
+              "image_ref": "pb_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Tentang Penulis",
+          "description": "Ruang santai ini diwujudkan untuk merekod idea, bacaan dan perjalanan pembelajaran peribadi.",
+          "image_ref": "pb_hero"
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "Personal Blog",
+              "image_ref": "pb_hero"
+            },
+            {
+              "heading": "Seni Bekerja Secara Tenang",
+              "image_ref": "pb_hero"
+            },
+            {
+              "heading": "Tentang Penulis",
+              "image_ref": "pb_hero"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Amira Zulkifli",
+              "description": "Perkhidmatan kemas, mesra dan hasil sangat memuaskan."
+            },
+            {
+              "heading": "Rizal Hakim",
+              "description": "Mudah berurusan dan sentiasa menepati jangkaan kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

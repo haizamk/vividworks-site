@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Kebun Hijau Organik",
+    "language": "ms",
+    "category": "Hasil Organik & Lestari"
+  },
+  "design": {
+    "recommended_template_id": "greenfields",
+    "selected_template_id": "greenfields",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#047857",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Kebun Hijau Organik",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Pilihan Organik",
+          "items": [
+            {
+              "heading": "Salad Hidroponik",
+              "description": "Rangup, bersih dan bebas racun serangga."
+            },
+            {
+              "heading": "Madu Kelulut Asli",
+              "description": "Dituai segar terus dari ladang tanpa bahan tambahan."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

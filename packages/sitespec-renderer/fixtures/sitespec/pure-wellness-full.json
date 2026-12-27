@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Pure Wellness",
+    "language": "ms",
+    "category": "Kesejahteraan & Yoga"
+  },
+  "design": {
+    "recommended_template_id": "pure-wellness",
+    "selected_template_id": "pure-wellness",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#4D7C6F",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Keseimbangan Minda, Tubuh & Jiwa",
+          "description": "Alami sesi yoga berpandu, terapi aroma semula jadi dan ruang rehat yang menenangkan.",
+          "image_ref": "pw_hero",
+          "cta": {
+            "label": "Lihat Pilihan",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Program Kesejahteraan",
+          "description": "Pilihan sesi peribadi dan berkumpulan untuk memulihkan tenaga harian.",
+          "items": [
+            {
+              "heading": "Yoga & Pernafasan | RM 65.00",
+              "description": "Sesi pagi berpandu untuk kelenturan badan dan ketenangan minda.",
+              "image_ref": "pw_item1"
+            },
+            {
+              "heading": "Terapi Spa Botani | RM 190.00",
+              "description": "Urutan relaksasi menggunakan minyak pati organik tempatan.",
+              "image_ref": "pw_about"
+            },
+            {
+              "heading": "Pakej Bulanan | RM 380.00",
+              "description": "Akses penuh 8 kelas yoga dan sesi konsultasi kesihatan.",
+              "image_ref": "pw_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Ruang Bernafas Di Tengah Kota",
+          "description": "Pure Wellness dibina sebagai perlindungan tenang daripada tekanan jadual harian.\n\nKami percaya kesihatan sejati bermula dari rehat berkualiti dan kesedaran diri.",
+          "image_ref": "pw_about"
+        },
+        {
+          "id": "highlights",
+          "type": "services",
+          "heading": "Keistimewaan Studio",
+          "items": [
+            {
+              "heading": "Tenaga Pengajar Bertauliah",
+              "description": "Dibimbing oleh instruktor bertauliah antarabangsa."
+            },
+            {
+              "heading": "Suasana Semula Jadi",
+              "description": "Pencahayaan lembut, lantai kayu hangat dan tumbuhan hijau."
+            },
+            {
+              "heading": "Kumpulan Kecil",
+              "description": "Maksimum 10 peserta setiap sesi untuk tumpuan penuh."
+            }
+          ]
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "Pure Wellness",
+              "image_ref": "pw_hero"
+            },
+            {
+              "heading": "Yoga & Pernafasan",
+              "image_ref": "pw_item1"
+            },
+            {
+              "heading": "Ruang Bernafas Di Tengah Kota",
+              "image_ref": "pw_about"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Sofia Razak",
+              "description": "Selepas beberapa minggu menyertai kelas pagi, kualiti tidur saya jauh lebih baik."
+            },
+            {
+              "heading": "Rachel Lim",
+              "description": "Studio paling tenang yang pernah saya lawati di Kuala Lumpur."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

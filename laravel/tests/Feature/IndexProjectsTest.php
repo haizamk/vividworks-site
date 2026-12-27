@@ -19,12 +19,12 @@ class IndexProjectsTest extends TestCase
 
         $first = $this->postJson('/api/projects', [
             'display_name' => 'First',
-            'selected_template_id' => 'minimal-clean',
+            'selected_template_id' => 'nova-business',
         ])->assertCreated()->json('project_id');
 
         $second = $this->postJson('/api/projects', [
             'display_name' => 'Second',
-            'selected_template_id' => 'food-restaurant',
+            'selected_template_id' => 'sajian-signature',
         ])->assertCreated()->json('project_id');
 
         Generation::query()->create([
@@ -60,7 +60,7 @@ class IndexProjectsTest extends TestCase
         Sanctum::actingAs($owner);
         $this->postJson('/api/projects', [
             'display_name' => 'Mine',
-            'selected_template_id' => 'minimal-clean',
+            'selected_template_id' => 'nova-business',
         ])->assertCreated();
 
         $other = $this->onboardedUser();

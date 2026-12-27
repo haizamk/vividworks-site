@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Nota Faris",
+    "language": "ms",
+    "category": "Blog & Jurnal Peribadi"
+  },
+  "design": {
+    "recommended_template_id": "personal-blog",
+    "selected_template_id": "personal-blog",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#78350F",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Nota Faris",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Artikel Terkini",
+          "items": [
+            {
+              "heading": "Seni Bekerja Secara Tenang",
+              "description": "Bagaimana menyusun fokus harian tanpa rasa terbeban."
+            },
+            {
+              "heading": "Belajar Dari Projek Pertama",
+              "description": "Tiga pengajaran penting dalam membina produk sendiri."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

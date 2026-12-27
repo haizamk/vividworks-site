@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Akademi Pro",
+    "language": "ms",
+    "category": "Latihan Eksekutif"
+  },
+  "design": {
+    "recommended_template_id": "akademi-pro",
+    "selected_template_id": "akademi-pro",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#D97706",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Membentuk Pemimpin Berimpak Tinggi",
+          "description": "Bengkel korporat dan bimbingan eksekutif yang direka untuk meningkatkan prestasi organisasi anda.",
+          "image_ref": "ap_hero",
+          "cta": {
+            "label": "Lihat Pilihan",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Modul Eksekutif",
+          "description": "Setiap program disesuaikan dengan matlamat perniagaan dan budaya pasukan.",
+          "items": [
+            {
+              "heading": "Kepimpinan Strategik",
+              "description": "Membuat keputusan berkesan, hala tuju organisasi dan pengurusan perubahan.",
+              "image_ref": "ap_item1"
+            },
+            {
+              "heading": "Pengurusan Pasukan",
+              "description": "Komunikasi eksekutif, penyelesaian konflik dan budaya prestasi tinggi.",
+              "image_ref": "ap_about"
+            },
+            {
+              "heading": "Latihan In-House",
+              "description": "Bengkel khusus di lokasi syarikat anda mengikut keperluan jabatan.",
+              "image_ref": "ap_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Kepakaran Latihan Korporat",
+          "description": "Akademi Pro telah bekerjasama dengan lebih 90 syarikat tempatan dan multinasional di Malaysia.\n\nJurulatih kami terdiri daripada bekas pemimpin kanan yang berkongsi pengalaman dunia sebenar.",
+          "image_ref": "ap_about"
+        },
+        {
+          "id": "highlights",
+          "type": "products",
+          "heading": "Pendekatan Akademi",
+          "items": [
+            {
+              "heading": "Kajian Kes Sebenar",
+              "description": "Perbincangan situasi perniagaan tempatan yang relevan."
+            },
+            {
+              "heading": "Bimbingan Selepas Kelas",
+              "description": "Sesi susulan bagi memastikan ilmu diterjemah kepada tindakan."
+            },
+            {
+              "heading": "Tuntutan HRD Corp",
+              "description": "Sebahagian besar modul layak dituntut di bawah skim latihan."
+            }
+          ]
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "Akademi Pro",
+              "image_ref": "ap_hero"
+            },
+            {
+              "heading": "Kepimpinan Strategik",
+              "image_ref": "ap_item1"
+            },
+            {
+              "heading": "Kepakaran Latihan Korporat",
+              "image_ref": "ap_about"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Zainal Abidin",
+              "description": "Bengkel kepimpinan ini mengubah cara pengurus pertengahan kami memimpin mesyuarat."
+            },
+            {
+              "heading": "Karen Tan",
+              "description": "Pengisian padat, praktikal dan mudah diaplikasikan dalam operasi harian."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "FreshHarvest",
+    "language": "ms",
+    "category": "Pertanian & Makanan Segar"
+  },
+  "design": {
+    "recommended_template_id": "freshharvest",
+    "selected_template_id": "freshharvest",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#15803D",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Hasil Segar Terus Dari Ladang",
+          "description": "Sayur-sayuran organik, buah-buahan tempatan dan hasil tani dihantar segar setiap pagi.",
+          "image_ref": "fh_hero",
+          "cta": {
+            "label": "Lihat Lanjut",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Hasil Pilihan",
+          "description": "Pilihan terbaik yang disusun untuk keperluan anda.",
+          "items": [
+            {
+              "heading": "Kotak Sayur Organik | RM 45.00",
+              "description": "Campuran 6 jenis sayur segar bebas racun kimia.",
+              "image_ref": "fh_hero"
+            },
+            {
+              "heading": "Buah-Buahan Tropika | RM 55.00",
+              "description": "Dipetik masak sempurna terus dari dusun rakan tani.",
+              "image_ref": "fh_hero"
+            },
+            {
+              "heading": "Set Dapur Mingguan | RM 89.00",
+              "description": "Bekalan lengkap sayur, herba dan telur kampung.",
+              "image_ref": "fh_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Dari Tanah Ke Meja Makan",
+          "description": "FreshHarvest menyokong petani tempatan sambil memastikan keluarga anda menikmati hasil terbaik.",
+          "image_ref": "fh_hero"
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "FreshHarvest",
+              "image_ref": "fh_hero"
+            },
+            {
+              "heading": "Kotak Sayur Organik",
+              "image_ref": "fh_hero"
+            },
+            {
+              "heading": "Dari Tanah Ke Meja Makan",
+              "image_ref": "fh_hero"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Amira Zulkifli",
+              "description": "Perkhidmatan kemas, mesra dan hasil sangat memuaskan."
+            },
+            {
+              "heading": "Rizal Hakim",
+              "description": "Mudah berurusan dan sentiasa menepati jangkaan kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

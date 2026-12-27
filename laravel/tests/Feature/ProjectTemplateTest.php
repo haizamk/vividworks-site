@@ -39,12 +39,70 @@ class ProjectTemplateTest extends TestCase
             ->assertStatus(422)
             ->assertJsonValidationErrors(['selected_template_id']);
 
+        // Hidden legacy_preserved templates must NEVER be selectable for new projects (Stage B)
         $this->postJson('/api/projects', [
-            'display_name' => 'OK',
+            'display_name' => 'X',
             'selected_template_id' => 'food-restaurant',
         ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['selected_template_id']);
+
+        // Approved flagships #1-#4 are selectable (Wave 1 & Stage B templates tested in separate methods for throttle:12,1)
+        foreach ([
+            'sajian-signature',
+            'retail-avenue',
+            'maison-elegance',
+            'prestige-advisory',
+        ] as $flagshipId) {
+            $this->postJson('/api/projects', [
+                'display_name' => 'Flagship '.$flagshipId,
+                'selected_template_id' => $flagshipId,
+            ])
+                ->assertCreated()
+                ->assertJsonPath('selected_template_id', $flagshipId);
+        }
+
+        $this->postJson('/api/projects', [
+            'display_name' => 'OK',
+            'selected_template_id' => 'modest-muse',
+        ])
             ->assertCreated()
-            ->assertJsonPath('selected_template_id', 'food-restaurant');
+            ->assertJsonPath('selected_template_id', 'modest-muse');
+    }
+
+    public function test_project_create_accepts_wave1_active_templates(): void
+    {
+        $this->onboardedUser();
+
+        foreach (['urban-bistro', 'rasa-artisan', 'urban-mart', 'daily-essentials'] as $templateId) {
+            $this->postJson('/api/projects', [
+                'display_name' => 'Wave1 '.$templateId,
+                'selected_template_id' => $templateId,
+            ])
+                ->assertCreated()
+                ->assertJsonPath('selected_template_id', $templateId);
+        }
+    }
+
+    public function test_project_create_accepts_stage_b_canonical_templates(): void
+    {
+        $this->onboardedUser();
+
+        foreach ([
+            'vitalcare',
+            'wanderlust',
+            'autohaus',
+            'freshharvest',
+            'professional-resume',
+            'wedding-life-story',
+        ] as $templateId) {
+            $this->postJson('/api/projects', [
+                'display_name' => 'StageB '.$templateId,
+                'selected_template_id' => $templateId,
+            ])
+                ->assertCreated()
+                ->assertJsonPath('selected_template_id', $templateId);
+        }
     }
 
     public function test_design_generation_rejects_missing_main_template(): void
@@ -76,7 +134,7 @@ class ProjectTemplateTest extends TestCase
 
         $bad = $this->postJson('/api/ai/design-generations', $this->generationPayload('proj-st2', 'req-bad', [
             'design_mode' => 'template_inspired',
-            'template_inspiration' => ['template_id' => 'food-restaurant'],
+            'template_inspiration' => ['template_id' => 'sajian-signature'],
         ]))
             ->assertStatus(422);
         $this->assertSame(
@@ -98,11 +156,11 @@ class ProjectTemplateTest extends TestCase
         $this->postJson('/api/ai/design-generations', $this->generationPayload('proj-gr', 'req-gr', [
             'package' => 'grow',
             'design_mode' => 'template_inspired',
-            'template_inspiration' => ['template_id' => 'food-restaurant'],
+            'template_inspiration' => ['template_id' => 'sajian-signature'],
         ]))->assertStatus(202);
 
         $context = GenerationContext::query()->where('request_id', 'req-gr')->firstOrFail();
-        $this->assertSame(['minimal-clean', 'food-restaurant'], $context->active_templates);
+        $this->assertSame(['minimal-clean', 'sajian-signature'], $context->active_templates);
         $this->assertSame('minimal-clean', Project::query()->where('project_id', 'proj-gr')->value('selected_template_id'));
     }
 
@@ -335,14 +393,14 @@ class ProjectTemplateTest extends TestCase
         $this->onboardedUser();
         $created = $this->postJson('/api/projects', [
             'display_name' => 'Klinik Mesra Damai',
-            'selected_template_id' => 'klinik-kesihatan',
+            'selected_template_id' => 'klinik-harmoni',
         ])->assertCreated();
 
         $projectId = (string) $created->json('project_id');
 
         $this->postJson('/api/ai/design-generations', $this->generationPayload($projectId, 'req-klinik-1', [
             'design_mode' => 'template_inspired',
-            'template_inspiration' => ['template_id' => 'klinik-kesihatan'],
+            'template_inspiration' => ['template_id' => 'klinik-harmoni'],
             'business' => [
                 'name' => 'Klinik Mesra Damai',
                 'category' => 'healthcare_clinic',
@@ -351,10 +409,10 @@ class ProjectTemplateTest extends TestCase
         ]))->assertStatus(202);
 
         $this->assertIsArray($captured);
-        $this->assertContains('klinik-kesihatan', $captured['active_templates']);
-        $this->assertContains('pelancongan-umrah', $captured['active_templates']);
-        $this->assertContains('fotografi-kreatif', $captured['active_templates']);
-        $this->assertSame('healthcare_clinic', $captured['template_profiles']['klinik-kesihatan']['business_category'] ?? null);
+        $this->assertContains('klinik-harmoni', $captured['active_templates']);
+        $this->assertContains('wanderlust', $captured['active_templates']);
+        $this->assertContains('photography-portfolio', $captured['active_templates']);
+        $this->assertSame('healthcare_clinic', $captured['template_profiles']['klinik-harmoni']['business_category'] ?? null);
     }
 
     private function onboardedUser(): User

@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "StayVista",
+    "language": "ms",
+    "category": "Homestay & Penginapan Butik"
+  },
+  "design": {
+    "recommended_template_id": "stayvista",
+    "selected_template_id": "stayvista",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#854D0E",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Percutian Tenang Dikelilingi Alam",
+          "description": "Penginapan moden bergaya tropika dengan suasana selesa dan privasi terjamin.",
+          "image_ref": "sv_hero",
+          "cta": {
+            "label": "Lihat Lanjut",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Pilihan Penginapan",
+          "description": "Pilihan terbaik yang disusun untuk keperluan anda.",
+          "items": [
+            {
+              "heading": "Suite Rimba | RM 380.00",
+              "description": "Bilik luas berpandangan hutan hujan lengkap balkoni peribadi.",
+              "image_ref": "sv_item1"
+            },
+            {
+              "heading": "Chalet Keluarga | RM 620.00",
+              "description": "Muat hingga 6 tetamu dengan ruang tamu dan dapur ringkas.",
+              "image_ref": "sv_about"
+            },
+            {
+              "heading": "Vila Hujung Minggu | RM 950.00",
+              "description": "Pengalaman penuh dengan ruang BBQ dan laman hijau.",
+              "image_ref": "sv_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Direka Untuk Rehat Berkualiti",
+          "description": "StayVista menggabungkan rekaan dalaman Scandinavia hangat dengan ketenangan alam semula jadi Malaysia.",
+          "image_ref": "sv_about"
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "StayVista",
+              "image_ref": "sv_hero"
+            },
+            {
+              "heading": "Suite Rimba",
+              "image_ref": "sv_item1"
+            },
+            {
+              "heading": "Direka Untuk Rehat Berkualiti",
+              "image_ref": "sv_about"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Amira Zulkifli",
+              "description": "Perkhidmatan kemas, mesra dan hasil sangat memuaskan."
+            },
+            {
+              "heading": "Rizal Hakim",
+              "description": "Mudah berurusan dan sentiasa menepati jangkaan kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Atelier Seni Digital",
+    "language": "ms",
+    "category": "Studio Rekaan Butik"
+  },
+  "design": {
+    "recommended_template_id": "digital-atelier",
+    "selected_template_id": "digital-atelier",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#E11D48",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Atelier Seni Digital",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Koleksi Servis",
+          "items": [
+            {
+              "heading": "Laman Web Editorial",
+              "description": "Pengalaman web berestetika majalah untuk jenama eksklusif."
+            },
+            {
+              "heading": "Arah Seni & Fotografi",
+              "description": "Komposisi visual seragam untuk kempen dalam talian."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

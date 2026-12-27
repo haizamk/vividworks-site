@@ -14,6 +14,7 @@ import {
   Shirt,
   ShoppingCart,
   Sprout,
+  User,
   Utensils,
   X,
 } from "lucide-react";
@@ -38,6 +39,7 @@ const CATEGORY_ICON_MAP: Record<WizardCategoryIconKey, typeof Briefcase> = {
   car: Car,
   code: Code2,
   sprout: Sprout,
+  user: User,
   other: MoreHorizontal,
 };
 

@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Professional Resume",
+    "language": "ms",
+    "category": "Resume & Profil Kerjaya"
+  },
+  "design": {
+    "recommended_template_id": "professional-resume",
+    "selected_template_id": "professional-resume",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#1E40AF",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Membina Sistem Web Yang Berskala",
+          "description": "Jurutera perisian kanan dengan pengalaman lebih 8 tahun dalam aplikasi web moden dan awan.",
+          "image_ref": "pr_hero",
+          "cta": {
+            "label": "Lihat Lanjut",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Pengalaman Utama",
+          "description": "Pilihan terbaik yang disusun untuk keperluan anda.",
+          "items": [
+            {
+              "heading": "Ketua Jurutera Perisian",
+              "description": "Memimpin pasukan 10 pembangun membina platform SaaS.",
+              "image_ref": "pr_hero"
+            },
+            {
+              "heading": "Pembangun Full-Stack",
+              "description": "Merekabentuk API berprestasi tinggi dan antaramuka React.",
+              "image_ref": "pr_hero"
+            },
+            {
+              "heading": "Arkitek Sistem",
+              "description": "Mengoptimumkan pangkalan data dan kebolehpercayaan awan.",
+              "image_ref": "pr_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Ringkasan Kerjaya",
+          "description": "Berfokus pada kod bersih, pengalaman pengguna pantas dan penyampaian projek tepat masa.",
+          "image_ref": "pr_hero"
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "Professional Resume",
+              "image_ref": "pr_hero"
+            },
+            {
+              "heading": "Ketua Jurutera Perisian",
+              "image_ref": "pr_hero"
+            },
+            {
+              "heading": "Ringkasan Kerjaya",
+              "image_ref": "pr_hero"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Amira Zulkifli",
+              "description": "Perkhidmatan kemas, mesra dan hasil sangat memuaskan."
+            },
+            {
+              "heading": "Rizal Hakim",
+              "description": "Mudah berurusan dan sentiasa menepati jangkaan kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

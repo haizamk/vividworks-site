@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Wanderlust",
+    "language": "ms",
+    "category": "Pelancongan & Pengembaraan"
+  },
+  "design": {
+    "recommended_template_id": "wanderlust",
+    "selected_template_id": "wanderlust",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#0E7490",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Teroka Malaysia & Dunia Tanpa Risau",
+          "description": "Pakej percutian pulau, tanah tinggi dan antarabangsa lengkap dengan pemandu berpengalaman.",
+          "image_ref": "wl_hero",
+          "cta": {
+            "label": "Lihat Lanjut",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Pakej Percutian Pilihan",
+          "description": "Pilihan terbaik yang disusun untuk keperluan anda.",
+          "items": [
+            {
+              "heading": "Pulau Perhentian 3H2M | RM 690.00",
+              "description": "Penginapan tepi pantai, snorkeling dan pemindahan bot.",
+              "image_ref": "wl_item1"
+            },
+            {
+              "heading": "Cameron Highlands 2H1M | RM 320.00",
+              "description": "Lawatan ladang teh, kebun strawberi dan penginapan nyaman.",
+              "image_ref": "wl_about"
+            },
+            {
+              "heading": "Hokkaido Musim Sejuk | RM 5,490.00",
+              "description": "Pakej penuh 6 hari termasuk penerbangan dan hotel.",
+              "image_ref": "wl_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Pengalaman Melancong Tenang",
+          "description": "Setiap jadual perjalanan disusun teliti untuk keselesaan keluarga, pasangan dan kumpulan korporat.",
+          "image_ref": "wl_about"
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "Wanderlust",
+              "image_ref": "wl_hero"
+            },
+            {
+              "heading": "Pulau Perhentian 3H2M",
+              "image_ref": "wl_item1"
+            },
+            {
+              "heading": "Pengalaman Melancong Tenang",
+              "image_ref": "wl_about"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Amira Zulkifli",
+              "description": "Perkhidmatan kemas, mesra dan hasil sangat memuaskan."
+            },
+            {
+              "heading": "Rizal Hakim",
+              "description": "Mudah berurusan dan sentiasa menepati jangkaan kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Creative Artist",
+    "language": "ms",
+    "category": "Seni Lukis & Ilustrasi"
+  },
+  "design": {
+    "recommended_template_id": "creative-artist",
+    "selected_template_id": "creative-artist",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#BE123C",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Warna, Tekstur & Cerita Di Atas Kanvas",
+          "description": "Artis visual yang menghasilkan lukisan akrilik, ilustrasi digital dan karya komisen.",
+          "image_ref": "ca_hero",
+          "cta": {
+            "label": "Lihat Lanjut",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Karya Pilihan",
+          "description": "Pilihan terbaik yang disusun untuk keperluan anda.",
+          "items": [
+            {
+              "heading": "Siri Flora Tropika | RM 680.00",
+              "description": "Lukisan akrilik asli di atas kanvas berkualiti tinggi.",
+              "image_ref": "ca_hero"
+            },
+            {
+              "heading": "Ilustrasi Potret Khas | RM 320.00",
+              "description": "Hadiah bermakna dengan sentuhan warna lembut.",
+              "image_ref": "ca_hero"
+            },
+            {
+              "heading": "Cetakan Edisi Terhad | RM 150.00",
+              "description": "Ditandatangani sendiri dalam bilangan terhad.",
+              "image_ref": "ca_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Tentang Artis",
+          "description": "Setiap karya Siti Amani diinspirasikan daripada alam tropika Malaysia dan kenangan seharian.",
+          "image_ref": "ca_hero"
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "Creative Artist",
+              "image_ref": "ca_hero"
+            },
+            {
+              "heading": "Siri Flora Tropika",
+              "image_ref": "ca_hero"
+            },
+            {
+              "heading": "Tentang Artis",
+              "image_ref": "ca_hero"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Amira Zulkifli",
+              "description": "Perkhidmatan kemas, mesra dan hasil sangat memuaskan."
+            },
+            {
+              "heading": "Rizal Hakim",
+              "description": "Mudah berurusan dan sentiasa menepati jangkaan kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

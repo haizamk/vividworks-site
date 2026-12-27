@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Siti Amani Art",
+    "language": "ms",
+    "category": "Seni Lukis & Ilustrasi"
+  },
+  "design": {
+    "recommended_template_id": "creative-artist",
+    "selected_template_id": "creative-artist",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#BE123C",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Siti Amani Art",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Karya Pilihan",
+          "items": [
+            {
+              "heading": "Siri Flora Tropika",
+              "description": "Lukisan akrilik asli di atas kanvas berkualiti tinggi."
+            },
+            {
+              "heading": "Ilustrasi Potret Khas",
+              "description": "Hadiah bermakna dengan sentuhan warna lembut."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

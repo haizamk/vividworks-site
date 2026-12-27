@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Nadia Farhana",
+    "language": "ms",
+    "category": "Portfolio Reka Bentuk"
+  },
+  "design": {
+    "recommended_template_id": "personal-portfolio",
+    "selected_template_id": "personal-portfolio",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#0D9488",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Nadia Farhana",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Karya Pilihan",
+          "items": [
+            {
+              "heading": "Aplikasi Kewangan Digital",
+              "description": "Meningkatkan kadar pengaktifan pengguna baharu sebanyak 40%."
+            },
+            {
+              "heading": "Platform E-Dagang Mudah Alih",
+              "description": "Pengalaman beli-belah ringkas dalam 3 langkah."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

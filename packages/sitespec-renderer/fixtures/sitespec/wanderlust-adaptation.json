@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Kembara Nusantara",
+    "language": "ms",
+    "category": "Pelancongan & Pengembaraan"
+  },
+  "design": {
+    "recommended_template_id": "wanderlust",
+    "selected_template_id": "wanderlust",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#0E7490",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Kembara Nusantara",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Pakej Percutian Pilihan",
+          "items": [
+            {
+              "heading": "Pulau Perhentian 3H2M",
+              "description": "Penginapan tepi pantai, snorkeling dan pemindahan bot."
+            },
+            {
+              "heading": "Cameron Highlands 2H1M",
+              "description": "Lawatan ladang teh, kebun strawberi dan penginapan nyaman."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "hero-nasi-lemak": "/templates/media/sajian-signature/hero-nasi-lemak.jpg",
+  "menu-nasi-lemak": "/templates/media/sajian-signature/menu-nasi-lemak.jpg",
+  "menu-nasi-campur": "/templates/media/sajian-signature/menu-nasi-campur.jpg",
+  "menu-burger-special": "/templates/media/sajian-signature/menu-burger-special.jpg",
+  "about-chef-kitchen": "/templates/media/sajian-signature/about-chef-kitchen.jpg",
+  "gallery-dining-indoor": "/templates/media/sajian-signature/gallery-dining-indoor.jpg",
+  "gallery-teh-tarik": "/templates/media/sajian-signature/gallery-teh-tarik.jpg",
+  "gallery-dining-outdoor": "/templates/media/sajian-signature/gallery-dining-outdoor.jpg"
+}

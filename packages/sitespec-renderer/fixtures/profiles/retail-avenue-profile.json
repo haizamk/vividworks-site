@@ -1,0 +1,17 @@
+{
+  "project_id": "vw_retail_demo",
+  "display_name": "Retail Avenue",
+  "business_name": "Retail Avenue",
+  "business_category": "Kedai & Runcit",
+  "tagline": "Penghantaran Percuma untuk pembelian RM150 ke atas  |  Beli di kedai atau hubungi kami di WhatsApp",
+  "business_address": "No. 12, Jalan Maju 3, Taman Seri Maju, 43000 Kajang, Selangor. (Demo)",
+  "operating_hours": "Isnin – Ahad, 8.00 pagi – 10.00 malam",
+  "primary_whatsapp": "+60 12-345 6789",
+  "primary_phone": "+60 3-8765 4321",
+  "primary_email": "hello@retailavenue.example",
+  "social_links": {
+    "facebook": "https://facebook.com/example",
+    "instagram": "https://instagram.com/example",
+    "tiktok": "https://tiktok.com/@example"
+  }
+}

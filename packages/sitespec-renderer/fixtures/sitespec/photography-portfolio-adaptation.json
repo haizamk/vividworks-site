@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Lensa Arif",
+    "language": "ms",
+    "category": "Fotografi Editorial"
+  },
+  "design": {
+    "recommended_template_id": "photography-portfolio",
+    "selected_template_id": "photography-portfolio",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#D4D4D8",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Lensa Arif",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Pakej Fotografi",
+          "items": [
+            {
+              "heading": "Potret & Editorial",
+              "description": "Sesi studio atau lokasi luar dengan suntingan halus."
+            },
+            {
+              "heading": "Majlis Perkahwinan",
+              "description": "Rakaman semula jadi sepanjang akad dan persandingan."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

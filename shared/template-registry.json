@@ -1,7 +1,53 @@
 {
-  "schema_version": "1.0",
-  "description": "Single canonical registry for GOSME Malaysian SME website templates (scales from 20 to 50+ templates). Run `npm run templates:sync` after adding or editing entries.",
+  "schema_version": "2.0",
+  "stage": "A",
+  "description": "Single canonical dual-registry for GOSME templates (20 legacy preserved temporarily active in Stage A + 8 active canonical templates [#1-#4 flagships + Wave 1 #02, #03, #05, #06] + 42 planned canonical templates across 13 official categories including website-peribadi). Run `npm run templates:sync` after changes.",
   "templates": [
+    {
+      "id": "sajian-signature",
+      "name": "Sajian Signature",
+      "category": "Makanan & Minuman",
+      "activityCategoryId": "makanan-minuman",
+      "businessCategorySlug": "food_beverage",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": true,
+      "previewFormat": "png",
+      "sampleName": "Sajian Signature",
+      "description": "Templat restoran Malaysia premium dengan identiti Deep Forest Green, Warm Cream & Gold — lengkap menu pilihan, galeri, testimoni, lokasi dan tempahan WhatsApp.",
+      "alt": "Pratonton reka bentuk Sajian Signature untuk restoran Malaysia pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Sajian Signature untuk restoran Malaysia pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#0F3828",
+        "defaultFontToken": "serif-elegant",
+        "styleHint": "Refined Malaysian signature restaurant & dining layout matching the approved Master Mockup: Deep Forest Green (#0F3828), Warm Cream (#FAF6EE), Elegant Gold (#A67C2E), Playfair Display serif headings, Plus Jakarta Sans body, top info bar, full-bleed blended hero, floating highlights strip, 3-column featured menu cards with price pills, chef story with botanical accent, 6-photo gallery, sage testimonials panel, 4-card contact/location map, and dark green footer."
+      },
+      "renderer": {
+        "archetype": "editorial-hero-overlay",
+        "heroStyle": "editorial",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF6EE",
+        "surface": "#FFFFFF",
+        "headerBg": "#FBF8F1",
+        "headerInk": "#0F3828",
+        "ink": "#162A22",
+        "muted": "#54615B",
+        "border": "#E5DFD2",
+        "accent": "#A67C2E",
+        "radius": "0.875rem",
+        "sectionRhythm": "culinary-master-mockup",
+        "fontPairing": {
+          "display": "'Playfair Display', Georgia, 'Times New Roman', serif",
+          "body": "'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        }
+      },
+      "preview": {
+        "builtin": true
+      }
+    },
     {
       "id": "minimal-clean",
       "name": "Minimal Clean",
@@ -27,11 +73,19 @@
         "ink": "#0F172A",
         "muted": "#475569",
         "border": "#E2E8F0",
-        "radius": "0.75rem"
+        "radius": "0.75rem",
+        "archetype": "legacy",
+        "accent": "#1B4FD8"
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "status": "legacy_preserved",
+      "isLegacy": true,
+      "replacedBy": "clarity-partners",
+      "activityCategoryId": "servis-profesional",
+      "flagship": false,
+      "previewFormat": "svg"
     },
     {
       "id": "premium-luxury",
@@ -58,11 +112,19 @@
         "ink": "#1C1917",
         "muted": "#57534E",
         "border": "#E7E0D6",
-        "radius": "0.5rem"
+        "radius": "0.5rem",
+        "archetype": "legacy",
+        "accent": "#8C7044"
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "status": "legacy_preserved",
+      "isLegacy": true,
+      "replacedBy": "maison-elegance",
+      "activityCategoryId": "fesyen-kecantikan",
+      "flagship": false,
+      "previewFormat": "svg"
     },
     {
       "id": "modern-commerce",
@@ -89,11 +151,19 @@
         "ink": "#0F172A",
         "muted": "#475569",
         "border": "#CBD5E1",
-        "radius": "1rem"
+        "radius": "1rem",
+        "archetype": "legacy",
+        "accent": "#1554E0"
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "status": "legacy_preserved",
+      "isLegacy": true,
+      "replacedBy": "retail-avenue",
+      "activityCategoryId": "kedai-runcit",
+      "flagship": false,
+      "previewFormat": "svg"
     },
     {
       "id": "corporate-pro",
@@ -120,11 +190,19 @@
         "ink": "#0F172A",
         "muted": "#475569",
         "border": "#DBE2EA",
-        "radius": "0.625rem"
+        "radius": "0.625rem",
+        "archetype": "legacy",
+        "accent": "#0D1B2A"
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "status": "legacy_preserved",
+      "isLegacy": true,
+      "replacedBy": "apex-consulting",
+      "activityCategoryId": "servis-profesional",
+      "flagship": false,
+      "previewFormat": "svg"
     },
     {
       "id": "food-restaurant",
@@ -151,11 +229,19 @@
         "ink": "#291811",
         "muted": "#6B4F43",
         "border": "#F0DFD3",
-        "radius": "1.25rem"
+        "radius": "1.25rem",
+        "archetype": "legacy",
+        "accent": "#C2410C"
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "status": "legacy_preserved",
+      "isLegacy": true,
+      "replacedBy": "sajian-signature",
+      "activityCategoryId": "makanan-minuman",
+      "flagship": false,
+      "previewFormat": "svg"
     },
     {
       "id": "creative-tech",
@@ -182,11 +268,19 @@
         "ink": "#0F172A",
         "muted": "#475569",
         "border": "#E0E7FF",
-        "radius": "1rem"
+        "radius": "1rem",
+        "archetype": "legacy",
+        "accent": "#4F46E5"
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "status": "legacy_preserved",
+      "isLegacy": true,
+      "replacedBy": "pixelcraft",
+      "activityCategoryId": "kreatif-digital",
+      "flagship": false,
+      "previewFormat": "svg"
     },
     {
       "id": "klinik-kesihatan",
@@ -213,7 +307,9 @@
         "ink": "#0D2422",
         "muted": "#4D6662",
         "border": "#CFE4E1",
-        "radius": "1rem"
+        "radius": "1rem",
+        "archetype": "legacy",
+        "accent": "#0F766E"
       },
       "preview": {
         "initial": "K",
@@ -223,7 +319,11 @@
         "subline": "Tempahan temujanji pantas, doktor bertauliah & waktu operasi jelas.",
         "cta": "Buat Temujanji",
         "visualLabel": "Ruang Klinik & Doktor",
-        "cards": ["Rawatan Umum", "Kesihatan Wanita", "Vaksinasi & Panel"],
+        "cards": [
+          "Rawatan Umum",
+          "Kesihatan Wanita",
+          "Vaksinasi & Panel"
+        ],
         "cardNote": "Maklumat servis & masa",
         "bg": "#F8FCFB",
         "navBg": "#FFFFFF",
@@ -235,7 +335,13 @@
         "accent": "#0F766E",
         "soft": "#E6F6F4",
         "line": "#CFE4E1"
-      }
+      },
+      "status": "legacy_preserved",
+      "isLegacy": true,
+      "replacedBy": "klinik-harmoni",
+      "activityCategoryId": "kesihatan-kesejahteraan",
+      "flagship": false,
+      "previewFormat": "svg"
     },
     {
       "id": "salon-kecantikan",
@@ -262,7 +368,9 @@
         "ink": "#2C1814",
         "muted": "#6B524D",
         "border": "#EAD6DA",
-        "radius": "1.25rem"
+        "radius": "1.25rem",
+        "archetype": "legacy",
+        "accent": "#9D4B5A"
       },
       "preview": {
         "initial": "A",
@@ -272,7 +380,11 @@
         "subline": "Pakej facial, urutan aromaterapi dan solekan pengantin Muslimah.",
         "cta": "Tempah Slot",
         "visualLabel": "Galeri Rawatan Spa",
-        "cards": ["Facial & Glow", "Urutan Spa", "Pakej Pengantin"],
+        "cards": [
+          "Facial & Glow",
+          "Urutan Spa",
+          "Pakej Pengantin"
+        ],
         "cardNote": "Senarai pakej & harga",
         "bg": "#FDF9F7",
         "navBg": "#FFFFFF",
@@ -284,7 +396,13 @@
         "accent": "#9D4B5A",
         "soft": "#F9ECEF",
         "line": "#EAD6DA"
-      }
+      },
+      "status": "legacy_preserved",
+      "isLegacy": true,
+      "replacedBy": "belle-studio",
+      "activityCategoryId": "fesyen-kecantikan",
+      "flagship": false,
+      "previewFormat": "svg"
     },
     {
       "id": "bengkel-automotif",
@@ -311,7 +429,9 @@
         "ink": "#111827",
         "muted": "#4B5563",
         "border": "#D1D5DB",
-        "radius": "0.625rem"
+        "radius": "0.625rem",
+        "archetype": "legacy",
+        "accent": "#C2410C"
       },
       "preview": {
         "initial": "B",
@@ -321,7 +441,11 @@
         "subline": "Pemeriksaan diagnostik, minyak hitam, brek dan aircond kereta.",
         "cta": "Semak Pakej",
         "visualLabel": "Bengkel & Diagnostik",
-        "cards": ["Servis Berkala", "Aircond & Elektrik", "Tayar & Alignment"],
+        "cards": [
+          "Servis Berkala",
+          "Aircond & Elektrik",
+          "Tayar & Alignment"
+        ],
         "cardNote": "Anggaran kos telus",
         "bg": "#F5F6F7",
         "navBg": "#111827",
@@ -333,7 +457,13 @@
         "accent": "#C2410C",
         "soft": "#FFEDD5",
         "line": "#E2E5E9"
-      }
+      },
+      "status": "legacy_preserved",
+      "isLegacy": true,
+      "replacedBy": "motorworks",
+      "activityCategoryId": "automotif",
+      "flagship": false,
+      "previewFormat": "svg"
     },
     {
       "id": "hartanah-ejen",
@@ -360,7 +490,9 @@
         "ink": "#0F1E33",
         "muted": "#4B596C",
         "border": "#DCE2EC",
-        "radius": "0.875rem"
+        "radius": "0.875rem",
+        "archetype": "legacy",
+        "accent": "#1E40AF"
       },
       "preview": {
         "initial": "P",
@@ -370,7 +502,11 @@
         "subline": "Senarai projek baharu, subsale dan khidmat nasihat pinjaman perumahan.",
         "cta": "Lihat Senarai",
         "visualLabel": "Projek Perumahan Pilihan",
-        "cards": ["Projek Baharu", "Rumah Subsale", "Semak Kelayakan"],
+        "cards": [
+          "Projek Baharu",
+          "Rumah Subsale",
+          "Semak Kelayakan"
+        ],
         "cardNote": "Butiran unit & pelan",
         "bg": "#F7F8FA",
         "navBg": "#0F1E33",
@@ -382,7 +518,13 @@
         "accent": "#1E40AF",
         "soft": "#EBF1FC",
         "line": "#DCE2EC"
-      }
+      },
+      "status": "legacy_preserved",
+      "isLegacy": true,
+      "replacedBy": "rumah-impian",
+      "activityCategoryId": "rumah-pembinaan",
+      "flagship": false,
+      "previewFormat": "svg"
     },
     {
       "id": "homestay-penginapan",
@@ -409,7 +551,9 @@
         "ink": "#1C241E",
         "muted": "#556157",
         "border": "#D9E2DC",
-        "radius": "1.25rem"
+        "radius": "1.25rem",
+        "archetype": "legacy",
+        "accent": "#2F6F4E"
       },
       "preview": {
         "initial": "V",
@@ -419,7 +563,11 @@
         "subline": "Homestay selesa lengkap kolam renang, BBQ dan lokasi berhampiran pantai.",
         "cta": "Semak Tarikh",
         "visualLabel": "Foto Villa & Kolam",
-        "cards": ["Bilik & Kemudahan", "Lokasi Menarik", "Kadar Menginap"],
+        "cards": [
+          "Bilik & Kemudahan",
+          "Lokasi Menarik",
+          "Kadar Menginap"
+        ],
         "cardNote": "Tempahan terus WhatsApp",
         "bg": "#F9F8F4",
         "navBg": "#FFFFFF",
@@ -431,7 +579,13 @@
         "accent": "#2F6F4E",
         "soft": "#EAF4EE",
         "line": "#D9E2DC"
-      }
+      },
+      "status": "legacy_preserved",
+      "isLegacy": true,
+      "replacedBy": "villa-serenity",
+      "activityCategoryId": "pelancongan-penginapan",
+      "flagship": false,
+      "previewFormat": "svg"
     },
     {
       "id": "tuisyen-pendidikan",
@@ -458,7 +612,9 @@
         "ink": "#13213A",
         "muted": "#4B5B73",
         "border": "#D8E1EE",
-        "radius": "1rem"
+        "radius": "1rem",
+        "archetype": "legacy",
+        "accent": "#1D4ED8"
       },
       "preview": {
         "initial": "C",
@@ -468,7 +624,11 @@
         "subline": "Kelas tuisyen kecil, tutor berpengalaman dan jadual fleksibel SPM/UPKK.",
         "cta": "Daftar Kelas",
         "visualLabel": "Suasana Kelas & Tutor",
-        "cards": ["Sekolah Rendah", "Menengah & SPM", "Kelas Mengaji"],
+        "cards": [
+          "Sekolah Rendah",
+          "Menengah & SPM",
+          "Kelas Mengaji"
+        ],
         "cardNote": "Jadual & yuran bulanan",
         "bg": "#F8FAFC",
         "navBg": "#FFFFFF",
@@ -480,7 +640,13 @@
         "accent": "#1D4ED8",
         "soft": "#EBF2FF",
         "line": "#D8E1EE"
-      }
+      },
+      "status": "legacy_preserved",
+      "isLegacy": true,
+      "replacedBy": "akademi-pro",
+      "activityCategoryId": "pendidikan-latihan",
+      "flagship": false,
+      "previewFormat": "svg"
     },
     {
       "id": "katering-kenduri",
@@ -507,7 +673,9 @@
         "ink": "#2B1E12",
         "muted": "#6B5642",
         "border": "#E9DDD0",
-        "radius": "1rem"
+        "radius": "1rem",
+        "archetype": "legacy",
+        "accent": "#9A3412"
       },
       "preview": {
         "initial": "S",
@@ -517,7 +685,11 @@
         "subline": "Pakej katering perkahwinan, aqiqah, korporat dan khemah lengkap.",
         "cta": "Sebut Harga",
         "visualLabel": "Menu & Dekorasi Majlis",
-        "cards": ["Pakej Perkahwinan", "Katering Korporat", "Aqiqah & Doa Selamat"],
+        "cards": [
+          "Pakej Perkahwinan",
+          "Katering Korporat",
+          "Aqiqah & Doa Selamat"
+        ],
         "cardNote": "Pilihan menu fleksibel",
         "bg": "#FCF9F4",
         "navBg": "#FFFFFF",
@@ -529,7 +701,13 @@
         "accent": "#9A3412",
         "soft": "#FCEFE6",
         "line": "#E9DDD0"
-      }
+      },
+      "status": "legacy_preserved",
+      "isLegacy": true,
+      "replacedBy": "rasa-artisan",
+      "activityCategoryId": "makanan-minuman",
+      "flagship": false,
+      "previewFormat": "svg"
     },
     {
       "id": "fesyen-muslimah",
@@ -556,7 +734,9 @@
         "ink": "#23191D",
         "muted": "#635158",
         "border": "#E7DAE0",
-        "radius": "0.875rem"
+        "radius": "0.875rem",
+        "archetype": "legacy",
+        "accent": "#7E2252"
       },
       "preview": {
         "initial": "S",
@@ -566,7 +746,11 @@
         "subline": "Koleksi baju kurung, tudung eksklusif dan busana raya terkini.",
         "cta": "Lihat Koleksi",
         "visualLabel": "Lookbook Koleksi Baharu",
-        "cards": ["Koleksi Raya", "Tudung & Shawl", "Saiz & Panduan"],
+        "cards": [
+          "Koleksi Raya",
+          "Tudung & Shawl",
+          "Saiz & Panduan"
+        ],
         "cardNote": "Stok & warna terkini",
         "bg": "#FAF7F4",
         "navBg": "#FFFFFF",
@@ -578,7 +762,13 @@
         "accent": "#7E2252",
         "soft": "#F7EAF1",
         "line": "#E7DAE0"
-      }
+      },
+      "status": "legacy_preserved",
+      "isLegacy": true,
+      "replacedBy": "modest-muse",
+      "activityCategoryId": "fesyen-kecantikan",
+      "flagship": false,
+      "previewFormat": "svg"
     },
     {
       "id": "gim-kecergasan",
@@ -605,7 +795,9 @@
         "ink": "#0E1318",
         "muted": "#4B5563",
         "border": "#D1D5DB",
-        "radius": "0.875rem"
+        "radius": "0.875rem",
+        "archetype": "legacy",
+        "accent": "#0F6B54"
       },
       "preview": {
         "initial": "P",
@@ -615,7 +807,11 @@
         "subline": "Studio kecergasan moden, jurulatih peribadi dan kelas berkumpulan.",
         "cta": "Cuba Percuma",
         "visualLabel": "Studio & Peralatan Gim",
-        "cards": ["Keahlian Bulanan", "Personal Trainer", "Kelas HIIT & Yoga"],
+        "cards": [
+          "Keahlian Bulanan",
+          "Personal Trainer",
+          "Kelas HIIT & Yoga"
+        ],
         "cardNote": "Jadual sesi mingguan",
         "bg": "#F4F5F6",
         "navBg": "#0E1318",
@@ -627,7 +823,13 @@
         "accent": "#0F6B54",
         "soft": "#E6F4EF",
         "line": "#DCE0E5"
-      }
+      },
+      "status": "legacy_preserved",
+      "isLegacy": true,
+      "replacedBy": "pure-wellness",
+      "activityCategoryId": "kesihatan-kesejahteraan",
+      "flagship": false,
+      "previewFormat": "svg"
     },
     {
       "id": "servis-aircond",
@@ -654,7 +856,9 @@
         "ink": "#0F2233",
         "muted": "#4C6275",
         "border": "#D4E4EF",
-        "radius": "0.875rem"
+        "radius": "0.875rem",
+        "archetype": "legacy",
+        "accent": "#0369A1"
       },
       "preview": {
         "initial": "S",
@@ -664,7 +868,11 @@
         "subline": "Juruteknik bertauliah untuk rumah & pejabat di Lembah Klang.",
         "cta": "Tempah Servis",
         "visualLabel": "Servis & Pemasangan",
-        "cards": ["Cuci Chemical", "Pemasangan Unit", "Pendawaian Rumah"],
+        "cards": [
+          "Cuci Chemical",
+          "Pemasangan Unit",
+          "Pendawaian Rumah"
+        ],
         "cardNote": "Harga jelas sebelum kerja",
         "bg": "#F5F9FC",
         "navBg": "#FFFFFF",
@@ -676,7 +884,13 @@
         "accent": "#0369A1",
         "soft": "#E6F4FC",
         "line": "#D4E4EF"
-      }
+      },
+      "status": "legacy_preserved",
+      "isLegacy": true,
+      "replacedBy": "buildcraft",
+      "activityCategoryId": "rumah-pembinaan",
+      "flagship": false,
+      "previewFormat": "svg"
     },
     {
       "id": "guaman-akaun",
@@ -703,7 +917,9 @@
         "ink": "#131C2B",
         "muted": "#4B5563",
         "border": "#DFDCD2",
-        "radius": "0.5rem"
+        "radius": "0.5rem",
+        "archetype": "legacy",
+        "accent": "#8C6239"
       },
       "preview": {
         "initial": "A",
@@ -713,7 +929,11 @@
         "subline": "Khidmat perundangan korporat, cukai syarikat dan penyediaan perjanjian.",
         "cta": "Jadual Konsultasi",
         "visualLabel": "Profil Firma & Rakan",
-        "cards": ["Korporat & Kontrak", "Cukai & Audit", "Hartanah & Pusaka"],
+        "cards": [
+          "Korporat & Kontrak",
+          "Cukai & Audit",
+          "Hartanah & Pusaka"
+        ],
         "cardNote": "Maklumat perkhidmatan",
         "bg": "#F7F6F2",
         "navBg": "#131C2B",
@@ -725,7 +945,13 @@
         "accent": "#8C6239",
         "soft": "#F4EDE4",
         "line": "#DFDCD2"
-      }
+      },
+      "status": "legacy_preserved",
+      "isLegacy": true,
+      "replacedBy": "prestige-advisory",
+      "activityCategoryId": "servis-profesional",
+      "flagship": false,
+      "previewFormat": "svg"
     },
     {
       "id": "pelancongan-umrah",
@@ -752,7 +978,9 @@
         "ink": "#11241B",
         "muted": "#4B6156",
         "border": "#D5E4DC",
-        "radius": "1rem"
+        "radius": "1rem",
+        "archetype": "legacy",
+        "accent": "#0F6B54"
       },
       "preview": {
         "initial": "S",
@@ -762,7 +990,11 @@
         "subline": "Pakej umrah, pelancongan keluarga Muslim dan tempahan berkumpulan.",
         "cta": "Lihat Pakej",
         "visualLabel": "Destinasi & Itinerari",
-        "cards": ["Pakej Umrah", "Percutian Luar", "Tiket & Penginapan"],
+        "cards": [
+          "Pakej Umrah",
+          "Percutian Luar",
+          "Tiket & Penginapan"
+        ],
         "cardNote": "Tarikh pelepasan terkini",
         "bg": "#F8FAF8",
         "navBg": "#FFFFFF",
@@ -774,7 +1006,13 @@
         "accent": "#0F6B54",
         "soft": "#EAF5F0",
         "line": "#D5E4DC"
-      }
+      },
+      "status": "legacy_preserved",
+      "isLegacy": true,
+      "replacedBy": "wanderlust",
+      "activityCategoryId": "pelancongan-penginapan",
+      "flagship": false,
+      "previewFormat": "svg"
     },
     {
       "id": "kedai-bunga",
@@ -801,7 +1039,9 @@
         "ink": "#211E1B",
         "muted": "#5E554F",
         "border": "#E7DFD8",
-        "radius": "1.25rem"
+        "radius": "1.25rem",
+        "archetype": "legacy",
+        "accent": "#B45309"
       },
       "preview": {
         "initial": "M",
@@ -811,7 +1051,11 @@
         "subline": "Jambangan bunga segar, hadiah konvokesyen dan penghantaran hari sama.",
         "cta": "Pesan Sekarang",
         "visualLabel": "Koleksi Jambangan Bunga",
-        "cards": ["Bunga Segar", "Kotak Hadiah", "Majlis & Hiasan"],
+        "cards": [
+          "Bunga Segar",
+          "Kotak Hadiah",
+          "Majlis & Hiasan"
+        ],
         "cardNote": "Penghantaran seluruh bandar",
         "bg": "#FBF8F6",
         "navBg": "#FFFFFF",
@@ -823,7 +1067,13 @@
         "accent": "#B45309",
         "soft": "#FEF3E2",
         "line": "#E7DFD8"
-      }
+      },
+      "status": "legacy_preserved",
+      "isLegacy": true,
+      "replacedBy": "daily-essentials",
+      "activityCategoryId": "kedai-runcit",
+      "flagship": false,
+      "previewFormat": "svg"
     },
     {
       "id": "fotografi-kreatif",
@@ -850,7 +1100,9 @@
         "ink": "#141414",
         "muted": "#525252",
         "border": "#DEDED9",
-        "radius": "0.625rem"
+        "radius": "0.625rem",
+        "archetype": "legacy",
+        "accent": "#27272A"
       },
       "preview": {
         "initial": "L",
@@ -860,7 +1112,11 @@
         "subline": "Fotografi perkahwinan, potret korporat dan rakaman produk perniagaan.",
         "cta": "Lihat Portfolio",
         "visualLabel": "Galeri Hasil Kerja",
-        "cards": ["Perkahwinan", "Foto Produk", "Korporat & Acara"],
+        "cards": [
+          "Perkahwinan",
+          "Foto Produk",
+          "Korporat & Acara"
+        ],
         "cardNote": "Pakej album & suntingan",
         "bg": "#F6F6F4",
         "navBg": "#141414",
@@ -872,7 +1128,1986 @@
         "accent": "#3F3F46",
         "soft": "#ECECE8",
         "line": "#DEDED9"
+      },
+      "status": "legacy_preserved",
+      "isLegacy": true,
+      "replacedBy": "photography-portfolio",
+      "activityCategoryId": "kreatif-digital",
+      "flagship": false,
+      "previewFormat": "svg"
+    },
+    {
+      "id": "urban-bistro",
+      "name": "Urban Bistro",
+      "category": "Makanan & Minuman",
+      "activityCategoryId": "makanan-minuman",
+      "businessCategorySlug": "food_beverage",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Kopi Bangsar",
+      "description": "Templat kafe specialty, brunch dan bistro bandar moden.",
+      "alt": "Pratonton reka bentuk Urban Bistro untuk contoh Kopi Bangsar pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Urban Bistro untuk contoh Kopi Bangsar pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#D95D24",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Bold urban cafe & bistro layout matching approved Master Mockup: Charcoal (#1C1917) sticky header & footer, Burnt Orange (#D95D24) pills & price badges, Warm Ivory (#FAF7F2) body, moody coffee & steak hero, compact 3-column menu cards, asymmetric barista story, 4-photo gallery."
+      },
+      "renderer": {
+        "archetype": "high-contrast-performance",
+        "heroStyle": "spotlight",
+        "cardStyle": "shadow",
+        "navStyle": "dark-bar",
+        "bg": "#FAF7F2",
+        "surface": "#FFFFFF",
+        "headerBg": "#1C1917",
+        "headerInk": "#FFFFFF",
+        "ink": "#1C1917",
+        "muted": "#57534E",
+        "border": "#E7E2DA",
+        "accent": "#D95D24",
+        "radius": "0.875rem",
+        "fontPairing": {
+          "display": "'Space Grotesk', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif",
+          "body": "'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+        }
+      },
+      "preview": {
+        "builtin": true
       }
+    },
+    {
+      "id": "rasa-artisan",
+      "name": "Rasa Artisan",
+      "category": "Makanan & Minuman",
+      "activityCategoryId": "makanan-minuman",
+      "businessCategorySlug": "food_beverage",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Rasa Patisserie",
+      "description": "Templat bakeri artisan, pastri, kek tempahan khas dan kuih moden.",
+      "alt": "Pratonton reka bentuk Rasa Artisan untuk contoh Rasa Patisserie pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Rasa Artisan untuk contoh Rasa Patisserie pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#B85032",
+        "defaultFontToken": "serif-elegant",
+        "styleHint": "Handcrafted Malaysian bakery & kuih editorial matching approved Master Mockup: Terracotta (#B85032), Warm Oat (#F5EFE6), Olive Green (#4E5D44), centered serif masthead with botanical divider, arch-framed hero, organic rounded 3-column product cards, 4-photo gallery, olive pickup footer."
+      },
+      "renderer": {
+        "archetype": "warm-artisan-story",
+        "heroStyle": "editorial",
+        "cardStyle": "rounded",
+        "navStyle": "centered-stack",
+        "bg": "#F5EFE6",
+        "surface": "#FFFDF9",
+        "headerBg": "#F5EFE6",
+        "headerInk": "#2A241E",
+        "ink": "#2A241E",
+        "muted": "#62584D",
+        "border": "#E1D7C8",
+        "accent": "#4E5D44",
+        "radius": "1.125rem",
+        "fontPairing": {
+          "display": "'Playfair Display', Georgia, 'Times New Roman', serif",
+          "body": "'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        }
+      },
+      "preview": {
+        "builtin": true
+      }
+    },
+    {
+      "id": "retail-avenue",
+      "name": "Retail Avenue",
+      "category": "Kedai & Runcit",
+      "activityCategoryId": "kedai-runcit",
+      "businessCategorySlug": "retail_commerce",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": true,
+      "previewFormat": "png",
+      "sampleName": "Retail Avenue MY",
+      "description": "Templat kedai runcit moden (Pilihan 1) dengan identiti Hijau Hutan, Krim & aksen Hijau Limau — lengkap kategori pilihan, produk popular berharga, promosi mingguan, testimoni dan WhatsApp.",
+      "alt": "Pratonton reka bentuk Retail Avenue untuk contoh Retail Avenue MY pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Retail Avenue untuk contoh Retail Avenue MY pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#1F3D2B",
+        "defaultFontToken": "serif-elegant",
+        "styleHint": "Modern Malaysian neighborhood grocery market matching approved Master Mockup Pilihan 1: Forest Green (#1F3D2B), Warm Cream (#FAF8F2), Lime Green (#7EA83B), Playfair Display serif headings, Plus Jakarta Sans body, announcement topbar, grocery hero, 5 category cards, 4 product cards with prices, about aisle photo, weekly promo banner, testimonial, contact/map, and forest green footer."
+      },
+      "renderer": {
+        "archetype": "commerce-catalog-rail",
+        "heroStyle": "split",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF8F2",
+        "surface": "#FFFFFF",
+        "headerBg": "#FAF8F2",
+        "headerInk": "#1F3D2B",
+        "ink": "#1C2B22",
+        "muted": "#546358",
+        "border": "#E3E0D4",
+        "accent": "#7EA83B",
+        "radius": "1rem"
+      },
+      "preview": {
+        "builtin": true
+      }
+    },
+    {
+      "id": "urban-mart",
+      "name": "Urban Mart",
+      "category": "Kedai & Runcit",
+      "activityCategoryId": "kedai-runcit",
+      "businessCategorySlug": "retail_commerce",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Urban Mart",
+      "description": "Templat pasar mini, kedai runcit harian dan mart halal.",
+      "alt": "Pratonton reka bentuk Urban Mart untuk contoh Urban Mart pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Urban Mart untuk contoh Urban Mart pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#1D4ED8",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Energetic modern convenience retail matching approved Master Mockup: Cobalt Blue (#1D4ED8), Crisp White (#FFFFFF), Fresh Lime (#84CC16), promo topbar, split hero, 4-column deal grid with lime badges, full-width cobalt offer banner, 3-column service icons, cobalt branch footer."
+      },
+      "renderer": {
+        "archetype": "commerce-catalog-rail",
+        "heroStyle": "split",
+        "cardStyle": "bordered",
+        "navStyle": "pill",
+        "bg": "#FFFFFF",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#0F172A",
+        "ink": "#0F172A",
+        "muted": "#475569",
+        "border": "#E2E8F0",
+        "accent": "#84CC16",
+        "radius": "0.875rem",
+        "fontPairing": {
+          "display": "'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif",
+          "body": "'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        }
+      },
+      "preview": {
+        "builtin": true
+      }
+    },
+    {
+      "id": "daily-essentials",
+      "name": "Daily Essentials",
+      "category": "Kedai & Runcit",
+      "activityCategoryId": "kedai-runcit",
+      "businessCategorySlug": "retail_commerce",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Daily Essentials",
+      "description": "Templat penjagaan diri organik, barangan ibu/bayi dan isi rumah.",
+      "alt": "Pratonton reka bentuk Daily Essentials untuk contoh Daily Essentials pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Daily Essentials untuk contoh Daily Essentials pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#2D6A6A",
+        "defaultFontToken": "serif-elegant",
+        "styleHint": "Calm minimalist eco-home & household essentials catalogue matching approved Master Mockup: Warm Beige (#F4EFE6), Muted Teal (#2D6A6A), Graphite (#262B2E), airy header, serene split hero, spacious 6-card catalogue, 3 trust pillars, graphite footer."
+      },
+      "renderer": {
+        "archetype": "editorial-hero-overlay",
+        "heroStyle": "editorial",
+        "cardStyle": "editorial-hairline",
+        "navStyle": "minimal",
+        "bg": "#FFFFFF",
+        "surface": "#FFFFFF",
+        "headerBg": "#F4EFE6",
+        "headerInk": "#262B2E",
+        "ink": "#262B2E",
+        "muted": "#5F6366",
+        "border": "#E3DCD0",
+        "accent": "#2D6A6A",
+        "radius": "0.875rem",
+        "fontPairing": {
+          "display": "'Playfair Display', Georgia, 'Times New Roman', serif",
+          "body": "'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        }
+      },
+      "preview": {
+        "builtin": true
+      }
+    },
+    {
+      "id": "maison-elegance",
+      "name": "Maison Élégance",
+      "category": "Fesyen & Kecantikan",
+      "activityCategoryId": "fesyen-kecantikan",
+      "businessCategorySlug": "luxury_boutique",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": true,
+      "previewFormat": "png",
+      "sampleName": "Maison Élégance",
+      "description": "Templat butik fesyen & kecantikan moden chic (Pilihan 2) dengan identiti Hitam, Putih & Beige — lengkap kategori pilihan, koleksi produk, tawaran istimewa, testimoni dan WhatsApp.",
+      "alt": "Pratonton reka bentuk Maison Élégance untuk contoh Maison Élégance pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Maison Élégance untuk contoh Maison Élégance pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#141414",
+        "defaultFontToken": "serif-elegant",
+        "styleHint": "Modern chic Malaysian fashion & beauty boutique matching approved Master Mockup Pilihan 2: Jet Black (#141414), Pure White (#FFFFFF), Warm Beige (#F3EEE6 / #D6C7B2), Playfair Display serif headings, Plus Jakarta Sans body, editorial beige hero, 5 minimal category cards, 4 collection cards, boutique interior about section, dark charcoal promo banner, testimonial, contact/map, and jet-black footer."
+      },
+      "renderer": {
+        "archetype": "lookbook-magazine-editorial",
+        "heroStyle": "editorial",
+        "cardStyle": "editorial-hairline",
+        "navStyle": "underline",
+        "bg": "#FFFFFF",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#141414",
+        "ink": "#1C1B19",
+        "muted": "#625C54",
+        "border": "#E8E2D9",
+        "accent": "#D6C7B2",
+        "radius": "0.5rem"
+      },
+      "preview": {
+        "builtin": true
+      }
+    },
+    {
+      "id": "modest-muse",
+      "name": "Modest Muse",
+      "category": "Fesyen & Kecantikan",
+      "activityCategoryId": "fesyen-kecantikan",
+      "businessCategorySlug": "modest_fashion",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Modest Muse KL",
+      "description": "Templat fesyen Muslimah, hijab, kurung moden dan koleksi raya.",
+      "alt": "Pratonton reka bentuk Modest Muse untuk contoh Modest Muse KL pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Modest Muse untuk contoh Modest Muse KL pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#7A284B",
+        "defaultFontToken": "serif-elegant",
+        "styleHint": "Templat fesyen Muslimah, hijab, kurung moden dan koleksi raya."
+      },
+      "renderer": {
+        "archetype": "lookbook-magazine-editorial",
+        "heroStyle": "editorial",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#C99789",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "modest-muse"
+    },
+    {
+      "id": "belle-studio",
+      "name": "Belle Studio",
+      "category": "Fesyen & Kecantikan",
+      "activityCategoryId": "fesyen-kecantikan",
+      "businessCategorySlug": "beauty_spa",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Belle Spa Studio",
+      "description": "Templat spa Muslimah, salun rambut, facial dan solekan pengantin.",
+      "alt": "Pratonton reka bentuk Belle Studio untuk contoh Belle Spa Studio pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Belle Studio untuk contoh Belle Spa Studio pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#9C4F5C",
+        "defaultFontToken": "serif-elegant",
+        "styleHint": "Templat spa Muslimah, salun rambut, facial dan solekan pengantin."
+      },
+      "renderer": {
+        "archetype": "split-showcase-ribbon",
+        "heroStyle": "editorial",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#D6A99D",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "belle-studio"
+    },
+    {
+      "id": "prestige-advisory",
+      "name": "Prestige Advisory",
+      "category": "Servis Profesional",
+      "activityCategoryId": "servis-profesional",
+      "businessCategorySlug": "legal_accounting",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": true,
+      "previewFormat": "png",
+      "sampleName": "Prestige Advisory",
+      "description": "Templat perundingan profesional (Pilihan 3) dengan identiti Deep Teal, Krim & Copper — lengkap kad perkhidmatan, profil syarikat, nilai kami, testimoni, CTA konsultasi dan WhatsApp.",
+      "alt": "Pratonton reka bentuk Prestige Advisory untuk contoh Prestige Advisory pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Prestige Advisory untuk contoh Prestige Advisory pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#103C42",
+        "defaultFontToken": "serif-elegant",
+        "styleHint": "Boutique professional consulting & corporate advisory matching approved Master Mockup Pilihan 3: Deep Petrol Teal (#103C42), Warm Cream (#FAF7F2), Copper (#B87443), Playfair Display serif headings, Plus Jakarta Sans body, deep teal advisor hero, 3 copper-accent service cards, walnut-wall office about section, 3 value pillars, testimonial, deep teal consultation CTA banner, contact/map, and deep teal footer."
+      },
+      "renderer": {
+        "archetype": "authority-corporate-pillar",
+        "heroStyle": "editorial",
+        "cardStyle": "elevated-top-bar",
+        "navStyle": "underline",
+        "bg": "#FAF7F2",
+        "surface": "#FFFFFF",
+        "headerBg": "#FAF7F2",
+        "headerInk": "#103C42",
+        "ink": "#16292B",
+        "muted": "#546566",
+        "border": "#E3DFD6",
+        "accent": "#B87443",
+        "radius": "0.75rem"
+      },
+      "preview": {
+        "builtin": true
+      }
+    },
+    {
+      "id": "apex-consulting",
+      "name": "Apex Consulting",
+      "category": "Servis Profesional",
+      "activityCategoryId": "servis-profesional",
+      "businessCategorySlug": "professional_services",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Apex Consulting",
+      "description": "Templat perundingan pengurusan, strategi bisnes dan penasihat HR.",
+      "alt": "Pratonton reka bentuk Apex Consulting untuk contoh Apex Consulting pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Apex Consulting untuk contoh Apex Consulting pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#1D4ED8",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Templat perundingan pengurusan, strategi bisnes dan penasihat HR."
+      },
+      "renderer": {
+        "archetype": "modern-saas-modular",
+        "heroStyle": "split",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#0EA5E9",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "apex-consulting"
+    },
+    {
+      "id": "clarity-partners",
+      "name": "Clarity Partners",
+      "category": "Servis Profesional",
+      "activityCategoryId": "servis-profesional",
+      "businessCategorySlug": "professional_services",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Clarity Partners",
+      "description": "Templat studio perunding butik, perancang kewangan dan jurulatih eksekutif.",
+      "alt": "Pratonton reka bentuk Clarity Partners untuk contoh Clarity Partners pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Clarity Partners untuk contoh Clarity Partners pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#0F6B54",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Templat studio perunding butik, perancang kewangan dan jurulatih eksekutif."
+      },
+      "renderer": {
+        "archetype": "split-showcase-ribbon",
+        "heroStyle": "split",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#3F3F46",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "clarity-partners"
+    },
+    {
+      "id": "vitalcare",
+      "name": "VitalCare",
+      "category": "Kesihatan & Kesejahteraan",
+      "activityCategoryId": "kesihatan-kesejahteraan",
+      "businessCategorySlug": "healthcare_clinic",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "VitalCare Dental",
+      "description": "Templat klinik pergigian, pusat pakar, farmasi dan makmal diagnostik.",
+      "alt": "Pratonton reka bentuk VitalCare untuk contoh VitalCare Dental pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk VitalCare untuk contoh VitalCare Dental pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#0D9488",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Templat klinik pergigian, pusat pakar, farmasi dan makmal diagnostik."
+      },
+      "renderer": {
+        "archetype": "clinical-trust-panel",
+        "heroStyle": "split",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#0284C7",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "vitalcare"
+    },
+    {
+      "id": "pure-wellness",
+      "name": "Pure Wellness",
+      "category": "Kesihatan & Kesejahteraan",
+      "activityCategoryId": "kesihatan-kesejahteraan",
+      "businessCategorySlug": "healthcare_clinic",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Pure Wellness",
+      "description": "Templat fisioterapi, kiropraktik, kesihatan holistik dan penjagaan berpantang.",
+      "alt": "Pratonton reka bentuk Pure Wellness untuk contoh Pure Wellness pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Pure Wellness untuk contoh Pure Wellness pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#4A6B53",
+        "defaultFontToken": "serif-elegant",
+        "styleHint": "Templat fisioterapi, kiropraktik, kesihatan holistik dan penjagaan berpantang."
+      },
+      "renderer": {
+        "archetype": "warm-artisan-story",
+        "heroStyle": "editorial",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#C48F65",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "pure-wellness"
+    },
+    {
+      "id": "klinik-harmoni",
+      "name": "Klinik Harmoni",
+      "category": "Kesihatan & Kesejahteraan",
+      "activityCategoryId": "kesihatan-kesejahteraan",
+      "businessCategorySlug": "healthcare_clinic",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Klinik Harmoni",
+      "description": "Templat klinik keluarga GP, ibu dan anak serta panel insurans tempatan.",
+      "alt": "Pratonton reka bentuk Klinik Harmoni untuk contoh Klinik Harmoni pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Klinik Harmoni untuk contoh Klinik Harmoni pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#0F766E",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Templat klinik keluarga GP, ibu dan anak serta panel insurans tempatan."
+      },
+      "renderer": {
+        "archetype": "clinical-trust-panel",
+        "heroStyle": "split",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#F59E0B",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "klinik-harmoni"
+    },
+    {
+      "id": "edusphere",
+      "name": "EduSphere",
+      "category": "Pendidikan & Latihan",
+      "activityCategoryId": "pendidikan-latihan",
+      "businessCategorySlug": "education_tuition",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "EduSphere Academy",
+      "description": "Templat kursus dalam talian, bootcamp digital dan platform pensijilan.",
+      "alt": "Pratonton reka bentuk EduSphere untuk contoh EduSphere Academy pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk EduSphere untuk contoh EduSphere Academy pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#4338CA",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Templat kursus dalam talian, bootcamp digital dan platform pensijilan."
+      },
+      "renderer": {
+        "archetype": "modern-saas-modular",
+        "heroStyle": "split",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#06B6D4",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "edusphere"
+    },
+    {
+      "id": "akademi-pro",
+      "name": "Akademi Pro",
+      "category": "Pendidikan & Latihan",
+      "activityCategoryId": "pendidikan-latihan",
+      "businessCategorySlug": "education_tuition",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Akademi Pro",
+      "description": "Templat pusat tuisyen SPM/UPKK, tadika dan akademi mengaji.",
+      "alt": "Pratonton reka bentuk Akademi Pro untuk contoh Akademi Pro pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Akademi Pro untuk contoh Akademi Pro pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#1D4ED8",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Templat pusat tuisyen SPM/UPKK, tadika dan akademi mengaji."
+      },
+      "renderer": {
+        "archetype": "split-showcase-ribbon",
+        "heroStyle": "split",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#F59E0B",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "akademi-pro"
+    },
+    {
+      "id": "brightpath",
+      "name": "BrightPath",
+      "category": "Pendidikan & Latihan",
+      "activityCategoryId": "pendidikan-latihan",
+      "businessCategorySlug": "education_tuition",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "BrightPath Kids",
+      "description": "Templat prasekolah, tadika, playschool dan pusat pengayaan kanak-kanak.",
+      "alt": "Pratonton reka bentuk BrightPath untuk contoh BrightPath Kids pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk BrightPath untuk contoh BrightPath Kids pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#0D9488",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Templat prasekolah, tadika, playschool dan pusat pengayaan kanak-kanak."
+      },
+      "renderer": {
+        "archetype": "warm-artisan-story",
+        "heroStyle": "split",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#F97316",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "brightpath"
+    },
+    {
+      "id": "wanderlust",
+      "name": "Wanderlust",
+      "category": "Pelancongan & Penginapan",
+      "activityCategoryId": "pelancongan-penginapan",
+      "businessCategorySlug": "travel_umrah",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Wanderlust Travel",
+      "description": "Templat agensi pelancongan, pakej percutian pulau dan pengembaraan.",
+      "alt": "Pratonton reka bentuk Wanderlust untuk contoh Wanderlust Travel pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Wanderlust untuk contoh Wanderlust Travel pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#0284C7",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Templat agensi pelancongan, pakej percutian pulau dan pengembaraan."
+      },
+      "renderer": {
+        "archetype": "editorial-hero-overlay",
+        "heroStyle": "split",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#F97316",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "wanderlust"
+    },
+    {
+      "id": "stayvista",
+      "name": "StayVista",
+      "category": "Pelancongan & Penginapan",
+      "activityCategoryId": "pelancongan-penginapan",
+      "businessCategorySlug": "hospitality_homestay",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "StayVista Suites",
+      "description": "Templat hotel butik, suite servis, apartmen dan glamping.",
+      "alt": "Pratonton reka bentuk StayVista untuk contoh StayVista Suites pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk StayVista untuk contoh StayVista Suites pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#1E3A5F",
+        "defaultFontToken": "serif-elegant",
+        "styleHint": "Templat hotel butik, suite servis, apartmen dan glamping."
+      },
+      "renderer": {
+        "archetype": "hospitality-gallery-stay",
+        "heroStyle": "editorial",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#C59B5F",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "stayvista"
+    },
+    {
+      "id": "villa-serenity",
+      "name": "Villa Serenity",
+      "category": "Pelancongan & Penginapan",
+      "activityCategoryId": "pelancongan-penginapan",
+      "businessCategorySlug": "hospitality_homestay",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Villa Serenity",
+      "description": "Templat vila peribadi, homestay keluarga, chalet dan percutian hujung minggu.",
+      "alt": "Pratonton reka bentuk Villa Serenity untuk contoh Villa Serenity pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Villa Serenity untuk contoh Villa Serenity pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#2E6045",
+        "defaultFontToken": "serif-elegant",
+        "styleHint": "Templat vila peribadi, homestay keluarga, chalet dan percutian hujung minggu."
+      },
+      "renderer": {
+        "archetype": "hospitality-gallery-stay",
+        "heroStyle": "editorial",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#B8864B",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "villa-serenity"
+    },
+    {
+      "id": "archiform",
+      "name": "ArchiForm",
+      "category": "Rumah & Pembinaan",
+      "activityCategoryId": "rumah-pembinaan",
+      "businessCategorySlug": "home_services",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "ArchiForm Studio",
+      "description": "Templat firma arkitek, reka bentuk dalaman dan kabinet bina khas.",
+      "alt": "Pratonton reka bentuk ArchiForm untuk contoh ArchiForm Studio pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk ArchiForm untuk contoh ArchiForm Studio pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#2C2C2A",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Templat firma arkitek, reka bentuk dalaman dan kabinet bina khas."
+      },
+      "renderer": {
+        "archetype": "portfolio-masonry-showcase",
+        "heroStyle": "split",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#A67C52",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "archiform"
+    },
+    {
+      "id": "rumah-impian",
+      "name": "Rumah Impian",
+      "category": "Rumah & Pembinaan",
+      "activityCategoryId": "rumah-pembinaan",
+      "businessCategorySlug": "real_estate",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Rumah Impian Realty",
+      "description": "Templat perunding hartanah REN, projek baharu, subsale dan semakan LPPSA.",
+      "alt": "Pratonton reka bentuk Rumah Impian untuk contoh Rumah Impian Realty pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Rumah Impian untuk contoh Rumah Impian Realty pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#1E40AF",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Templat perunding hartanah REN, projek baharu, subsale dan semakan LPPSA."
+      },
+      "renderer": {
+        "archetype": "split-showcase-ribbon",
+        "heroStyle": "split",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#D97706",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "rumah-impian"
+    },
+    {
+      "id": "buildcraft",
+      "name": "BuildCraft",
+      "category": "Rumah & Pembinaan",
+      "activityCategoryId": "rumah-pembinaan",
+      "businessCategorySlug": "home_services",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "BuildCraft Servis",
+      "description": "Templat kontraktor renovasi, aircond, elektrik, paip dan selenggaraan rumah.",
+      "alt": "Pratonton reka bentuk BuildCraft untuk contoh BuildCraft Servis pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk BuildCraft untuk contoh BuildCraft Servis pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#0369A1",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Templat kontraktor renovasi, aircond, elektrik, paip dan selenggaraan rumah."
+      },
+      "renderer": {
+        "archetype": "high-contrast-performance",
+        "heroStyle": "split",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#EA580C",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "buildcraft"
+    },
+    {
+      "id": "autohaus",
+      "name": "Autohaus",
+      "category": "Automotif",
+      "activityCategoryId": "automotif",
+      "businessCategorySlug": "automotive_workshop",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Autohaus KL",
+      "description": "Templat bilik pameran kereta, pengedar recon dan pakar continental.",
+      "alt": "Pratonton reka bentuk Autohaus untuk contoh Autohaus KL pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Autohaus untuk contoh Autohaus KL pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#C8A15A",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Templat bilik pameran kereta, pengedar recon dan pakar continental."
+      },
+      "renderer": {
+        "archetype": "editorial-hero-overlay",
+        "heroStyle": "split",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#E5E7EB",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "autohaus"
+    },
+    {
+      "id": "motorworks",
+      "name": "MotorWorks",
+      "category": "Automotif",
+      "activityCategoryId": "automotif",
+      "businessCategorySlug": "automotive_workshop",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "MotorWorks Garage",
+      "description": "Templat bengkel kereta telus, tayar, alignment dan servis berkala.",
+      "alt": "Pratonton reka bentuk MotorWorks untuk contoh MotorWorks Garage pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk MotorWorks untuk contoh MotorWorks Garage pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#C2410C",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Templat bengkel kereta telus, tayar, alignment dan servis berkala."
+      },
+      "renderer": {
+        "archetype": "high-contrast-performance",
+        "heroStyle": "split",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#1E293B",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "motorworks"
+    },
+    {
+      "id": "drivepro",
+      "name": "DrivePro",
+      "category": "Automotif",
+      "activityCategoryId": "automotif",
+      "businessCategorySlug": "automotive_workshop",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "DrivePro Rental",
+      "description": "Templat kereta sewa, pemindahan lapangan terbang KLIA dan armada MPV.",
+      "alt": "Pratonton reka bentuk DrivePro untuk contoh DrivePro Rental pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk DrivePro untuk contoh DrivePro Rental pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#2563EB",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Templat kereta sewa, pemindahan lapangan terbang KLIA dan armada MPV."
+      },
+      "renderer": {
+        "archetype": "commerce-catalog-rail",
+        "heroStyle": "split",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#10B981",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "drivepro"
+    },
+    {
+      "id": "pixelcraft",
+      "name": "PixelCraft",
+      "category": "Kreatif & Digital",
+      "activityCategoryId": "kreatif-digital",
+      "businessCategorySlug": "digital_agency",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "PixelCraft Digital",
+      "description": "Templat agensi web & aplikasi, studio UI/UX dan pembangun SaaS.",
+      "alt": "Pratonton reka bentuk PixelCraft untuk contoh PixelCraft Digital pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk PixelCraft untuk contoh PixelCraft Digital pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#6366F1",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Templat agensi web & aplikasi, studio UI/UX dan pembangun SaaS."
+      },
+      "renderer": {
+        "archetype": "asymmetric-bento-studio",
+        "heroStyle": "split",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#10B981",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "pixelcraft"
+    },
+    {
+      "id": "creative-district",
+      "name": "Creative District",
+      "category": "Kreatif & Digital",
+      "activityCategoryId": "kreatif-digital",
+      "businessCategorySlug": "digital_agency",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Creative District",
+      "description": "Templat studio penjenamaan, pereka grafik, percetakan dan papan tanda.",
+      "alt": "Pratonton reka bentuk Creative District untuk contoh Creative District pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Creative District untuk contoh Creative District pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#E11D48",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Templat studio penjenamaan, pereka grafik, percetakan dan papan tanda."
+      },
+      "renderer": {
+        "archetype": "portfolio-masonry-showcase",
+        "heroStyle": "split",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#1D4ED8",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "creative-district"
+    },
+    {
+      "id": "digital-atelier",
+      "name": "Digital Atelier",
+      "category": "Kreatif & Digital",
+      "activityCategoryId": "kreatif-digital",
+      "businessCategorySlug": "digital_agency",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Digital Atelier",
+      "description": "Templat agensi pemasaran digital, TikTok/iklan berbayar dan SEO.",
+      "alt": "Pratonton reka bentuk Digital Atelier untuk contoh Digital Atelier pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Digital Atelier untuk contoh Digital Atelier pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#6D28D9",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Templat agensi pemasaran digital, TikTok/iklan berbayar dan SEO."
+      },
+      "renderer": {
+        "archetype": "modern-saas-modular",
+        "heroStyle": "split",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#0EA5E9",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "digital-atelier"
+    },
+    {
+      "id": "freshharvest",
+      "name": "FreshHarvest",
+      "category": "Pertanian & Makanan Segar",
+      "activityCategoryId": "pertanian-makanan-segar",
+      "businessCategorySlug": "food_beverage",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "FreshHarvest Farm",
+      "description": "Templat ladang organik, kotak sayur/buah segar dan dusun durian.",
+      "alt": "Pratonton reka bentuk FreshHarvest untuk contoh FreshHarvest Farm pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk FreshHarvest untuk contoh FreshHarvest Farm pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#2F6F3E",
+        "defaultFontToken": "serif-elegant",
+        "styleHint": "Templat ladang organik, kotak sayur/buah segar dan dusun durian."
+      },
+      "renderer": {
+        "archetype": "warm-artisan-story",
+        "heroStyle": "editorial",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#D97706",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "freshharvest"
+    },
+    {
+      "id": "agrovista",
+      "name": "AgroVista",
+      "category": "Pertanian & Makanan Segar",
+      "activityCategoryId": "pertanian-makanan-segar",
+      "businessCategorySlug": "general_business",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "AgroVista Supply",
+      "description": "Templat pembekal agribisnes, ternakan, akuakultur dan borong MyGAP.",
+      "alt": "Pratonton reka bentuk AgroVista untuk contoh AgroVista Supply pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk AgroVista untuk contoh AgroVista Supply pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#166534",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Templat pembekal agribisnes, ternakan, akuakultur dan borong MyGAP."
+      },
+      "renderer": {
+        "archetype": "authority-corporate-pillar",
+        "heroStyle": "split",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#B45309",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "agrovista"
+    },
+    {
+      "id": "greenfields",
+      "name": "GreenFields",
+      "category": "Pertanian & Makanan Segar",
+      "activityCategoryId": "pertanian-makanan-segar",
+      "businessCategorySlug": "retail_commerce",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "GreenFields Nursery",
+      "description": "Templat tapak semaian, landskap, madu kelulut dan produk herba.",
+      "alt": "Pratonton reka bentuk GreenFields untuk contoh GreenFields Nursery pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk GreenFields untuk contoh GreenFields Nursery pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#0F766E",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Templat tapak semaian, landskap, madu kelulut dan produk herba."
+      },
+      "renderer": {
+        "archetype": "asymmetric-bento-studio",
+        "heroStyle": "split",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#65A30D",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "greenfields"
+    },
+    {
+      "id": "nova-business",
+      "name": "Nova Business",
+      "category": "Lain-lain",
+      "activityCategoryId": "lain-lain",
+      "businessCategorySlug": "general_business",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Nova Business",
+      "description": "Templat serba boleh untuk PKS umum, syarikat dagangan, NGO dan komuniti.",
+      "alt": "Pratonton reka bentuk Nova Business untuk contoh Nova Business pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Nova Business untuk contoh Nova Business pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#0F6B54",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Templat serba boleh untuk PKS umum, syarikat dagangan, NGO dan komuniti."
+      },
+      "renderer": {
+        "archetype": "modern-saas-modular",
+        "heroStyle": "split",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#2563EB",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "nova-business"
+    },
+    {
+      "id": "elevate-studio",
+      "name": "Elevate Studio",
+      "category": "Lain-lain",
+      "activityCategoryId": "lain-lain",
+      "businessCategorySlug": "general_business",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Elevate Studio",
+      "description": "Templat penganjur acara, jenama peribadi, penceramah dan kelab khas.",
+      "alt": "Pratonton reka bentuk Elevate Studio untuk contoh Elevate Studio pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Elevate Studio untuk contoh Elevate Studio pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#7C3AED",
+        "defaultFontToken": "serif-elegant",
+        "styleHint": "Templat penganjur acara, jenama peribadi, penceramah dan kelab khas."
+      },
+      "renderer": {
+        "archetype": "lookbook-magazine-editorial",
+        "heroStyle": "editorial",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#0F172A",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "elevate-studio"
+    },
+    {
+      "id": "signature-works",
+      "name": "Signature Works",
+      "category": "Lain-lain",
+      "activityCategoryId": "lain-lain",
+      "businessCategorySlug": "general_business",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Signature Works",
+      "description": "Templat kraf khas, bengkel tukang, jahitan tempahan dan servis khusus.",
+      "alt": "Pratonton reka bentuk Signature Works untuk contoh Signature Works pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Signature Works untuk contoh Signature Works pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#92400E",
+        "defaultFontToken": "serif-elegant",
+        "styleHint": "Templat kraf khas, bengkel tukang, jahitan tempahan dan servis khusus."
+      },
+      "renderer": {
+        "archetype": "warm-artisan-story",
+        "heroStyle": "editorial",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E4E4E0",
+        "accent": "#1E3A5F",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "signature-works"
+    },
+    {
+      "id": "petcare-hub",
+      "name": "PetCare Hub",
+      "category": "Lain-lain",
+      "activityCategoryId": "lain-lain",
+      "businessCategorySlug": "pet_care",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "PetCare Hub",
+      "description": "Templat penjagaan haiwan peliharaan mesra dengan palet mint, warm cream dan cocoa.",
+      "alt": "Pratonton reka bentuk PetCare Hub pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk PetCare Hub pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#2D9A8C",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Friendly pet-care brand with mint, warm cream, cocoa accents, service cards and care enquiry."
+      },
+      "renderer": {
+        "archetype": "clinical-trust-panel",
+        "heroStyle": "split",
+        "cardStyle": "rounded",
+        "navStyle": "pill",
+        "bg": "#FAF6EE",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#3B2C24",
+        "ink": "#3B2C24",
+        "muted": "#6B5B52",
+        "border": "#E5DDD2",
+        "accent": "#2D9A8C",
+        "radius": "1rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "petcare-hub"
+    },
+    {
+      "id": "eventcraft",
+      "name": "EventCraft",
+      "category": "Lain-lain",
+      "activityCategoryId": "lain-lain",
+      "businessCategorySlug": "event_management",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "EventCraft",
+      "description": "Templat perancang acara dan majlis dengan identiti black, champagne dan rose.",
+      "alt": "Pratonton reka bentuk EventCraft pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk EventCraft pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#141414",
+        "defaultFontToken": "serif-elegant",
+        "styleHint": "Event planner portfolio with black, champagne and rose accents, immersive event gallery and enquiry journey."
+      },
+      "renderer": {
+        "archetype": "lookbook-magazine-editorial",
+        "heroStyle": "editorial",
+        "cardStyle": "editorial-hairline",
+        "navStyle": "centered-stack",
+        "bg": "#FAF7F4",
+        "surface": "#FFFFFF",
+        "headerBg": "#141414",
+        "headerInk": "#FFFFFF",
+        "ink": "#141414",
+        "muted": "#5C534E",
+        "border": "#E2D6C8",
+        "accent": "#B86B77",
+        "radius": "0.5rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "eventcraft"
+    },
+    {
+      "id": "swiftlogistics",
+      "name": "Swift Logistics",
+      "category": "Lain-lain",
+      "activityCategoryId": "lain-lain",
+      "businessCategorySlug": "logistics_delivery",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Swift Logistics",
+      "description": "Templat syarikat logistik dan penghantaran dengan palet navy, oren dan putih.",
+      "alt": "Pratonton reka bentuk Swift Logistics pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Swift Logistics pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#142642",
+        "defaultFontToken": "sans-classic",
+        "styleHint": "Dependable logistics identity with navy, orange and white, service coverage, process steps and quote request."
+      },
+      "renderer": {
+        "archetype": "high-contrast-performance",
+        "heroStyle": "corporate",
+        "cardStyle": "bordered",
+        "navStyle": "dark-bar",
+        "bg": "#F8FAFC",
+        "surface": "#FFFFFF",
+        "headerBg": "#142642",
+        "headerInk": "#FFFFFF",
+        "ink": "#0F172A",
+        "muted": "#475569",
+        "border": "#CBD5E1",
+        "accent": "#EA580C",
+        "radius": "0.625rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "swiftlogistics"
+    },
+    {
+      "id": "laundry-express",
+      "name": "Laundry Express",
+      "category": "Lain-lain",
+      "activityCategoryId": "lain-lain",
+      "businessCategorySlug": "laundry_service",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Laundry Express",
+      "description": "Templat perkhidmatan dobi moden dengan palet aqua, putih dan navy.",
+      "alt": "Pratonton reka bentuk Laundry Express pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Laundry Express pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#0891B2",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Clean modern laundry service with aqua, white and navy, pricing blocks, pickup/delivery details and booking CTA."
+      },
+      "renderer": {
+        "archetype": "modern-saas-modular",
+        "heroStyle": "split",
+        "cardStyle": "elevated-top-bar",
+        "navStyle": "pill",
+        "bg": "#F4FBFD",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#0F2942",
+        "ink": "#0F2942",
+        "muted": "#476178",
+        "border": "#CFE5EC",
+        "accent": "#0891B2",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "laundry-express"
+    },
+    {
+      "id": "rentequip",
+      "name": "RentEquip",
+      "category": "Lain-lain",
+      "activityCategoryId": "lain-lain",
+      "businessCategorySlug": "equipment_rental",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "RentEquip",
+      "description": "Templat katalog sewaan peralatan industri dengan palet kuning industri, graphite dan putih.",
+      "alt": "Pratonton reka bentuk RentEquip pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk RentEquip pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#D99B00",
+        "defaultFontToken": "sans-classic",
+        "styleHint": "Industrial yellow, graphite and white equipment rental catalogue with availability placeholders and quote CTA."
+      },
+      "renderer": {
+        "archetype": "commerce-catalog-rail",
+        "heroStyle": "bold",
+        "cardStyle": "bordered",
+        "navStyle": "dark-bar",
+        "bg": "#F6F7F8",
+        "surface": "#FFFFFF",
+        "headerBg": "#1F2937",
+        "headerInk": "#FFFFFF",
+        "ink": "#1F2937",
+        "muted": "#4B5563",
+        "border": "#D1D5DB",
+        "accent": "#D99B00",
+        "radius": "0.5rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "rentequip"
+    },
+    {
+      "id": "professional-resume",
+      "name": "Professional Resume",
+      "category": "Website Peribadi",
+      "activityCategoryId": "website-peribadi",
+      "businessCategorySlug": "personal_brand",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Ahmad Zaki",
+      "description": "Templat resume dan CV profesional dengan palet navy, putih dan muted gold.",
+      "alt": "Pratonton reka bentuk Professional Resume pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Professional Resume pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#162B4D",
+        "defaultFontToken": "sans-classic",
+        "styleHint": "Recruiter-friendly resume/CV profile in navy, white and muted gold with concise experience timeline and skills."
+      },
+      "renderer": {
+        "archetype": "authority-corporate-pillar",
+        "heroStyle": "split",
+        "cardStyle": "bordered",
+        "navStyle": "minimal",
+        "bg": "#FFFFFF",
+        "surface": "#F8F9FB",
+        "headerBg": "#162B4D",
+        "headerInk": "#FFFFFF",
+        "ink": "#162B4D",
+        "muted": "#4B5563",
+        "border": "#DDE3EC",
+        "accent": "#A68A4B",
+        "radius": "0.5rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "professional-resume"
+    },
+    {
+      "id": "personal-portfolio",
+      "name": "Personal Portfolio",
+      "category": "Website Peribadi",
+      "activityCategoryId": "website-peribadi",
+      "businessCategorySlug": "personal_brand",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Aiman Studio",
+      "description": "Templat portfolio berfokuskan projek dengan palet monochrome, lime dan putih.",
+      "alt": "Pratonton reka bentuk Personal Portfolio pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Personal Portfolio pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#171717",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Project-first monochrome, lime and white portfolio with large case-study tiles and compact biography."
+      },
+      "renderer": {
+        "archetype": "portfolio-masonry-showcase",
+        "heroStyle": "bold",
+        "cardStyle": "flat",
+        "navStyle": "minimal",
+        "bg": "#FFFFFF",
+        "surface": "#F5F5F5",
+        "headerBg": "#171717",
+        "headerInk": "#FFFFFF",
+        "ink": "#171717",
+        "muted": "#525252",
+        "border": "#E5E5E5",
+        "accent": "#65A30D",
+        "radius": "0.5rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "personal-portfolio"
+    },
+    {
+      "id": "personal-profile",
+      "name": "Personal Profile",
+      "category": "Website Peribadi",
+      "activityCategoryId": "website-peribadi",
+      "businessCategorySlug": "personal_brand",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Farah Hanim",
+      "description": "Templat profil individu mesra dengan palet soft blue, ivory dan charcoal.",
+      "alt": "Pratonton reka bentuk Personal Profile pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Personal Profile pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#2B6CB0",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Approachable soft blue, ivory and charcoal personal introduction with biography, interests and contact links."
+      },
+      "renderer": {
+        "archetype": "split-showcase-ribbon",
+        "heroStyle": "centered",
+        "cardStyle": "shadow",
+        "navStyle": "minimal",
+        "bg": "#FAF9F5",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#1F2937",
+        "ink": "#1F2937",
+        "muted": "#4B5563",
+        "border": "#E5E2D9",
+        "accent": "#2B6CB0",
+        "radius": "0.875rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "personal-profile"
+    },
+    {
+      "id": "freelancer-studio",
+      "name": "Freelancer Studio",
+      "category": "Website Peribadi",
+      "activityCategoryId": "website-peribadi",
+      "businessCategorySlug": "personal_brand",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Rizq Creative",
+      "description": "Templat laman web freelancer bebas dengan palet coral, ink dan cream.",
+      "alt": "Pratonton reka bentuk Freelancer Studio pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Freelancer Studio pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#E05A47",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Independent professional landing page in coral, ink and cream with services, selected work and inquiry CTA."
+      },
+      "renderer": {
+        "archetype": "asymmetric-bento-studio",
+        "heroStyle": "split",
+        "cardStyle": "rounded",
+        "navStyle": "pill",
+        "bg": "#FAF7F2",
+        "surface": "#FFFFFF",
+        "headerBg": "#FAF7F2",
+        "headerInk": "#18181B",
+        "ink": "#18181B",
+        "muted": "#52525B",
+        "border": "#E8DFD5",
+        "accent": "#E05A47",
+        "radius": "1rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "freelancer-studio"
+    },
+    {
+      "id": "personal-blog",
+      "name": "Personal Blog",
+      "category": "Website Peribadi",
+      "activityCategoryId": "website-peribadi",
+      "businessCategorySlug": "personal_brand",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Catatan Amir",
+      "description": "Templat blog peribadi editorial dengan palet warm paper, espresso dan olive.",
+      "alt": "Pratonton reka bentuk Personal Blog pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Personal Blog pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#4E6248",
+        "defaultFontToken": "serif-elegant",
+        "styleHint": "Editorial reading experience in warm paper, espresso and olive with featured article, categories and author profile."
+      },
+      "renderer": {
+        "archetype": "warm-artisan-story",
+        "heroStyle": "editorial",
+        "cardStyle": "editorial-hairline",
+        "navStyle": "underline",
+        "bg": "#F7F3EB",
+        "surface": "#FFFFFF",
+        "headerBg": "#F7F3EB",
+        "headerInk": "#2C1E16",
+        "ink": "#2C1E16",
+        "muted": "#5C4D43",
+        "border": "#E3DACB",
+        "accent": "#4E6248",
+        "radius": "0.5rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "personal-blog"
+    },
+    {
+      "id": "photography-portfolio",
+      "name": "Photography Portfolio",
+      "category": "Website Peribadi",
+      "activityCategoryId": "website-peribadi",
+      "businessCategorySlug": "personal_brand",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Lensa Nabil",
+      "description": "Templat portfolio jurugambar full-bleed dengan palet deep charcoal, putih dan muted amber.",
+      "alt": "Pratonton reka bentuk Photography Portfolio pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Photography Portfolio pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#161616",
+        "defaultFontToken": "serif-elegant",
+        "styleHint": "Full-bleed photography gallery-led layout in deep charcoal, white and muted amber with minimal navigation."
+      },
+      "renderer": {
+        "archetype": "portfolio-masonry-showcase",
+        "heroStyle": "editorial",
+        "cardStyle": "flat",
+        "navStyle": "dark-bar",
+        "bg": "#161616",
+        "surface": "#222222",
+        "headerBg": "#161616",
+        "headerInk": "#FFFFFF",
+        "ink": "#F5F5F5",
+        "muted": "#A3A3A3",
+        "border": "#333333",
+        "accent": "#B9833C",
+        "radius": "0.25rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "photography-portfolio"
+    },
+    {
+      "id": "creative-artist",
+      "name": "Creative Artist",
+      "category": "Website Peribadi",
+      "activityCategoryId": "website-peribadi",
+      "businessCategorySlug": "personal_brand",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Karya Hana",
+      "description": "Templat portfolio artis dan pereka ekspresif dengan palet pastel lilac, oren terang dan off-white.",
+      "alt": "Pratonton reka bentuk Creative Artist pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Creative Artist pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#7C5CBF",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Expressive artist portfolio in pastel lilac, vivid orange and off-white with artwork gallery and statement intro."
+      },
+      "renderer": {
+        "archetype": "asymmetric-bento-studio",
+        "heroStyle": "gradient",
+        "cardStyle": "rounded",
+        "navStyle": "pill",
+        "bg": "#FAF8FC",
+        "surface": "#FFFFFF",
+        "headerBg": "#FAF8FC",
+        "headerInk": "#231942",
+        "ink": "#231942",
+        "muted": "#5E548E",
+        "border": "#E5DCF2",
+        "accent": "#EA580C",
+        "radius": "1.25rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "creative-artist"
+    },
+    {
+      "id": "personal-brand",
+      "name": "Personal Brand",
+      "category": "Website Peribadi",
+      "activityCategoryId": "website-peribadi",
+      "businessCategorySlug": "personal_brand",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Daniel Razak",
+      "description": "Templat penjenamaan peribadi penceramah dan pencipta kandungan dengan palet midnight blue, cream dan electric teal.",
+      "alt": "Pratonton reka bentuk Personal Brand pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Personal Brand pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#0F2342",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "Speaker/creator personal branding profile in midnight blue, cream and electric teal with media highlights and booking enquiry."
+      },
+      "renderer": {
+        "archetype": "authority-corporate-pillar",
+        "heroStyle": "spotlight",
+        "cardStyle": "shadow",
+        "navStyle": "dark-bar",
+        "bg": "#FAF7F2",
+        "surface": "#FFFFFF",
+        "headerBg": "#0F2342",
+        "headerInk": "#FFFFFF",
+        "ink": "#0F2342",
+        "muted": "#4B5563",
+        "border": "#E2DDD4",
+        "accent": "#0D9488",
+        "radius": "0.75rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "personal-brand"
+    },
+    {
+      "id": "wedding-life-story",
+      "name": "Wedding & Life Story",
+      "category": "Website Peribadi",
+      "activityCategoryId": "website-peribadi",
+      "businessCategorySlug": "personal_brand",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": false,
+      "previewFormat": "png",
+      "sampleName": "Aiman & Sofia",
+      "description": "Templat laman perkahwinan dan kisah hidup romantik dengan palet champagne, blush dan warm white.",
+      "alt": "Pratonton reka bentuk Wedding & Life Story pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Wedding & Life Story pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#B89B72",
+        "defaultFontToken": "serif-elegant",
+        "styleHint": "Romantic story timeline, photo gallery, event details and RSVP info area in champagne, blush and warm white."
+      },
+      "renderer": {
+        "archetype": "hospitality-gallery-stay",
+        "heroStyle": "editorial",
+        "cardStyle": "editorial-hairline",
+        "navStyle": "centered-stack",
+        "bg": "#FCF9F6",
+        "surface": "#FFFFFF",
+        "headerBg": "#FCF9F6",
+        "headerInk": "#3D2E2A",
+        "ink": "#3D2E2A",
+        "muted": "#7A6862",
+        "border": "#ECDFD7",
+        "accent": "#D8A7A7",
+        "radius": "1rem"
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "wedding-life-story"
     }
   ]
 }

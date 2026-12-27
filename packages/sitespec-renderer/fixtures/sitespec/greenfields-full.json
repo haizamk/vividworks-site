@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "GreenFields",
+    "language": "ms",
+    "category": "Hasil Organik & Lestari"
+  },
+  "design": {
+    "recommended_template_id": "greenfields",
+    "selected_template_id": "greenfields",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#047857",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Hidup Lebih Sihat Dengan Hasil Organik",
+          "description": "Produk pertanian lestari, herba segar dan makanan semula jadi untuk seisi keluarga.",
+          "image_ref": "gf_hero",
+          "cta": {
+            "label": "Lihat Lanjut",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Pilihan Organik",
+          "description": "Pilihan terbaik yang disusun untuk keperluan anda.",
+          "items": [
+            {
+              "heading": "Salad Hidroponik | RM 18.00",
+              "description": "Rangup, bersih dan bebas racun serangga.",
+              "image_ref": "gf_hero"
+            },
+            {
+              "heading": "Madu Kelulut Asli | RM 65.00",
+              "description": "Dituai segar terus dari ladang tanpa bahan tambahan.",
+              "image_ref": "gf_hero"
+            },
+            {
+              "heading": "Herba Dapur Segar | RM 15.00",
+              "description": "Pegaga, pudina, serai wangi dan selasih.",
+              "image_ref": "gf_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Menghormati Alam Semula Jadi",
+          "description": "GreenFields mengamalkan pertanian mesra alam demi kesihatan generasi hari ini dan akan datang.",
+          "image_ref": "gf_hero"
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "GreenFields",
+              "image_ref": "gf_hero"
+            },
+            {
+              "heading": "Salad Hidroponik",
+              "image_ref": "gf_hero"
+            },
+            {
+              "heading": "Menghormati Alam Semula Jadi",
+              "image_ref": "gf_hero"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Amira Zulkifli",
+              "description": "Perkhidmatan kemas, mesra dan hasil sangat memuaskan."
+            },
+            {
+              "heading": "Rizal Hakim",
+              "description": "Mudah berurusan dan sentiasa menepati jangkaan kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

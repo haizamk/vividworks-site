@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Elevate Studio",
+    "language": "ms",
+    "category": "Studio Strategi & Rekaan"
+  },
+  "design": {
+    "recommended_template_id": "elevate-studio",
+    "selected_template_id": "elevate-studio",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#B45309",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Meningkatkan Nilai Jenama Anda",
+          "description": "Gabungan strategi perniagaan dan rekaan visual untuk syarikat yang mahu melangkah lebih jauh.",
+          "image_ref": "el_hero",
+          "cta": {
+            "label": "Lihat Lanjut",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Bidang Kepakaran",
+          "description": "Pilihan terbaik yang disusun untuk keperluan anda.",
+          "items": [
+            {
+              "heading": "Strategi Jenama",
+              "description": "Penentuan kedudukan pasaran dan mesej utama.",
+              "image_ref": "el_hero"
+            },
+            {
+              "heading": "Identiti Visual",
+              "description": "Pakej rekaan menyeluruh untuk cetakan dan digital.",
+              "image_ref": "el_hero"
+            },
+            {
+              "heading": "Pelancaran Produk",
+              "description": "Arah seni dan aset pemasaran sedia pakai.",
+              "image_ref": "el_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Rekaan Yang Membawa Impak",
+          "description": "Elevate Studio percaya setiap jenama mempunyai cerita unik yang wajar disampaikan dengan elegan.",
+          "image_ref": "el_hero"
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "Elevate Studio",
+              "image_ref": "el_hero"
+            },
+            {
+              "heading": "Strategi Jenama",
+              "image_ref": "el_hero"
+            },
+            {
+              "heading": "Rekaan Yang Membawa Impak",
+              "image_ref": "el_hero"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Amira Zulkifli",
+              "description": "Perkhidmatan kemas, mesra dan hasil sangat memuaskan."
+            },
+            {
+              "heading": "Rizal Hakim",
+              "description": "Mudah berurusan dan sentiasa menepati jangkaan kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

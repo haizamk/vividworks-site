@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Aiman & Hana",
+    "language": "ms",
+    "category": "Walimatulurus & Kisah Hidup"
+  },
+  "design": {
+    "recommended_template_id": "wedding-life-story",
+    "selected_template_id": "wedding-life-story",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#A87C7C",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Aiman & Hana",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Atur Cara Majlis",
+          "items": [
+            {
+              "heading": "Ketibaan Tetamu",
+              "description": "11.00 Pagi — Sambutan dan jamuan bermula."
+            },
+            {
+              "heading": "Sesi Bergambar",
+              "description": "1.00 Petang — Meraikan bersama keluarga dan sahabat."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

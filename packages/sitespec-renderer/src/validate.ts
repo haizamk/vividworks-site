@@ -1,4 +1,4 @@
-import { isActiveTemplateId } from "./catalogue.js";
+import { isRenderableTemplateId } from "./catalogue.js";
 import type { SiteSpecV11 } from "./types.js";
 
 const SECTION_TYPES = new Set([
@@ -25,7 +25,7 @@ export function assertSiteSpecV11(input: unknown): SiteSpecV11 {
   if (!spec.design?.selected_template_id) {
     throw new Error("design.selected_template_id is required.");
   }
-  if (!isActiveTemplateId(spec.design.selected_template_id)) {
+  if (!isRenderableTemplateId(spec.design.selected_template_id)) {
     throw new Error(
       `Unknown template id "${spec.design.selected_template_id}". Expected one of the ActiveTemplateCatalogue IDs.`,
     );

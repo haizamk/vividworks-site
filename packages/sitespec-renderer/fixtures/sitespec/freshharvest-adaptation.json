@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Ladang Segar Lestari",
+    "language": "ms",
+    "category": "Pertanian & Makanan Segar"
+  },
+  "design": {
+    "recommended_template_id": "freshharvest",
+    "selected_template_id": "freshharvest",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#15803D",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Ladang Segar Lestari",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Hasil Pilihan",
+          "items": [
+            {
+              "heading": "Kotak Sayur Organik",
+              "description": "Campuran 6 jenis sayur segar bebas racun kimia."
+            },
+            {
+              "heading": "Buah-Buahan Tropika",
+              "description": "Dipetik masak sempurna terus dari dusun rakan tani."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Dapur Kuih Melati",
+    "language": "ms",
+    "category": "Kuih Tradisi"
+  },
+  "design": {
+    "recommended_template_id": "rasa-artisan",
+    "selected_template_id": "rasa-artisan",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#B85032",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Kuih Segar Buatan Rumah",
+          "description": "Disediakan setiap pagi mengikut tempahan."
+        },
+        {
+          "id": "produk",
+          "type": "products",
+          "heading": "Pilihan Kami",
+          "items": [
+            {
+              "heading": "Seri Muka Pandan",
+              "description": "Kuih Tradisi"
+            },
+            {
+              "heading": "Onde-Onde Gula Melaka",
+              "description": "Kuih Harian"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

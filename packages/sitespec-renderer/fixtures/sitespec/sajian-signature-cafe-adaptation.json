@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Kopi & Burger Bangi",
+    "language": "ms",
+    "category": "Kafe & Burger Moden"
+  },
+  "design": {
+    "recommended_template_id": "sajian-signature",
+    "selected_template_id": "sajian-signature",
+    "selection_source": "ai",
+    "theme_source": "ai",
+    "theme": {
+      "primary_color": "#0F3828",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Burger Bakar & Kopi Segar Setiap Petang",
+          "description": "Daging segar dipanggang panas bersama roti brioche lembut di Bangi.",
+          "image_ref": "menu-burger-special",
+          "cta": {
+            "label": "Lihat Menu",
+            "href": "#menu"
+          }
+        },
+        {
+          "id": "menu",
+          "type": "products",
+          "heading": "Pilihan Kafe & Burger",
+          "items": [
+            {
+              "heading": "Classic Smash Burger | RM 16.50",
+              "description": "Dua keping patty daging panggang dengan keju cair.",
+              "image_ref": "menu-burger-special"
+            },
+            {
+              "heading": "Kopi Susu Gula Melaka",
+              "description": "Espresso panggang segar bersama susu berkrim tanpa harga tetap."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Tempah Melalui WhatsApp",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

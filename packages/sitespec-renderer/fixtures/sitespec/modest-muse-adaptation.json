@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Butik Nurani",
+    "language": "ms",
+    "category": "Fesyen Muslimah"
+  },
+  "design": {
+    "recommended_template_id": "modest-muse",
+    "selected_template_id": "modest-muse",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#B76E79",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Butik Nurani",
+          "description": "Khidmat terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Koleksi Musim Ini",
+          "items": [
+            {
+              "heading": "Kurung Sutera Melati",
+              "description": "Potongan moden dengan fabrik satin sutera beralun."
+            },
+            {
+              "heading": "Abaya Linen Minimal",
+              "description": "Gaya ringkas yang sejuk dan selesa dipakai."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

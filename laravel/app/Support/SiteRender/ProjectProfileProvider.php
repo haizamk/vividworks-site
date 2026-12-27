@@ -16,7 +16,8 @@ final class ProjectProfileProvider
      *   project_id: string,
      *   display_name: string,
      *   business_name: string|null,
-     *   business_category: null,
+     *   business_category: string|null,
+     *   business_address: string|null,
      *   primary_whatsapp: string|null,
      *   primary_email: string|null,
      *   primary_phone: string|null

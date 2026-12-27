@@ -64,6 +64,7 @@ export type WizardCategoryIconKey =
   | "car"
   | "code"
   | "sprout"
+  | "user"
   | "other";
 
 export type WizardBusinessCategory = {
@@ -93,7 +94,7 @@ export const WIZARD_BUSINESS_CATEGORIES: readonly WizardBusinessCategory[] = [
     name: "Makanan & Minuman",
     description: "Restoran, kafe, katering, bakeri, makanan ringan",
     icon: "utensils",
-    recommendedTemplateId: "food-restaurant",
+    recommendedTemplateId: "sajian-signature",
     businessCategorySlug: "food_beverage",
     keywords: "restoran kafe katering bakeri makanan minuman warung f&b",
     sampleEyebrow: "RESTORAN & KATERING",
@@ -108,7 +109,7 @@ export const WIZARD_BUSINESS_CATEGORIES: readonly WizardBusinessCategory[] = [
     name: "Kedai & Runcit",
     description: "Kedai runcit, mini market, barangan harian",
     icon: "shopping-cart",
-    recommendedTemplateId: "modern-commerce",
+    recommendedTemplateId: "retail-avenue",
     businessCategorySlug: "retail_commerce",
     keywords: "kedai runcit mini market barangan harian pasar jualan",
     sampleEyebrow: "KEDAI RUNCIT MODEN",
@@ -123,7 +124,7 @@ export const WIZARD_BUSINESS_CATEGORIES: readonly WizardBusinessCategory[] = [
     name: "Fesyen & Kecantikan",
     description: "Butik pakaian, hijab, kosmetik, spa dan salun",
     icon: "hanger",
-    recommendedTemplateId: "premium-luxury",
+    recommendedTemplateId: "maison-elegance",
     businessCategorySlug: "luxury_boutique",
     keywords: "fesyen butik pakaian hijab tudung kosmetik spa salun kecantikan",
     sampleEyebrow: "BUTIK & KECANTIKAN",
@@ -138,7 +139,7 @@ export const WIZARD_BUSINESS_CATEGORIES: readonly WizardBusinessCategory[] = [
     name: "Servis Profesional",
     description: "Perundingan, akauntan, IT, servis korporat",
     icon: "briefcase",
-    recommendedTemplateId: "minimal-clean",
+    recommendedTemplateId: "prestige-advisory",
     businessCategorySlug: "professional_services",
     keywords: "perundingan konsultan akauntan it servis korporat guaman",
     sampleEyebrow: "FIRMA PERUNDINGAN",
@@ -153,7 +154,7 @@ export const WIZARD_BUSINESS_CATEGORIES: readonly WizardBusinessCategory[] = [
     name: "Kesihatan & Kesejahteraan",
     description: "Klinik, farmasi, fisioterapi, kesihatan dan kecergasan",
     icon: "heart-pulse",
-    recommendedTemplateId: "klinik-kesihatan",
+    recommendedTemplateId: "vitalcare",
     businessCategorySlug: "healthcare_clinic",
     keywords: "klinik farmasi fisioterapi kesihatan kecergasan gim doktor",
     sampleEyebrow: "KLINIK & RAWATAN",
@@ -168,7 +169,7 @@ export const WIZARD_BUSINESS_CATEGORIES: readonly WizardBusinessCategory[] = [
     name: "Pendidikan & Latihan",
     description: "Pusat tuisyen, kursus, latihan kemahiran",
     icon: "graduation-cap",
-    recommendedTemplateId: "tuisyen-pendidikan",
+    recommendedTemplateId: "edusphere",
     businessCategorySlug: "education_tuition",
     keywords: "tuisyen kursus latihan kemahiran sekolah akademi tadika pendidikan",
     sampleEyebrow: "AKADEMI & TUISYEN",
@@ -183,7 +184,7 @@ export const WIZARD_BUSINESS_CATEGORIES: readonly WizardBusinessCategory[] = [
     name: "Pelancongan & Penginapan",
     description: "Agensi pelancongan, homestay, chalet, hotel",
     icon: "plane",
-    recommendedTemplateId: "homestay-penginapan",
+    recommendedTemplateId: "wanderlust",
     businessCategorySlug: "hospitality_homestay",
     keywords: "pelancongan homestay chalet hotel resort percutian agensi",
     sampleEyebrow: "HOMESTAY & RESORT",
@@ -198,7 +199,7 @@ export const WIZARD_BUSINESS_CATEGORIES: readonly WizardBusinessCategory[] = [
     name: "Rumah & Pembinaan",
     description: "Kontraktor, renovasi, dekorasi kediaman, hartanah",
     icon: "home",
-    recommendedTemplateId: "servis-aircond",
+    recommendedTemplateId: "archiform",
     businessCategorySlug: "home_services",
     keywords: "kontraktor renovasi dekorasi rumah pembinaan hartanah aircond baiki",
     sampleEyebrow: "SERVIS & RENOVASI",
@@ -213,7 +214,7 @@ export const WIZARD_BUSINESS_CATEGORIES: readonly WizardBusinessCategory[] = [
     name: "Automotif",
     description: "Bengkel, servis kenderaan, aksesori, sewaan",
     icon: "car",
-    recommendedTemplateId: "bengkel-automotif",
+    recommendedTemplateId: "autohaus",
     businessCategorySlug: "automotive_workshop",
     keywords: "bengkel servis kereta motor aksesori sewaan automotif tayar",
     sampleEyebrow: "BENGKEL & SERVIS",
@@ -228,7 +229,7 @@ export const WIZARD_BUSINESS_CATEGORIES: readonly WizardBusinessCategory[] = [
     name: "Kreatif & Digital",
     description: "Reka bentuk, percetakan, media, pemasaran digital",
     icon: "code",
-    recommendedTemplateId: "creative-tech",
+    recommendedTemplateId: "pixelcraft",
     businessCategorySlug: "digital_agency",
     keywords: "kreatif digital reka bentuk percetakan media pemasaran it web",
     sampleEyebrow: "AGENSI KREATIF",
@@ -243,7 +244,7 @@ export const WIZARD_BUSINESS_CATEGORIES: readonly WizardBusinessCategory[] = [
     name: "Pertanian & Makanan Segar",
     description: "Ladang, ternakan, hasil segar, produk berasaskan pertanian",
     icon: "sprout",
-    recommendedTemplateId: "food-restaurant",
+    recommendedTemplateId: "freshharvest",
     businessCategorySlug: "food_beverage",
     keywords: "pertanian ladang ternakan hasil segar sayur buah ikan segar",
     sampleEyebrow: "HASIL LADANG SEGAR",
@@ -254,11 +255,26 @@ export const WIZARD_BUSINESS_CATEGORIES: readonly WizardBusinessCategory[] = [
     sampleItems: ["Sayuran Organik", "Buah-buahan Tempatan", "Produk Tani Segar"],
   },
   {
+    id: "website-peribadi",
+    name: "Website Peribadi",
+    description: "Resume/CV, portfolio, profil individu, freelancer, blog, perkahwinan",
+    icon: "user",
+    recommendedTemplateId: "professional-resume",
+    businessCategorySlug: "personal_brand",
+    keywords: "website peribadi resume cv portfolio profil individu freelancer blog jurugambar artis personal brand perkahwinan wedding",
+    sampleEyebrow: "PROFIL PERIBADI",
+    sampleTitle: "Nama & Jenama Anda",
+    sampleTagline: "Tonjolkan pengalaman, portfolio dan hasil karya terbaik anda secara profesional.",
+    sampleCta: "Hubungi Saya",
+    sampleSectionTitle: "Karya & Kepakaran",
+    sampleItems: ["Portfolio Pilihan", "Pengalaman & CV", "Khidmat & Tempahan"],
+  },
+  {
     id: "lain-lain",
     name: "Lain-lain",
     description: "Aktiviti perniagaan lain yang tidak tersenarai",
     icon: "other",
-    recommendedTemplateId: "minimal-clean",
+    recommendedTemplateId: "nova-business",
     businessCategorySlug: "general_business",
     keywords: "lain-lain tidak pasti ngo persatuan komuniti khas umum",
     sampleEyebrow: "PERNIAGAAN KHAS",
@@ -276,7 +292,7 @@ export function findCategoryByName(name: string): WizardBusinessCategory | undef
 }
 
 export function findTemplateForCategory(categoryName: string): string {
-  return findCategoryByName(categoryName)?.recommendedTemplateId ?? "minimal-clean";
+  return findCategoryByName(categoryName)?.recommendedTemplateId ?? "nova-business";
 }
 
 export type WizardColorThemeId = "emerald" | "ocean" | "navy" | "earth" | "purple";
@@ -452,21 +468,51 @@ export type TemplateRecommendationCandidate = {
   id: string;
   name: string;
   category: string;
+  activityCategoryId?: string | null;
   businessCategorySlug: string;
   description: string;
+  flagship?: boolean;
+  isLegacy?: boolean;
   styleHint?: string;
 };
 
 const VERSATILE_FALLBACK_IDS = new Set([
-  "modern-commerce",
-  "minimal-clean",
-  "corporate-pro",
-  "premium-luxury",
-  "creative-tech",
+  "sajian-signature",
+  "retail-avenue",
+  "maison-elegance",
+  "prestige-advisory",
+  "nova-business",
+  "pixelcraft",
 ]);
 
 /**
- * Mengembalikan tepat 5 templat terbaik daripada katalog aktif semasa (`templates.ts`).
+ * Resolve any saved/requested template ID against the currently selectable active catalogue.
+ * Handles Stage B cutover gracefully: stale legacy drafts map to `replacedBy` or first active template.
+ */
+export function resolveSelectableTemplateId(
+  candidateId: string | null | undefined,
+  selectableCatalogue: readonly { id: string }[],
+  replacementMap: Readonly<Record<string, string>> = {},
+  fallbackId?: string,
+): string {
+  const validIds = new Set(selectableCatalogue.map((t) => t.id));
+  if (candidateId && validIds.has(candidateId)) {
+    return candidateId;
+  }
+  if (candidateId) {
+    const replacement = replacementMap[candidateId];
+    if (replacement && validIds.has(replacement)) {
+      return replacement;
+    }
+  }
+  if (fallbackId && validIds.has(fallbackId)) {
+    return fallbackId;
+  }
+  return selectableCatalogue[0]?.id ?? "sajian-signature";
+}
+
+/**
+ * Mengembalikan tepat `limit` templat terbaik daripada katalog aktif semasa (`templates.ts`).
  * Apabila templat baharu ditambah ke `shared/template-registry.json`, ia dinilai secara automatik.
  */
 export function recommendTemplatesForActivity<T extends TemplateRecommendationCandidate>(
@@ -476,8 +522,9 @@ export function recommendTemplatesForActivity<T extends TemplateRecommendationCa
   limit = 5,
 ): T[] {
   const categoryObj = findCategoryByName(categoryName);
+  const targetActivityId = categoryObj?.id ?? null;
   const targetSlug = categoryObj?.businessCategorySlug ?? "general_business";
-  const recommendedId = categoryObj?.recommendedTemplateId ?? "minimal-clean";
+  const recommendedId = categoryObj?.recommendedTemplateId ?? "nova-business";
   const queryTokens = `${categoryObj?.keywords ?? ""} ${categoryName} ${customCategory}`
     .toLowerCase()
     .split(/[^a-z0-9]+/)
@@ -485,8 +532,11 @@ export function recommendTemplatesForActivity<T extends TemplateRecommendationCa
 
   const scored = catalogue.map((tpl, index) => {
     let score = 0;
-    if (tpl.id === recommendedId) score += 1000;
+    if (tpl.id === recommendedId) score += 1200;
+    if (targetActivityId && tpl.activityCategoryId === targetActivityId) score += 600;
+    if (tpl.flagship) score += 150;
     if (tpl.businessCategorySlug === targetSlug) score += 500;
+    if (tpl.isLegacy === false) score += 60;
 
     const haystack = `${tpl.name} ${tpl.category} ${tpl.description} ${tpl.styleHint ?? ""}`.toLowerCase();
     for (const token of queryTokens) {

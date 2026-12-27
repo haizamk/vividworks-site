@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "DrivePro",
+    "language": "ms",
+    "category": "Detailing & Penjagaan Kereta"
+  },
+  "design": {
+    "recommended_template_id": "drivepro",
+    "selected_template_id": "drivepro",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#06B6D4",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Kilauan Seperti Baharu Setiap Hari",
+          "description": "Rawatan coating seramik, polish cat dan pembersihan dalaman kereta profesional.",
+          "image_ref": "dp_hero",
+          "cta": {
+            "label": "Lihat Lanjut",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Pakej Detailing",
+          "description": "Pilihan terbaik yang disusun untuk keperluan anda.",
+          "items": [
+            {
+              "heading": "Coating Seramik",
+              "description": "Perlindungan cat jangka panjang daripada sinaran UV dan calar halus.",
+              "image_ref": "dp_hero"
+            },
+            {
+              "heading": "Cuci & Rawatan Kabin",
+              "description": "Pembersihan menyeluruh kerusi kulit, karpet dan penyahbau.",
+              "image_ref": "dp_hero"
+            },
+            {
+              "heading": "Polish & Paint Correction",
+              "description": "Mengembalikan kilauan cat asal kereta yang kusam.",
+              "image_ref": "dp_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Ketelitian Dalam Setiap Inci",
+          "description": "DrivePro hanya menggunakan produk penjagaan cat gred profesional yang selamat untuk kenderaan anda.",
+          "image_ref": "dp_hero"
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "DrivePro",
+              "image_ref": "dp_hero"
+            },
+            {
+              "heading": "Coating Seramik",
+              "image_ref": "dp_hero"
+            },
+            {
+              "heading": "Ketelitian Dalam Setiap Inci",
+              "image_ref": "dp_hero"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Amira Zulkifli",
+              "description": "Perkhidmatan kemas, mesra dan hasil sangat memuaskan."
+            },
+            {
+              "heading": "Rizal Hakim",
+              "description": "Mudah berurusan dan sentiasa menepati jangkaan kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

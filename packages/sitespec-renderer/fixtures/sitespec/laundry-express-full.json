@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Laundry Express",
+    "language": "ms",
+    "category": "Dobi & Cucian Pantas"
+  },
+  "design": {
+    "recommended_template_id": "laundry-express",
+    "selected_template_id": "laundry-express",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#0EA5E9",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Pakaian Bersih, Wangi & Sedia Dipakai",
+          "description": "Servis cucian kering, basuh lipat dan kutipan terus dari pintu rumah anda.",
+          "image_ref": "le_hero",
+          "cta": {
+            "label": "Lihat Lanjut",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Servis Dobi",
+          "description": "Pilihan terbaik yang disusun untuk keperluan anda.",
+          "items": [
+            {
+              "heading": "Basuh & Lipat",
+              "description": "Siap dalam 24 jam menggunakan sabun lembut berkualiti.",
+              "image_ref": "le_hero"
+            },
+            {
+              "heading": "Cucian Kering",
+              "description": "Sesuai untuk sut, baju kurung sutera dan langsir.",
+              "image_ref": "le_hero"
+            },
+            {
+              "heading": "Kutipan & Hantar",
+              "description": "Jadual kutipan mudah terus ke rumah atau pejabat.",
+              "image_ref": "le_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Jimat Masa Harian Anda",
+          "description": "Laundry Express menguruskan pakaian keluarga dengan teliti supaya sentiasa kemas dan segar.",
+          "image_ref": "le_hero"
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "Laundry Express",
+              "image_ref": "le_hero"
+            },
+            {
+              "heading": "Basuh & Lipat",
+              "image_ref": "le_hero"
+            },
+            {
+              "heading": "Jimat Masa Harian Anda",
+              "image_ref": "le_hero"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Amira Zulkifli",
+              "description": "Perkhidmatan kemas, mesra dan hasil sangat memuaskan."
+            },
+            {
+              "heading": "Rizal Hakim",
+              "description": "Mudah berurusan dan sentiasa menepati jangkaan kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

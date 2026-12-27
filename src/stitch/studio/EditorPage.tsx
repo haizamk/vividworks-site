@@ -157,6 +157,7 @@ export function EditorPage() {
   );
   const grapesInitialHtml = editorSource.kind === "ready" ? editorSource.html : undefined;
   const grapesInitialCss = editorSource.kind === "ready" ? editorSource.css : undefined;
+  const grapesFontUrls = editorSource.kind === "ready" ? editorSource.fontUrls : undefined;
 
   // Sync browser Fullscreen API state (handles Esc key cleanly)
   useEffect(() => {
@@ -662,6 +663,7 @@ export function EditorPage() {
               <GrapesSpikeCanvas
                 initialHtml={grapesInitialHtml}
                 initialCss={grapesInitialCss}
+                fontUrls={grapesFontUrls}
                 planTier={planTier}
                 blocksContainer={blocksEl}
                 layersContainer={layersEl}

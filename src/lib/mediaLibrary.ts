@@ -71,23 +71,76 @@ export const MEDIA_CATEGORIES: { slug: MediaCategorySlug; label: string; r2Prefi
 
 export function mapTemplateCategoryToMediaSlug(category?: string | null): MediaCategorySlug {
   const c = (category ?? "").toLowerCase();
-  if (c.includes("makan") || c.includes("f&b") || c.includes("fnb") || c.includes("kafe") || c.includes("restoran")) {
+  // Check exact/professional categories FIRST so "Servis Profesional" never hits the "servis" automotive rule.
+  if (
+    c.includes("profesional") ||
+    c.includes("korporat") ||
+    c.includes("guaman") ||
+    c.includes("akaun") ||
+    c.includes("konsultan") ||
+    c.includes("agensi") ||
+    c.includes("pendidikan") ||
+    c.includes("latihan") ||
+    c.includes("tuisyen") ||
+    c.includes("servis-profesional") ||
+    c.includes("pendidikan-latihan")
+  ) {
+    return "services";
+  }
+  if (
+    c.includes("makan") ||
+    c.includes("minum") ||
+    c.includes("f&b") ||
+    c.includes("fnb") ||
+    c.includes("kafe") ||
+    c.includes("restoran") ||
+    c.includes("katering") ||
+    c.includes("pertanian") ||
+    c.includes("segar")
+  ) {
     return "fnb";
   }
-  if (c.includes("auto") || c.includes("aircond") || c.includes("bengkel") || c.includes("servis")) {
+  if (
+    c.includes("auto") ||
+    c.includes("bengkel") ||
+    c.includes("aircond") ||
+    c.includes("rumah") ||
+    c.includes("pembinaan") ||
+    c.includes("hartanah") ||
+    c.includes("servis rumah")
+  ) {
     return "automotive";
   }
-  if (c.includes("cantik") || c.includes("spa") || c.includes("klinik") || c.includes("sihat") || c.includes("salon")) {
-    return "beauty-wellness";
-  }
-  if (c.includes("foto") || c.includes("kreatif") || c.includes("studio") || c.includes("reka")) {
-    return "photography";
-  }
-  if (c.includes("runcit") || c.includes("butik") || c.includes("kedai") || c.includes("fesyen")) {
+  if (
+    c.includes("fesyen") ||
+    c.includes("runcit") ||
+    c.includes("butik") ||
+    c.includes("kedai") ||
+    c.includes("floris") ||
+    c.includes("hadiah")
+  ) {
     return "retail";
   }
-  if (c.includes("profesional") || c.includes("konsultan") || c.includes("agensi") || c.includes("pendidikan")) {
-    return "services";
+  if (
+    c.includes("cantik") ||
+    c.includes("spa") ||
+    c.includes("klinik") ||
+    c.includes("sihat") ||
+    c.includes("salon") ||
+    c.includes("kecergasan") ||
+    c.includes("sejahtera")
+  ) {
+    return "beauty-wellness";
+  }
+  if (
+    c.includes("foto") ||
+    c.includes("kreatif") ||
+    c.includes("digital") ||
+    c.includes("studio") ||
+    c.includes("reka") ||
+    c.includes("media")
+  ) {
+    return "photography";
   }
   return "general";
 }

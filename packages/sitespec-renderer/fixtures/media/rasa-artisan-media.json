@@ -1,0 +1,8 @@
+{
+  "rt_hero": "/templates/media/rasa-artisan/hero-artisan-bakery.jpg",
+  "rt_sourdough": "/templates/media/rasa-artisan/product-sourdough.jpg",
+  "rt_kuih": "/templates/media/rasa-artisan/product-kuih-tradisi.jpg",
+  "rt_pastri": "/templates/media/rasa-artisan/product-pastri-gula-melaka.jpg",
+  "rt_hands": "/templates/media/rasa-artisan/about-artisan-hands.jpg",
+  "rt_oven": "/templates/media/rasa-artisan/gallery-oven-bake.jpg"
+}

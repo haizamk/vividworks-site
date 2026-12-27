@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Maju Agro Solutions",
+    "language": "ms",
+    "category": "Teknologi Pertanian"
+  },
+  "design": {
+    "recommended_template_id": "agrovista",
+    "selected_template_id": "agrovista",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#65A30D",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Maju Agro Solutions",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Penyelesaian Agro",
+          "items": [
+            {
+              "heading": "Sistem Fertigasi",
+              "description": "Pemasangan lengkap pam, tangki dan pemasa automatik."
+            },
+            {
+              "heading": "Benih & Baja Premium",
+              "description": "Formulasi nutrisi tepat untuk hasil tanaman maksimum."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

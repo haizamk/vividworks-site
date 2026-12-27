@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Seri Majlis Planner",
+    "language": "ms",
+    "category": "Pengurusan Majlis"
+  },
+  "design": {
+    "recommended_template_id": "eventcraft",
+    "selected_template_id": "eventcraft",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#D97706",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Seri Majlis Planner",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Pakej Majlis",
+          "items": [
+            {
+              "heading": "Perkahwinan & Walimah",
+              "description": "Koordinasi lengkap, dekorasi dan atur cara majlis."
+            },
+            {
+              "heading": "Acara Korporat",
+              "description": "Pelancaran produk, seminar dan makan malam tahunan."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

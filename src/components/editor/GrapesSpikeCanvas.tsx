@@ -29,6 +29,7 @@ export type GrapesEditorExport = {
 type GrapesSpikeCanvasProps = {
   initialHtml?: string;
   initialCss?: string;
+  fontUrls?: string[];
   planTier?: "starter" | "grow" | "pro";
   blocksContainer: HTMLDivElement | null;
   layersContainer: HTMLDivElement | null;
@@ -394,9 +395,31 @@ function registerGosmeBlocks(editor: ReturnType<typeof grapesjs.init>) {
   });
 }
 
+const BASE_CSS_START = "/* GOSME_BASE_START */";
+const BASE_CSS_END = "/* GOSME_BASE_END */";
+
+function splitPreservedBaseCss(cssText: string): { baseCss: string; editedCss: string } {
+  const startIdx = cssText.indexOf(BASE_CSS_START);
+  const endIdx = cssText.indexOf(BASE_CSS_END);
+  if (startIdx >= 0 && endIdx > startIdx) {
+    const baseCss = cssText.slice(startIdx + BASE_CSS_START.length, endIdx).trim();
+    const before = cssText.slice(0, startIdx).trim();
+    const after = cssText.slice(endIdx + BASE_CSS_END.length).trim();
+    return { baseCss, editedCss: [before, after].filter(Boolean).join("\n").trim() };
+  }
+  return { baseCss: cssText.trim(), editedCss: cssText.trim() };
+}
+
+function extractCssImports(cssText: string): string[] {
+  return [...cssText.matchAll(/^@import\s+(?:url\((?:'[^']*'|"[^"]*"|[^)]*)\)|'[^']*'|"[^"]*")[^;\n]*;/gim)]
+    .map((m) => m[0].trim())
+    .filter(Boolean);
+}
+
 export function GrapesSpikeCanvas({
   initialHtml,
   initialCss,
+  fontUrls,
   planTier = "starter",
   blocksContainer,
   layersContainer,
@@ -411,6 +434,8 @@ export function GrapesSpikeCanvas({
   const readyRef = useRef(onEditorReady);
   const stateChangeRef = useRef(onStateChange);
   const planTierRef = useRef(planTier);
+  const preservedBaseCssRef = useRef("");
+  const preservedCssPreambleRef = useRef("");
   readyRef.current = onEditorReady;
   stateChangeRef.current = onStateChange;
   planTierRef.current = planTier;
@@ -543,7 +568,19 @@ export function GrapesSpikeCanvas({
         const raw = editor.getHtml() ?? "";
         return planTierRef.current === "starter" ? ensureBadgeHtml(raw, "starter", false) : raw;
       },
-      getCss: () => editor.getCss() ?? "",
+      getCss: () => {
+        const currentCss = editor.getCss() ?? "";
+        const baseCss = preservedBaseCssRef.current.trim();
+        if (!baseCss) return currentCss;
+        const { editedCss } = splitPreservedBaseCss(currentCss);
+        // Strip any @import from editedCss if already present inside baseCss so imports stay valid at top of stylesheet.
+        const baseImports = extractCssImports(baseCss);
+        let cleanEdited = editedCss;
+        for (const imp of baseImports) {
+          cleanEdited = cleanEdited.replace(imp, "");
+        }
+        return `${BASE_CSS_START}\n${baseCss}\n${BASE_CSS_END}\n${cleanEdited.trim()}`;
+      },
       setCode: (html, css) => {
         editor.setComponents(ensureBadgeHtml(html, planTierRef.current, false));
         if (typeof css === "string") editor.setStyle(css);
@@ -608,9 +645,67 @@ export function GrapesSpikeCanvas({
     if (!editor) return;
 
     if (initialHtml?.trim()) {
+      const rawCss = initialCss?.trim() ?? "";
+      const { baseCss, editedCss } = splitPreservedBaseCss(rawCss);
+      preservedBaseCssRef.current = baseCss;
+
       editor.setComponents(ensureBadgeHtml(initialHtml, planTier, true));
-      editor.setStyle(initialCss?.trim() ?? "");
-      return;
+      editor.setStyle(editedCss);
+
+      // Preserve @import lines (quote-aware so Google Fonts `;` inside `wght@0,500;0,600`
+      // is never truncated) and CSS custom property rules (:root / [data-gosme-body-wrap] --*).
+      const importLines = extractCssImports(baseCss);
+      const customPropRules = [...baseCss.matchAll(/([^{};]*?(?::root|\[data-gosme-body-wrap\])[^{}]*\{[^}]*--[^}]*\})/gi)]
+        .map((m) => m[1]?.trim() ?? "")
+        .filter(Boolean);
+      preservedCssPreambleRef.current = [...importLines, ...customPropRules].join("\n");
+
+      // Inject intact baseCss as the first <style> in iframe <head> so declarations
+      // GrapesJS CssComposer strips (e.g. `background: var(--ss-forest)` and linear-gradient
+      // scrims using `var(...)`) always render faithfully while Style Manager overrides
+      // emitted later in the cascade take precedence.
+      const injectHeadAssets = () => {
+        const frameDoc = editor.Canvas.getDocument();
+        if (!frameDoc?.head) return;
+        const existingBase = frameDoc.head.querySelector("#gosme-site-css-base");
+        if (baseCss) {
+          const baseStyle = existingBase ?? frameDoc.createElement("style");
+          baseStyle.id = "gosme-site-css-base";
+          baseStyle.textContent = baseCss;
+          if (!existingBase) {
+            frameDoc.head.insertBefore(baseStyle, frameDoc.head.firstChild);
+          }
+        } else if (existingBase) {
+          existingBase.remove();
+        }
+        const existingVars = frameDoc.head.querySelector("#gosme-site-css-vars");
+        if (customPropRules.length > 0) {
+          const styleEl = existingVars ?? frameDoc.createElement("style");
+          styleEl.id = "gosme-site-css-vars";
+          styleEl.textContent = customPropRules.join("\n");
+          if (!existingVars) frameDoc.head.appendChild(styleEl);
+        } else if (existingVars) {
+          existingVars.remove();
+        }
+        if (Array.isArray(fontUrls) && fontUrls.length > 0) {
+          for (const url of fontUrls) {
+            if (!frameDoc.head.querySelector(`link[href="${url}"]`)) {
+              const link = frameDoc.createElement("link");
+              link.rel = "stylesheet";
+              link.href = url;
+              frameDoc.head.appendChild(link);
+            }
+          }
+        }
+      };
+
+      injectHeadAssets();
+      const timer = window.setTimeout(injectHeadAssets, 120);
+      editor.on("canvas:frame:load", injectHeadAssets);
+      return () => {
+        window.clearTimeout(timer);
+        editor.off("canvas:frame:load", injectHeadAssets);
+      };
     }
 
     const fallbackHtml = `
@@ -621,7 +716,7 @@ export function GrapesSpikeCanvas({
       </section>
     `;
     editor.setComponents(ensureBadgeHtml(fallbackHtml, planTier, true));
-  }, [initialHtml, initialCss, planTier]);
+  }, [initialHtml, initialCss, fontUrls, planTier]);
 
   return (
     <div className="gosme-gjs-root h-full w-full overflow-hidden">

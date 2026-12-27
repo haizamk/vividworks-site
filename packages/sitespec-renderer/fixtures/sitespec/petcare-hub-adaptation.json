@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Kucing Comel Care",
+    "language": "ms",
+    "category": "Penjagaan Haiwan"
+  },
+  "design": {
+    "recommended_template_id": "petcare-hub",
+    "selected_template_id": "petcare-hub",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#F97316",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Kucing Comel Care",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Servis Haiwan",
+          "items": [
+            {
+              "heading": "Grooming Lembut",
+              "description": "Mandi, potong kuku dan rawatan bulu dalam suasana tenang."
+            },
+            {
+              "heading": "Hotel Haiwan",
+              "description": "Bilik berhawa dingin bersih dengan pemantauan harian."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

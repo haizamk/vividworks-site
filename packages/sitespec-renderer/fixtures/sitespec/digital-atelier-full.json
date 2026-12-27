@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Digital Atelier",
+    "language": "ms",
+    "category": "Studio Rekaan Butik"
+  },
+  "design": {
+    "recommended_template_id": "digital-atelier",
+    "selected_template_id": "digital-atelier",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#E11D48",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Kraftangan Digital Bertaraf Butik",
+          "description": "Membantu jenama gaya hidup dan mewah tampil eksklusif di dunia digital.",
+          "image_ref": "da_hero",
+          "cta": {
+            "label": "Lihat Lanjut",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Koleksi Servis",
+          "description": "Pilihan terbaik yang disusun untuk keperluan anda.",
+          "items": [
+            {
+              "heading": "Laman Web Editorial",
+              "description": "Pengalaman web berestetika majalah untuk jenama eksklusif.",
+              "image_ref": "da_hero"
+            },
+            {
+              "heading": "Arah Seni & Fotografi",
+              "description": "Komposisi visual seragam untuk kempen dalam talian.",
+              "image_ref": "da_hero"
+            },
+            {
+              "heading": "Identiti Jenama",
+              "description": "Tipografi, palet warna dan gaya penceritaan unik.",
+              "image_ref": "da_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Estetika Halus & Tepat",
+          "description": "Digital Atelier menghasilkan karya digital dengan perhatian teliti terhadap setiap piksel.",
+          "image_ref": "da_hero"
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "Digital Atelier",
+              "image_ref": "da_hero"
+            },
+            {
+              "heading": "Laman Web Editorial",
+              "image_ref": "da_hero"
+            },
+            {
+              "heading": "Estetika Halus & Tepat",
+              "image_ref": "da_hero"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Amira Zulkifli",
+              "description": "Perkhidmatan kemas, mesra dan hasil sangat memuaskan."
+            },
+            {
+              "heading": "Rizal Hakim",
+              "description": "Mudah berurusan dan sentiasa menepati jangkaan kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Belle Studio",
+    "language": "ms",
+    "category": "Salon & Kecantikan"
+  },
+  "design": {
+    "recommended_template_id": "belle-studio",
+    "selected_template_id": "belle-studio",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#E8C4C4",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Seri Semula Jadi, Sentuhan Pakar",
+          "description": "Nikmati pengalaman rawatan kecantikan peribadi menggunakan produk botani terpilih.",
+          "image_ref": "bs_hero",
+          "cta": {
+            "label": "Lihat Pilihan",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Pakej Rawatan Pilihan",
+          "description": "Dirangka khas oleh pakar terapi bertauliah untuk menyegar dan merawat kulit anda.",
+          "items": [
+            {
+              "heading": "Rawatan Wajah Hydraglow | RM 180.00",
+              "description": "Pembersihan mendalam dan penghidratan intensif selama 75 minit.",
+              "image_ref": "bs_item1"
+            },
+            {
+              "heading": "Spa Rambut Botani | RM 140.00",
+              "description": "Merawat kulit kepala dan mengembalikan kilau rambut.",
+              "image_ref": "bs_item2"
+            },
+            {
+              "heading": "Aromaterapi Badan | RM 160.00",
+              "description": "Urutan relaksasi dengan pati minyak lavender semula jadi.",
+              "image_ref": "bs_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Ruang Tenang Anda",
+          "description": "Belle Studio direka sebagai tempat istirahat daripada kesibukan bandar dengan suasana lembut dan damai.\n\nSetiap pelanggan menerima analisis kulit ringkas sebelum rawatan dimulakan.",
+          "image_ref": "bs_about",
+          "cta": {
+            "label": "Ketahui Lanjut",
+            "href": "#contact"
+          }
+        },
+        {
+          "id": "highlights",
+          "type": "services",
+          "heading": "Kelebihan Kami",
+          "items": [
+            {
+              "heading": "Produk Lembut",
+              "description": "Bebas bahan kimia keras dan selamat untuk kulit sensitif."
+            },
+            {
+              "heading": "Terapi Bertauliah",
+              "description": "Pasukan profesional dengan pengalaman lebih 8 tahun."
+            },
+            {
+              "heading": "Bilik Privasi",
+              "description": "Ruang rawatan tertutup dan selesa untuk wanita."
+            }
+          ]
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri Pilihan",
+          "items": [
+            {
+              "heading": "Rawatan Wajah Hydraglow",
+              "image_ref": "bs_item1"
+            },
+            {
+              "heading": "Spa Rambut Botani",
+              "image_ref": "bs_item2"
+            },
+            {
+              "heading": "Ruang Tenang Anda",
+              "image_ref": "bs_about"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Farah Liyana",
+              "description": "Kulit terasa lebih segar dan berseri selepas satu sesi Hydraglow."
+            },
+            {
+              "heading": "Hannah Tan",
+              "description": "Suasana studio sangat tenang dan terapis sangat teliti."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Tempah Sesi Rawatan",
+          "description": "Pilih masa yang sesuai dan buat temujanji pantas bersama pasukan kami di WhatsApp.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

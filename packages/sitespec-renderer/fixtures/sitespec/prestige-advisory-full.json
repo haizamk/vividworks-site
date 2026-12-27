@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Prestige Advisory",
+    "language": "ms",
+    "category": "Perundingan & Nasihat Perniagaan"
+  },
+  "design": {
+    "recommended_template_id": "prestige-advisory",
+    "selected_template_id": "prestige-advisory",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#103C42",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Bina Perniagaan Lebih Kukuh dan Mampan",
+          "description": "Khidmat perundingan menyeluruh untuk perancangan, kewangan dan pengurusan korporat yang lebih berkesan.",
+          "image_ref": "hero-consultant-portrait",
+          "cta": { "label": "Jadualkan Konsultasi", "href": "#contact" }
+        },
+        {
+          "id": "perkhidmatan",
+          "type": "services",
+          "heading": "Perkhidmatan Kami",
+          "items": [
+            { "heading": "Perundingan Perniagaan", "description": "Strategi, perancangan dan pertumbuhan perniagaan." },
+            { "heading": "Kewangan & Cukai", "description": "Pengurusan kewangan serta pematuhan cukai." },
+            { "heading": "Nasihat Korporat", "description": "Struktur syarikat, tadbir urus dan nasihat pematuhan." }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Tentang Kami",
+          "description": "Prestige Advisory membantu perniagaan menyusun strategi, mengurus kewangan dan mematuhi keperluan korporat dengan pendekatan profesional dan mesra. (Kandungan demo)",
+          "image_ref": "about-office-wall",
+          "cta": { "label": "Ketahui Lagi", "href": "#contact" }
+        },
+        {
+          "id": "nilai",
+          "type": "services",
+          "heading": "Nilai Kami",
+          "items": [
+            { "heading": "Profesional & Dipercayai", "description": "Bimbingan telus mengikut keperluan syarikat." },
+            { "heading": "Berorientasikan Hasil", "description": "Fokus kepada impak operasi dan kewangan sebenar." },
+            { "heading": "Penyelesaian Menyeluruh", "description": "Sokongan bersepadu dari perancangan ke pelaksanaan." }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Apa Kata Pelanggan Kami",
+          "items": [
+            {
+              "heading": "En. Rahman, Pengurus (Contoh Demo)",
+              "description": "Pasukan yang mesra, berpengetahuan dan memberi panduan yang sangat berguna.",
+              "image_ref": "avatar-client-rahman"
+            }
+          ]
+        },
+        {
+          "id": "konsultasi",
+          "type": "gallery",
+          "heading": "Jadualkan Konsultasi",
+          "description": "Mari bincang bagaimana kami boleh membantu perniagaan anda.",
+          "image_ref": "cta-consultation-desk",
+          "cta": { "label": "Hubungi Kami Sekarang", "href": "#contact" }
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Lawati & Hubungi Kami",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Hafiz Azman",
+    "language": "ms",
+    "category": "Profil Digital Peribadi"
+  },
+  "design": {
+    "recommended_template_id": "personal-profile",
+    "selected_template_id": "personal-profile",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#6366F1",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Hafiz Azman",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Pautan & Sorotan",
+          "items": [
+            {
+              "heading": "Konsultasi Strategi Digital",
+              "description": "Sesi bimbingan 1-ke-1 untuk pengasas muda."
+            },
+            {
+              "heading": "Buletin Mingguan",
+              "description": "Nota ringkas tentang produk dan pertumbuhan bisnes."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

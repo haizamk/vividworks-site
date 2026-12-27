@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "PetCare Hub",
+    "language": "ms",
+    "category": "Penjagaan Haiwan"
+  },
+  "design": {
+    "recommended_template_id": "petcare-hub",
+    "selected_template_id": "petcare-hub",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#F97316",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Penjagaan Penyayang Untuk Haiwan Anda",
+          "description": "Grooming lembut, penginapan selesa dan makanan premium untuk kucing dan haiwan kesayangan.",
+          "image_ref": "ph_hero",
+          "cta": {
+            "label": "Lihat Lanjut",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Servis Haiwan",
+          "description": "Pilihan terbaik yang disusun untuk keperluan anda.",
+          "items": [
+            {
+              "heading": "Grooming Lembut",
+              "description": "Mandi, potong kuku dan rawatan bulu dalam suasana tenang.",
+              "image_ref": "ph_hero"
+            },
+            {
+              "heading": "Hotel Haiwan",
+              "description": "Bilik berhawa dingin bersih dengan pemantauan harian.",
+              "image_ref": "ph_hero"
+            },
+            {
+              "heading": "Pemeriksaan Asas",
+              "description": "Nasihat pemakanan dan penjagaan kesihatan harian.",
+              "image_ref": "ph_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Haiwan Gembira, Pemilik Tenang",
+          "description": "Pasukan PetCare Hub melayani setiap haiwan kesayangan dengan penuh sabar dan kasih sayang.",
+          "image_ref": "ph_hero"
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "PetCare Hub",
+              "image_ref": "ph_hero"
+            },
+            {
+              "heading": "Grooming Lembut",
+              "image_ref": "ph_hero"
+            },
+            {
+              "heading": "Haiwan Gembira, Pemilik Tenang",
+              "image_ref": "ph_hero"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Amira Zulkifli",
+              "description": "Perkhidmatan kemas, mesra dan hasil sangat memuaskan."
+            },
+            {
+              "heading": "Rizal Hakim",
+              "description": "Mudah berurusan dan sentiasa menepati jangkaan kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

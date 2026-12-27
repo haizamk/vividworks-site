@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Maison Elegance",
+    "language": "ms",
+    "category": "Koleksi Terkini"
+  },
+  "design": {
+    "recommended_template_id": "maison-elegance",
+    "selected_template_id": "maison-elegance",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#141414",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Gaya Moden & Bergaya Setiap Hari",
+          "description": "Temui koleksi fesyen dan kecantikan pilihan untuk penampilan yang lebih bergaya dan yakin.",
+          "image_ref": "hero-modest-fashion",
+          "cta": { "label": "Lihat Koleksi", "href": "#koleksi" }
+        },
+        {
+          "id": "kategori",
+          "type": "services",
+          "heading": "Kategori Pilihan",
+          "items": [
+            { "heading": "Pakaian" },
+            { "heading": "Tudung" },
+            { "heading": "Kasut" },
+            { "heading": "Beg" },
+            { "heading": "Kecantikan" }
+          ]
+        },
+        {
+          "id": "koleksi",
+          "type": "products",
+          "heading": "Koleksi Pilihan",
+          "items": [
+            { "heading": "Blouse Elegan | RM89.90", "description": "Potongan moden", "image_ref": "product-blouse-elegan" },
+            { "heading": "Tudung Satin Premium | RM69.90", "description": "Kain lembut", "image_ref": "product-tudung-satin" },
+            { "heading": "Kasut Wanita Moden | RM99.90", "description": "Selesa dipakai", "image_ref": "product-kasut-moden" },
+            { "heading": "Beg Tangan Klasik | RM139.90", "description": "Rekaan ringkas", "image_ref": "product-beg-klasik" }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Tentang Maison Elegance",
+          "description": "Maison Elegance ialah jenama fesyen dan kecantikan yang membawakan koleksi bergaya, berkualiti dan sesuai untuk gaya hidup moden. (Kandungan demo)",
+          "image_ref": "about-boutique-interior",
+          "cta": { "label": "Ketahui Lagi", "href": "#contact" }
+        },
+        {
+          "id": "promosi",
+          "type": "gallery",
+          "heading": "Koleksi Baharu Kini Tersedia",
+          "description": "Kemaskini gaya anda dengan pilihan terkini.",
+          "image_ref": "promo-shopping-bag",
+          "cta": { "label": "Lihat Sekarang", "href": "#koleksi" }
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Apa Kata Pelanggan Kami",
+          "items": [
+            {
+              "heading": "Puan Nadia (Contoh Demo)",
+              "description": "Reka bentuk moden, kualiti terbaik dan sangat berbaloi!",
+              "image_ref": "avatar-customer-nadia"
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Lawati Butik Kami",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Pasar Mini Melati",
+    "language": "ms",
+    "category": "Kedai Runcit Komuniti"
+  },
+  "design": {
+    "recommended_template_id": "retail-avenue",
+    "selected_template_id": "retail-avenue",
+    "selection_source": "ai",
+    "theme_source": "ai",
+    "theme": {
+      "primary_color": "#1F3D2B",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Barangan Dapur Segar Setiap Pagi",
+          "description": "Pilihan barang asas untuk keluarga sekitar Bangi.",
+          "cta": { "label": "Lihat Barangan", "href": "#produk" }
+        },
+        {
+          "id": "produk",
+          "type": "products",
+          "heading": "Barangan Asas",
+          "items": [
+            { "heading": "Gula Pasir", "description": "1kg" },
+            { "heading": "Tepung Gandum", "description": "1kg" }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

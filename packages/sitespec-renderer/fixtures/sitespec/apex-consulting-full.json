@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Apex Consulting",
+    "language": "ms",
+    "category": "Perundingan Korporat"
+  },
+  "design": {
+    "recommended_template_id": "apex-consulting",
+    "selected_template_id": "apex-consulting",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#2563EB",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Strategi Tepat Untuk Pertumbuhan Mampan",
+          "description": "Kami membantu pimpinan perniagaan menyelesaikan cabaran kompleks dengan data dan pelaksanaan berdisiplin.",
+          "image_ref": "ac_hero",
+          "cta": {
+            "label": "Lihat Pilihan",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Perkhidmatan Teras",
+          "description": "Penyelesaian perundingan berfokuskan hasil untuk syarikat PKS dan korporat serantau.",
+          "items": [
+            {
+              "heading": "Strategi Korporat",
+              "description": "Pelan pengembangan pasaran, model pendapatan dan penstrukturan semula.",
+              "image_ref": "ac_item1"
+            },
+            {
+              "heading": "Transformasi Digital",
+              "description": "Automasi aliran kerja, integrasi sistem dan analitik operasi.",
+              "image_ref": "ac_item2"
+            },
+            {
+              "heading": "Pengurusan Risiko",
+              "description": "Kerangka pematuhan, audit dalaman dan ketahanan perniagaan.",
+              "image_ref": "ac_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Kepakaran Merentas Industri",
+          "description": "Sejak ditubuhkan, Apex Consulting telah mendampingi lebih 120 organisasi di Malaysia dan Asia Tenggara.\n\nPendekatan kami menggabungkan analisis kuantitatif dengan pemahaman praktikal terhadap realiti operasi tempatan.",
+          "image_ref": "ac_about",
+          "cta": {
+            "label": "Ketahui Lanjut",
+            "href": "#contact"
+          }
+        },
+        {
+          "id": "highlights",
+          "type": "products",
+          "heading": "Metodologi Kerja",
+          "items": [
+            {
+              "heading": "Diagnosis Pantas",
+              "description": "Penilaian menyeluruh prestasi operasi dalam 2 minggu pertama."
+            },
+            {
+              "heading": "Pelan Boleh Laksana",
+              "description": "Hala tuju jelas lengkap dengan KPI dan pemilik tindakan."
+            },
+            {
+              "heading": "Pemantauan Hasil",
+              "description": "Semakan suku tahunan bagi memastikan sasaran dicapai."
+            }
+          ]
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri Pilihan",
+          "items": [
+            {
+              "heading": "Strategi Korporat",
+              "image_ref": "ac_item1"
+            },
+            {
+              "heading": "Transformasi Digital",
+              "image_ref": "ac_item2"
+            },
+            {
+              "heading": "Kepakaran Merentas Industri",
+              "image_ref": "ac_about"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Dato' Azlan Yusof",
+              "description": "Pelan transformasi digital mereka meningkatkan kecekapan pasukan kami dengan ketara."
+            },
+            {
+              "heading": "Mei Ling Chong",
+              "description": "Laporan jelas, objektif dan terus membantu keputusan lembaga pengarah."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Jadualkan Sesi Perundingan",
+          "description": "Hubungi pasukan rakan kongsi kami untuk membincangkan keperluan strategik organisasi anda.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

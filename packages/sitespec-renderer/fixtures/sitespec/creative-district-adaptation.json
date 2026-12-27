@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Kolektif Karya Kota",
+    "language": "ms",
+    "category": "Agensi Kreatif & Media"
+  },
+  "design": {
+    "recommended_template_id": "creative-district",
+    "selected_template_id": "creative-district",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#84CC16",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Kolektif Karya Kota",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Karya & Pakej",
+          "items": [
+            {
+              "heading": "Kempen Pelancaran",
+              "description": "Strategi kreatif menyeluruh untuk produk baharu."
+            },
+            {
+              "heading": "Produksi Video Pendek",
+              "description": "Kandungan Reels dan TikTok berimpak tinggi."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

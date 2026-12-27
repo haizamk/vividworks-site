@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "ArchiForm",
+    "language": "ms",
+    "category": "Seni Bina & Reka Bentuk"
+  },
+  "design": {
+    "recommended_template_id": "archiform",
+    "selected_template_id": "archiform",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#3B82F6",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Seni Bina Berfungsi & Kekal Abadi",
+          "description": "Merancang kediaman moden, bangunan komersial dan ruang awam yang mampan.",
+          "image_ref": "af_hero",
+          "cta": {
+            "label": "Lihat Lanjut",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Disiplin Reka Bentuk",
+          "description": "Pilihan terbaik yang disusun untuk keperluan anda.",
+          "items": [
+            {
+              "heading": "Seni Bina Kediaman",
+              "description": "Rekaan rumah banglo dan vila tropika mengikut gaya hidup.",
+              "image_ref": "af_hero"
+            },
+            {
+              "heading": "Bangunan Komersial",
+              "description": "Ruang pejabat, kafe dan galeri yang menarik perhatian.",
+              "image_ref": "af_hero"
+            },
+            {
+              "heading": "Pengurusan Projek",
+              "description": "Pemantauan tapak dari pelan kelulusan hingga siap.",
+              "image_ref": "af_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Menyatukan Ruang & Cahaya",
+          "description": "ArchiForm menekankan pengudaraan semula jadi, cahaya siang dan bahan berkualiti tinggi.",
+          "image_ref": "af_hero"
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "ArchiForm",
+              "image_ref": "af_hero"
+            },
+            {
+              "heading": "Seni Bina Kediaman",
+              "image_ref": "af_hero"
+            },
+            {
+              "heading": "Menyatukan Ruang & Cahaya",
+              "image_ref": "af_hero"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Amira Zulkifli",
+              "description": "Perkhidmatan kemas, mesra dan hasil sangat memuaskan."
+            },
+            {
+              "heading": "Rizal Hakim",
+              "description": "Mudah berurusan dan sentiasa menepati jangkaan kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

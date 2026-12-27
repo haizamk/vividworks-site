@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Clarity Partners",
+    "language": "ms",
+    "category": "Perakaunan & Percukaian"
+  },
+  "design": {
+    "recommended_template_id": "clarity-partners",
+    "selected_template_id": "clarity-partners",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#5B7A67",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Kejelasan Kewangan Untuk Keputusan Yakin",
+          "description": "Kami menguruskan perakaunan, cukai dan pematuhan agar anda boleh menumpukan perhatian kepada perniagaan.",
+          "image_ref": "cp_hero",
+          "cta": {
+            "label": "Lihat Pilihan",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Bidang Perkhidmatan",
+          "description": "Sokongan kewangan berterusan untuk usahawan, syarikat Sdn Bhd dan profesional bebas.",
+          "items": [
+            {
+              "heading": "Perakaunan Bulanan",
+              "description": "Rekod kewangan kemas, penyata untung rugi dan aliran tunai tepat masa.",
+              "image_ref": "cp_item1"
+            },
+            {
+              "heading": "Perancangan Cukai",
+              "description": "Pemfailan cukai korporat dan individu selaras garis panduan LHDN.",
+              "image_ref": "cp_item2"
+            },
+            {
+              "heading": "Setiausaha Syarikat",
+              "description": "Pendaftaran syarikat, resolusi lembaga dan pematuhan tahunan SSM.",
+              "image_ref": "cp_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Integriti & Ketelitian",
+          "description": "Clarity Partners percaya angka yang jelas adalah asas kepada perniagaan yang tenang dan stabil.\n\nPasukan akauntan bertauliah kami sentiasa mudah dihubungi dan menerangkan laporan tanpa jargon rumit.",
+          "image_ref": "cp_about",
+          "cta": {
+            "label": "Ketahui Lanjut",
+            "href": "#contact"
+          }
+        },
+        {
+          "id": "highlights",
+          "type": "products",
+          "heading": "Komitmen Kami",
+          "items": [
+            {
+              "heading": "Laporan Tepat Masa",
+              "description": "Penyata kewangan bulanan siap sebelum 10 hari bulan."
+            },
+            {
+              "heading": "Komunikasi Telus",
+              "description": "Penasihat khusus untuk menjawab setiap persoalan anda."
+            },
+            {
+              "heading": "Yuran Jelas",
+              "description": "Struktur pakej bulanan tetap tanpa kos tersembunyi."
+            }
+          ]
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri Pilihan",
+          "items": [
+            {
+              "heading": "Perakaunan Bulanan",
+              "image_ref": "cp_item1"
+            },
+            {
+              "heading": "Perancangan Cukai",
+              "image_ref": "cp_item2"
+            },
+            {
+              "heading": "Integriti & Ketelitian",
+              "image_ref": "cp_about"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Hafizuddin Bakar",
+              "description": "Sejak bersama Clarity Partners, urusan cukai dan audit tahunan menjadi jauh lebih tenang."
+            },
+            {
+              "heading": "Siew Mei Lee",
+              "description": "Mereka sangat responsif dan membantu menyusun aliran tunai syarikat kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Berbincang Dengan Kami",
+          "description": "Dapatkan semakan awal keperluan perakaunan atau cukai perniagaan anda hari ini.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

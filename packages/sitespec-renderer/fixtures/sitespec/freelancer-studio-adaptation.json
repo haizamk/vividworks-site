@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Zaki Creative",
+    "language": "ms",
+    "category": "Studio Bebas & Konsultan"
+  },
+  "design": {
+    "recommended_template_id": "freelancer-studio",
+    "selected_template_id": "freelancer-studio",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#EA580C",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Zaki Creative",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Perkhidmatan Bebas",
+          "items": [
+            {
+              "heading": "Pembangunan Laman Web",
+              "description": "Laman web pantas, mesra telefon dan mudah diurus."
+            },
+            {
+              "heading": "Reka Bentuk Grafik",
+              "description": "Poster, katalog produk dan visual media sosial."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
