@@ -5,6 +5,10 @@
  */
 import type { TemplateConfig } from "../../templates/config.js";
 import type { RenderContext, SiteSpecPage, SiteSpecV11 } from "../../types.js";
+import { buildModestMuseCss, renderModestMusePageHtml } from "./modestMuse.js";
+import { buildBelleStudioCss, renderBelleStudioPageHtml } from "./belleStudio.js";
+import { buildApexConsultingCss, renderApexConsultingPageHtml } from "./apexConsulting.js";
+import { buildClarityPartnersCss, renderClarityPartnersPageHtml } from "./clarityPartners.js";
 
 export interface DedicatedTemplateRenderer {
   renderPage: (
@@ -17,4 +21,9 @@ export interface DedicatedTemplateRenderer {
   buildCss: (template: TemplateConfig, primaryColor: string) => string;
 }
 
-export const CATALOG_TEMPLATE_RENDERERS: Readonly<Record<string, DedicatedTemplateRenderer>> = {};
+export const CATALOG_TEMPLATE_RENDERERS: Readonly<Record<string, DedicatedTemplateRenderer>> = {
+  "modest-muse": { renderPage: renderModestMusePageHtml, buildCss: buildModestMuseCss },
+  "belle-studio": { renderPage: renderBelleStudioPageHtml, buildCss: buildBelleStudioCss },
+  "apex-consulting": { renderPage: renderApexConsultingPageHtml, buildCss: buildApexConsultingCss },
+  "clarity-partners": { renderPage: renderClarityPartnersPageHtml, buildCss: buildClarityPartnersCss },
+};

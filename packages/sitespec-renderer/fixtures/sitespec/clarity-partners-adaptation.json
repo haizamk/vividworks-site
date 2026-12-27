@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Rakan Akaun Amanah",
+    "language": "ms",
+    "category": "Perakaunan & Percukaian"
+  },
+  "design": {
+    "recommended_template_id": "clarity-partners",
+    "selected_template_id": "clarity-partners",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#5B7A67",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Rakan Akaun Amanah",
+          "description": "Khidmat terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Bidang Perkhidmatan",
+          "items": [
+            {
+              "heading": "Perakaunan Bulanan",
+              "description": "Rekod kewangan kemas, penyata untung rugi dan aliran tunai tepat masa."
+            },
+            {
+              "heading": "Perancangan Cukai",
+              "description": "Pemfailan cukai korporat dan individu selaras garis panduan LHDN."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

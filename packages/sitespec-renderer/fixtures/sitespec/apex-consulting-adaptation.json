@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Wawasan Strategi Sdn Bhd",
+    "language": "ms",
+    "category": "Perundingan Korporat"
+  },
+  "design": {
+    "recommended_template_id": "apex-consulting",
+    "selected_template_id": "apex-consulting",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#2563EB",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Wawasan Strategi Sdn Bhd",
+          "description": "Khidmat terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Perkhidmatan Teras",
+          "items": [
+            {
+              "heading": "Strategi Korporat",
+              "description": "Pelan pengembangan pasaran, model pendapatan dan penstrukturan semula."
+            },
+            {
+              "heading": "Transformasi Digital",
+              "description": "Automasi aliran kerja, integrasi sistem dan analitik operasi."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

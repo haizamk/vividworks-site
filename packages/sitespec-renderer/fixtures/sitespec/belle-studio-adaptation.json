@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Seri Kecantikan Studio",
+    "language": "ms",
+    "category": "Salon & Kecantikan"
+  },
+  "design": {
+    "recommended_template_id": "belle-studio",
+    "selected_template_id": "belle-studio",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#E8C4C4",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Seri Kecantikan Studio",
+          "description": "Khidmat terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Pakej Rawatan Pilihan",
+          "items": [
+            {
+              "heading": "Rawatan Wajah Hydraglow",
+              "description": "Pembersihan mendalam dan penghidratan intensif selama 75 minit."
+            },
+            {
+              "heading": "Spa Rambut Botani",
+              "description": "Merawat kulit kepala dan mengembalikan kilau rambut."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

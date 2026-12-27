@@ -1396,7 +1396,7 @@
       "category": "Fesyen & Kecantikan",
       "activityCategoryId": "fesyen-kecantikan",
       "businessCategorySlug": "modest_fashion",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -1427,7 +1427,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "modest-muse"
     },
     {
       "id": "belle-studio",
@@ -1435,7 +1436,7 @@
       "category": "Fesyen & Kecantikan",
       "activityCategoryId": "fesyen-kecantikan",
       "businessCategorySlug": "beauty_spa",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -1466,7 +1467,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "belle-studio"
     },
     {
       "id": "prestige-advisory",
@@ -1513,7 +1515,7 @@
       "category": "Servis Profesional",
       "activityCategoryId": "servis-profesional",
       "businessCategorySlug": "professional_services",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -1544,7 +1546,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "apex-consulting"
     },
     {
       "id": "clarity-partners",
@@ -1552,7 +1555,7 @@
       "category": "Servis Profesional",
       "activityCategoryId": "servis-profesional",
       "businessCategorySlug": "professional_services",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -1583,7 +1586,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "clarity-partners"
     },
     {
       "id": "vitalcare",

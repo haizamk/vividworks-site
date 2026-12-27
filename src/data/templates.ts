@@ -5,7 +5,7 @@
  * - `legacyTemplates`: preserved legacy metadata so existing projects render/display properly.
  * - `resolveTemplateById(id)`: resolves both active and legacy templates for Studio/Editor.
  */
-export type TemplateRegistryStatus = "active" | "legacy_preserved" | "planned";
+export type TemplateRegistryStatus = "active" | "staged" | "legacy_preserved" | "planned";
 
 export type TemplateItem = {
   id: string;
@@ -1628,6 +1628,48 @@ export const allRenderableTemplates: TemplateItem[] = [
     styleHint: "Modern chic Malaysian fashion & beauty boutique matching approved Master Mockup Pilihan 2: Jet Black (#141414), Pure White (#FFFFFF), Warm Beige (#F3EEE6 / #D6C7B2), Playfair Display serif headings, Plus Jakarta Sans body, editorial beige hero, 5 minimal category cards, 4 collection cards, boutique interior about section, dark charcoal promo banner, testimonial, contact/map, and jet-black footer.",
   },
   {
+    id: "modest-muse",
+    name: "Modest Muse",
+    category: "Fesyen & Kecantikan",
+    activityCategoryId: "fesyen-kecantikan",
+    businessCategorySlug: "modest_fashion",
+    status: "staged",
+    isLegacy: false,
+    replacedBy: null,
+    flagship: false,
+    archetype: "lookbook-magazine-editorial",
+    sampleName: "Modest Muse KL",
+    description: "Templat fesyen Muslimah, hijab, kurung moden dan koleksi raya.",
+    image: "/templates/modest-muse-desktop.png",
+    mobileImage: "/templates/modest-muse-mobile.png",
+    alt: "Pratonton reka bentuk Modest Muse untuk contoh Modest Muse KL pada desktop.",
+    mobileAlt: "Pratonton reka bentuk Modest Muse untuk contoh Modest Muse KL pada telefon.",
+    defaultPrimaryColor: "#7A284B",
+    defaultFontToken: "serif-elegant",
+    styleHint: "Templat fesyen Muslimah, hijab, kurung moden dan koleksi raya.",
+  },
+  {
+    id: "belle-studio",
+    name: "Belle Studio",
+    category: "Fesyen & Kecantikan",
+    activityCategoryId: "fesyen-kecantikan",
+    businessCategorySlug: "beauty_spa",
+    status: "staged",
+    isLegacy: false,
+    replacedBy: null,
+    flagship: false,
+    archetype: "split-showcase-ribbon",
+    sampleName: "Belle Spa Studio",
+    description: "Templat spa Muslimah, salun rambut, facial dan solekan pengantin.",
+    image: "/templates/belle-studio-desktop.png",
+    mobileImage: "/templates/belle-studio-mobile.png",
+    alt: "Pratonton reka bentuk Belle Studio untuk contoh Belle Spa Studio pada desktop.",
+    mobileAlt: "Pratonton reka bentuk Belle Studio untuk contoh Belle Spa Studio pada telefon.",
+    defaultPrimaryColor: "#9C4F5C",
+    defaultFontToken: "serif-elegant",
+    styleHint: "Templat spa Muslimah, salun rambut, facial dan solekan pengantin.",
+  },
+  {
     id: "prestige-advisory",
     name: "Prestige Advisory",
     category: "Servis Profesional",
@@ -1647,6 +1689,48 @@ export const allRenderableTemplates: TemplateItem[] = [
     defaultPrimaryColor: "#103C42",
     defaultFontToken: "serif-elegant",
     styleHint: "Boutique professional consulting & corporate advisory matching approved Master Mockup Pilihan 3: Deep Petrol Teal (#103C42), Warm Cream (#FAF7F2), Copper (#B87443), Playfair Display serif headings, Plus Jakarta Sans body, deep teal advisor hero, 3 copper-accent service cards, walnut-wall office about section, 3 value pillars, testimonial, deep teal consultation CTA banner, contact/map, and deep teal footer.",
+  },
+  {
+    id: "apex-consulting",
+    name: "Apex Consulting",
+    category: "Servis Profesional",
+    activityCategoryId: "servis-profesional",
+    businessCategorySlug: "professional_services",
+    status: "staged",
+    isLegacy: false,
+    replacedBy: null,
+    flagship: false,
+    archetype: "modern-saas-modular",
+    sampleName: "Apex Consulting",
+    description: "Templat perundingan pengurusan, strategi bisnes dan penasihat HR.",
+    image: "/templates/apex-consulting-desktop.png",
+    mobileImage: "/templates/apex-consulting-mobile.png",
+    alt: "Pratonton reka bentuk Apex Consulting untuk contoh Apex Consulting pada desktop.",
+    mobileAlt: "Pratonton reka bentuk Apex Consulting untuk contoh Apex Consulting pada telefon.",
+    defaultPrimaryColor: "#1D4ED8",
+    defaultFontToken: "sans-modern",
+    styleHint: "Templat perundingan pengurusan, strategi bisnes dan penasihat HR.",
+  },
+  {
+    id: "clarity-partners",
+    name: "Clarity Partners",
+    category: "Servis Profesional",
+    activityCategoryId: "servis-profesional",
+    businessCategorySlug: "professional_services",
+    status: "staged",
+    isLegacy: false,
+    replacedBy: null,
+    flagship: false,
+    archetype: "split-showcase-ribbon",
+    sampleName: "Clarity Partners",
+    description: "Templat studio perunding butik, perancang kewangan dan jurulatih eksekutif.",
+    image: "/templates/clarity-partners-desktop.png",
+    mobileImage: "/templates/clarity-partners-mobile.png",
+    alt: "Pratonton reka bentuk Clarity Partners untuk contoh Clarity Partners pada desktop.",
+    mobileAlt: "Pratonton reka bentuk Clarity Partners untuk contoh Clarity Partners pada telefon.",
+    defaultPrimaryColor: "#0F6B54",
+    defaultFontToken: "sans-modern",
+    styleHint: "Templat studio perunding butik, perancang kewangan dan jurulatih eksekutif.",
   },
 ];
 
@@ -1673,8 +1757,8 @@ export const LEGACY_REPLACEMENT_MAP: Readonly<Record<string, string>> = {
   "fotografi-kreatif": "photography-portfolio",
 };
 
-export const PLANNED_TEMPLATE_COUNT = 42;
-export const STAGED_TEMPLATE_COUNT = 0;
+export const PLANNED_TEMPLATE_COUNT = 38;
+export const STAGED_TEMPLATE_COUNT = 4;
 
 export const templateCategories = [
   "Semua",

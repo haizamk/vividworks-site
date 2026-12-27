@@ -35,7 +35,11 @@ export const ACTIVE_TEMPLATE_IDS = [
   "urban-mart",
   "daily-essentials",
   "maison-elegance",
+  "modest-muse",
+  "belle-studio",
   "prestige-advisory",
+  "apex-consulting",
+  "clarity-partners",
 ] as const;
 
 export const RENDERABLE_TEMPLATE_IDS = ACTIVE_TEMPLATE_IDS;

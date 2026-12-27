@@ -276,7 +276,7 @@ const rendererConfigTs = `/**
  */
 import type { ActiveTemplateId } from "../catalogue.js";
 
-export type TemplateRegistryStatus = "active" | "legacy_preserved" | "planned";
+export type TemplateRegistryStatus = "active" | "staged" | "legacy_preserved" | "planned";
 
 export type TemplateArchetype =
   | "legacy"
@@ -619,7 +619,7 @@ const frontendTemplatesTs = `/**
  * - \`legacyTemplates\`: preserved legacy metadata so existing projects render/display properly.
  * - \`resolveTemplateById(id)\`: resolves both active and legacy templates for Studio/Editor.
  */
-export type TemplateRegistryStatus = "active" | "legacy_preserved" | "planned";
+export type TemplateRegistryStatus = "active" | "staged" | "legacy_preserved" | "planned";
 
 export type TemplateItem = {
   id: string;
