@@ -1,0 +1,17 @@
+{
+  "project_id": "vw_prestige_demo",
+  "display_name": "Prestige Advisory",
+  "business_name": "Prestige Advisory",
+  "business_category": "Perundingan Profesional",
+  "tagline": "Rakan Strategik Perniagaan Anda  |  Perundingan Awal Percuma",
+  "business_address": "No. 10, Jalan Nilam 3, Taman Kajang Jaya, 43000 Kajang, Selangor. (Demo)",
+  "operating_hours": "Isnin – Jumaat, 9.00 pagi – 5.30 petang",
+  "primary_whatsapp": "+60 12-345 6789",
+  "primary_phone": "+60 3-8765 4321",
+  "primary_email": "hello@prestigeadvisory.example",
+  "social_links": {
+    "facebook": "https://facebook.com/example",
+    "instagram": "https://instagram.com/example",
+    "youtube": "https://linkedin.com/company/example"
+  }
+}

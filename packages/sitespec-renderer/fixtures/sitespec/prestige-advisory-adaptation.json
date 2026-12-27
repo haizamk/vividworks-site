@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Azzam Partners",
+    "language": "ms",
+    "category": "Khidmat Perakaunan"
+  },
+  "design": {
+    "recommended_template_id": "prestige-advisory",
+    "selected_template_id": "prestige-advisory",
+    "selection_source": "ai",
+    "theme_source": "ai",
+    "theme": {
+      "primary_color": "#103C42",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Pengurusan Akaun Yang Teratur",
+          "description": "Membantu PKS mengurus simpan kira dengan lebih jelas.",
+          "cta": { "label": "Hubungi Kami", "href": "#contact" }
+        },
+        {
+          "id": "perkhidmatan",
+          "type": "services",
+          "heading": "Skop Khidmat",
+          "items": [
+            { "heading": "Simpan Kira Bulanan", "description": "Rekod aliran tunai sistematik." }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}
