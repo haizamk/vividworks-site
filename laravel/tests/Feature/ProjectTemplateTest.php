@@ -47,16 +47,12 @@ class ProjectTemplateTest extends TestCase
             ->assertStatus(422)
             ->assertJsonValidationErrors(['selected_template_id']);
 
-        // Approved canonical templates (#1-#4 flagships + Wave 1 #02, #03, #05, #06) are selectable
+        // Approved flagships #1-#4 are selectable (Wave 1 templates are tested in a separate method to respect throttle:12,1)
         foreach ([
             'sajian-signature',
             'retail-avenue',
             'maison-elegance',
             'prestige-advisory',
-            'urban-bistro',
-            'rasa-artisan',
-            'urban-mart',
-            'daily-essentials',
         ] as $flagshipId) {
             $this->postJson('/api/projects', [
                 'display_name' => 'Flagship '.$flagshipId,
@@ -72,6 +68,20 @@ class ProjectTemplateTest extends TestCase
         ])
             ->assertCreated()
             ->assertJsonPath('selected_template_id', 'food-restaurant');
+    }
+
+    public function test_project_create_accepts_wave1_active_templates(): void
+    {
+        $this->onboardedUser();
+
+        foreach (['urban-bistro', 'rasa-artisan', 'urban-mart', 'daily-essentials'] as $templateId) {
+            $this->postJson('/api/projects', [
+                'display_name' => 'Wave1 '.$templateId,
+                'selected_template_id' => $templateId,
+            ])
+                ->assertCreated()
+                ->assertJsonPath('selected_template_id', $templateId);
+        }
     }
 
     public function test_design_generation_rejects_missing_main_template(): void
