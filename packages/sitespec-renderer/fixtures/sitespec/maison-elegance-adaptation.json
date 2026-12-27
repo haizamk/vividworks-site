@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Butik Seri Anggun",
+    "language": "ms",
+    "category": "Fesyen Moden"
+  },
+  "design": {
+    "recommended_template_id": "maison-elegance",
+    "selected_template_id": "maison-elegance",
+    "selection_source": "ai",
+    "theme_source": "ai",
+    "theme": {
+      "primary_color": "#141414",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Gaya Minimal Untuk Setiap Hari",
+          "description": "Koleksi busana ringkas dan selesa.",
+          "cta": { "label": "Lihat Koleksi", "href": "#koleksi" }
+        },
+        {
+          "id": "koleksi",
+          "type": "products",
+          "heading": "Koleksi Asas",
+          "items": [
+            { "heading": "Kurung Cotton", "description": "Potongan longgar" },
+            { "heading": "Shawl Chiffon", "description": "Ringan & kemas" }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

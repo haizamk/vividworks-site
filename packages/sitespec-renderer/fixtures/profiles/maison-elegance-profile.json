@@ -1,0 +1,17 @@
+{
+  "project_id": "vw_maison_demo",
+  "display_name": "Maison Elegance",
+  "business_name": "Maison Elegance",
+  "business_category": "Fesyen & Kecantikan",
+  "tagline": "Koleksi Baharu Musim Ini  |  Percuma Penghantaran untuk pembelian RM150 ke atas",
+  "business_address": "No. 18, Jalan Anggerik 3, Taman Anggerik, 43000 Kajang, Selangor. (Demo)",
+  "operating_hours": "Isnin – Ahad, 10.00 pagi – 9.00 malam",
+  "primary_whatsapp": "+60 12-345 6789",
+  "primary_phone": "+60 3-8765 4321",
+  "primary_email": "hello@maisonelegance.example",
+  "social_links": {
+    "facebook": "https://facebook.com/example",
+    "instagram": "https://instagram.com/example",
+    "tiktok": "https://tiktok.com/@example"
+  }
+}
