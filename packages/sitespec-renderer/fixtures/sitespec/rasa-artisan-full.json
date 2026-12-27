@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Rasa Artisan",
+    "language": "ms",
+    "category": "Bakeri & Kuih Artisan"
+  },
+  "design": {
+    "recommended_template_id": "rasa-artisan",
+    "selected_template_id": "rasa-artisan",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#B85032",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Seni Rasa Buatan Tangan",
+          "description": "Roti sourdough dan kuih tradisi dibakar segar setiap pagi dengan penuh kasih.",
+          "image_ref": "rt_hero",
+          "cta": {
+            "label": "Lihat Koleksi",
+            "href": "#produk"
+          }
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Warisan & Bahan Tempatan",
+          "description": "Kami menghidupkan warisan pembuatan roti dan kuih tradisional dengan bahan tempatan berkualiti tinggi.\n\nSetiap adunan diuli perlahan untuk keaslian rasa yang tiada tandingan.",
+          "image_ref": "rt_hands"
+        },
+        {
+          "id": "produk",
+          "type": "products",
+          "heading": "Koleksi Pilihan",
+          "items": [
+            {
+              "heading": "Roti Sourdough Kampung | RM 18.00",
+              "description": "Roti Artisan",
+              "image_ref": "rt_sourdough"
+            },
+            {
+              "heading": "Koleksi Kuih Tradisi | RM 24.00",
+              "description": "Kuih Harian",
+              "image_ref": "rt_kuih"
+            },
+            {
+              "heading": "Pastri Gula Melaka | RM 14.00",
+              "description": "Istimewa",
+              "image_ref": "rt_pastri"
+            }
+          ]
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri Dapur Kami",
+          "items": [
+            {
+              "heading": "Dari Ketuhar Kami",
+              "image_ref": "rt_oven"
+            },
+            {
+              "heading": "Uli Tangan",
+              "image_ref": "rt_hands"
+            },
+            {
+              "heading": "Sourdough Segar",
+              "image_ref": "rt_sourdough"
+            },
+            {
+              "heading": "Kuih Tradisi",
+              "image_ref": "rt_kuih"
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Ambil Sendiri & Tempahan WhatsApp",
+          "description": "Tempah awal untuk pengambilan harian segar.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}
