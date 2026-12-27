@@ -72,7 +72,7 @@ class PlatformAdminProjectsTest extends TestCase // pragma: allowlist secret
         $create = $this->withHeaders($this->platformAdminHeadersForRequest($admin)) // pragma: allowlist secret
             ->postJson('/api/platform/admin/tenants/'.$tenant->id.'/projects', [ // pragma: allowlist secret
                 'display_name' => 'New',
-                'selected_template_id' => 'minimal-clean',
+                'selected_template_id' => 'sajian-signature',
             ]);
         $create->assertCreated();
         $projectId = $create->json('data.project_id');
@@ -80,7 +80,7 @@ class PlatformAdminProjectsTest extends TestCase // pragma: allowlist secret
         $this->withHeaders($this->platformAdminHeadersForRequest($support)) // pragma: allowlist secret
             ->postJson('/api/platform/admin/tenants/'.$tenant->id.'/projects', [ // pragma: allowlist secret
                 'display_name' => 'X',
-                'selected_template_id' => 'minimal-clean',
+                'selected_template_id' => 'sajian-signature',
             ])
             ->assertForbidden();
 

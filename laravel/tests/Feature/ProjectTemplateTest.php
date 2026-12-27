@@ -134,7 +134,7 @@ class ProjectTemplateTest extends TestCase
 
         $bad = $this->postJson('/api/ai/design-generations', $this->generationPayload('proj-st2', 'req-bad', [
             'design_mode' => 'template_inspired',
-            'template_inspiration' => ['template_id' => 'food-restaurant'],
+            'template_inspiration' => ['template_id' => 'sajian-signature'],
         ]))
             ->assertStatus(422);
         $this->assertSame(
@@ -156,11 +156,11 @@ class ProjectTemplateTest extends TestCase
         $this->postJson('/api/ai/design-generations', $this->generationPayload('proj-gr', 'req-gr', [
             'package' => 'grow',
             'design_mode' => 'template_inspired',
-            'template_inspiration' => ['template_id' => 'food-restaurant'],
+            'template_inspiration' => ['template_id' => 'sajian-signature'],
         ]))->assertStatus(202);
 
         $context = GenerationContext::query()->where('request_id', 'req-gr')->firstOrFail();
-        $this->assertSame(['minimal-clean', 'food-restaurant'], $context->active_templates);
+        $this->assertSame(['minimal-clean', 'sajian-signature'], $context->active_templates);
         $this->assertSame('minimal-clean', Project::query()->where('project_id', 'proj-gr')->value('selected_template_id'));
     }
 
@@ -393,14 +393,14 @@ class ProjectTemplateTest extends TestCase
         $this->onboardedUser();
         $created = $this->postJson('/api/projects', [
             'display_name' => 'Klinik Mesra Damai',
-            'selected_template_id' => 'klinik-kesihatan',
+            'selected_template_id' => 'klinik-harmoni',
         ])->assertCreated();
 
         $projectId = (string) $created->json('project_id');
 
         $this->postJson('/api/ai/design-generations', $this->generationPayload($projectId, 'req-klinik-1', [
             'design_mode' => 'template_inspired',
-            'template_inspiration' => ['template_id' => 'klinik-kesihatan'],
+            'template_inspiration' => ['template_id' => 'klinik-harmoni'],
             'business' => [
                 'name' => 'Klinik Mesra Damai',
                 'category' => 'healthcare_clinic',
@@ -409,10 +409,10 @@ class ProjectTemplateTest extends TestCase
         ]))->assertStatus(202);
 
         $this->assertIsArray($captured);
-        $this->assertContains('klinik-kesihatan', $captured['active_templates']);
-        $this->assertContains('pelancongan-umrah', $captured['active_templates']);
-        $this->assertContains('fotografi-kreatif', $captured['active_templates']);
-        $this->assertSame('healthcare_clinic', $captured['template_profiles']['klinik-kesihatan']['business_category'] ?? null);
+        $this->assertContains('klinik-harmoni', $captured['active_templates']);
+        $this->assertContains('wanderlust', $captured['active_templates']);
+        $this->assertContains('photography-portfolio', $captured['active_templates']);
+        $this->assertSame('healthcare_clinic', $captured['template_profiles']['klinik-harmoni']['business_category'] ?? null);
     }
 
     private function onboardedUser(): User
