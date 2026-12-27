@@ -15,6 +15,9 @@ import type {
 import { buildSiteCss } from "./css.js";
 import { renderSectionHtml } from "./sections.js";
 import { renderSajianSignaturePageHtml } from "./templates/sajianSignature.js";
+import { renderRetailAvenuePageHtml } from "./templates/retailAvenue.js";
+import { renderMaisonElegancePageHtml } from "./templates/maisonElegance.js";
+import { renderPrestigeAdvisoryPageHtml } from "./templates/prestigeAdvisory.js";
 import { escapeHtml } from "../escape.js";
 
 export const RENDERER_VERSION = "0.2.0";
@@ -58,7 +61,13 @@ export function renderSiteToDirectory(
     const html =
       template.id === "sajian-signature"
         ? renderSajianSignaturePageHtml(spec, page, ctx, template, `../${cssRel}`)
-        : renderPageHtml(spec, page, ctx, template, `../${cssRel}`);
+        : template.id === "retail-avenue"
+          ? renderRetailAvenuePageHtml(spec, page, ctx, template, `../${cssRel}`)
+          : template.id === "maison-elegance"
+            ? renderMaisonElegancePageHtml(spec, page, ctx, template, `../${cssRel}`)
+            : template.id === "prestige-advisory"
+              ? renderPrestigeAdvisoryPageHtml(spec, page, ctx, template, `../${cssRel}`)
+              : renderPageHtml(spec, page, ctx, template, `../${cssRel}`);
     const rel = `pages/${fileName}`;
     const abs = join(pagesDir, fileName);
     writeFileSync(abs, html, "utf8");

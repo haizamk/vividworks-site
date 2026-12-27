@@ -2,6 +2,9 @@ import type { FontToken } from "../types.js";
 import type { TemplateConfig } from "../templates/config.js";
 import { buildArchetypeFoundationCss } from "./archetypes.js";
 import { buildSajianSignatureCss } from "./templates/sajianSignature.js";
+import { buildRetailAvenueCss } from "./templates/retailAvenue.js";
+import { buildMaisonEleganceCss } from "./templates/maisonElegance.js";
+import { buildPrestigeAdvisoryCss } from "./templates/prestigeAdvisory.js";
 
 const FONT_STACKS: Record<FontToken, string> = {
   "sans-modern": "'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif",
@@ -17,6 +20,15 @@ export function buildSiteCss(
   // Dedicated Master Mockup stylesheet for Flagship Template #1
   if (template.id === "sajian-signature") {
     return buildSajianSignatureCss(template, primaryColor);
+  }
+  if (template.id === "retail-avenue") {
+    return buildRetailAvenueCss(template, primaryColor);
+  }
+  if (template.id === "maison-elegance") {
+    return buildMaisonEleganceCss(template, primaryColor);
+  }
+  if (template.id === "prestige-advisory") {
+    return buildPrestigeAdvisoryCss(template, primaryColor);
   }
 
   const font = FONT_STACKS[fontToken];

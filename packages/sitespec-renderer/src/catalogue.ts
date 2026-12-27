@@ -29,6 +29,9 @@ export const ACTIVE_TEMPLATE_IDS = [
   "pelancongan-umrah",
   "kedai-bunga",
   "fotografi-kreatif",
+  "retail-avenue",
+  "maison-elegance",
+  "prestige-advisory",
 ] as const;
 
 export const RENDERABLE_TEMPLATE_IDS = ACTIVE_TEMPLATE_IDS;
@@ -55,6 +58,9 @@ export const SELECTABLE_TEMPLATE_IDS = [
   "pelancongan-umrah",
   "kedai-bunga",
   "fotografi-kreatif",
+  "retail-avenue",
+  "maison-elegance",
+  "prestige-advisory",
 ] as const;
 
 export const LEGACY_TEMPLATE_IDS = [

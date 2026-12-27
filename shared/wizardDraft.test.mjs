@@ -86,6 +86,9 @@ describe("wizardDraft foundation", () => {
     assert.ok(other);
     assert.equal(other.isOther, true);
     assert.equal(findTemplateForCategory("Makanan & Minuman"), "sajian-signature");
+    assert.equal(findTemplateForCategory("Kedai & Runcit"), "retail-avenue");
+    assert.equal(findTemplateForCategory("Fesyen & Kecantikan"), "maison-elegance");
+    assert.equal(findTemplateForCategory("Servis Profesional"), "prestige-advisory");
     assert.equal(findTemplateForCategory("Kesihatan & Kesejahteraan"), "klinik-kesihatan");
     assert.equal(findTemplateForCategory("Lain-lain"), "minimal-clean");
   });

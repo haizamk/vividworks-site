@@ -42,18 +42,20 @@ class ProjectTemplateTest extends TestCase
         // Planned templates must NEVER be selectable for new projects
         $this->postJson('/api/projects', [
             'display_name' => 'X',
-            'selected_template_id' => 'retail-avenue',
+            'selected_template_id' => 'urban-mart',
         ])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['selected_template_id']);
 
-        // New approved flagship Sajian Signature is selectable
-        $this->postJson('/api/projects', [
-            'display_name' => 'Sajian Test',
-            'selected_template_id' => 'sajian-signature',
-        ])
-            ->assertCreated()
-            ->assertJsonPath('selected_template_id', 'sajian-signature');
+        // Approved flagships #1–#4 are selectable
+        foreach (['sajian-signature', 'retail-avenue', 'maison-elegance', 'prestige-advisory'] as $flagshipId) {
+            $this->postJson('/api/projects', [
+                'display_name' => 'Flagship '.$flagshipId,
+                'selected_template_id' => $flagshipId,
+            ])
+                ->assertCreated()
+                ->assertJsonPath('selected_template_id', $flagshipId);
+        }
 
         $this->postJson('/api/projects', [
             'display_name' => 'OK',

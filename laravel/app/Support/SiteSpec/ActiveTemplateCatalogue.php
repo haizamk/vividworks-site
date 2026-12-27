@@ -38,6 +38,9 @@ final class ActiveTemplateCatalogue
         'pelancongan-umrah',
         'kedai-bunga',
         'fotografi-kreatif',
+        'retail-avenue',
+        'maison-elegance',
+        'prestige-advisory',
     ];
 
     /**
@@ -67,6 +70,9 @@ final class ActiveTemplateCatalogue
         'pelancongan-umrah',
         'kedai-bunga',
         'fotografi-kreatif',
+        'retail-avenue',
+        'maison-elegance',
+        'prestige-advisory',
     ];
 
     /**
@@ -455,6 +461,51 @@ final class ActiveTemplateCatalogue
             'default_primary_color' => '#27272A',
             'default_font_token' => 'sans-modern',
             'style_hint' => 'Gallery-forward wedding photography, videography & commercial studio layout highlighting visual portfolio, coverage packages, and date reservation.',
+        ],
+        'retail-avenue' => [
+            'id' => 'retail-avenue',
+            'name' => 'Retail Avenue',
+            'category' => 'Kedai & Runcit',
+            'activity_category_id' => 'kedai-runcit',
+            'business_category' => 'retail_commerce',
+            'status' => 'active',
+            'is_legacy' => false,
+            'replaced_by' => null,
+            'flagship' => true,
+            'archetype' => 'commerce-catalog-rail',
+            'default_primary_color' => '#1F3D2B',
+            'default_font_token' => 'serif-elegant',
+            'style_hint' => 'Modern Malaysian neighborhood grocery market matching approved Master Mockup Pilihan 1: Forest Green (#1F3D2B), Warm Cream (#FAF8F2), Lime Green (#7EA83B), Playfair Display serif headings, Plus Jakarta Sans body, announcement topbar, grocery hero, 5 category cards, 4 product cards with prices, about aisle photo, weekly promo banner, testimonial, contact/map, and forest green footer.',
+        ],
+        'maison-elegance' => [
+            'id' => 'maison-elegance',
+            'name' => 'Maison Élégance',
+            'category' => 'Fesyen & Kecantikan',
+            'activity_category_id' => 'fesyen-kecantikan',
+            'business_category' => 'luxury_boutique',
+            'status' => 'active',
+            'is_legacy' => false,
+            'replaced_by' => null,
+            'flagship' => true,
+            'archetype' => 'lookbook-magazine-editorial',
+            'default_primary_color' => '#141414',
+            'default_font_token' => 'serif-elegant',
+            'style_hint' => 'Modern chic Malaysian fashion & beauty boutique matching approved Master Mockup Pilihan 2: Jet Black (#141414), Pure White (#FFFFFF), Warm Beige (#F3EEE6 / #D6C7B2), Playfair Display serif headings, Plus Jakarta Sans body, editorial beige hero, 5 minimal category cards, 4 collection cards, boutique interior about section, dark charcoal promo banner, testimonial, contact/map, and jet-black footer.',
+        ],
+        'prestige-advisory' => [
+            'id' => 'prestige-advisory',
+            'name' => 'Prestige Advisory',
+            'category' => 'Servis Profesional',
+            'activity_category_id' => 'servis-profesional',
+            'business_category' => 'legal_accounting',
+            'status' => 'active',
+            'is_legacy' => false,
+            'replaced_by' => null,
+            'flagship' => true,
+            'archetype' => 'authority-corporate-pillar',
+            'default_primary_color' => '#103C42',
+            'default_font_token' => 'serif-elegant',
+            'style_hint' => 'Boutique professional consulting & corporate advisory matching approved Master Mockup Pilihan 3: Deep Petrol Teal (#103C42), Warm Cream (#FAF7F2), Copper (#B87443), Playfair Display serif headings, Plus Jakarta Sans body, deep teal advisor hero, 3 copper-accent service cards, walnut-wall office about section, 3 value pillars, testimonial, deep teal consultation CTA banner, contact/map, and deep teal footer.',
         ],
     ];
 
