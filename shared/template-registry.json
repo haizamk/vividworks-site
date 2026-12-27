@@ -2315,7 +2315,7 @@
       "category": "Pertanian & Makanan Segar",
       "activityCategoryId": "pertanian-makanan-segar",
       "businessCategorySlug": "food_beverage",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -2346,7 +2346,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "freshharvest"
     },
     {
       "id": "agrovista",
@@ -2354,7 +2355,7 @@
       "category": "Pertanian & Makanan Segar",
       "activityCategoryId": "pertanian-makanan-segar",
       "businessCategorySlug": "general_business",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -2385,7 +2386,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "agrovista"
     },
     {
       "id": "greenfields",
@@ -2393,7 +2395,7 @@
       "category": "Pertanian & Makanan Segar",
       "activityCategoryId": "pertanian-makanan-segar",
       "businessCategorySlug": "retail_commerce",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -2424,7 +2426,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "greenfields"
     },
     {
       "id": "nova-business",
@@ -2432,7 +2435,7 @@
       "category": "Lain-lain",
       "activityCategoryId": "lain-lain",
       "businessCategorySlug": "general_business",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -2463,7 +2466,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "nova-business"
     },
     {
       "id": "elevate-studio",
@@ -2471,7 +2475,7 @@
       "category": "Lain-lain",
       "activityCategoryId": "lain-lain",
       "businessCategorySlug": "general_business",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -2502,7 +2506,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "elevate-studio"
     },
     {
       "id": "signature-works",
@@ -2510,7 +2515,7 @@
       "category": "Lain-lain",
       "activityCategoryId": "lain-lain",
       "businessCategorySlug": "general_business",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -2541,7 +2546,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "signature-works"
     },
     {
       "id": "petcare-hub",

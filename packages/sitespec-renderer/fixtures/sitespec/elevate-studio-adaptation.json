@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Angkat Jenama Studio",
+    "language": "ms",
+    "category": "Studio Strategi & Rekaan"
+  },
+  "design": {
+    "recommended_template_id": "elevate-studio",
+    "selected_template_id": "elevate-studio",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#B45309",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Angkat Jenama Studio",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Bidang Kepakaran",
+          "items": [
+            {
+              "heading": "Strategi Jenama",
+              "description": "Penentuan kedudukan pasaran dan mesej utama."
+            },
+            {
+              "heading": "Identiti Visual",
+              "description": "Pakej rekaan menyeluruh untuk cetakan dan digital."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

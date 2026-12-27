@@ -1,5 +1,5 @@
 /**
- * Dedicated renderer registry for the 42 GOSME catalog templates built across Batches 2-9.
+ * Dedicated renderer registry for all 42 GOSME catalog templates built across Batches 2-9.
  * Every template registers its own dedicated HTML renderer + CSS builder with a unique CSS prefix.
  * The 8 accepted baseline templates remain explicitly wired in engine.ts / css.ts (100% untouched).
  */
@@ -27,6 +27,26 @@ import { buildDriveProCss, renderDriveProPageHtml } from "./drivepro.js";
 import { buildPixelCraftCss, renderPixelCraftPageHtml } from "./pixelcraft.js";
 import { buildCreativeDistrictCss, renderCreativeDistrictPageHtml } from "./creativeDistrict.js";
 import { buildDigitalAtelierCss, renderDigitalAtelierPageHtml } from "./digitalAtelier.js";
+import { buildFreshHarvestCss, renderFreshHarvestPageHtml } from "./freshHarvest.js";
+import { buildAgroVistaCss, renderAgroVistaPageHtml } from "./agroVista.js";
+import { buildGreenFieldsCss, renderGreenFieldsPageHtml } from "./greenFields.js";
+import { buildNovaBusinessCss, renderNovaBusinessPageHtml } from "./novaBusiness.js";
+import { buildElevateStudioCss, renderElevateStudioPageHtml } from "./elevateStudio.js";
+import { buildSignatureWorksCss, renderSignatureWorksPageHtml } from "./signatureWorks.js";
+import { buildPetCareHubCss, renderPetCareHubPageHtml } from "./petcareHub.js";
+import { buildEventCraftCss, renderEventCraftPageHtml } from "./eventCraft.js";
+import { buildSwiftLogisticsCss, renderSwiftLogisticsPageHtml } from "./swiftLogistics.js";
+import { buildLaundryExpressCss, renderLaundryExpressPageHtml } from "./laundryExpress.js";
+import { buildRentEquipCss, renderRentEquipPageHtml } from "./rentEquip.js";
+import { buildProfessionalResumeCss, renderProfessionalResumePageHtml } from "./professionalResume.js";
+import { buildPersonalPortfolioCss, renderPersonalPortfolioPageHtml } from "./personalPortfolio.js";
+import { buildPersonalProfileCss, renderPersonalProfilePageHtml } from "./personalProfile.js";
+import { buildFreelancerStudioCss, renderFreelancerStudioPageHtml } from "./freelancerStudio.js";
+import { buildPersonalBlogCss, renderPersonalBlogPageHtml } from "./personalBlog.js";
+import { buildPhotographyPortfolioCss, renderPhotographyPortfolioPageHtml } from "./photographyPortfolio.js";
+import { buildCreativeArtistCss, renderCreativeArtistPageHtml } from "./creativeArtist.js";
+import { buildPersonalBrandCss, renderPersonalBrandPageHtml } from "./personalBrand.js";
+import { buildWeddingLifeStoryCss, renderWeddingLifeStoryPageHtml } from "./weddingLifeStory.js";
 
 export interface DedicatedTemplateRenderer {
   renderPage: (
@@ -66,4 +86,28 @@ export const CATALOG_TEMPLATE_RENDERERS: Readonly<Record<string, DedicatedTempla
   "pixelcraft": { renderPage: renderPixelCraftPageHtml, buildCss: buildPixelCraftCss },
   "creative-district": { renderPage: renderCreativeDistrictPageHtml, buildCss: buildCreativeDistrictCss },
   "digital-atelier": { renderPage: renderDigitalAtelierPageHtml, buildCss: buildDigitalAtelierCss },
+  // Batch 6 (6)
+  "freshharvest": { renderPage: renderFreshHarvestPageHtml, buildCss: buildFreshHarvestCss },
+  "agrovista": { renderPage: renderAgroVistaPageHtml, buildCss: buildAgroVistaCss },
+  "greenfields": { renderPage: renderGreenFieldsPageHtml, buildCss: buildGreenFieldsCss },
+  "nova-business": { renderPage: renderNovaBusinessPageHtml, buildCss: buildNovaBusinessCss },
+  "elevate-studio": { renderPage: renderElevateStudioPageHtml, buildCss: buildElevateStudioCss },
+  "signature-works": { renderPage: renderSignatureWorksPageHtml, buildCss: buildSignatureWorksCss },
+  // Batch 7 (5)
+  "petcare-hub": { renderPage: renderPetCareHubPageHtml, buildCss: buildPetCareHubCss },
+  "eventcraft": { renderPage: renderEventCraftPageHtml, buildCss: buildEventCraftCss },
+  "swiftlogistics": { renderPage: renderSwiftLogisticsPageHtml, buildCss: buildSwiftLogisticsCss },
+  "laundry-express": { renderPage: renderLaundryExpressPageHtml, buildCss: buildLaundryExpressCss },
+  "rentequip": { renderPage: renderRentEquipPageHtml, buildCss: buildRentEquipCss },
+  // Batch 8 (5)
+  "professional-resume": { renderPage: renderProfessionalResumePageHtml, buildCss: buildProfessionalResumeCss },
+  "personal-portfolio": { renderPage: renderPersonalPortfolioPageHtml, buildCss: buildPersonalPortfolioCss },
+  "personal-profile": { renderPage: renderPersonalProfilePageHtml, buildCss: buildPersonalProfileCss },
+  "freelancer-studio": { renderPage: renderFreelancerStudioPageHtml, buildCss: buildFreelancerStudioCss },
+  "personal-blog": { renderPage: renderPersonalBlogPageHtml, buildCss: buildPersonalBlogCss },
+  // Batch 9 (4)
+  "photography-portfolio": { renderPage: renderPhotographyPortfolioPageHtml, buildCss: buildPhotographyPortfolioCss },
+  "creative-artist": { renderPage: renderCreativeArtistPageHtml, buildCss: buildCreativeArtistCss },
+  "personal-brand": { renderPage: renderPersonalBrandPageHtml, buildCss: buildPersonalBrandCss },
+  "wedding-life-story": { renderPage: renderWeddingLifeStoryPageHtml, buildCss: buildWeddingLifeStoryCss },
 };

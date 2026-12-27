@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "AgroVista",
+    "language": "ms",
+    "category": "Teknologi Pertanian"
+  },
+  "design": {
+    "recommended_template_id": "agrovista",
+    "selected_template_id": "agrovista",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#65A30D",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Penyelesaian Pertanian Moden & Pintar",
+          "description": "Bekalan benih berkualiti, sistem fertigasi dan khidmat nasihat agronomis di seluruh negara.",
+          "image_ref": "av_hero",
+          "cta": {
+            "label": "Lihat Lanjut",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Penyelesaian Agro",
+          "description": "Pilihan terbaik yang disusun untuk keperluan anda.",
+          "items": [
+            {
+              "heading": "Sistem Fertigasi",
+              "description": "Pemasangan lengkap pam, tangki dan pemasa automatik.",
+              "image_ref": "av_hero"
+            },
+            {
+              "heading": "Benih & Baja Premium",
+              "description": "Formulasi nutrisi tepat untuk hasil tanaman maksimum.",
+              "image_ref": "av_hero"
+            },
+            {
+              "heading": "Nasihat Teknikal",
+              "description": "Lawatan tapak dan panduan kawalan penyakit tanaman.",
+              "image_ref": "av_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Meningkatkan Hasil Tani",
+          "description": "AgroVista membantu usahawan tani moden mengurus ladang dengan lebih cekap dan menguntungkan.",
+          "image_ref": "av_hero"
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "AgroVista",
+              "image_ref": "av_hero"
+            },
+            {
+              "heading": "Sistem Fertigasi",
+              "image_ref": "av_hero"
+            },
+            {
+              "heading": "Meningkatkan Hasil Tani",
+              "image_ref": "av_hero"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Amira Zulkifli",
+              "description": "Perkhidmatan kemas, mesra dan hasil sangat memuaskan."
+            },
+            {
+              "heading": "Rizal Hakim",
+              "description": "Mudah berurusan dan sentiasa menepati jangkaan kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

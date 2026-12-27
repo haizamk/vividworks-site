@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Nova Business",
+    "language": "ms",
+    "category": "Perkhidmatan Perniagaan"
+  },
+  "design": {
+    "recommended_template_id": "nova-business",
+    "selected_template_id": "nova-business",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#4F46E5",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Rakan Operasi Untuk Bisnes Berkembang",
+          "description": "Penyelesaian serba guna bagi mengurus pentadbiran, pemasaran dan operasi syarikat PKS.",
+          "image_ref": "nb_hero",
+          "cta": {
+            "label": "Lihat Lanjut",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Perkhidmatan Teras",
+          "description": "Pilihan terbaik yang disusun untuk keperluan anda.",
+          "items": [
+            {
+              "heading": "Pengurusan Operasi",
+              "description": "Menyusun aliran kerja dan dokumentasi dalaman syarikat.",
+              "image_ref": "nb_hero"
+            },
+            {
+              "heading": "Pemasaran Digital",
+              "description": "Kempen iklan dan pengoptimuman pelanggan baharu.",
+              "image_ref": "nb_hero"
+            },
+            {
+              "heading": "Sokongan Pelanggan",
+              "description": "Pasukan khidmat pelanggan pantas dan berhemah.",
+              "image_ref": "nb_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Mudah, Tersusun & Efektif",
+          "description": "Nova Business direka untuk membantu pemilik bisnes fokus kepada pertumbuhan utama.",
+          "image_ref": "nb_hero"
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "Nova Business",
+              "image_ref": "nb_hero"
+            },
+            {
+              "heading": "Pengurusan Operasi",
+              "image_ref": "nb_hero"
+            },
+            {
+              "heading": "Mudah, Tersusun & Efektif",
+              "image_ref": "nb_hero"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Amira Zulkifli",
+              "description": "Perkhidmatan kemas, mesra dan hasil sangat memuaskan."
+            },
+            {
+              "heading": "Rizal Hakim",
+              "description": "Mudah berurusan dan sentiasa menepati jangkaan kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}
