@@ -132,12 +132,19 @@ describe("dual-registry template parity (Schema v2.0)", () => {
     assert.deepEqual([...legBlock[1].matchAll(/'([a-z0-9-]+)'/g)].map((m) => m[1]), expectedLegacy);
   });
 
-  it("has preview assets on disk for every legacy SVG template (PNG/WEBP captured at QA gate for new flagships)", () => {
+  it("has preview assets on disk for every legacy SVG template and every active PNG canonical template", () => {
     for (const entry of legacyEntries) {
       const desktopSvg = path.join(rootDir, "public", "templates", `${entry.id}-desktop.svg`);
       const mobileSvg = path.join(rootDir, "public", "templates", `${entry.id}-mobile.svg`);
       assert.ok(fs.existsSync(desktopSvg), `Missing desktop preview: ${desktopSvg}`);
       assert.ok(fs.existsSync(mobileSvg), `Missing mobile preview: ${mobileSvg}`);
+    }
+    for (const entry of activeEntries) {
+      if (entry.isLegacy) continue;
+      const desktopPng = path.join(rootDir, "public", "templates", `${entry.id}-desktop.png`);
+      const mobilePng = path.join(rootDir, "public", "templates", `${entry.id}-mobile.png`);
+      assert.ok(fs.existsSync(desktopPng), `Missing desktop PNG preview: ${desktopPng}`);
+      assert.ok(fs.existsSync(mobilePng), `Missing mobile PNG preview: ${mobilePng}`);
     }
   });
 });

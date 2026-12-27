@@ -154,7 +154,7 @@ export const WIZARD_BUSINESS_CATEGORIES: readonly WizardBusinessCategory[] = [
     name: "Kesihatan & Kesejahteraan",
     description: "Klinik, farmasi, fisioterapi, kesihatan dan kecergasan",
     icon: "heart-pulse",
-    recommendedTemplateId: "klinik-kesihatan",
+    recommendedTemplateId: "vitalcare",
     businessCategorySlug: "healthcare_clinic",
     keywords: "klinik farmasi fisioterapi kesihatan kecergasan gim doktor",
     sampleEyebrow: "KLINIK & RAWATAN",
@@ -169,7 +169,7 @@ export const WIZARD_BUSINESS_CATEGORIES: readonly WizardBusinessCategory[] = [
     name: "Pendidikan & Latihan",
     description: "Pusat tuisyen, kursus, latihan kemahiran",
     icon: "graduation-cap",
-    recommendedTemplateId: "tuisyen-pendidikan",
+    recommendedTemplateId: "edusphere",
     businessCategorySlug: "education_tuition",
     keywords: "tuisyen kursus latihan kemahiran sekolah akademi tadika pendidikan",
     sampleEyebrow: "AKADEMI & TUISYEN",
@@ -184,7 +184,7 @@ export const WIZARD_BUSINESS_CATEGORIES: readonly WizardBusinessCategory[] = [
     name: "Pelancongan & Penginapan",
     description: "Agensi pelancongan, homestay, chalet, hotel",
     icon: "plane",
-    recommendedTemplateId: "homestay-penginapan",
+    recommendedTemplateId: "wanderlust",
     businessCategorySlug: "hospitality_homestay",
     keywords: "pelancongan homestay chalet hotel resort percutian agensi",
     sampleEyebrow: "HOMESTAY & RESORT",
@@ -199,7 +199,7 @@ export const WIZARD_BUSINESS_CATEGORIES: readonly WizardBusinessCategory[] = [
     name: "Rumah & Pembinaan",
     description: "Kontraktor, renovasi, dekorasi kediaman, hartanah",
     icon: "home",
-    recommendedTemplateId: "servis-aircond",
+    recommendedTemplateId: "archiform",
     businessCategorySlug: "home_services",
     keywords: "kontraktor renovasi dekorasi rumah pembinaan hartanah aircond baiki",
     sampleEyebrow: "SERVIS & RENOVASI",
@@ -214,7 +214,7 @@ export const WIZARD_BUSINESS_CATEGORIES: readonly WizardBusinessCategory[] = [
     name: "Automotif",
     description: "Bengkel, servis kenderaan, aksesori, sewaan",
     icon: "car",
-    recommendedTemplateId: "bengkel-automotif",
+    recommendedTemplateId: "autohaus",
     businessCategorySlug: "automotive_workshop",
     keywords: "bengkel servis kereta motor aksesori sewaan automotif tayar",
     sampleEyebrow: "BENGKEL & SERVIS",
@@ -229,7 +229,7 @@ export const WIZARD_BUSINESS_CATEGORIES: readonly WizardBusinessCategory[] = [
     name: "Kreatif & Digital",
     description: "Reka bentuk, percetakan, media, pemasaran digital",
     icon: "code",
-    recommendedTemplateId: "creative-tech",
+    recommendedTemplateId: "pixelcraft",
     businessCategorySlug: "digital_agency",
     keywords: "kreatif digital reka bentuk percetakan media pemasaran it web",
     sampleEyebrow: "AGENSI KREATIF",
@@ -244,7 +244,7 @@ export const WIZARD_BUSINESS_CATEGORIES: readonly WizardBusinessCategory[] = [
     name: "Pertanian & Makanan Segar",
     description: "Ladang, ternakan, hasil segar, produk berasaskan pertanian",
     icon: "sprout",
-    recommendedTemplateId: "food-restaurant",
+    recommendedTemplateId: "freshharvest",
     businessCategorySlug: "food_beverage",
     keywords: "pertanian ladang ternakan hasil segar sayur buah ikan segar",
     sampleEyebrow: "HASIL LADANG SEGAR",
@@ -259,7 +259,7 @@ export const WIZARD_BUSINESS_CATEGORIES: readonly WizardBusinessCategory[] = [
     name: "Website Peribadi",
     description: "Resume/CV, portfolio, profil individu, freelancer, blog, perkahwinan",
     icon: "user",
-    recommendedTemplateId: "minimal-clean",
+    recommendedTemplateId: "professional-resume",
     businessCategorySlug: "personal_brand",
     keywords: "website peribadi resume cv portfolio profil individu freelancer blog jurugambar artis personal brand perkahwinan wedding",
     sampleEyebrow: "PROFIL PERIBADI",
@@ -274,7 +274,7 @@ export const WIZARD_BUSINESS_CATEGORIES: readonly WizardBusinessCategory[] = [
     name: "Lain-lain",
     description: "Aktiviti perniagaan lain yang tidak tersenarai",
     icon: "other",
-    recommendedTemplateId: "minimal-clean",
+    recommendedTemplateId: "nova-business",
     businessCategorySlug: "general_business",
     keywords: "lain-lain tidak pasti ngo persatuan komuniti khas umum",
     sampleEyebrow: "PERNIAGAAN KHAS",
@@ -292,7 +292,7 @@ export function findCategoryByName(name: string): WizardBusinessCategory | undef
 }
 
 export function findTemplateForCategory(categoryName: string): string {
-  return findCategoryByName(categoryName)?.recommendedTemplateId ?? "minimal-clean";
+  return findCategoryByName(categoryName)?.recommendedTemplateId ?? "nova-business";
 }
 
 export type WizardColorThemeId = "emerald" | "ocean" | "navy" | "earth" | "purple";
@@ -478,11 +478,11 @@ export type TemplateRecommendationCandidate = {
 
 const VERSATILE_FALLBACK_IDS = new Set([
   "sajian-signature",
-  "modern-commerce",
-  "minimal-clean",
-  "corporate-pro",
-  "premium-luxury",
-  "creative-tech",
+  "retail-avenue",
+  "maison-elegance",
+  "prestige-advisory",
+  "nova-business",
+  "pixelcraft",
 ]);
 
 /**
@@ -524,7 +524,7 @@ export function recommendTemplatesForActivity<T extends TemplateRecommendationCa
   const categoryObj = findCategoryByName(categoryName);
   const targetActivityId = categoryObj?.id ?? null;
   const targetSlug = categoryObj?.businessCategorySlug ?? "general_business";
-  const recommendedId = categoryObj?.recommendedTemplateId ?? "minimal-clean";
+  const recommendedId = categoryObj?.recommendedTemplateId ?? "nova-business";
   const queryTokens = `${categoryObj?.keywords ?? ""} ${categoryName} ${customCategory}`
     .toLowerCase()
     .split(/[^a-z0-9]+/)

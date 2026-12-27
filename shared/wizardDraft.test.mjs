@@ -92,9 +92,9 @@ describe("wizardDraft foundation", () => {
     assert.equal(findTemplateForCategory("Kedai & Runcit"), "retail-avenue");
     assert.equal(findTemplateForCategory("Fesyen & Kecantikan"), "maison-elegance");
     assert.equal(findTemplateForCategory("Servis Profesional"), "prestige-advisory");
-    assert.equal(findTemplateForCategory("Kesihatan & Kesejahteraan"), "klinik-kesihatan");
-    assert.equal(findTemplateForCategory("Website Peribadi"), "minimal-clean");
-    assert.equal(findTemplateForCategory("Lain-lain"), "minimal-clean");
+    assert.equal(findTemplateForCategory("Kesihatan & Kesejahteraan"), "vitalcare");
+    assert.equal(findTemplateForCategory("Website Peribadi"), "professional-resume");
+    assert.equal(findTemplateForCategory("Lain-lain"), "nova-business");
   });
 
   it("handles Stage B cutover safely via resolveSelectableTemplateId without empty Wizard", () => {
@@ -130,7 +130,7 @@ describe("wizardDraft foundation", () => {
 
     const constructionTop5 = recommendTemplatesForActivity("Rumah & Pembinaan", "pembinaan", templates, 5);
     assert.equal(constructionTop5.length, 5);
-    assert.equal(constructionTop5[0].id, "servis-aircond");
+    assert.equal(constructionTop5[0].id, "archiform");
 
     const extendedCatalogue = [
       ...templates,

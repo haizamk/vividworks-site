@@ -39,15 +39,15 @@ class ProjectTemplateTest extends TestCase
             ->assertStatus(422)
             ->assertJsonValidationErrors(['selected_template_id']);
 
-        // Planned templates must NEVER be selectable for new projects
+        // Hidden legacy_preserved templates must NEVER be selectable for new projects (Stage B)
         $this->postJson('/api/projects', [
             'display_name' => 'X',
-            'selected_template_id' => 'modest-muse',
+            'selected_template_id' => 'food-restaurant',
         ])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['selected_template_id']);
 
-        // Approved flagships #1-#4 are selectable (Wave 1 templates are tested in a separate method to respect throttle:12,1)
+        // Approved flagships #1-#4 are selectable (Wave 1 & Stage B templates tested in separate methods for throttle:12,1)
         foreach ([
             'sajian-signature',
             'retail-avenue',
@@ -64,10 +64,10 @@ class ProjectTemplateTest extends TestCase
 
         $this->postJson('/api/projects', [
             'display_name' => 'OK',
-            'selected_template_id' => 'food-restaurant',
+            'selected_template_id' => 'modest-muse',
         ])
             ->assertCreated()
-            ->assertJsonPath('selected_template_id', 'food-restaurant');
+            ->assertJsonPath('selected_template_id', 'modest-muse');
     }
 
     public function test_project_create_accepts_wave1_active_templates(): void
@@ -77,6 +77,27 @@ class ProjectTemplateTest extends TestCase
         foreach (['urban-bistro', 'rasa-artisan', 'urban-mart', 'daily-essentials'] as $templateId) {
             $this->postJson('/api/projects', [
                 'display_name' => 'Wave1 '.$templateId,
+                'selected_template_id' => $templateId,
+            ])
+                ->assertCreated()
+                ->assertJsonPath('selected_template_id', $templateId);
+        }
+    }
+
+    public function test_project_create_accepts_stage_b_canonical_templates(): void
+    {
+        $this->onboardedUser();
+
+        foreach ([
+            'vitalcare',
+            'wanderlust',
+            'autohaus',
+            'freshharvest',
+            'professional-resume',
+            'wedding-life-story',
+        ] as $templateId) {
+            $this->postJson('/api/projects', [
+                'display_name' => 'StageB '.$templateId,
                 'selected_template_id' => $templateId,
             ])
                 ->assertCreated()
