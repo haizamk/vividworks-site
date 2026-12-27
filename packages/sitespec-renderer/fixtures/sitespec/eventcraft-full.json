@@ -40,12 +40,12 @@
             {
               "heading": "Perkahwinan & Walimah",
               "description": "Koordinasi lengkap, dekorasi dan atur cara majlis.",
-              "image_ref": "ec_hero"
+              "image_ref": "ec_item1"
             },
             {
               "heading": "Acara Korporat",
               "description": "Pelancaran produk, seminar dan makan malam tahunan.",
-              "image_ref": "ec_hero"
+              "image_ref": "ec_item1"
             },
             {
               "heading": "Majlis Persendirian",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Tersusun Hingga Detik Terakhir",
           "description": "EventCraft menguruskan semua butiran logistik agar anda dapat menikmati setiap detik bermakna.",
-          "image_ref": "ec_hero"
+          "image_ref": "ec_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Perkahwinan & Walimah",
-              "image_ref": "ec_hero"
+              "image_ref": "ec_item1"
             },
             {
               "heading": "Tersusun Hingga Detik Terakhir",
-              "image_ref": "ec_hero"
+              "image_ref": "ec_item1"
             }
           ]
         },

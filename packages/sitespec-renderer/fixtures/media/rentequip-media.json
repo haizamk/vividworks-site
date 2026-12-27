@@ -1,3 +1,4 @@
 {
-  "re_hero": "/templates/media/rentequip/hero.jpg"
+  "re_hero": "/templates/media/rentequip/hero.jpg",
+  "re_item1": "/templates/media/rentequip/item-1.jpg"
 }

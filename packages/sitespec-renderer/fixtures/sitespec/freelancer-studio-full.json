@@ -40,12 +40,12 @@
             {
               "heading": "Pembangunan Laman Web",
               "description": "Laman web pantas, mesra telefon dan mudah diurus.",
-              "image_ref": "fs_hero"
+              "image_ref": "fs_item1"
             },
             {
               "heading": "Reka Bentuk Grafik",
               "description": "Poster, katalog produk dan visual media sosial.",
-              "image_ref": "fs_hero"
+              "image_ref": "fs_item1"
             },
             {
               "heading": "Penulisan Copywriting",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Bekerja Secara Telus",
           "description": "Setiap projek diurus terus oleh saya dari perbincangan awal hingga siap diserahkan.",
-          "image_ref": "fs_hero"
+          "image_ref": "fs_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Pembangunan Laman Web",
-              "image_ref": "fs_hero"
+              "image_ref": "fs_item1"
             },
             {
               "heading": "Bekerja Secara Telus",
-              "image_ref": "fs_hero"
+              "image_ref": "fs_item1"
             }
           ]
         },

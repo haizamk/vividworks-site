@@ -1,3 +1,4 @@
 {
-  "dp_hero": "/templates/media/drivepro/hero.jpg"
+  "dp_hero": "/templates/media/drivepro/hero.jpg",
+  "dp_item1": "/templates/media/drivepro/item-1.jpg"
 }

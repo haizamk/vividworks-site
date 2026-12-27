@@ -40,12 +40,12 @@
             {
               "heading": "Sistem Fertigasi",
               "description": "Pemasangan lengkap pam, tangki dan pemasa automatik.",
-              "image_ref": "av_hero"
+              "image_ref": "av_item1"
             },
             {
               "heading": "Benih & Baja Premium",
               "description": "Formulasi nutrisi tepat untuk hasil tanaman maksimum.",
-              "image_ref": "av_hero"
+              "image_ref": "av_item1"
             },
             {
               "heading": "Nasihat Teknikal",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Meningkatkan Hasil Tani",
           "description": "AgroVista membantu usahawan tani moden mengurus ladang dengan lebih cekap dan menguntungkan.",
-          "image_ref": "av_hero"
+          "image_ref": "av_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Sistem Fertigasi",
-              "image_ref": "av_hero"
+              "image_ref": "av_item1"
             },
             {
               "heading": "Meningkatkan Hasil Tani",
-              "image_ref": "av_hero"
+              "image_ref": "av_item1"
             }
           ]
         },

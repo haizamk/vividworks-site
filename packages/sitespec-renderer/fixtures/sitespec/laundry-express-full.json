@@ -40,12 +40,12 @@
             {
               "heading": "Basuh & Lipat",
               "description": "Siap dalam 24 jam menggunakan sabun lembut berkualiti.",
-              "image_ref": "le_hero"
+              "image_ref": "le_item1"
             },
             {
               "heading": "Cucian Kering",
               "description": "Sesuai untuk sut, baju kurung sutera dan langsir.",
-              "image_ref": "le_hero"
+              "image_ref": "le_item1"
             },
             {
               "heading": "Kutipan & Hantar",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Jimat Masa Harian Anda",
           "description": "Laundry Express menguruskan pakaian keluarga dengan teliti supaya sentiasa kemas dan segar.",
-          "image_ref": "le_hero"
+          "image_ref": "le_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Basuh & Lipat",
-              "image_ref": "le_hero"
+              "image_ref": "le_item1"
             },
             {
               "heading": "Jimat Masa Harian Anda",
-              "image_ref": "le_hero"
+              "image_ref": "le_item1"
             }
           ]
         },

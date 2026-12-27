@@ -40,12 +40,12 @@
             {
               "heading": "Servis Berkala",
               "description": "Tukar minyak enjin, penapis dan pemeriksaan keselamatan.",
-              "image_ref": "mw_hero"
+              "image_ref": "mw_item1"
             },
             {
               "heading": "Diagnostik Enjin",
               "description": "Imbasan komputer tepat untuk mengesan punca kerosakan.",
-              "image_ref": "mw_hero"
+              "image_ref": "mw_item1"
             },
             {
               "heading": "Brek & Suspensi",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Mekanik Berpengalaman",
           "description": "MotorWorks memastikan anggaran kos jelas diberikan sebelum sebarang kerja pembaikan dimulakan.",
-          "image_ref": "mw_hero"
+          "image_ref": "mw_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Servis Berkala",
-              "image_ref": "mw_hero"
+              "image_ref": "mw_item1"
             },
             {
               "heading": "Mekanik Berpengalaman",
-              "image_ref": "mw_hero"
+              "image_ref": "mw_item1"
             }
           ]
         },

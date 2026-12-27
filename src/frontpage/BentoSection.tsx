@@ -184,8 +184,8 @@ export function BentoSection() {
                 <img
                   src={
                     viewMode === "desktop"
-                      ? "/templates/food-restaurant-desktop.svg"
-                      : "/templates/food-restaurant-mobile.svg"
+                      ? "/templates/sajian-signature-desktop.png"
+                      : "/templates/sajian-signature-mobile.png"
                   }
                   alt="Pratonton langsung editor GOSME Studio"
                   className="h-36 w-full object-cover object-top"

@@ -40,12 +40,12 @@
             {
               "heading": "Reka Bentuk Dalaman",
               "description": "Konsep 3D lengkap termasuk pemilihan warna dan tekstur.",
-              "image_ref": "ri_hero"
+              "image_ref": "ri_item1"
             },
             {
               "heading": "Kabinet & Perabot Custom",
               "description": "Kabinet dapur, almari dan panel dinding buatan khas.",
-              "image_ref": "ri_hero"
+              "image_ref": "ri_item1"
             },
             {
               "heading": "Ubah Suai Menyeluruh",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Sentuhan Hangat Untuk Keluarga",
           "description": "Kami percaya rumah terbaik ialah ruang yang mencerminkan personaliti dan keselesaan penghuninya.",
-          "image_ref": "ri_hero"
+          "image_ref": "ri_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Reka Bentuk Dalaman",
-              "image_ref": "ri_hero"
+              "image_ref": "ri_item1"
             },
             {
               "heading": "Sentuhan Hangat Untuk Keluarga",
-              "image_ref": "ri_hero"
+              "image_ref": "ri_item1"
             }
           ]
         },

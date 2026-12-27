@@ -40,12 +40,12 @@
             {
               "heading": "Kepimpinan Masa Depan",
               "description": "Membina pasukan berdaya tahan dalam era perubahan.",
-              "image_ref": "pd_hero"
+              "image_ref": "pd_item1"
             },
             {
               "heading": "Komunikasi Berpengaruh",
               "description": "Teknik menyampaikan visi dengan jelas dan meyakinkan.",
-              "image_ref": "pd_hero"
+              "image_ref": "pd_item1"
             },
             {
               "heading": "Budaya Prestasi Tinggi",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Mengenai Dr. Kamal",
           "description": "Lebih 15 tahun membimbing pemimpin kanan, usahawan dan graduan di pentas tempatan dan serantau.",
-          "image_ref": "pd_hero"
+          "image_ref": "pd_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Kepimpinan Masa Depan",
-              "image_ref": "pd_hero"
+              "image_ref": "pd_item1"
             },
             {
               "heading": "Mengenai Dr. Kamal",
-              "image_ref": "pd_hero"
+              "image_ref": "pd_item1"
             }
           ]
         },

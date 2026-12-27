@@ -40,12 +40,12 @@
             {
               "heading": "Villa Infiniti Laut | RM 1,450.00",
               "description": "Pemandangan matahari terbenam terus dari kolam peribadi.",
-              "image_ref": "vs_hero"
+              "image_ref": "vs_item1"
             },
             {
               "heading": "Pavilion Taman Tropika | RM 1,180.00",
               "description": "Privasi maksimum dikelilingi landskap hijau subur.",
-              "image_ref": "vs_hero"
+              "image_ref": "vs_item1"
             },
             {
               "heading": "Pakej Bulan Madu | RM 2,200.00",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Ketenangan Tanpa Gangguan",
           "description": "Setiap ruang di Villa Serenity dicipta untuk menghadirkan kenangan mewah yang kekal selamanya.",
-          "image_ref": "vs_hero"
+          "image_ref": "vs_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Villa Infiniti Laut",
-              "image_ref": "vs_hero"
+              "image_ref": "vs_item1"
             },
             {
               "heading": "Ketenangan Tanpa Gangguan",
-              "image_ref": "vs_hero"
+              "image_ref": "vs_item1"
             }
           ]
         },

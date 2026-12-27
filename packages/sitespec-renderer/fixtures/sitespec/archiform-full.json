@@ -40,12 +40,12 @@
             {
               "heading": "Seni Bina Kediaman",
               "description": "Rekaan rumah banglo dan vila tropika mengikut gaya hidup.",
-              "image_ref": "af_hero"
+              "image_ref": "af_item1"
             },
             {
               "heading": "Bangunan Komersial",
               "description": "Ruang pejabat, kafe dan galeri yang menarik perhatian.",
-              "image_ref": "af_hero"
+              "image_ref": "af_item1"
             },
             {
               "heading": "Pengurusan Projek",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Menyatukan Ruang & Cahaya",
           "description": "ArchiForm menekankan pengudaraan semula jadi, cahaya siang dan bahan berkualiti tinggi.",
-          "image_ref": "af_hero"
+          "image_ref": "af_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Seni Bina Kediaman",
-              "image_ref": "af_hero"
+              "image_ref": "af_item1"
             },
             {
               "heading": "Menyatukan Ruang & Cahaya",
-              "image_ref": "af_hero"
+              "image_ref": "af_item1"
             }
           ]
         },

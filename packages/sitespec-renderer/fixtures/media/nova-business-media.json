@@ -1,3 +1,4 @@
 {
-  "nb_hero": "/templates/media/nova-business/hero.jpg"
+  "nb_hero": "/templates/media/nova-business/hero.jpg",
+  "nb_item1": "/templates/media/nova-business/item-1.jpg"
 }

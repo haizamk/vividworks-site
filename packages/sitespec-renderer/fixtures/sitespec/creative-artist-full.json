@@ -40,12 +40,12 @@
             {
               "heading": "Siri Flora Tropika | RM 680.00",
               "description": "Lukisan akrilik asli di atas kanvas berkualiti tinggi.",
-              "image_ref": "ca_hero"
+              "image_ref": "ca_item1"
             },
             {
               "heading": "Ilustrasi Potret Khas | RM 320.00",
               "description": "Hadiah bermakna dengan sentuhan warna lembut.",
-              "image_ref": "ca_hero"
+              "image_ref": "ca_item1"
             },
             {
               "heading": "Cetakan Edisi Terhad | RM 150.00",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Tentang Artis",
           "description": "Setiap karya Siti Amani diinspirasikan daripada alam tropika Malaysia dan kenangan seharian.",
-          "image_ref": "ca_hero"
+          "image_ref": "ca_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Siri Flora Tropika",
-              "image_ref": "ca_hero"
+              "image_ref": "ca_item1"
             },
             {
               "heading": "Tentang Artis",
-              "image_ref": "ca_hero"
+              "image_ref": "ca_item1"
             }
           ]
         },

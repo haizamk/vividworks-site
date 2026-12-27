@@ -40,12 +40,12 @@
             {
               "heading": "Kempen Pelancaran",
               "description": "Strategi kreatif menyeluruh untuk produk baharu.",
-              "image_ref": "cd_hero"
+              "image_ref": "cd_item1"
             },
             {
               "heading": "Produksi Video Pendek",
               "description": "Kandungan Reels dan TikTok berimpak tinggi.",
-              "image_ref": "cd_hero"
+              "image_ref": "cd_item1"
             },
             {
               "heading": "Pengurusan Media Sosial",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Menggerakkan Perbualan Jenama",
           "description": "Creative District membantu jenama tempatan mencuri perhatian dan membina komuniti setia.",
-          "image_ref": "cd_hero"
+          "image_ref": "cd_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Kempen Pelancaran",
-              "image_ref": "cd_hero"
+              "image_ref": "cd_item1"
             },
             {
               "heading": "Menggerakkan Perbualan Jenama",
-              "image_ref": "cd_hero"
+              "image_ref": "cd_item1"
             }
           ]
         },

@@ -40,12 +40,12 @@
             {
               "heading": "Pengurusan Operasi",
               "description": "Menyusun aliran kerja dan dokumentasi dalaman syarikat.",
-              "image_ref": "nb_hero"
+              "image_ref": "nb_item1"
             },
             {
               "heading": "Pemasaran Digital",
               "description": "Kempen iklan dan pengoptimuman pelanggan baharu.",
-              "image_ref": "nb_hero"
+              "image_ref": "nb_item1"
             },
             {
               "heading": "Sokongan Pelanggan",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Mudah, Tersusun & Efektif",
           "description": "Nova Business direka untuk membantu pemilik bisnes fokus kepada pertumbuhan utama.",
-          "image_ref": "nb_hero"
+          "image_ref": "nb_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Pengurusan Operasi",
-              "image_ref": "nb_hero"
+              "image_ref": "nb_item1"
             },
             {
               "heading": "Mudah, Tersusun & Efektif",
-              "image_ref": "nb_hero"
+              "image_ref": "nb_item1"
             }
           ]
         },

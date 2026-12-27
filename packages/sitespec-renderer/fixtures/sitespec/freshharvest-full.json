@@ -40,12 +40,12 @@
             {
               "heading": "Kotak Sayur Organik | RM 45.00",
               "description": "Campuran 6 jenis sayur segar bebas racun kimia.",
-              "image_ref": "fh_hero"
+              "image_ref": "fh_item1"
             },
             {
               "heading": "Buah-Buahan Tropika | RM 55.00",
               "description": "Dipetik masak sempurna terus dari dusun rakan tani.",
-              "image_ref": "fh_hero"
+              "image_ref": "fh_item1"
             },
             {
               "heading": "Set Dapur Mingguan | RM 89.00",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Dari Tanah Ke Meja Makan",
           "description": "FreshHarvest menyokong petani tempatan sambil memastikan keluarga anda menikmati hasil terbaik.",
-          "image_ref": "fh_hero"
+          "image_ref": "fh_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Kotak Sayur Organik",
-              "image_ref": "fh_hero"
+              "image_ref": "fh_item1"
             },
             {
               "heading": "Dari Tanah Ke Meja Makan",
-              "image_ref": "fh_hero"
+              "image_ref": "fh_item1"
             }
           ]
         },

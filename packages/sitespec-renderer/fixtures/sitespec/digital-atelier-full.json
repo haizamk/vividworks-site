@@ -40,12 +40,12 @@
             {
               "heading": "Laman Web Editorial",
               "description": "Pengalaman web berestetika majalah untuk jenama eksklusif.",
-              "image_ref": "da_hero"
+              "image_ref": "da_item1"
             },
             {
               "heading": "Arah Seni & Fotografi",
               "description": "Komposisi visual seragam untuk kempen dalam talian.",
-              "image_ref": "da_hero"
+              "image_ref": "da_item1"
             },
             {
               "heading": "Identiti Jenama",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Estetika Halus & Tepat",
           "description": "Digital Atelier menghasilkan karya digital dengan perhatian teliti terhadap setiap piksel.",
-          "image_ref": "da_hero"
+          "image_ref": "da_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Laman Web Editorial",
-              "image_ref": "da_hero"
+              "image_ref": "da_item1"
             },
             {
               "heading": "Estetika Halus & Tepat",
-              "image_ref": "da_hero"
+              "image_ref": "da_item1"
             }
           ]
         },
