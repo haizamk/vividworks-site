@@ -21,7 +21,7 @@ class ShowProjectGenerationTest extends TestCase
 
         $create = $this->postJson('/api/projects', [
             'display_name' => 'Show API',
-            'selected_template_id' => 'minimal-clean',
+            'selected_template_id' => 'nova-business',
         ])->assertCreated();
 
         $projectId = $create->json('project_id');
@@ -51,7 +51,7 @@ class ShowProjectGenerationTest extends TestCase
         $this->getJson("/api/projects/{$projectId}")
             ->assertOk()
             ->assertJsonPath('project_id', $projectId)
-            ->assertJsonPath('selected_template_id', 'minimal-clean')
+            ->assertJsonPath('selected_template_id', 'nova-business')
             ->assertJsonPath('latest_generation.generation_id', $generationId)
             ->assertJsonPath('latest_generation.status', 'invoking')
             ->assertJsonPath('latest_generation.attempt_status', 'ambiguous')
@@ -65,7 +65,7 @@ class ShowProjectGenerationTest extends TestCase
 
         $projectId = $this->postJson('/api/projects', [
             'display_name' => 'Owned',
-            'selected_template_id' => 'minimal-clean',
+            'selected_template_id' => 'nova-business',
         ])->json('project_id');
 
         $generationId = (string) Str::uuid();
@@ -90,7 +90,7 @@ class ShowProjectGenerationTest extends TestCase
 
         $projectId = $this->postJson('/api/projects', [
             'display_name' => 'Gen show',
-            'selected_template_id' => 'food-restaurant',
+            'selected_template_id' => 'sajian-signature',
         ])->json('project_id');
 
         $generationId = (string) Str::uuid();

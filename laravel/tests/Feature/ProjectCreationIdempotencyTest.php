@@ -26,13 +26,13 @@ class ProjectCreationIdempotencyTest extends TestCase
 
         $first = $this->postJson('/api/projects', [
             'display_name' => 'Nama asal',
-            'selected_template_id' => 'minimal-clean',
+            'selected_template_id' => 'nova-business',
             'creation_request_id' => $key,
         ])->assertCreated();
 
         $second = $this->postJson('/api/projects', [
             'display_name' => 'Nama lain',
-            'selected_template_id' => 'minimal-clean',
+            'selected_template_id' => 'nova-business',
             'creation_request_id' => $key,
         ])->assertOk();
 
@@ -49,13 +49,13 @@ class ProjectCreationIdempotencyTest extends TestCase
 
         $projectA = $this->postJson('/api/projects', [
             'display_name' => 'A',
-            'selected_template_id' => 'minimal-clean',
+            'selected_template_id' => 'nova-business',
             'creation_request_id' => $keyA,
         ])->assertCreated()->json('project_id');
 
         $projectB = $this->postJson('/api/projects', [
             'display_name' => 'B',
-            'selected_template_id' => 'minimal-clean',
+            'selected_template_id' => 'nova-business',
             'creation_request_id' => $keyB,
         ])->assertCreated()->json('project_id');
 
@@ -69,7 +69,7 @@ class ProjectCreationIdempotencyTest extends TestCase
 
         $this->postJson('/api/projects', [
             'display_name' => 'Legacy',
-            'selected_template_id' => 'minimal-clean',
+            'selected_template_id' => 'nova-business',
         ])->assertCreated();
 
         $this->assertSame(1, Project::query()->count());
@@ -83,12 +83,12 @@ class ProjectCreationIdempotencyTest extends TestCase
 
         $first = $this->postJson('/api/projects', [
             'display_name' => 'Projek asal',
-            'selected_template_id' => 'minimal-clean',
+            'selected_template_id' => 'nova-business',
             'creation_request_id' => $key,
         ])->assertCreated();
 
         $projectId = $first->json('project_id');
-        $this->assertSame('minimal-clean', $first->json('selected_template_id'));
+        $this->assertSame('nova-business', $first->json('selected_template_id'));
 
         $replay = $this->postJson('/api/projects', [
             'display_name' => 'Nama baharu',
@@ -97,7 +97,7 @@ class ProjectCreationIdempotencyTest extends TestCase
         ])->assertOk();
 
         $this->assertSame($projectId, $replay->json('project_id'));
-        $this->assertSame('minimal-clean', $replay->json('selected_template_id'));
+        $this->assertSame('nova-business', $replay->json('selected_template_id'));
         $this->assertSame('Projek asal', $replay->json('display_name'));
         $this->assertSame(1, Project::query()->count());
     }
