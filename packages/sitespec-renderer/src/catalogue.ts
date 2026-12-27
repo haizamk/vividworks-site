@@ -52,6 +52,12 @@ export const ACTIVE_TEMPLATE_IDS = [
   "archiform",
   "rumah-impian",
   "buildcraft",
+  "autohaus",
+  "motorworks",
+  "drivepro",
+  "pixelcraft",
+  "creative-district",
+  "digital-atelier",
 ] as const;
 
 export const RENDERABLE_TEMPLATE_IDS = ACTIVE_TEMPLATE_IDS;

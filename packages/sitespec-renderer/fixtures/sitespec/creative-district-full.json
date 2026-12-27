@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Creative District",
+    "language": "ms",
+    "category": "Agensi Kreatif & Media"
+  },
+  "design": {
+    "recommended_template_id": "creative-district",
+    "selected_template_id": "creative-district",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#84CC16",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Idea Berani Untuk Jenama Moden",
+          "description": "Kempen media sosial, produksi video dan strategi kandungan untuk generasi digital.",
+          "image_ref": "cd_hero",
+          "cta": {
+            "label": "Lihat Lanjut",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Karya & Pakej",
+          "description": "Pilihan terbaik yang disusun untuk keperluan anda.",
+          "items": [
+            {
+              "heading": "Kempen Pelancaran",
+              "description": "Strategi kreatif menyeluruh untuk produk baharu.",
+              "image_ref": "cd_hero"
+            },
+            {
+              "heading": "Produksi Video Pendek",
+              "description": "Kandungan Reels dan TikTok berimpak tinggi.",
+              "image_ref": "cd_hero"
+            },
+            {
+              "heading": "Pengurusan Media Sosial",
+              "description": "Reka bentuk grafik dan jadual hantaran konsisten.",
+              "image_ref": "cd_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Menggerakkan Perbualan Jenama",
+          "description": "Creative District membantu jenama tempatan mencuri perhatian dan membina komuniti setia.",
+          "image_ref": "cd_hero"
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "Creative District",
+              "image_ref": "cd_hero"
+            },
+            {
+              "heading": "Kempen Pelancaran",
+              "image_ref": "cd_hero"
+            },
+            {
+              "heading": "Menggerakkan Perbualan Jenama",
+              "image_ref": "cd_hero"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Amira Zulkifli",
+              "description": "Perkhidmatan kemas, mesra dan hasil sangat memuaskan."
+            },
+            {
+              "heading": "Rizal Hakim",
+              "description": "Mudah berurusan dan sentiasa menepati jangkaan kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

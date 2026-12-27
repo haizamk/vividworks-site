@@ -2075,7 +2075,7 @@
       "category": "Automotif",
       "activityCategoryId": "automotif",
       "businessCategorySlug": "automotive_workshop",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -2106,7 +2106,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "autohaus"
     },
     {
       "id": "motorworks",
@@ -2114,7 +2115,7 @@
       "category": "Automotif",
       "activityCategoryId": "automotif",
       "businessCategorySlug": "automotive_workshop",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -2145,7 +2146,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "motorworks"
     },
     {
       "id": "drivepro",
@@ -2153,7 +2155,7 @@
       "category": "Automotif",
       "activityCategoryId": "automotif",
       "businessCategorySlug": "automotive_workshop",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -2184,7 +2186,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "drivepro"
     },
     {
       "id": "pixelcraft",
@@ -2192,7 +2195,7 @@
       "category": "Kreatif & Digital",
       "activityCategoryId": "kreatif-digital",
       "businessCategorySlug": "digital_agency",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -2223,7 +2226,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "pixelcraft"
     },
     {
       "id": "creative-district",
@@ -2231,7 +2235,7 @@
       "category": "Kreatif & Digital",
       "activityCategoryId": "kreatif-digital",
       "businessCategorySlug": "digital_agency",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -2262,7 +2266,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "creative-district"
     },
     {
       "id": "digital-atelier",
@@ -2270,7 +2275,7 @@
       "category": "Kreatif & Digital",
       "activityCategoryId": "kreatif-digital",
       "businessCategorySlug": "digital_agency",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -2301,7 +2306,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "digital-atelier"
     },
     {
       "id": "freshharvest",

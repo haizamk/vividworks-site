@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "PixelCraft",
+    "language": "ms",
+    "category": "Agensi Kreatif & Digital"
+  },
+  "design": {
+    "recommended_template_id": "pixelcraft",
+    "selected_template_id": "pixelcraft",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#7C3AED",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Rekaan Digital Yang Memukau",
+          "description": "Membina laman web moden, identiti jenama dan pengalaman produk digital berprestasi tinggi.",
+          "image_ref": "pc_hero",
+          "cta": {
+            "label": "Lihat Lanjut",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Kepakaran Studio",
+          "description": "Pilihan terbaik yang disusun untuk keperluan anda.",
+          "items": [
+            {
+              "heading": "Reka Bentuk Web & UI/UX",
+              "description": "Antaramuka responsif yang meningkatkan kadar penukaran.",
+              "image_ref": "pc_hero"
+            },
+            {
+              "heading": "Penjenamaan Digital",
+              "description": "Logo, sistem warna dan panduan visual yang konsisten.",
+              "image_ref": "pc_hero"
+            },
+            {
+              "heading": "Pembangunan Produk",
+              "description": "Aplikasi web pantas dan mudah diurus untuk pasukan anda.",
+              "image_ref": "pc_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Kreativiti Bertemu Teknologi",
+          "description": "Kami menggabungkan estetika tajam dengan kejuruteraan bersih agar jenama anda menonjol.",
+          "image_ref": "pc_hero"
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "PixelCraft",
+              "image_ref": "pc_hero"
+            },
+            {
+              "heading": "Reka Bentuk Web & UI/UX",
+              "image_ref": "pc_hero"
+            },
+            {
+              "heading": "Kreativiti Bertemu Teknologi",
+              "image_ref": "pc_hero"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Amira Zulkifli",
+              "description": "Perkhidmatan kemas, mesra dan hasil sangat memuaskan."
+            },
+            {
+              "heading": "Rizal Hakim",
+              "description": "Mudah berurusan dan sentiasa menepati jangkaan kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Autohaus",
+    "language": "ms",
+    "category": "Showroom Automotif"
+  },
+  "design": {
+    "recommended_template_id": "autohaus",
+    "selected_template_id": "autohaus",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#DC2626",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Koleksi Kenderaan Pilihan Terbaik",
+          "description": "Kereta terpakai dan recon berkualiti tinggi dengan pemeriksaan penuh 120 titik.",
+          "image_ref": "ah_hero",
+          "cta": {
+            "label": "Lihat Lanjut",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Model Pilihan",
+          "description": "Pilihan terbaik yang disusun untuk keperluan anda.",
+          "items": [
+            {
+              "heading": "Sedan Eksekutif 2.0 | RM 138,000",
+              "description": "Rekod servis penuh, mileage rendah dan jaminan 1 tahun.",
+              "image_ref": "ah_hero"
+            },
+            {
+              "heading": "SUV Keluarga Premium | RM 168,000",
+              "description": "Ruang kabin luas, kamera 360 dan pemanduan selesa.",
+              "image_ref": "ah_hero"
+            },
+            {
+              "heading": "Hatchback Bandar Turbo | RM 89,000",
+              "description": "Jimat minyak dan lincah untuk pemanduan harian.",
+              "image_ref": "ah_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Telus & Dipercayai",
+          "description": "Setiap unit di Autohaus melalui saringan mekanikal ketat sebelum diserahkan kepada pemilik baharu.",
+          "image_ref": "ah_hero"
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "Autohaus",
+              "image_ref": "ah_hero"
+            },
+            {
+              "heading": "Sedan Eksekutif 2.0",
+              "image_ref": "ah_hero"
+            },
+            {
+              "heading": "Telus & Dipercayai",
+              "image_ref": "ah_hero"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Amira Zulkifli",
+              "description": "Perkhidmatan kemas, mesra dan hasil sangat memuaskan."
+            },
+            {
+              "heading": "Rizal Hakim",
+              "description": "Mudah berurusan dan sentiasa menepati jangkaan kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Kilau Auto Care",
+    "language": "ms",
+    "category": "Detailing & Penjagaan Kereta"
+  },
+  "design": {
+    "recommended_template_id": "drivepro",
+    "selected_template_id": "drivepro",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#06B6D4",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Kilau Auto Care",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Pakej Detailing",
+          "items": [
+            {
+              "heading": "Coating Seramik",
+              "description": "Perlindungan cat jangka panjang daripada sinaran UV dan calar halus."
+            },
+            {
+              "heading": "Cuci & Rawatan Kabin",
+              "description": "Pembersihan menyeluruh kerusi kulit, karpet dan penyahbau."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

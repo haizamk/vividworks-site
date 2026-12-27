@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "MotorWorks",
+    "language": "ms",
+    "category": "Bengkel & Servis Kenderaan"
+  },
+  "design": {
+    "recommended_template_id": "motorworks",
+    "selected_template_id": "motorworks",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#EA580C",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Servis Mekanikal Pantas & Jujur",
+          "description": "Penyelenggaraan berkala, pembaikan enjin dan diagnostik berkomputer untuk semua jenama.",
+          "image_ref": "mw_hero",
+          "cta": {
+            "label": "Lihat Lanjut",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Servis Bengkel",
+          "description": "Pilihan terbaik yang disusun untuk keperluan anda.",
+          "items": [
+            {
+              "heading": "Servis Berkala",
+              "description": "Tukar minyak enjin, penapis dan pemeriksaan keselamatan.",
+              "image_ref": "mw_hero"
+            },
+            {
+              "heading": "Diagnostik Enjin",
+              "description": "Imbasan komputer tepat untuk mengesan punca kerosakan.",
+              "image_ref": "mw_hero"
+            },
+            {
+              "heading": "Brek & Suspensi",
+              "description": "Penukaran pad brek, penyerap hentak dan penjajaran.",
+              "image_ref": "mw_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Mekanik Berpengalaman",
+          "description": "MotorWorks memastikan anggaran kos jelas diberikan sebelum sebarang kerja pembaikan dimulakan.",
+          "image_ref": "mw_hero"
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "MotorWorks",
+              "image_ref": "mw_hero"
+            },
+            {
+              "heading": "Servis Berkala",
+              "image_ref": "mw_hero"
+            },
+            {
+              "heading": "Mekanik Berpengalaman",
+              "image_ref": "mw_hero"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Amira Zulkifli",
+              "description": "Perkhidmatan kemas, mesra dan hasil sangat memuaskan."
+            },
+            {
+              "heading": "Rizal Hakim",
+              "description": "Mudah berurusan dan sentiasa menepati jangkaan kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Studio Visual Digital",
+    "language": "ms",
+    "category": "Agensi Kreatif & Digital"
+  },
+  "design": {
+    "recommended_template_id": "pixelcraft",
+    "selected_template_id": "pixelcraft",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#7C3AED",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Studio Visual Digital",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Kepakaran Studio",
+          "items": [
+            {
+              "heading": "Reka Bentuk Web & UI/UX",
+              "description": "Antaramuka responsif yang meningkatkan kadar penukaran."
+            },
+            {
+              "heading": "Penjenamaan Digital",
+              "description": "Logo, sistem warna dan panduan visual yang konsisten."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
