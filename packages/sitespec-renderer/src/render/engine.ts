@@ -22,6 +22,7 @@ import { renderUrbanBistroPageHtml } from "./templates/urbanBistro.js";
 import { renderRasaArtisanPageHtml } from "./templates/rasaArtisan.js";
 import { renderUrbanMartPageHtml } from "./templates/urbanMart.js";
 import { renderDailyEssentialsPageHtml } from "./templates/dailyEssentials.js";
+import { CATALOG_TEMPLATE_RENDERERS } from "./templates/catalogRegistry.js";
 import { escapeHtml } from "../escape.js";
 
 export const RENDERER_VERSION = "0.2.0";
@@ -79,7 +80,9 @@ export function renderSiteToDirectory(
                     ? renderUrbanMartPageHtml(spec, page, ctx, template, `../${cssRel}`)
                     : template.id === "daily-essentials"
                       ? renderDailyEssentialsPageHtml(spec, page, ctx, template, `../${cssRel}`)
-                      : renderPageHtml(spec, page, ctx, template, `../${cssRel}`);
+                      : CATALOG_TEMPLATE_RENDERERS[template.id]
+                        ? CATALOG_TEMPLATE_RENDERERS[template.id]!.renderPage(spec, page, ctx, template, `../${cssRel}`)
+                        : renderPageHtml(spec, page, ctx, template, `../${cssRel}`);
     const rel = `pages/${fileName}`;
     const abs = join(pagesDir, fileName);
     writeFileSync(abs, html, "utf8");

@@ -22,7 +22,7 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const registryPath = path.join(rootDir, "shared", "template-registry.json");
 const rawRegistry = JSON.parse(fs.readFileSync(registryPath, "utf8"));
 
-const STATUSES = new Set(["active", "legacy_preserved", "planned"]);
+const STATUSES = new Set(["active", "staged", "legacy_preserved", "planned"]);
 const PREVIEW_FORMATS = new Set(["svg", "png", "webp"]);
 
 const OFFICIAL_ACTIVITY_CATEGORIES = [
@@ -145,10 +145,11 @@ for (const entry of allEntries) {
 }
 
 const selectableEntries = allEntries.filter((t) => (t.status ?? "active") === "active");
+const stagedEntries = allEntries.filter((t) => t.status === "staged");
 const legacyEntries = allEntries.filter((t) => Boolean(t.isLegacy) || t.status === "legacy_preserved");
 const renderableEntries = allEntries.filter((t) => {
   const s = t.status ?? "active";
-  return s === "active" || s === "legacy_preserved";
+  return s === "active" || s === "staged" || s === "legacy_preserved";
 });
 const plannedEntries = allEntries.filter((t) => t.status === "planned");
 
@@ -663,6 +664,7 @@ ${legacyReplacementEntries.map(([oldId, newId]) => `  ${JSON.stringify(oldId)}: 
 };
 
 export const PLANNED_TEMPLATE_COUNT = ${plannedEntries.length};
+export const STAGED_TEMPLATE_COUNT = ${stagedEntries.length};
 
 export const templateCategories = [
 ${finalCategoryList.map((lbl) => `  ${JSON.stringify(lbl)},`).join("\n")}
@@ -808,5 +810,5 @@ for (const entry of renderableEntries) {
 }
 
 console.log(
-  `Synced dual registry v2.0: ${selectableEntries.length} selectable, ${legacyEntries.length} legacy (preserved), ${renderableEntries.length} renderable, ${plannedEntries.length} planned (hidden), ${generatedSvgCount} fallback SVGs.`,
+  `Synced dual registry v2.0: ${selectableEntries.length} selectable, ${stagedEntries.length} staged (review-only), ${legacyEntries.length} legacy (preserved), ${renderableEntries.length} renderable, ${plannedEntries.length} planned (hidden), ${generatedSvgCount} fallback SVGs.`,
 );

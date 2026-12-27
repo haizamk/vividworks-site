@@ -1674,6 +1674,7 @@ export const LEGACY_REPLACEMENT_MAP: Readonly<Record<string, string>> = {
 };
 
 export const PLANNED_TEMPLATE_COUNT = 42;
+export const STAGED_TEMPLATE_COUNT = 0;
 
 export const templateCategories = [
   "Semua",

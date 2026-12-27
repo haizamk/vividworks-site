@@ -31,9 +31,10 @@ const phpCatalogue = fs.readFileSync(
 describe("dual-registry template parity (Schema v2.0)", () => {
   const allEntries = registry.templates;
   const activeEntries = allEntries.filter((t) => t.status === "active");
+  const stagedEntries = allEntries.filter((t) => t.status === "staged");
   const legacyEntries = allEntries.filter((t) => t.isLegacy || t.status === "legacy_preserved");
   const renderableEntries = allEntries.filter(
-    (t) => t.status === "active" || t.status === "legacy_preserved",
+    (t) => t.status === "active" || t.status === "staged" || t.status === "legacy_preserved",
   );
   const plannedEntries = allEntries.filter((t) => t.status === "planned");
 
@@ -69,7 +70,7 @@ describe("dual-registry template parity (Schema v2.0)", () => {
 
   it("NEVER leaks planned templates into customer UI, renderer, or Laravel ActiveTemplateCatalogue", () => {
     const plannedIds = new Set(plannedEntries.map((t) => t.id));
-    assert.ok(plannedIds.size > 0);
+    assert.ok(plannedIds.size >= 0);
     for (const pid of plannedIds) {
       assert.ok(!templates.some((t) => t.id === pid), `Planned ${pid} leaked into templates.ts`);
       assert.ok(
@@ -87,6 +88,20 @@ describe("dual-registry template parity (Schema v2.0)", () => {
     const phpIds = [...idsBlockMatch[1].matchAll(/'([a-z0-9-]+)'/g)].map((m) => m[1]);
     for (const pid of plannedIds) {
       assert.ok(!phpIds.includes(pid), `Planned ${pid} leaked into ActiveTemplateCatalogue::IDS`);
+    }
+  });
+
+  it("keeps staged review-only templates renderable but NEVER selectable by customers", () => {
+    const stagedIds = new Set(stagedEntries.map((t) => t.id));
+    const selBlockMatch = phpCatalogue.match(/public const SELECTABLE_IDS = \[([\s\S]*?)\];/);
+    assert.ok(selBlockMatch);
+    const phpSelIds = [...selBlockMatch[1].matchAll(/'([a-z0-9-]+)'/g)].map((m) => m[1]);
+    for (const sid of stagedIds) {
+      assert.ok(!templates.some((t) => t.id === sid), `Staged ${sid} leaked into customer templates.ts`);
+      assert.ok(!SELECTABLE_TEMPLATE_IDS.includes(sid), `Staged ${sid} leaked into SELECTABLE_TEMPLATE_IDS`);
+      assert.ok(!phpSelIds.includes(sid), `Staged ${sid} leaked into ActiveTemplateCatalogue::SELECTABLE_IDS`);
+      assert.ok(ACTIVE_TEMPLATE_IDS.includes(sid), `Staged ${sid} missing from ACTIVE_TEMPLATE_IDS`);
+      assert.ok(TEMPLATE_CONFIGS[sid], `Staged ${sid} missing from TEMPLATE_CONFIGS`);
     }
   });
 

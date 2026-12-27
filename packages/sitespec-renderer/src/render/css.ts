@@ -9,6 +9,7 @@ import { buildUrbanBistroCss } from "./templates/urbanBistro.js";
 import { buildRasaArtisanCss } from "./templates/rasaArtisan.js";
 import { buildUrbanMartCss } from "./templates/urbanMart.js";
 import { buildDailyEssentialsCss } from "./templates/dailyEssentials.js";
+import { CATALOG_TEMPLATE_RENDERERS } from "./templates/catalogRegistry.js";
 
 const FONT_STACKS: Record<FontToken, string> = {
   "sans-modern": "'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif",
@@ -45,6 +46,10 @@ export function buildSiteCss(
   }
   if (template.id === "daily-essentials") {
     return buildDailyEssentialsCss(template, primaryColor);
+  }
+  const catalogRenderer = CATALOG_TEMPLATE_RENDERERS[template.id];
+  if (catalogRenderer) {
+    return catalogRenderer.buildCss(template, primaryColor);
   }
 
   const font = FONT_STACKS[fontToken];
