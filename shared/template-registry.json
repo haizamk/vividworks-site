@@ -2955,7 +2955,7 @@
       "category": "Website Peribadi",
       "activityCategoryId": "website-peribadi",
       "businessCategorySlug": "personal_brand",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -2986,7 +2986,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "photography-portfolio"
     },
     {
       "id": "creative-artist",
@@ -2994,7 +2995,7 @@
       "category": "Website Peribadi",
       "activityCategoryId": "website-peribadi",
       "businessCategorySlug": "personal_brand",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -3025,7 +3026,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "creative-artist"
     },
     {
       "id": "personal-brand",
@@ -3033,7 +3035,7 @@
       "category": "Website Peribadi",
       "activityCategoryId": "website-peribadi",
       "businessCategorySlug": "personal_brand",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -3064,7 +3066,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "personal-brand"
     },
     {
       "id": "wedding-life-story",
@@ -3072,7 +3075,7 @@
       "category": "Website Peribadi",
       "activityCategoryId": "website-peribadi",
       "businessCategorySlug": "personal_brand",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -3103,7 +3106,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "wedding-life-story"
     }
   ]
 }

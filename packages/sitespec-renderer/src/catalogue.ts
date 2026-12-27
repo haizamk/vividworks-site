@@ -74,6 +74,10 @@ export const ACTIVE_TEMPLATE_IDS = [
   "personal-profile",
   "freelancer-studio",
   "personal-blog",
+  "photography-portfolio",
+  "creative-artist",
+  "personal-brand",
+  "wedding-life-story",
 ] as const;
 
 export const RENDERABLE_TEMPLATE_IDS = ACTIVE_TEMPLATE_IDS;

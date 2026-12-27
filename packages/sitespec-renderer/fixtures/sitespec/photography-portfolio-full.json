@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Photography Portfolio",
+    "language": "ms",
+    "category": "Fotografi Editorial"
+  },
+  "design": {
+    "recommended_template_id": "photography-portfolio",
+    "selected_template_id": "photography-portfolio",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#D4D4D8",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Merakam Detik Dengan Cahaya & Jiwa",
+          "description": "Jurugambar profesional untuk potret editorial, perkahwinan dan kempen komersial.",
+          "image_ref": "pg_hero",
+          "cta": {
+            "label": "Lihat Lanjut",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Pakej Fotografi",
+          "description": "Pilihan terbaik yang disusun untuk keperluan anda.",
+          "items": [
+            {
+              "heading": "Potret & Editorial",
+              "description": "Sesi studio atau lokasi luar dengan suntingan halus.",
+              "image_ref": "pg_hero"
+            },
+            {
+              "heading": "Majlis Perkahwinan",
+              "description": "Rakaman semula jadi sepanjang akad dan persandingan.",
+              "image_ref": "pg_hero"
+            },
+            {
+              "heading": "Komersial & Produk",
+              "description": "Visual beresolusi tinggi untuk jenama dan katalog.",
+              "image_ref": "pg_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Di Sebalik Lensa",
+          "description": "Saya tertarik kepada emosi jujur dan permainan cahaya yang menjadikan setiap gambar kekal bernilai.",
+          "image_ref": "pg_hero"
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "Photography Portfolio",
+              "image_ref": "pg_hero"
+            },
+            {
+              "heading": "Potret & Editorial",
+              "image_ref": "pg_hero"
+            },
+            {
+              "heading": "Di Sebalik Lensa",
+              "image_ref": "pg_hero"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Amira Zulkifli",
+              "description": "Perkhidmatan kemas, mesra dan hasil sangat memuaskan."
+            },
+            {
+              "heading": "Rizal Hakim",
+              "description": "Mudah berurusan dan sentiasa menepati jangkaan kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

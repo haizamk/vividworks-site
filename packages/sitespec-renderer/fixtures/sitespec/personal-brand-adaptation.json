@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Dr. Kamal Yusof",
+    "language": "ms",
+    "category": "Jenama Peribadi & Speaker"
+  },
+  "design": {
+    "recommended_template_id": "personal-brand",
+    "selected_template_id": "personal-brand",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#D97706",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Dr. Kamal Yusof",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Topik Perkongsian",
+          "items": [
+            {
+              "heading": "Kepimpinan Masa Depan",
+              "description": "Membina pasukan berdaya tahan dalam era perubahan."
+            },
+            {
+              "heading": "Komunikasi Berpengaruh",
+              "description": "Teknik menyampaikan visi dengan jelas dan meyakinkan."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
