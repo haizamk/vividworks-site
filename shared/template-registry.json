@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "stage": "A",
-  "description": "Single canonical dual-registry for GOSME templates (20 legacy preserved temporarily active in Stage A + 4 active flagships + 46 planned canonical templates across 13 official categories including website-peribadi). Run `npm run templates:sync` after changes.",
+  "description": "Single canonical dual-registry for GOSME templates (20 legacy preserved temporarily active in Stage A + 8 active canonical templates [#1-#4 flagships + Wave 1 #02, #03, #05, #06] + 42 planned canonical templates across 13 official categories including website-peribadi). Run `npm run templates:sync` after changes.",
   "templates": [
     {
       "id": "sajian-signature",
@@ -1142,7 +1142,7 @@
       "category": "Makanan & Minuman",
       "activityCategoryId": "makanan-minuman",
       "businessCategorySlug": "food_beverage",
-      "status": "planned",
+      "status": "active",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -1152,24 +1152,29 @@
       "alt": "Pratonton reka bentuk Urban Bistro untuk contoh Kopi Bangsar pada desktop.",
       "mobileAlt": "Pratonton reka bentuk Urban Bistro untuk contoh Kopi Bangsar pada telefon.",
       "ai": {
-        "defaultPrimaryColor": "#1E4D3B",
+        "defaultPrimaryColor": "#D95D24",
         "defaultFontToken": "sans-modern",
-        "styleHint": "Templat kafe specialty, brunch dan bistro bandar moden."
+        "styleHint": "Bold urban cafe & bistro layout matching approved Master Mockup: Charcoal (#1C1917) sticky header & footer, Burnt Orange (#D95D24) pills & price badges, Warm Ivory (#FAF7F2) body, moody coffee & steak hero, compact 3-column menu cards, asymmetric barista story, 4-photo gallery."
       },
       "renderer": {
-        "archetype": "asymmetric-bento-studio",
-        "heroStyle": "split",
+        "archetype": "high-contrast-performance",
+        "heroStyle": "spotlight",
         "cardStyle": "shadow",
-        "navStyle": "underline",
-        "bg": "#FAF9F7",
+        "navStyle": "dark-bar",
+        "bg": "#FAF7F2",
         "surface": "#FFFFFF",
-        "headerBg": "#FFFFFF",
-        "headerInk": "#18181B",
-        "ink": "#18181B",
-        "muted": "#52525B",
-        "border": "#E4E4E0",
-        "accent": "#D97706",
-        "radius": "0.875rem"
+        "headerBg": "#1C1917",
+        "headerInk": "#FFFFFF",
+        "ink": "#1C1917",
+        "muted": "#57534E",
+        "border": "#E7E2DA",
+        "accent": "#D95D24",
+        "radius": "0.875rem",
+        "fontPairing": {
+          "display": "'Space Grotesk', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif",
+          "body": "'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+        }
       },
       "preview": {
         "builtin": true
@@ -1181,7 +1186,7 @@
       "category": "Makanan & Minuman",
       "activityCategoryId": "makanan-minuman",
       "businessCategorySlug": "food_beverage",
-      "status": "planned",
+      "status": "active",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -1191,24 +1196,29 @@
       "alt": "Pratonton reka bentuk Rasa Artisan untuk contoh Rasa Patisserie pada desktop.",
       "mobileAlt": "Pratonton reka bentuk Rasa Artisan untuk contoh Rasa Patisserie pada telefon.",
       "ai": {
-        "defaultPrimaryColor": "#A8543F",
+        "defaultPrimaryColor": "#B85032",
         "defaultFontToken": "serif-elegant",
-        "styleHint": "Templat bakeri artisan, pastri, kek tempahan khas dan kuih moden."
+        "styleHint": "Handcrafted Malaysian bakery & kuih editorial matching approved Master Mockup: Terracotta (#B85032), Warm Oat (#F5EFE6), Olive Green (#4E5D44), centered serif masthead with botanical divider, arch-framed hero, organic rounded 3-column product cards, 4-photo gallery, olive pickup footer."
       },
       "renderer": {
         "archetype": "warm-artisan-story",
         "heroStyle": "editorial",
-        "cardStyle": "shadow",
-        "navStyle": "underline",
-        "bg": "#FAF9F7",
-        "surface": "#FFFFFF",
-        "headerBg": "#FFFFFF",
-        "headerInk": "#18181B",
-        "ink": "#18181B",
-        "muted": "#52525B",
-        "border": "#E4E4E0",
-        "accent": "#D4A373",
-        "radius": "0.875rem"
+        "cardStyle": "rounded",
+        "navStyle": "centered-stack",
+        "bg": "#F5EFE6",
+        "surface": "#FFFDF9",
+        "headerBg": "#F5EFE6",
+        "headerInk": "#2A241E",
+        "ink": "#2A241E",
+        "muted": "#62584D",
+        "border": "#E1D7C8",
+        "accent": "#4E5D44",
+        "radius": "1.125rem",
+        "fontPairing": {
+          "display": "'Playfair Display', Georgia, 'Times New Roman', serif",
+          "body": "'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        }
       },
       "preview": {
         "builtin": true
@@ -1259,7 +1269,7 @@
       "category": "Kedai & Runcit",
       "activityCategoryId": "kedai-runcit",
       "businessCategorySlug": "retail_commerce",
-      "status": "planned",
+      "status": "active",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -1271,22 +1281,27 @@
       "ai": {
         "defaultPrimaryColor": "#1D4ED8",
         "defaultFontToken": "sans-modern",
-        "styleHint": "Templat pasar mini, kedai runcit harian dan mart halal."
+        "styleHint": "Energetic modern convenience retail matching approved Master Mockup: Cobalt Blue (#1D4ED8), Crisp White (#FFFFFF), Fresh Lime (#84CC16), promo topbar, split hero, 4-column deal grid with lime badges, full-width cobalt offer banner, 3-column service icons, cobalt branch footer."
       },
       "renderer": {
         "archetype": "commerce-catalog-rail",
         "heroStyle": "split",
-        "cardStyle": "shadow",
-        "navStyle": "underline",
-        "bg": "#FAF9F7",
+        "cardStyle": "bordered",
+        "navStyle": "pill",
+        "bg": "#FFFFFF",
         "surface": "#FFFFFF",
         "headerBg": "#FFFFFF",
-        "headerInk": "#18181B",
-        "ink": "#18181B",
-        "muted": "#52525B",
-        "border": "#E4E4E0",
-        "accent": "#10B981",
-        "radius": "0.875rem"
+        "headerInk": "#0F172A",
+        "ink": "#0F172A",
+        "muted": "#475569",
+        "border": "#E2E8F0",
+        "accent": "#84CC16",
+        "radius": "0.875rem",
+        "fontPairing": {
+          "display": "'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif",
+          "body": "'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        }
       },
       "preview": {
         "builtin": true
@@ -1298,7 +1313,7 @@
       "category": "Kedai & Runcit",
       "activityCategoryId": "kedai-runcit",
       "businessCategorySlug": "retail_commerce",
-      "status": "planned",
+      "status": "active",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -1308,24 +1323,29 @@
       "alt": "Pratonton reka bentuk Daily Essentials untuk contoh Daily Essentials pada desktop.",
       "mobileAlt": "Pratonton reka bentuk Daily Essentials untuk contoh Daily Essentials pada telefon.",
       "ai": {
-        "defaultPrimaryColor": "#3F624C",
-        "defaultFontToken": "sans-modern",
-        "styleHint": "Templat penjagaan diri organik, barangan ibu/bayi dan isi rumah."
+        "defaultPrimaryColor": "#2D6A6A",
+        "defaultFontToken": "serif-elegant",
+        "styleHint": "Calm minimalist eco-home & household essentials catalogue matching approved Master Mockup: Warm Beige (#F4EFE6), Muted Teal (#2D6A6A), Graphite (#262B2E), airy header, serene split hero, spacious 6-card catalogue, 3 trust pillars, graphite footer."
       },
       "renderer": {
-        "archetype": "split-showcase-ribbon",
-        "heroStyle": "split",
-        "cardStyle": "shadow",
-        "navStyle": "underline",
-        "bg": "#FAF9F7",
+        "archetype": "editorial-hero-overlay",
+        "heroStyle": "editorial",
+        "cardStyle": "editorial-hairline",
+        "navStyle": "minimal",
+        "bg": "#FFFFFF",
         "surface": "#FFFFFF",
-        "headerBg": "#FFFFFF",
-        "headerInk": "#18181B",
-        "ink": "#18181B",
-        "muted": "#52525B",
-        "border": "#E4E4E0",
-        "accent": "#B07D56",
-        "radius": "0.875rem"
+        "headerBg": "#F4EFE6",
+        "headerInk": "#262B2E",
+        "ink": "#262B2E",
+        "muted": "#5F6366",
+        "border": "#E3DCD0",
+        "accent": "#2D6A6A",
+        "radius": "0.875rem",
+        "fontPairing": {
+          "display": "'Playfair Display', Georgia, 'Times New Roman', serif",
+          "body": "'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        }
       },
       "preview": {
         "builtin": true

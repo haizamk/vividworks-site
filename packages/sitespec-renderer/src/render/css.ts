@@ -5,6 +5,10 @@ import { buildSajianSignatureCss } from "./templates/sajianSignature.js";
 import { buildRetailAvenueCss } from "./templates/retailAvenue.js";
 import { buildMaisonEleganceCss } from "./templates/maisonElegance.js";
 import { buildPrestigeAdvisoryCss } from "./templates/prestigeAdvisory.js";
+import { buildUrbanBistroCss } from "./templates/urbanBistro.js";
+import { buildRasaArtisanCss } from "./templates/rasaArtisan.js";
+import { buildUrbanMartCss } from "./templates/urbanMart.js";
+import { buildDailyEssentialsCss } from "./templates/dailyEssentials.js";
 
 const FONT_STACKS: Record<FontToken, string> = {
   "sans-modern": "'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif",
@@ -29,6 +33,18 @@ export function buildSiteCss(
   }
   if (template.id === "prestige-advisory") {
     return buildPrestigeAdvisoryCss(template, primaryColor);
+  }
+  if (template.id === "urban-bistro") {
+    return buildUrbanBistroCss(template, primaryColor);
+  }
+  if (template.id === "rasa-artisan") {
+    return buildRasaArtisanCss(template, primaryColor);
+  }
+  if (template.id === "urban-mart") {
+    return buildUrbanMartCss(template, primaryColor);
+  }
+  if (template.id === "daily-essentials") {
+    return buildDailyEssentialsCss(template, primaryColor);
   }
 
   const font = FONT_STACKS[fontToken];

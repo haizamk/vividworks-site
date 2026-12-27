@@ -18,6 +18,10 @@ import { renderSajianSignaturePageHtml } from "./templates/sajianSignature.js";
 import { renderRetailAvenuePageHtml } from "./templates/retailAvenue.js";
 import { renderMaisonElegancePageHtml } from "./templates/maisonElegance.js";
 import { renderPrestigeAdvisoryPageHtml } from "./templates/prestigeAdvisory.js";
+import { renderUrbanBistroPageHtml } from "./templates/urbanBistro.js";
+import { renderRasaArtisanPageHtml } from "./templates/rasaArtisan.js";
+import { renderUrbanMartPageHtml } from "./templates/urbanMart.js";
+import { renderDailyEssentialsPageHtml } from "./templates/dailyEssentials.js";
 import { escapeHtml } from "../escape.js";
 
 export const RENDERER_VERSION = "0.2.0";
@@ -67,7 +71,15 @@ export function renderSiteToDirectory(
             ? renderMaisonElegancePageHtml(spec, page, ctx, template, `../${cssRel}`)
             : template.id === "prestige-advisory"
               ? renderPrestigeAdvisoryPageHtml(spec, page, ctx, template, `../${cssRel}`)
-              : renderPageHtml(spec, page, ctx, template, `../${cssRel}`);
+              : template.id === "urban-bistro"
+                ? renderUrbanBistroPageHtml(spec, page, ctx, template, `../${cssRel}`)
+                : template.id === "rasa-artisan"
+                  ? renderRasaArtisanPageHtml(spec, page, ctx, template, `../${cssRel}`)
+                  : template.id === "urban-mart"
+                    ? renderUrbanMartPageHtml(spec, page, ctx, template, `../${cssRel}`)
+                    : template.id === "daily-essentials"
+                      ? renderDailyEssentialsPageHtml(spec, page, ctx, template, `../${cssRel}`)
+                      : renderPageHtml(spec, page, ctx, template, `../${cssRel}`);
     const rel = `pages/${fileName}`;
     const abs = join(pagesDir, fileName);
     writeFileSync(abs, html, "utf8");

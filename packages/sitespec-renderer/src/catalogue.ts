@@ -29,7 +29,11 @@ export const ACTIVE_TEMPLATE_IDS = [
   "pelancongan-umrah",
   "kedai-bunga",
   "fotografi-kreatif",
+  "urban-bistro",
+  "rasa-artisan",
   "retail-avenue",
+  "urban-mart",
+  "daily-essentials",
   "maison-elegance",
   "prestige-advisory",
 ] as const;
@@ -58,7 +62,11 @@ export const SELECTABLE_TEMPLATE_IDS = [
   "pelancongan-umrah",
   "kedai-bunga",
   "fotografi-kreatif",
+  "urban-bistro",
+  "rasa-artisan",
   "retail-avenue",
+  "urban-mart",
+  "daily-essentials",
   "maison-elegance",
   "prestige-advisory",
 ] as const;
