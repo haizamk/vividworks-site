@@ -1,3 +1,4 @@
 {
-  "pg_hero": "/templates/media/photography-portfolio/hero.jpg"
+  "pg_hero": "/templates/media/photography-portfolio/hero.jpg",
+  "pg_item1": "/templates/media/photography-portfolio/item-1.jpg"
 }

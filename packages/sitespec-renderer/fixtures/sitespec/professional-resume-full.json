@@ -40,12 +40,12 @@
             {
               "heading": "Ketua Jurutera Perisian",
               "description": "Memimpin pasukan 10 pembangun membina platform SaaS.",
-              "image_ref": "pr_hero"
+              "image_ref": "pr_item1"
             },
             {
               "heading": "Pembangun Full-Stack",
               "description": "Merekabentuk API berprestasi tinggi dan antaramuka React.",
-              "image_ref": "pr_hero"
+              "image_ref": "pr_item1"
             },
             {
               "heading": "Arkitek Sistem",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Ringkasan Kerjaya",
           "description": "Berfokus pada kod bersih, pengalaman pengguna pantas dan penyampaian projek tepat masa.",
-          "image_ref": "pr_hero"
+          "image_ref": "pr_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Ketua Jurutera Perisian",
-              "image_ref": "pr_hero"
+              "image_ref": "pr_item1"
             },
             {
               "heading": "Ringkasan Kerjaya",
-              "image_ref": "pr_hero"
+              "image_ref": "pr_item1"
             }
           ]
         },

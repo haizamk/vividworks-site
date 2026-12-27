@@ -40,12 +40,12 @@
             {
               "heading": "Aplikasi Kewangan Digital",
               "description": "Meningkatkan kadar pengaktifan pengguna baharu sebanyak 40%.",
-              "image_ref": "pp_hero"
+              "image_ref": "pp_item1"
             },
             {
               "heading": "Platform E-Dagang Mudah Alih",
               "description": "Pengalaman beli-belah ringkas dalam 3 langkah.",
-              "image_ref": "pp_hero"
+              "image_ref": "pp_item1"
             },
             {
               "heading": "Sistem Rekaan Korporat",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Tentang Saya",
           "description": "Saya percaya rekaan terbaik tidak hanya cantik dipandang, tetapi juga mudah difahami setiap pengguna.",
-          "image_ref": "pp_hero"
+          "image_ref": "pp_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Aplikasi Kewangan Digital",
-              "image_ref": "pp_hero"
+              "image_ref": "pp_item1"
             },
             {
               "heading": "Tentang Saya",
-              "image_ref": "pp_hero"
+              "image_ref": "pp_item1"
             }
           ]
         },

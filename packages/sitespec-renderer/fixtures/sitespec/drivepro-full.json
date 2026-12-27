@@ -40,12 +40,12 @@
             {
               "heading": "Coating Seramik",
               "description": "Perlindungan cat jangka panjang daripada sinaran UV dan calar halus.",
-              "image_ref": "dp_hero"
+              "image_ref": "dp_item1"
             },
             {
               "heading": "Cuci & Rawatan Kabin",
               "description": "Pembersihan menyeluruh kerusi kulit, karpet dan penyahbau.",
-              "image_ref": "dp_hero"
+              "image_ref": "dp_item1"
             },
             {
               "heading": "Polish & Paint Correction",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Ketelitian Dalam Setiap Inci",
           "description": "DrivePro hanya menggunakan produk penjagaan cat gred profesional yang selamat untuk kenderaan anda.",
-          "image_ref": "dp_hero"
+          "image_ref": "dp_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Coating Seramik",
-              "image_ref": "dp_hero"
+              "image_ref": "dp_item1"
             },
             {
               "heading": "Ketelitian Dalam Setiap Inci",
-              "image_ref": "dp_hero"
+              "image_ref": "dp_item1"
             }
           ]
         },

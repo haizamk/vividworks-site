@@ -9,31 +9,31 @@ export const frontNav = [
 
 export const heroShowcaseProjects = [
   {
-    id: "food-restaurant",
-    title: "Dapur Suria",
-    domain: "dapursuria.gosme.my",
-    category: "Makanan & F&B",
-    image: "/templates/food-restaurant-desktop.svg",
-    accent: "#C2410C",
-    initials: "DS",
+    id: "sajian-signature",
+    title: "Sajian Signature",
+    domain: "sajiansignature.gosme.my",
+    category: "Makanan & Minuman",
+    image: "/templates/sajian-signature-desktop.png",
+    accent: "#163A2C",
+    initials: "SS",
   },
   {
-    id: "klinik-kesihatan",
-    title: "Klinik Mesra Damai",
-    domain: "klinikmesra.gosme.my",
-    category: "Kesihatan",
-    image: "/templates/klinik-kesihatan-desktop.svg",
+    id: "klinik-harmoni",
+    title: "Klinik Harmoni",
+    domain: "klinikharmoni.gosme.my",
+    category: "Kesihatan & Kesejahteraan",
+    image: "/templates/klinik-harmoni-desktop.png",
     accent: "#0F6B54",
-    initials: "KM",
+    initials: "KH",
   },
   {
-    id: "modern-commerce",
-    title: "Kedai Raya",
-    domain: "kedairaya.gosme.my",
+    id: "retail-avenue",
+    title: "Retail Avenue",
+    domain: "retailavenue.gosme.my",
     category: "Kedai & Runcit",
-    image: "/templates/modern-commerce-desktop.svg",
+    image: "/templates/retail-avenue-desktop.png",
     accent: "#1B4FD8",
-    initials: "KR",
+    initials: "RA",
   },
 ] as const;
 
@@ -54,7 +54,7 @@ export const socialProofBrands = [
 
 export const featurePillars = [
   { id: "ai", label: "Penjana AI", note: "Draf sedia dalam 3 minit" },
-  { id: "templates", label: "20+ Templat PKS", note: "Direka untuk pasaran tempatan" },
+  { id: "templates", label: "50 Templat PKS", note: "Direka untuk pasaran tempatan" },
   { id: "editor", label: "Editor Visual", note: "Sunting terus tanpa kod" },
   { id: "domain", label: "Subdomain & Domain", note: "{slug}.gosme.my kekal" },
   { id: "more", label: "Apa jua jenis bisnes anda", note: "F&B, klinik, servis, butik & lagi" },
@@ -63,7 +63,7 @@ export const featurePillars = [
 export const platformStats = [
   {
     label: "Templat industri Malaysia",
-    value: "20+",
+    value: "50",
     delta: "Katalog aktif di Studio",
   },
   {

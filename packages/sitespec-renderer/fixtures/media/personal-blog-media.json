@@ -1,3 +1,4 @@
 {
-  "pb_hero": "/templates/media/personal-blog/hero.jpg"
+  "pb_hero": "/templates/media/personal-blog/hero.jpg",
+  "pb_item1": "/templates/media/personal-blog/item-1.jpg"
 }

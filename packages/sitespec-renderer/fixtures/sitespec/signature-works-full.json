@@ -40,12 +40,12 @@
             {
               "heading": "Set Hadiah Korporat | RM 280.00",
               "description": "Kotak eksklusif lengkap ukiran nama syarikat.",
-              "image_ref": "sw_hero"
+              "image_ref": "sw_item1"
             },
             {
               "heading": "Karya Edisi Terhad | RM 450.00",
               "description": "Dihasilkan dalam jumlah kecil untuk nilai keunikan tinggi.",
-              "image_ref": "sw_hero"
+              "image_ref": "sw_item1"
             },
             {
               "heading": "Tempahan Khas VIP | RM 890.00",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Kualiti Tanpa Kompromi",
           "description": "Signature Works mendedikasikan kepakaran kraftangan untuk menghasilkan pengalaman yang tidak dilupakan.",
-          "image_ref": "sw_hero"
+          "image_ref": "sw_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Set Hadiah Korporat",
-              "image_ref": "sw_hero"
+              "image_ref": "sw_item1"
             },
             {
               "heading": "Kualiti Tanpa Kompromi",
-              "image_ref": "sw_hero"
+              "image_ref": "sw_item1"
             }
           ]
         },

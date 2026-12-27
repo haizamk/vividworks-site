@@ -40,12 +40,12 @@
             {
               "heading": "Penghantaran Hari Sama",
               "description": "Servis pantas sekitar Lembah Klang untuk bungkusan penting.",
-              "image_ref": "sl_hero"
+              "image_ref": "sl_item1"
             },
             {
               "heading": "Sewaan Lori & Kargo",
               "description": "Pelbagai saiz kenderaan dari 1 tan hingga 5 tan.",
-              "image_ref": "sl_hero"
+              "image_ref": "sl_item1"
             },
             {
               "heading": "Pengurusan Gudang",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Tepat Masa Setiap Hari",
           "description": "Swift Logistics menjaga keselamatan setiap muatan dengan sistem penjejakan yang telus.",
-          "image_ref": "sl_hero"
+          "image_ref": "sl_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Penghantaran Hari Sama",
-              "image_ref": "sl_hero"
+              "image_ref": "sl_item1"
             },
             {
               "heading": "Tepat Masa Setiap Hari",
-              "image_ref": "sl_hero"
+              "image_ref": "sl_item1"
             }
           ]
         },

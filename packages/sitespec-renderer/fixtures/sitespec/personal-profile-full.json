@@ -40,12 +40,12 @@
             {
               "heading": "Konsultasi Strategi Digital",
               "description": "Sesi bimbingan 1-ke-1 untuk pengasas muda.",
-              "image_ref": "pf_hero"
+              "image_ref": "pf_item1"
             },
             {
               "heading": "Buletin Mingguan",
               "description": "Nota ringkas tentang produk dan pertumbuhan bisnes.",
-              "image_ref": "pf_hero"
+              "image_ref": "pf_item1"
             },
             {
               "heading": "Jemputan Podcast & Acara",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Salam Kenal",
           "description": "Saya membantu usahawan kecil memanfaatkan teknologi digital dengan langkah praktikal.",
-          "image_ref": "pf_hero"
+          "image_ref": "pf_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Konsultasi Strategi Digital",
-              "image_ref": "pf_hero"
+              "image_ref": "pf_item1"
             },
             {
               "heading": "Salam Kenal",
-              "image_ref": "pf_hero"
+              "image_ref": "pf_item1"
             }
           ]
         },

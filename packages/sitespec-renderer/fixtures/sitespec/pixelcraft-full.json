@@ -40,12 +40,12 @@
             {
               "heading": "Reka Bentuk Web & UI/UX",
               "description": "Antaramuka responsif yang meningkatkan kadar penukaran.",
-              "image_ref": "pc_hero"
+              "image_ref": "pc_item1"
             },
             {
               "heading": "Penjenamaan Digital",
               "description": "Logo, sistem warna dan panduan visual yang konsisten.",
-              "image_ref": "pc_hero"
+              "image_ref": "pc_item1"
             },
             {
               "heading": "Pembangunan Produk",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Kreativiti Bertemu Teknologi",
           "description": "Kami menggabungkan estetika tajam dengan kejuruteraan bersih agar jenama anda menonjol.",
-          "image_ref": "pc_hero"
+          "image_ref": "pc_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Reka Bentuk Web & UI/UX",
-              "image_ref": "pc_hero"
+              "image_ref": "pc_item1"
             },
             {
               "heading": "Kreativiti Bertemu Teknologi",
-              "image_ref": "pc_hero"
+              "image_ref": "pc_item1"
             }
           ]
         },

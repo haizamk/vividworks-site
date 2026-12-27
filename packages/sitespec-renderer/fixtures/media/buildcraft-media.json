@@ -1,3 +1,4 @@
 {
-  "bc_hero": "/templates/media/buildcraft/hero.jpg"
+  "bc_hero": "/templates/media/buildcraft/hero.jpg",
+  "bc_item1": "/templates/media/buildcraft/item-1.jpg"
 }

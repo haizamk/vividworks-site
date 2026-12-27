@@ -40,12 +40,12 @@
             {
               "heading": "Seni Bekerja Secara Tenang",
               "description": "Bagaimana menyusun fokus harian tanpa rasa terbeban.",
-              "image_ref": "pb_hero"
+              "image_ref": "pb_item1"
             },
             {
               "heading": "Belajar Dari Projek Pertama",
               "description": "Tiga pengajaran penting dalam membina produk sendiri.",
-              "image_ref": "pb_hero"
+              "image_ref": "pb_item1"
             },
             {
               "heading": "Destinasi Kopi Pilihan",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Tentang Penulis",
           "description": "Ruang santai ini diwujudkan untuk merekod idea, bacaan dan perjalanan pembelajaran peribadi.",
-          "image_ref": "pb_hero"
+          "image_ref": "pb_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Seni Bekerja Secara Tenang",
-              "image_ref": "pb_hero"
+              "image_ref": "pb_item1"
             },
             {
               "heading": "Tentang Penulis",
-              "image_ref": "pb_hero"
+              "image_ref": "pb_item1"
             }
           ]
         },

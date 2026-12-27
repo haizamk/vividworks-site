@@ -40,12 +40,12 @@
             {
               "heading": "Sedan Eksekutif 2.0 | RM 138,000",
               "description": "Rekod servis penuh, mileage rendah dan jaminan 1 tahun.",
-              "image_ref": "ah_hero"
+              "image_ref": "ah_item1"
             },
             {
               "heading": "SUV Keluarga Premium | RM 168,000",
               "description": "Ruang kabin luas, kamera 360 dan pemanduan selesa.",
-              "image_ref": "ah_hero"
+              "image_ref": "ah_item1"
             },
             {
               "heading": "Hatchback Bandar Turbo | RM 89,000",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Telus & Dipercayai",
           "description": "Setiap unit di Autohaus melalui saringan mekanikal ketat sebelum diserahkan kepada pemilik baharu.",
-          "image_ref": "ah_hero"
+          "image_ref": "ah_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Sedan Eksekutif 2.0",
-              "image_ref": "ah_hero"
+              "image_ref": "ah_item1"
             },
             {
               "heading": "Telus & Dipercayai",
-              "image_ref": "ah_hero"
+              "image_ref": "ah_item1"
             }
           ]
         },

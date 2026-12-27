@@ -40,12 +40,12 @@
             {
               "heading": "Ketibaan Tetamu",
               "description": "11.00 Pagi — Sambutan dan jamuan bermula.",
-              "image_ref": "ws_hero"
+              "image_ref": "ws_item1"
             },
             {
               "heading": "Sesi Bergambar",
               "description": "1.00 Petang — Meraikan bersama keluarga dan sahabat.",
-              "image_ref": "ws_hero"
+              "image_ref": "ws_item1"
             },
             {
               "heading": "Penutup Majlis",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Kisah Kami",
           "description": "Pertemuan ringkas yang bermula sebagai sahabat kini berkembang menjadi perjalanan seumur hidup bersama.",
-          "image_ref": "ws_hero"
+          "image_ref": "ws_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Ketibaan Tetamu",
-              "image_ref": "ws_hero"
+              "image_ref": "ws_item1"
             },
             {
               "heading": "Kisah Kami",
-              "image_ref": "ws_hero"
+              "image_ref": "ws_item1"
             }
           ]
         },

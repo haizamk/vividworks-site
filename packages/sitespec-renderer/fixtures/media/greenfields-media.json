@@ -1,3 +1,4 @@
 {
-  "gf_hero": "/templates/media/greenfields/hero.jpg"
+  "gf_hero": "/templates/media/greenfields/hero.jpg",
+  "gf_item1": "/templates/media/greenfields/item-1.jpg"
 }

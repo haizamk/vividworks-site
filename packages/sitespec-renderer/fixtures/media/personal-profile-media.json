@@ -1,3 +1,4 @@
 {
-  "pf_hero": "/templates/media/personal-profile/hero.jpg"
+  "pf_hero": "/templates/media/personal-profile/hero.jpg",
+  "pf_item1": "/templates/media/personal-profile/item-1.jpg"
 }

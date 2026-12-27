@@ -1,3 +1,4 @@
 {
-  "ec_hero": "/templates/media/eventcraft/hero.jpg"
+  "ec_hero": "/templates/media/eventcraft/hero.jpg",
+  "ec_item1": "/templates/media/eventcraft/item-1.jpg"
 }

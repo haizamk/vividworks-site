@@ -40,12 +40,12 @@
             {
               "heading": "Sambungan & Renovasi",
               "description": "Kerja sambungan dapur, bilik dan tingkat tambahan.",
-              "image_ref": "bc_hero"
+              "image_ref": "bc_item1"
             },
             {
               "heading": "Pembinaan Rumah Baru",
               "description": "Dari asas konkrit hingga penyerahan kunci.",
-              "image_ref": "bc_hero"
+              "image_ref": "bc_item1"
             },
             {
               "heading": "Kerja Komersial",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Kualiti Struktur Terjamin",
           "description": "Pasukan berpengalaman BuildCraft mengutamakan keselamatan tapak dan ketelusan kos setiap projek.",
-          "image_ref": "bc_hero"
+          "image_ref": "bc_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Sambungan & Renovasi",
-              "image_ref": "bc_hero"
+              "image_ref": "bc_item1"
             },
             {
               "heading": "Kualiti Struktur Terjamin",
-              "image_ref": "bc_hero"
+              "image_ref": "bc_item1"
             }
           ]
         },

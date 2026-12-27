@@ -40,12 +40,12 @@
             {
               "heading": "Salad Hidroponik | RM 18.00",
               "description": "Rangup, bersih dan bebas racun serangga.",
-              "image_ref": "gf_hero"
+              "image_ref": "gf_item1"
             },
             {
               "heading": "Madu Kelulut Asli | RM 65.00",
               "description": "Dituai segar terus dari ladang tanpa bahan tambahan.",
-              "image_ref": "gf_hero"
+              "image_ref": "gf_item1"
             },
             {
               "heading": "Herba Dapur Segar | RM 15.00",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Menghormati Alam Semula Jadi",
           "description": "GreenFields mengamalkan pertanian mesra alam demi kesihatan generasi hari ini dan akan datang.",
-          "image_ref": "gf_hero"
+          "image_ref": "gf_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Salad Hidroponik",
-              "image_ref": "gf_hero"
+              "image_ref": "gf_item1"
             },
             {
               "heading": "Menghormati Alam Semula Jadi",
-              "image_ref": "gf_hero"
+              "image_ref": "gf_item1"
             }
           ]
         },

@@ -40,12 +40,12 @@
             {
               "heading": "Set Generator 5kVA | RM 180.00",
               "description": "Diselenggara penuh dan sesuai untuk tapak atau acara.",
-              "image_ref": "re_hero"
+              "image_ref": "re_item1"
             },
             {
               "heading": "Khemah Kanopi 20x20 | RM 220.00",
               "description": "Lengkap lampu dan kipas untuk majlis luar.",
-              "image_ref": "re_hero"
+              "image_ref": "re_item1"
             },
             {
               "heading": "Sistem Audio Acara | RM 350.00",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Fleksibel & Jimat Kos",
           "description": "RentEquip menyediakan peralatan siap guna tanpa beban kos pembelian dan penyelenggaraan.",
-          "image_ref": "re_hero"
+          "image_ref": "re_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Set Generator 5kVA",
-              "image_ref": "re_hero"
+              "image_ref": "re_item1"
             },
             {
               "heading": "Fleksibel & Jimat Kos",
-              "image_ref": "re_hero"
+              "image_ref": "re_item1"
             }
           ]
         },

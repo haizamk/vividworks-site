@@ -40,12 +40,12 @@
             {
               "heading": "Grooming Lembut",
               "description": "Mandi, potong kuku dan rawatan bulu dalam suasana tenang.",
-              "image_ref": "ph_hero"
+              "image_ref": "ph_item1"
             },
             {
               "heading": "Hotel Haiwan",
               "description": "Bilik berhawa dingin bersih dengan pemantauan harian.",
-              "image_ref": "ph_hero"
+              "image_ref": "ph_item1"
             },
             {
               "heading": "Pemeriksaan Asas",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Haiwan Gembira, Pemilik Tenang",
           "description": "Pasukan PetCare Hub melayani setiap haiwan kesayangan dengan penuh sabar dan kasih sayang.",
-          "image_ref": "ph_hero"
+          "image_ref": "ph_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Grooming Lembut",
-              "image_ref": "ph_hero"
+              "image_ref": "ph_item1"
             },
             {
               "heading": "Haiwan Gembira, Pemilik Tenang",
-              "image_ref": "ph_hero"
+              "image_ref": "ph_item1"
             }
           ]
         },

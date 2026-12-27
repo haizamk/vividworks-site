@@ -1,3 +1,4 @@
 {
-  "pc_hero": "/templates/media/pixelcraft/hero.jpg"
+  "pc_hero": "/templates/media/pixelcraft/hero.jpg",
+  "pc_item1": "/templates/media/pixelcraft/item-1.jpg"
 }

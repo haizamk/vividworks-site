@@ -40,12 +40,12 @@
             {
               "heading": "Potret & Editorial",
               "description": "Sesi studio atau lokasi luar dengan suntingan halus.",
-              "image_ref": "pg_hero"
+              "image_ref": "pg_item1"
             },
             {
               "heading": "Majlis Perkahwinan",
               "description": "Rakaman semula jadi sepanjang akad dan persandingan.",
-              "image_ref": "pg_hero"
+              "image_ref": "pg_item1"
             },
             {
               "heading": "Komersial & Produk",
@@ -59,7 +59,7 @@
           "type": "about",
           "heading": "Di Sebalik Lensa",
           "description": "Saya tertarik kepada emosi jujur dan permainan cahaya yang menjadikan setiap gambar kekal bernilai.",
-          "image_ref": "pg_hero"
+          "image_ref": "pg_item1"
         },
         {
           "id": "gallery",
@@ -72,11 +72,11 @@
             },
             {
               "heading": "Potret & Editorial",
-              "image_ref": "pg_hero"
+              "image_ref": "pg_item1"
             },
             {
               "heading": "Di Sebalik Lensa",
-              "image_ref": "pg_hero"
+              "image_ref": "pg_item1"
             }
           ]
         },
