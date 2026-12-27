@@ -88,3 +88,45 @@ test("sajian-signature adapts cleanly to Cafe/Burger business and hides missing 
   // Preserves Sajian Signature identity
   assert.match(html, /class="tpl-sajian-signature"/);
 });
+
+test("sajian-signature renders 3-page plan with about.html navigation and dynamic aria-current", () => {
+  const full = loadFixture("sitespec/sajian-signature-full.json");
+  const project = loadFixture("profiles/sajian-signature-profile.json");
+  const media = loadFixture("media/sajian-signature-media.json");
+  const multi = {
+    ...full,
+    pages: [
+      { title: "Utama", slug: "home", sections: full.pages[0].sections.slice(0, 3) },
+      { title: "Tentang Kami", slug: "about", sections: [full.pages[0].sections[3]] },
+      { title: "Hubungi Kami", slug: "contact", sections: [full.pages[0].sections[6]] },
+    ],
+  };
+  const spec = assertSiteSpecV11(multi);
+  const out = join(tmpdir(), `vw-ss-multi-${process.pid}`);
+  rmSync(out, { recursive: true, force: true });
+
+  renderSiteToDirectory(spec, { project, media }, out);
+  const indexHtml = readFileSync(join(out, "pages", "index.html"), "utf8");
+  const aboutHtml = readFileSync(join(out, "pages", "about.html"), "utf8");
+  const contactHtml = readFileSync(join(out, "pages", "contact.html"), "utf8");
+
+  const navOf = (doc) => (doc.match(/<nav class="ss-nav-desktop"[\s\S]*?<\/nav>/) ?? [""])[0];
+
+  const homeNav = navOf(indexHtml);
+  assert.match(homeNav, /href="#hero" aria-current="page">Utama<\/a>/);
+  assert.match(homeNav, /href="about\.html">Tentang Kami<\/a>/);
+  assert.match(homeNav, /href="contact\.html">Hubungi<\/a>/);
+  assert.equal((homeNav.match(/aria-current="page"/g) ?? []).length, 1);
+
+  const aboutNav = navOf(aboutHtml);
+  assert.match(aboutNav, /href="index\.html">Utama<\/a>/);
+  assert.match(aboutNav, /href="#about" aria-current="page">Tentang Kami<\/a>/);
+  assert.match(aboutNav, /href="contact\.html">Hubungi<\/a>/);
+  assert.equal((aboutNav.match(/aria-current="page"/g) ?? []).length, 1);
+
+  const contactNav = navOf(contactHtml);
+  assert.match(contactNav, /href="index\.html">Utama<\/a>/);
+  assert.match(contactNav, /href="about\.html">Tentang Kami<\/a>/);
+  assert.match(contactNav, /href="#contact" aria-current="page">Hubungi<\/a>/);
+  assert.equal((contactNav.match(/aria-current="page"/g) ?? []).length, 1);
+});

@@ -193,14 +193,30 @@ function buildNavItems(page: SiteSpecPage, spec: SiteSpecV11): Array<{ label: st
   const about = sections.find((s) => s.type === "about");
   const gallery = sections.find((s) => s.type === "gallery");
   const contact = sections.find((s) => s.type === "contact");
+  const hasAboutPage = spec.pages.some((p) => p.slug === "about");
+  const hasContactPage = spec.pages.some((p) => p.slug === "contact");
 
-  if (hero) items.push({ label: "Utama", href: `#${hero.id}`, current: true });
-  else items.push({ label: "Utama", href: "index.html", current: true });
+  items.push({
+    label: "Utama",
+    href: page.slug === "home" && hero ? `#${hero.id}` : "index.html",
+    current: page.slug === "home",
+  });
   if (menu) items.push({ label: "Menu", href: `#${menu.id}` });
-  if (about) items.push({ label: "Tentang Kami", href: `#${about.id}` });
+  if (page.slug === "about") {
+    items.push({ label: "Tentang Kami", href: about ? `#${about.id}` : "about.html", current: true });
+  } else if (about) {
+    items.push({ label: "Tentang Kami", href: `#${about.id}` });
+  } else if (hasAboutPage) {
+    items.push({ label: "Tentang Kami", href: "about.html" });
+  }
   if (gallery) items.push({ label: "Galeri", href: `#${gallery.id}` });
-  if (contact) items.push({ label: "Hubungi", href: `#${contact.id}` });
-  else if (spec.pages.some((p) => p.slug === "contact")) items.push({ label: "Hubungi", href: "contact.html" });
+  if (page.slug === "contact") {
+    items.push({ label: "Hubungi", href: contact ? `#${contact.id}` : "contact.html", current: true });
+  } else if (contact) {
+    items.push({ label: "Hubungi", href: `#${contact.id}` });
+  } else if (hasContactPage) {
+    items.push({ label: "Hubungi", href: "contact.html" });
+  }
 
   return items;
 }
@@ -209,7 +225,15 @@ function renderHeader(spec: SiteSpecV11, page: SiteSpecPage, ctx: RenderContext)
   const navItems = buildNavItems(page, spec);
   const wa = resolveContactRef("primary_whatsapp", ctx.project);
   const contactSection = page.sections.find((s) => s.type === "contact");
-  const ctaHref = wa.status === "ok" ? wa.href : contactSection ? `#${contactSection.id}` : "#";
+  const hasContactPage = spec.pages.some((p) => p.slug === "contact");
+  const ctaHref =
+    wa.status === "ok"
+      ? wa.href
+      : contactSection
+        ? `#${contactSection.id}`
+        : hasContactPage
+          ? "contact.html"
+          : "#";
   const ctaTarget = wa.status === "ok" ? ' target="_blank" rel="noopener noreferrer"' : "";
 
   const linksHtml = navItems
