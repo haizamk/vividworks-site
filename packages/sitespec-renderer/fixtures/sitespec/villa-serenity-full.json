@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Villa Serenity",
+    "language": "ms",
+    "category": "Villa Mewah Persendirian"
+  },
+  "design": {
+    "recommended_template_id": "villa-serenity",
+    "selected_template_id": "villa-serenity",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#C8A97E",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Kemewahan Persendirian Di Tepi Laut",
+          "description": "Villa eksklusif dengan kolam infiniti peribadi dan layanan concierge sepanjang penginapan.",
+          "image_ref": "vs_hero",
+          "cta": {
+            "label": "Lihat Lanjut",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Koleksi Villa",
+          "description": "Pilihan terbaik yang disusun untuk keperluan anda.",
+          "items": [
+            {
+              "heading": "Villa Infiniti Laut | RM 1,450.00",
+              "description": "Pemandangan matahari terbenam terus dari kolam peribadi.",
+              "image_ref": "vs_hero"
+            },
+            {
+              "heading": "Pavilion Taman Tropika | RM 1,180.00",
+              "description": "Privasi maksimum dikelilingi landskap hijau subur.",
+              "image_ref": "vs_hero"
+            },
+            {
+              "heading": "Pakej Bulan Madu | RM 2,200.00",
+              "description": "Termasuk makan malam romantik dan rawatan spa berdua.",
+              "image_ref": "vs_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Ketenangan Tanpa Gangguan",
+          "description": "Setiap ruang di Villa Serenity dicipta untuk menghadirkan kenangan mewah yang kekal selamanya.",
+          "image_ref": "vs_hero"
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "Villa Serenity",
+              "image_ref": "vs_hero"
+            },
+            {
+              "heading": "Villa Infiniti Laut",
+              "image_ref": "vs_hero"
+            },
+            {
+              "heading": "Ketenangan Tanpa Gangguan",
+              "image_ref": "vs_hero"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Amira Zulkifli",
+              "description": "Perkhidmatan kemas, mesra dan hasil sangat memuaskan."
+            },
+            {
+              "heading": "Rizal Hakim",
+              "description": "Mudah berurusan dan sentiasa menepati jangkaan kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

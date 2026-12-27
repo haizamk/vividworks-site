@@ -46,6 +46,12 @@ export const ACTIVE_TEMPLATE_IDS = [
   "edusphere",
   "akademi-pro",
   "brightpath",
+  "wanderlust",
+  "stayvista",
+  "villa-serenity",
+  "archiform",
+  "rumah-impian",
+  "buildcraft",
 ] as const;
 
 export const RENDERABLE_TEMPLATE_IDS = ACTIVE_TEMPLATE_IDS;

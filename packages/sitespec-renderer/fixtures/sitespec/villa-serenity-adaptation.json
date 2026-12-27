@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Villa Purnama Langkawi",
+    "language": "ms",
+    "category": "Villa Mewah Persendirian"
+  },
+  "design": {
+    "recommended_template_id": "villa-serenity",
+    "selected_template_id": "villa-serenity",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#C8A97E",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Villa Purnama Langkawi",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Koleksi Villa",
+          "items": [
+            {
+              "heading": "Villa Infiniti Laut",
+              "description": "Pemandangan matahari terbenam terus dari kolam peribadi."
+            },
+            {
+              "heading": "Pavilion Taman Tropika",
+              "description": "Privasi maksimum dikelilingi landskap hijau subur."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

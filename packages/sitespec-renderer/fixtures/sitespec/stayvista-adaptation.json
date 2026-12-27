@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Teratak Rimba Stay",
+    "language": "ms",
+    "category": "Homestay & Penginapan Butik"
+  },
+  "design": {
+    "recommended_template_id": "stayvista",
+    "selected_template_id": "stayvista",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#854D0E",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Teratak Rimba Stay",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Pilihan Penginapan",
+          "items": [
+            {
+              "heading": "Suite Rimba",
+              "description": "Bilik luas berpandangan hutan hujan lengkap balkoni peribadi."
+            },
+            {
+              "heading": "Chalet Keluarga",
+              "description": "Muat hingga 6 tetamu dengan ruang tamu dan dapur ringkas."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

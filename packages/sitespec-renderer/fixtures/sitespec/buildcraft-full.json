@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "BuildCraft",
+    "language": "ms",
+    "category": "Pembinaan & Renovasi"
+  },
+  "design": {
+    "recommended_template_id": "buildcraft",
+    "selected_template_id": "buildcraft",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#EAB308",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Pembinaan Kukuh Mengikut Jadual",
+          "description": "Kontraktor ubah suai rumah, sambungan dapur dan kerja komersial berlesen.",
+          "image_ref": "bc_hero",
+          "cta": {
+            "label": "Lihat Lanjut",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Skop Kerja",
+          "description": "Pilihan terbaik yang disusun untuk keperluan anda.",
+          "items": [
+            {
+              "heading": "Sambungan & Renovasi",
+              "description": "Kerja sambungan dapur, bilik dan tingkat tambahan.",
+              "image_ref": "bc_hero"
+            },
+            {
+              "heading": "Pembinaan Rumah Baru",
+              "description": "Dari asas konkrit hingga penyerahan kunci.",
+              "image_ref": "bc_hero"
+            },
+            {
+              "heading": "Kerja Komersial",
+              "description": "Ubah suai pejabat, kedai runcit dan restoran.",
+              "image_ref": "bc_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Kualiti Struktur Terjamin",
+          "description": "Pasukan berpengalaman BuildCraft mengutamakan keselamatan tapak dan ketelusan kos setiap projek.",
+          "image_ref": "bc_hero"
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "BuildCraft",
+              "image_ref": "bc_hero"
+            },
+            {
+              "heading": "Sambungan & Renovasi",
+              "image_ref": "bc_hero"
+            },
+            {
+              "heading": "Kualiti Struktur Terjamin",
+              "image_ref": "bc_hero"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Amira Zulkifli",
+              "description": "Perkhidmatan kemas, mesra dan hasil sangat memuaskan."
+            },
+            {
+              "heading": "Rizal Hakim",
+              "description": "Mudah berurusan dan sentiasa menepati jangkaan kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

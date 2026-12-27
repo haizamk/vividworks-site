@@ -1835,7 +1835,7 @@
       "category": "Pelancongan & Penginapan",
       "activityCategoryId": "pelancongan-penginapan",
       "businessCategorySlug": "travel_umrah",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -1866,7 +1866,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "wanderlust"
     },
     {
       "id": "stayvista",
@@ -1874,7 +1875,7 @@
       "category": "Pelancongan & Penginapan",
       "activityCategoryId": "pelancongan-penginapan",
       "businessCategorySlug": "hospitality_homestay",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -1905,7 +1906,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "stayvista"
     },
     {
       "id": "villa-serenity",
@@ -1913,7 +1915,7 @@
       "category": "Pelancongan & Penginapan",
       "activityCategoryId": "pelancongan-penginapan",
       "businessCategorySlug": "hospitality_homestay",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -1944,7 +1946,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "villa-serenity"
     },
     {
       "id": "archiform",
@@ -1952,7 +1955,7 @@
       "category": "Rumah & Pembinaan",
       "activityCategoryId": "rumah-pembinaan",
       "businessCategorySlug": "home_services",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -1983,7 +1986,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "archiform"
     },
     {
       "id": "rumah-impian",
@@ -1991,7 +1995,7 @@
       "category": "Rumah & Pembinaan",
       "activityCategoryId": "rumah-pembinaan",
       "businessCategorySlug": "real_estate",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -2022,7 +2026,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "rumah-impian"
     },
     {
       "id": "buildcraft",
@@ -2030,7 +2035,7 @@
       "category": "Rumah & Pembinaan",
       "activityCategoryId": "rumah-pembinaan",
       "businessCategorySlug": "home_services",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -2061,7 +2066,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "buildcraft"
     },
     {
       "id": "autohaus",

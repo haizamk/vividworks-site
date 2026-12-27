@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Ruang Seri Interior",
+    "language": "ms",
+    "category": "Hiasan Dalaman & Kediaman"
+  },
+  "design": {
+    "recommended_template_id": "rumah-impian",
+    "selected_template_id": "rumah-impian",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#B45309",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Ruang Seri Interior",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Perkhidmatan Kami",
+          "items": [
+            {
+              "heading": "Reka Bentuk Dalaman",
+              "description": "Konsep 3D lengkap termasuk pemilihan warna dan tekstur."
+            },
+            {
+              "heading": "Kabinet & Perabot Custom",
+              "description": "Kabinet dapur, almari dan panel dinding buatan khas."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

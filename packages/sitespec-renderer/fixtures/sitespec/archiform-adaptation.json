@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Bina Ruang Arkitek",
+    "language": "ms",
+    "category": "Seni Bina & Reka Bentuk"
+  },
+  "design": {
+    "recommended_template_id": "archiform",
+    "selected_template_id": "archiform",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#3B82F6",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Bina Ruang Arkitek",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Disiplin Reka Bentuk",
+          "items": [
+            {
+              "heading": "Seni Bina Kediaman",
+              "description": "Rekaan rumah banglo dan vila tropika mengikut gaya hidup."
+            },
+            {
+              "heading": "Bangunan Komersial",
+              "description": "Ruang pejabat, kafe dan galeri yang menarik perhatian."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

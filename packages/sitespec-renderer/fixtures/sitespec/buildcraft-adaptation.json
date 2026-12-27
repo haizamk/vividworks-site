@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Teguh Bina Kontraktor",
+    "language": "ms",
+    "category": "Pembinaan & Renovasi"
+  },
+  "design": {
+    "recommended_template_id": "buildcraft",
+    "selected_template_id": "buildcraft",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#EAB308",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Teguh Bina Kontraktor",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Skop Kerja",
+          "items": [
+            {
+              "heading": "Sambungan & Renovasi",
+              "description": "Kerja sambungan dapur, bilik dan tingkat tambahan."
+            },
+            {
+              "heading": "Pembinaan Rumah Baru",
+              "description": "Dari asas konkrit hingga penyerahan kunci."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
