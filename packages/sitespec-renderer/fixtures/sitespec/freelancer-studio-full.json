@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Freelancer Studio",
+    "language": "ms",
+    "category": "Studio Bebas & Konsultan"
+  },
+  "design": {
+    "recommended_template_id": "freelancer-studio",
+    "selected_template_id": "freelancer-studio",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#EA580C",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Rakan Kreatif Untuk Bisnes Anda",
+          "description": "Membantu jenama membina laman web, kandungan visual dan kempen pemasaran tanpa kos agensi besar.",
+          "image_ref": "fs_hero",
+          "cta": {
+            "label": "Lihat Lanjut",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Perkhidmatan Bebas",
+          "description": "Pilihan terbaik yang disusun untuk keperluan anda.",
+          "items": [
+            {
+              "heading": "Pembangunan Laman Web",
+              "description": "Laman web pantas, mesra telefon dan mudah diurus.",
+              "image_ref": "fs_hero"
+            },
+            {
+              "heading": "Reka Bentuk Grafik",
+              "description": "Poster, katalog produk dan visual media sosial.",
+              "image_ref": "fs_hero"
+            },
+            {
+              "heading": "Penulisan Copywriting",
+              "description": "Teks promosi jelas yang meyakinkan pelanggan.",
+              "image_ref": "fs_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Bekerja Secara Telus",
+          "description": "Setiap projek diurus terus oleh saya dari perbincangan awal hingga siap diserahkan.",
+          "image_ref": "fs_hero"
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "Freelancer Studio",
+              "image_ref": "fs_hero"
+            },
+            {
+              "heading": "Pembangunan Laman Web",
+              "image_ref": "fs_hero"
+            },
+            {
+              "heading": "Bekerja Secara Telus",
+              "image_ref": "fs_hero"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Amira Zulkifli",
+              "description": "Perkhidmatan kemas, mesra dan hasil sangat memuaskan."
+            },
+            {
+              "heading": "Rizal Hakim",
+              "description": "Mudah berurusan dan sentiasa menepati jangkaan kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

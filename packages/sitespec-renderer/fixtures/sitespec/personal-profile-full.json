@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Personal Profile",
+    "language": "ms",
+    "category": "Profil Digital Peribadi"
+  },
+  "design": {
+    "recommended_template_id": "personal-profile",
+    "selected_template_id": "personal-profile",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#6366F1",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Usahawan, Penulis & Penggerak Komuniti",
+          "description": "Berkongsi pengalaman membina perniagaan digital dan produktiviti dari Kuala Lumpur.",
+          "image_ref": "pf_hero",
+          "cta": {
+            "label": "Lihat Lanjut",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Pautan & Sorotan",
+          "description": "Pilihan terbaik yang disusun untuk keperluan anda.",
+          "items": [
+            {
+              "heading": "Konsultasi Strategi Digital",
+              "description": "Sesi bimbingan 1-ke-1 untuk pengasas muda.",
+              "image_ref": "pf_hero"
+            },
+            {
+              "heading": "Buletin Mingguan",
+              "description": "Nota ringkas tentang produk dan pertumbuhan bisnes.",
+              "image_ref": "pf_hero"
+            },
+            {
+              "heading": "Jemputan Podcast & Acara",
+              "description": "Terbuka untuk perkongsian pengalaman industri.",
+              "image_ref": "pf_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Salam Kenal",
+          "description": "Saya membantu usahawan kecil memanfaatkan teknologi digital dengan langkah praktikal.",
+          "image_ref": "pf_hero"
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "Personal Profile",
+              "image_ref": "pf_hero"
+            },
+            {
+              "heading": "Konsultasi Strategi Digital",
+              "image_ref": "pf_hero"
+            },
+            {
+              "heading": "Salam Kenal",
+              "image_ref": "pf_hero"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Amira Zulkifli",
+              "description": "Perkhidmatan kemas, mesra dan hasil sangat memuaskan."
+            },
+            {
+              "heading": "Rizal Hakim",
+              "description": "Mudah berurusan dan sentiasa menepati jangkaan kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

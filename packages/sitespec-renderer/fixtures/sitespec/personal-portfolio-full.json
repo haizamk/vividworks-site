@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Personal Portfolio",
+    "language": "ms",
+    "category": "Portfolio Reka Bentuk"
+  },
+  "design": {
+    "recommended_template_id": "personal-portfolio",
+    "selected_template_id": "personal-portfolio",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#0D9488",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Menjadikan Idea Kompleks Nampak Mudah",
+          "description": "Pereka produk dan antaramuka yang membantu syarikat teknologi membina pengalaman pengguna terbaik.",
+          "image_ref": "pp_hero",
+          "cta": {
+            "label": "Lihat Lanjut",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Karya Pilihan",
+          "description": "Pilihan terbaik yang disusun untuk keperluan anda.",
+          "items": [
+            {
+              "heading": "Aplikasi Kewangan Digital",
+              "description": "Meningkatkan kadar pengaktifan pengguna baharu sebanyak 40%.",
+              "image_ref": "pp_hero"
+            },
+            {
+              "heading": "Platform E-Dagang Mudah Alih",
+              "description": "Pengalaman beli-belah ringkas dalam 3 langkah.",
+              "image_ref": "pp_hero"
+            },
+            {
+              "heading": "Sistem Rekaan Korporat",
+              "description": "Menyeragamkan lebih 60 komponen UI merentas pasukan.",
+              "image_ref": "pp_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Tentang Saya",
+          "description": "Saya percaya rekaan terbaik tidak hanya cantik dipandang, tetapi juga mudah difahami setiap pengguna.",
+          "image_ref": "pp_hero"
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "Personal Portfolio",
+              "image_ref": "pp_hero"
+            },
+            {
+              "heading": "Aplikasi Kewangan Digital",
+              "image_ref": "pp_hero"
+            },
+            {
+              "heading": "Tentang Saya",
+              "image_ref": "pp_hero"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Amira Zulkifli",
+              "description": "Perkhidmatan kemas, mesra dan hasil sangat memuaskan."
+            },
+            {
+              "heading": "Rizal Hakim",
+              "description": "Mudah berurusan dan sentiasa menepati jangkaan kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

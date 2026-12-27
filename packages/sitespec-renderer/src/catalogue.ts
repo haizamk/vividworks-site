@@ -69,6 +69,11 @@ export const ACTIVE_TEMPLATE_IDS = [
   "swiftlogistics",
   "laundry-express",
   "rentequip",
+  "professional-resume",
+  "personal-portfolio",
+  "personal-profile",
+  "freelancer-studio",
+  "personal-blog",
 ] as const;
 
 export const RENDERABLE_TEMPLATE_IDS = ACTIVE_TEMPLATE_IDS;

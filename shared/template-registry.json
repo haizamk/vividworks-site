@@ -2755,7 +2755,7 @@
       "category": "Website Peribadi",
       "activityCategoryId": "website-peribadi",
       "businessCategorySlug": "personal_brand",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -2786,7 +2786,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "professional-resume"
     },
     {
       "id": "personal-portfolio",
@@ -2794,7 +2795,7 @@
       "category": "Website Peribadi",
       "activityCategoryId": "website-peribadi",
       "businessCategorySlug": "personal_brand",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -2825,7 +2826,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "personal-portfolio"
     },
     {
       "id": "personal-profile",
@@ -2833,7 +2835,7 @@
       "category": "Website Peribadi",
       "activityCategoryId": "website-peribadi",
       "businessCategorySlug": "personal_brand",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -2864,7 +2866,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "personal-profile"
     },
     {
       "id": "freelancer-studio",
@@ -2872,7 +2875,7 @@
       "category": "Website Peribadi",
       "activityCategoryId": "website-peribadi",
       "businessCategorySlug": "personal_brand",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -2903,7 +2906,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "freelancer-studio"
     },
     {
       "id": "personal-blog",
@@ -2911,7 +2915,7 @@
       "category": "Website Peribadi",
       "activityCategoryId": "website-peribadi",
       "businessCategorySlug": "personal_brand",
-      "status": "planned",
+      "status": "staged",
       "isLegacy": false,
       "replacedBy": null,
       "flagship": false,
@@ -2942,7 +2946,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "rendererKey": "personal-blog"
     },
     {
       "id": "photography-portfolio",
