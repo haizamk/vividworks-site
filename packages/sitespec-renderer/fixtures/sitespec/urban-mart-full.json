@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Urban Mart",
+    "language": "ms",
+    "category": "Kedai Serbaneka Moden"
+  },
+  "design": {
+    "recommended_template_id": "urban-mart",
+    "selected_template_id": "urban-mart",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#1D4ED8",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Keperluan Pantas, Harga Hebat",
+          "description": "Barangan harian segar dihantar terus ke rumah anda.",
+          "image_ref": "um_hero",
+          "cta": {
+            "label": "Lihat Promosi",
+            "href": "#promosi"
+          }
+        },
+        {
+          "id": "promosi",
+          "type": "products",
+          "heading": "Promosi Mingguan",
+          "description": "Tawaran terbaik minggu ini untuk anda.",
+          "items": [
+            {
+              "heading": "Susu Segar 1L | RM 6.90",
+              "description": "-15%",
+              "image_ref": "um_milk"
+            },
+            {
+              "heading": "Roti Sandwic Mil Penuh | RM 4.50",
+              "description": "Jimat",
+              "image_ref": "um_bread"
+            },
+            {
+              "heading": "Epal Merah Segar (1kg) | RM 8.50",
+              "description": "Baru",
+              "image_ref": "um_apple"
+            },
+            {
+              "heading": "Kopi Ais Premium | RM 3.80",
+              "description": "-20%",
+              "image_ref": "um_coffee"
+            }
+          ]
+        },
+        {
+          "id": "tawaran",
+          "type": "gallery",
+          "heading": "Tawaran Hebat Hujung Minggu -- Potongan Sehingga 25%",
+          "description": "Dapatkan barangan runcit kegemaran anda dengan harga pilihan terbaik.",
+          "image_ref": "um_banner",
+          "cta": {
+            "label": "Pesan Sekarang",
+            "href": "#contact"
+          }
+        },
+        {
+          "id": "servis",
+          "type": "services",
+          "heading": "Kelebihan Kami",
+          "items": [
+            {
+              "heading": "Penghantaran Pantas",
+              "description": "Dihantar terus ke pintu rumah dalam masa singkat."
+            },
+            {
+              "heading": "Stok Segar",
+              "description": "Produk segar berkualiti dipilih khas setiap hari."
+            },
+            {
+              "heading": "Harga Berpatutan",
+              "description": "Tawaran hebat dan penjimatan setiap minggu."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Cawangan & Pesanan",
+          "description": "Hubungi kami terus melalui WhatsApp untuk pesanan pantas.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}
