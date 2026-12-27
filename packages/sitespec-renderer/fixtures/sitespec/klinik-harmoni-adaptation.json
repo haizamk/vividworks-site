@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Klinik Mesra Desa",
+    "language": "ms",
+    "category": "Klinik Keluarga"
+  },
+  "design": {
+    "recommended_template_id": "klinik-harmoni",
+    "selected_template_id": "klinik-harmoni",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#10B981",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Klinik Mesra Desa",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Rawatan Utama",
+          "items": [
+            {
+              "heading": "Rawatan Kanak-Kanak",
+              "description": "Pemeriksaan demam, batuk, selsema dan pemantauan tumbesaran."
+            },
+            {
+              "heading": "Kesihatan Wanita",
+              "description": "Saringan berkala, antenatal dan khidmat nasihat kesihatan."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

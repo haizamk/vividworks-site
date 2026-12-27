@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Hab Ilmu Digital",
+    "language": "ms",
+    "category": "Pendidikan & Kursus"
+  },
+  "design": {
+    "recommended_template_id": "edusphere",
+    "selected_template_id": "edusphere",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#2563EB",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Hab Ilmu Digital",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Program Pilihan",
+          "items": [
+            {
+              "heading": "Asas Analitik Data",
+              "description": "Kuasai Excel lanjutan, SQL dan visualisasi data selama 6 minggu."
+            },
+            {
+              "heading": "Reka Bentuk UI/UX",
+              "description": "Bina portfolio aplikasi sebenar dari kajian pengguna ke prototaip."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

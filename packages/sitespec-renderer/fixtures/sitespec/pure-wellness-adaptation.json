@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Tenang Studio Botani",
+    "language": "ms",
+    "category": "Kesejahteraan & Yoga"
+  },
+  "design": {
+    "recommended_template_id": "pure-wellness",
+    "selected_template_id": "pure-wellness",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#4D7C6F",
+      "font_token": "serif-elegant"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Tenang Studio Botani",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Program Kesejahteraan",
+          "items": [
+            {
+              "heading": "Yoga & Pernafasan",
+              "description": "Sesi pagi berpandu untuk kelenturan badan dan ketenangan minda."
+            },
+            {
+              "heading": "Terapi Spa Botani",
+              "description": "Urutan relaksasi menggunakan minyak pati organik tempatan."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Klinik Sejahtera Plus",
+    "language": "ms",
+    "category": "Kesihatan & Perubatan"
+  },
+  "design": {
+    "recommended_template_id": "vitalcare",
+    "selected_template_id": "vitalcare",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#0D9488",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Klinik Sejahtera Plus",
+          "description": "Perkhidmatan terbaik untuk keperluan anda."
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Perkhidmatan Perubatan",
+          "items": [
+            {
+              "heading": "Pemeriksaan Kesihatan",
+              "description": "Pakej saringan darah, jantung dan tekanan darah komprehensif."
+            },
+            {
+              "heading": "Rawatan Pesakit Luar",
+              "description": "Konsultasi doktor am bagi demam, alahan dan masalah kesihatan harian."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

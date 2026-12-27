@@ -40,6 +40,12 @@ export const ACTIVE_TEMPLATE_IDS = [
   "prestige-advisory",
   "apex-consulting",
   "clarity-partners",
+  "vitalcare",
+  "pure-wellness",
+  "klinik-harmoni",
+  "edusphere",
+  "akademi-pro",
+  "brightpath",
 ] as const;
 
 export const RENDERABLE_TEMPLATE_IDS = ACTIVE_TEMPLATE_IDS;

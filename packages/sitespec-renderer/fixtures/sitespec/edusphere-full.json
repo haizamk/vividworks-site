@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "EduSphere",
+    "language": "ms",
+    "category": "Pendidikan & Kursus"
+  },
+  "design": {
+    "recommended_template_id": "edusphere",
+    "selected_template_id": "edusphere",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#2563EB",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Bina Kemahiran Masa Depan Hari Ini",
+          "description": "Kurikulum praktikal bersama mentor industri untuk pelajar dan profesional yang ingin melangkah jauh.",
+          "image_ref": "es_hero",
+          "cta": {
+            "label": "Lihat Pilihan",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "products",
+          "heading": "Program Pilihan",
+          "description": "Pembelajaran hibrid fleksibel dengan projek sebenar dan bimbingan langsung.",
+          "items": [
+            {
+              "heading": "Asas Analitik Data | RM 890.00",
+              "description": "Kuasai Excel lanjutan, SQL dan visualisasi data selama 6 minggu.",
+              "image_ref": "es_item1"
+            },
+            {
+              "heading": "Reka Bentuk UI/UX | RM 950.00",
+              "description": "Bina portfolio aplikasi sebenar dari kajian pengguna ke prototaip.",
+              "image_ref": "es_about"
+            },
+            {
+              "heading": "Komunikasi Bahasa Inggeris | RM 420.00",
+              "description": "Tingkatkan keyakinan pembentangan dan penulisan profesional.",
+              "image_ref": "es_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Belajar Melalui Projek Sebenar",
+          "description": "EduSphere menggabungkan teori ringkas dengan latihan praktikal yang terus boleh digunakan di tempat kerja.\n\nLebih 2,400 graduan kami telah membina kerjaya kukuh dalam pelbagai industri.",
+          "image_ref": "es_about"
+        },
+        {
+          "id": "highlights",
+          "type": "services",
+          "heading": "Kenapa Pilih EduSphere",
+          "items": [
+            {
+              "heading": "Mentor Aktif",
+              "description": "Belajar terus daripada pengamal industri berpengalaman."
+            },
+            {
+              "heading": "Jadual Fleksibel",
+              "description": "Pilihan kelas malam, hujung minggu dan rakaman ulang kaji."
+            },
+            {
+              "heading": "Sijil Pengiktirafan",
+              "description": "Diberikan selepas melengkapkan tugasan akhir projek."
+            }
+          ]
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "EduSphere",
+              "image_ref": "es_hero"
+            },
+            {
+              "heading": "Asas Analitik Data",
+              "image_ref": "es_item1"
+            },
+            {
+              "heading": "Belajar Melalui Projek Sebenar",
+              "image_ref": "es_about"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Daniel Wong",
+              "description": "Kursus analitik data sangat tersusun dan terus membantu tugasan kerja saya."
+            },
+            {
+              "heading": "Nurul Huda",
+              "description": "Mentor sangat responsif memberi maklum balas setiap minggu."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

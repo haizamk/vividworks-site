@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "VitalCare",
+    "language": "ms",
+    "category": "Kesihatan & Perubatan"
+  },
+  "design": {
+    "recommended_template_id": "vitalcare",
+    "selected_template_id": "vitalcare",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#0D9488",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Penjagaan Kesihatan Moden Untuk Keluarga",
+          "description": "Pemeriksaan menyeluruh, rawatan pesakit luar dan saringan kesihatan pantas dalam suasana selesa.",
+          "image_ref": "vc_hero",
+          "cta": {
+            "label": "Lihat Pilihan",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Perkhidmatan Perubatan",
+          "description": "Dirangka bagi memberi rawatan tepat dan penjagaan pencegahan berterusan.",
+          "items": [
+            {
+              "heading": "Pemeriksaan Kesihatan",
+              "description": "Pakej saringan darah, jantung dan tekanan darah komprehensif.",
+              "image_ref": "vc_item1"
+            },
+            {
+              "heading": "Rawatan Pesakit Luar",
+              "description": "Konsultasi doktor am bagi demam, alahan dan masalah kesihatan harian.",
+              "image_ref": "vc_about"
+            },
+            {
+              "heading": "Imunisasi & Vaksinasi",
+              "description": "Program vaksinasi dewasa, kanak-kanak serta persediaan perjalanan.",
+              "image_ref": "vc_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Komitmen Kepada Keselamatan Pesakit",
+          "description": "VitalCare mengutamakan ketepatan diagnosis serta komunikasi yang jelas dengan setiap pesakit.\n\nRuang klinik kami direka bersih, moden dan menenangkan untuk seluruh keluarga.",
+          "image_ref": "vc_about"
+        },
+        {
+          "id": "highlights",
+          "type": "products",
+          "heading": "Kemudahan Klinik",
+          "items": [
+            {
+              "heading": "Makmal Diagnostik",
+              "description": "Keputusan ujian makmal asas dalam tempoh singkat."
+            },
+            {
+              "heading": "Doktor Bertauliah",
+              "description": "Pasukan perubatan berpengalaman lebih 12 tahun."
+            },
+            {
+              "heading": "Temujanji Pantas",
+              "description": "Tempah slot lebih awal terus melalui WhatsApp."
+            }
+          ]
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "VitalCare",
+              "image_ref": "vc_hero"
+            },
+            {
+              "heading": "Pemeriksaan Kesihatan",
+              "image_ref": "vc_item1"
+            },
+            {
+              "heading": "Komitmen Kepada Keselamatan Pesakit",
+              "image_ref": "vc_about"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Dr. Fariz Hakim",
+              "description": "Servis pantas, ruang sangat bersih dan penerangan doktor amat jelas."
+            },
+            {
+              "heading": "Lina Mansor",
+              "description": "Amat memudahkan untuk saringan kesihatan tahunan keluarga kami."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}

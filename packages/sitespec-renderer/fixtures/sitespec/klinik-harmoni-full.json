@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Klinik Harmoni",
+    "language": "ms",
+    "category": "Klinik Keluarga"
+  },
+  "design": {
+    "recommended_template_id": "klinik-harmoni",
+    "selected_template_id": "klinik-harmoni",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#10B981",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Klinik Keluarga Mesra & Dipercayai",
+          "description": "Kami melayani setiap generasi keluarga anda dengan penuh perhatian, sabar dan profesional.",
+          "image_ref": "kh_hero",
+          "cta": {
+            "label": "Lihat Pilihan",
+            "href": "#main-list"
+          }
+        },
+        {
+          "id": "main-list",
+          "type": "services",
+          "heading": "Rawatan Utama",
+          "description": "Pelbagai perkhidmatan kesihatan harian di satu lokasi mudah diakses.",
+          "items": [
+            {
+              "heading": "Rawatan Kanak-Kanak",
+              "description": "Pemeriksaan demam, batuk, selsema dan pemantauan tumbesaran.",
+              "image_ref": "kh_item1"
+            },
+            {
+              "heading": "Kesihatan Wanita",
+              "description": "Saringan berkala, antenatal dan khidmat nasihat kesihatan.",
+              "image_ref": "kh_about"
+            },
+            {
+              "heading": "Pengurusan Kronik",
+              "description": "Pemantauan kencing manis, darah tinggi dan kolesterol berterusan.",
+              "image_ref": "kh_hero"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Menjaga Kesihatan Jiran Anda",
+          "description": "Sejak bertahun lamanya, Klinik Harmoni menjadi pilihan utama keluarga di kejiranan Bandar Sunway.\n\nSetiap lawatan disambut dengan senyuman dan penerangan perubatan yang mudah difahami.",
+          "image_ref": "kh_about"
+        },
+        {
+          "id": "highlights",
+          "type": "products",
+          "heading": "Kemudahan Mesra",
+          "items": [
+            {
+              "heading": "Farmasi Lengkap",
+              "description": "Bekalan ubat asli dan suplemen kesihatan terpilih."
+            },
+            {
+              "heading": "Parkir Mudah",
+              "description": "Akses terus mesra kerusi roda dan kereta sorong bayi."
+            },
+            {
+              "heading": "Panel Korporat",
+              "description": "Menerima pelbagai panel insurans dan syarikat utama."
+            }
+          ]
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri",
+          "items": [
+            {
+              "heading": "Klinik Harmoni",
+              "image_ref": "kh_hero"
+            },
+            {
+              "heading": "Rawatan Kanak-Kanak",
+              "image_ref": "kh_item1"
+            },
+            {
+              "heading": "Menjaga Kesihatan Jiran Anda",
+              "image_ref": "kh_about"
+            }
+          ]
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "heading": "Kata Pelanggan",
+          "items": [
+            {
+              "heading": "Puan Aminah",
+              "description": "Doktor sangat sabar melayan anak kecil kami yang takut ke klinik."
+            },
+            {
+              "heading": "Encik Rajan",
+              "description": "Waktu menunggu singkat dan staf kaunter sangat membantu."
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Hubungi Kami",
+          "description": "Sila hubungi kami untuk maklumat lanjut.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}
