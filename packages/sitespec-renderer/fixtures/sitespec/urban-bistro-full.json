@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.1",
+  "site": {
+    "name": "Urban Bistro",
+    "language": "ms",
+    "category": "Kafe & Bistro Bandar"
+  },
+  "design": {
+    "recommended_template_id": "urban-bistro",
+    "selected_template_id": "urban-bistro",
+    "selection_source": "customer",
+    "theme_source": "customer",
+    "theme": {
+      "primary_color": "#D95D24",
+      "font_token": "sans-modern"
+    }
+  },
+  "pages": [
+    {
+      "title": "Utama",
+      "slug": "home",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "heading": "Rasa Kopi & Sajian Bandar",
+          "description": "Kopi panggang segar dan hidangan moden di tengah kota Kuala Lumpur.",
+          "image_ref": "ub_hero",
+          "cta": {
+            "label": "Lihat Menu",
+            "href": "#menu"
+          }
+        },
+        {
+          "id": "menu",
+          "type": "products",
+          "heading": "Menu Pilihan",
+          "description": "Pilihan utama kegemaran pelanggan kami setiap hari.",
+          "items": [
+            {
+              "heading": "Latte Karamel | RM 18.00",
+              "description": "Espresso pekat dengan karamel lembut dan susu segar.",
+              "image_ref": "ub_latte"
+            },
+            {
+              "heading": "Stik Daging Panggang | RM 24.00",
+              "description": "Daging panggang berjus dengan mentega herba dan lada hitam.",
+              "image_ref": "ub_steak"
+            },
+            {
+              "heading": "Croissant Mentega | RM 14.00",
+              "description": "Pastri berlapis rangup dibakar segar setiap pagi.",
+              "image_ref": "ub_croissant"
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "heading": "Cerita Dapur Kami",
+          "description": "Setiap biji kopi dipilih khas dan dipanggang segar untuk membangkitkan aroma sejati.\n\nKami menggabungkan teknik masakan moden dengan bahan-bahan segar tempatan dalam suasana santai.",
+          "image_ref": "ub_barista",
+          "cta": {
+            "label": "Kenali Kami",
+            "href": "#gallery"
+          }
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "heading": "Galeri Suasana",
+          "items": [
+            {
+              "heading": "Ruang Makan Utama",
+              "image_ref": "ub_interior"
+            },
+            {
+              "heading": "Stesen Espresso",
+              "image_ref": "ub_barista"
+            },
+            {
+              "heading": "Hidangan Stik",
+              "image_ref": "ub_steak"
+            },
+            {
+              "heading": "Croissant Segar",
+              "image_ref": "ub_croissant"
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "heading": "Tempah Meja Anda",
+          "description": "Kunjungi kami di Bukit Bintang atau tempah meja lebih awal melalui WhatsApp.",
+          "contact_ref": "primary_whatsapp"
+        }
+      ]
+    }
+  ]
+}
