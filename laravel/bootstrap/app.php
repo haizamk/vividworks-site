@@ -56,6 +56,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'platform.admin.enabled' => \App\Http\Middleware\EnsurePlatformAdminEnabled::class, // pragma: allowlist secret
             'account.active' => \App\Http\Middleware\RejectSuspendedAccount::class,
             'tenant.operational' => \App\Http\Middleware\EnsureTenantOperational::class,
+            'vividai.hmac' => \App\Http\Middleware\VerifyVividAiHmacSignature::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

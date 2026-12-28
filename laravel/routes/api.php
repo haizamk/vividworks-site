@@ -13,6 +13,9 @@ use App\Http\Controllers\Api\Auth\RegisterController;
 use App\Http\Controllers\Api\Auth\ResendVerificationController;
 use App\Http\Controllers\Api\Auth\ResetPasswordController;
 use App\Http\Controllers\Api\Auth\VerifyEmailController;
+use App\Http\Controllers\Api\AiRouting\AiRoutingCallbackController;
+use App\Http\Controllers\Api\AiRouting\AiRoutingJobController;
+use App\Http\Controllers\Api\AiRouting\UserSubdomainController;
 use App\Http\Controllers\Api\CheckSubdomainController;
 use App\Http\Controllers\Api\MediaLibraryController;
 use App\Http\Controllers\Api\ContactController;
@@ -128,6 +131,17 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
         ->where('filePath', '.+');
     Route::post('/ai/design-generations', DesignGenerationController::class)
         ->middleware(['verified', 'throttle:12,1']);
+    Route::post('/ai-routing/websites', [AiRoutingJobController::class, 'createWebsite'])
+        ->middleware(['verified', 'throttle:12,1']);
+    Route::post('/ai-routing/websites/{projectId}/edits', [AiRoutingJobController::class, 'editWebsite'])
+        ->middleware(['verified', 'throttle:12,1']);
+    Route::post('/ai-routing/images', [AiRoutingJobController::class, 'generateImage'])
+        ->middleware(['verified', 'throttle:12,1']);
+    Route::get('/ai-routing/jobs/{jobId}', [AiRoutingJobController::class, 'showJob'])
+        ->middleware(['verified', 'throttle:60,1'])
+        ->whereUuid('jobId');
+    Route::post('/ai-routing/subdomains/validate', [UserSubdomainController::class, 'validateSubdomain'])
+        ->middleware(['verified', 'throttle:60,1']);
     Route::get('/billing/grow-monthly/consent', BillingGrowMonthlyConsentController::class)
         ->middleware(['verified', 'throttle:30,1']);
     Route::post('/billing/grow-monthly/checkout', BillingGrowMonthlyCheckoutController::class)
@@ -164,4 +178,7 @@ Route::get('/inquiries', InquiryController::class);
 Route::post('/ai/design-callback', DesignCallbackController::class)->middleware([
     AuthenticateDesignCallback::class,
     RejectOversizedDesignCallback::class,
+]);
+Route::post('/internal/n8n/callback', AiRoutingCallbackController::class)->middleware([
+    'vividai.hmac',
 ]);
