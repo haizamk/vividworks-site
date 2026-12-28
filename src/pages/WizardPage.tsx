@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Info, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink, Info, Sparkles } from "lucide-react";
 import { LEGACY_REPLACEMENT_MAP, templates } from "../data/templates.ts";
 import { IdentityApiError, laravelIdentityApiBase, postOnboarding } from "../lib/identityApi.ts";
 import {
@@ -547,6 +547,11 @@ export default function WizardPage() {
     event.preventDefault();
     setFlowError(null);
 
+    if (draft.step === WIZARD_STEPS.length - 1 && step5Phase === "ready") {
+      handleOpenGrapesEditor();
+      return;
+    }
+
     if (draft.step === 0) {
       if (!draft.businessCategory.trim()) {
         setFlowError("Sila pilih satu kategori aktiviti perniagaan anda sebelum meneruskan.");
@@ -952,48 +957,64 @@ export default function WizardPage() {
               {draft.step === WIZARD_STEPS.length - 1 ? (
                 <p className="flex items-center gap-2 text-xs text-[#52525B]">
                   <Info size={14} className="shrink-0 text-[#0B7A5C]" aria-hidden="true" />
-                  <span>Penjanaan mungkin mengambil masa beberapa minit. Kemajuan proses akan dipaparkan.</span>
+                  <span>
+                    {step5Phase === "ready"
+                      ? "Website anda sudah siap dan sedia untuk disunting di Editor."
+                      : "Penjanaan mungkin mengambil masa beberapa minit. Kemajuan proses akan dipaparkan."}
+                  </span>
                 </p>
               ) : null}
-              <Button
-                type="submit"
-                variant="gosme"
-                size="lg"
-                loading={generating}
-                disabled={
-                  generating ||
-                  step5Phase === "generating" ||
-                  starterLimitReached ||
-                  (draft.step === 0 &&
-                    (!draft.businessCategory.trim() ||
-                      (draft.businessCategory === "Lain-lain" && !draft.customCategory.trim()))) ||
-                  (draft.step === 1 && !draft.servicesSummary.trim()) ||
-                  (draft.step === 2 &&
-                    draft.whatsappOrderEnabled &&
-                    (!validateWhatsappPhone(draft.whatsappPhone).valid ||
-                      !draft.ctaButtonText.trim())) ||
-                  (draft.step === 4 &&
-                    (!draft.businessCategory.trim() ||
-                      !draft.servicesSummary.trim() ||
-                      buildGenerationDescriptionFull(
-                        draft,
-                        chosenTemplate.name,
-                        chosenTemplate.category,
-                      ).length > MAX_GENERATION_DESCRIPTION_CHARS))
-                }
-              >
-                {draft.step === WIZARD_STEPS.length - 1 ? (
-                  <>
-                    <Sparkles size={16} aria-hidden="true" />
-                    {generating ? "Sedang Menjana…" : "Jana Website"}
-                  </>
-                ) : (
-                  <>
-                    Teruskan
-                    <ArrowRight size={16} aria-hidden="true" />
-                  </>
-                )}
-              </Button>
+              {draft.step === WIZARD_STEPS.length - 1 && step5Phase === "ready" ? (
+                <Button
+                  type="button"
+                  variant="gosme"
+                  size="lg"
+                  onClick={handleOpenGrapesEditor}
+                >
+                  <ExternalLink size={16} aria-hidden="true" />
+                  Edit di Editor
+                </Button>
+              ) : (
+                <Button
+                  type="submit"
+                  variant="gosme"
+                  size="lg"
+                  loading={generating}
+                  disabled={
+                    generating ||
+                    step5Phase === "generating" ||
+                    starterLimitReached ||
+                    (draft.step === 0 &&
+                      (!draft.businessCategory.trim() ||
+                        (draft.businessCategory === "Lain-lain" && !draft.customCategory.trim()))) ||
+                    (draft.step === 1 && !draft.servicesSummary.trim()) ||
+                    (draft.step === 2 &&
+                      draft.whatsappOrderEnabled &&
+                      (!validateWhatsappPhone(draft.whatsappPhone).valid ||
+                        !draft.ctaButtonText.trim())) ||
+                    (draft.step === 4 &&
+                      (!draft.businessCategory.trim() ||
+                        !draft.servicesSummary.trim() ||
+                        buildGenerationDescriptionFull(
+                          draft,
+                          chosenTemplate.name,
+                          chosenTemplate.category,
+                        ).length > MAX_GENERATION_DESCRIPTION_CHARS))
+                  }
+                >
+                  {draft.step === WIZARD_STEPS.length - 1 ? (
+                    <>
+                      <Sparkles size={16} aria-hidden="true" />
+                      {generating ? "Sedang Menjana…" : "Jana Website"}
+                    </>
+                  ) : (
+                    <>
+                      Teruskan
+                      <ArrowRight size={16} aria-hidden="true" />
+                    </>
+                  )}
+                </Button>
+              )}
             </div>
           </form>
         )}
