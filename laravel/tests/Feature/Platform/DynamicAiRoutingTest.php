@@ -12,6 +12,7 @@ use App\Models\AiRouting\GeneratedImage;
 use App\Models\AiRouting\UserQuotaLedger;
 use App\Models\AiRouting\UserSubdomain;
 use App\Models\AiRouting\UserSubscription;
+use App\Models\CustomerMediaUpload;
 use App\Models\Project;
 use App\Models\Tenant;
 use App\Models\TenantMembership;
@@ -825,10 +826,10 @@ class DynamicAiRoutingTest extends TestCase
         config()->set('ai-routing.r2_public_base_url', 'https://assets.gosme.my');
 
         Http::fake([
-            'https://api.cloudflare.com/*' => Http::response(['success' => true, 'result' => []], 200),
+            'api.cloudflare.com/*' => Http::response(['success' => true, 'result' => []], 200),
         ]);
 
-        [$user, , $token] = $this->createCustomerWithPlan('starter');
+        [$user, $tenant, $token] = $this->createCustomerWithPlan('starter');
 
         // Valid 1x1 PNG upload succeeds
         $pngBytes = base64_decode(
@@ -846,6 +847,7 @@ class DynamicAiRoutingTest extends TestCase
 
         $publicUrl = (string) $upload->json('data.public_url');
         $this->assertStringStartsWith("https://assets.gosme.my/tenants/{$user->id}/uploads/", $publicUrl);
+        $this->assertSame(1, CustomerMediaUpload::query()->where('tenant_id', $tenant->id)->count());
 
         $this->withToken($token)
             ->getJson('/api/media/uploads')

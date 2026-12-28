@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\MediaAsset;
+use App\Models\CustomerMediaUpload;
 use App\Support\Identity\PersonalTenantResolver;
 use App\Support\Identity\ProjectAuthorizer;
 use App\Support\SitePublish\Cloudflare\CloudflarePublishApiClient;
@@ -26,10 +26,8 @@ class CustomerMediaUploadController extends Controller
     {
         $tenant = $tenantResolver->requireForUser($request->user());
 
-        $assets = MediaAsset::query()
+        $assets = CustomerMediaUpload::query()
             ->where('tenant_id', (string) $tenant->id)
-            ->where('source', 'user_upload')
-            ->whereNotNull('public_url')
             ->orderByDesc('created_at')
             ->limit(40)
             ->get([
@@ -38,16 +36,16 @@ class CustomerMediaUploadController extends Controller
                 'public_url',
                 'mime_type',
                 'size_bytes',
-                'prompt',
+                'label',
                 'created_at',
             ])
-            ->map(static fn (MediaAsset $asset): array => [
+            ->map(static fn (CustomerMediaUpload $asset): array => [
                 'id' => (string) $asset->id,
                 'r2_key' => (string) $asset->r2_key,
                 'public_url' => (string) $asset->public_url,
                 'mime_type' => (string) $asset->mime_type,
                 'size_bytes' => (int) $asset->size_bytes,
-                'label' => trim((string) ($asset->prompt ?? '')) !== '' ? (string) $asset->prompt : 'Gambar muat naik',
+                'label' => trim((string) ($asset->label ?? '')) !== '' ? (string) $asset->label : 'Gambar muat naik',
                 'created_at' => $asset->created_at?->toIso8601String(),
             ])
             ->values();
@@ -134,18 +132,16 @@ class CustomerMediaUploadController extends Controller
             $safeLabel = 'Gambar muat naik';
         }
 
-        $asset = MediaAsset::query()->create([
+        $asset = CustomerMediaUpload::query()->create([
             'tenant_id' => (string) $tenant->id,
-            'category_slug' => 'user-upload',
-            'slot_type' => 'upload',
-            'source' => 'user_upload',
-            'prompt' => $safeLabel,
+            'user_id' => (string) $user->id,
+            'project_id' => $rawProjectId !== '' ? $rawProjectId : null,
             'r2_bucket' => CloudflarePublishDeliveryConfig::bucket(),
             'r2_key' => $objectKey,
             'public_url' => $publicUrl,
             'mime_type' => $detectedMime,
             'size_bytes' => strlen($bytes),
-            'is_shared_library' => false,
+            'label' => $safeLabel,
         ]);
 
         return response()->json([
