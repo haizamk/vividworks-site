@@ -680,4 +680,68 @@ class DynamicAiRoutingTest extends TestCase
             ->assertOk()
             ->assertJsonStructure(['data']);
     }
+
+    public function test_timeout_limits_support_100000_default_up_to_300000_and_dynamic_job_ttl(): void
+    {
+        Http::fake([
+            'https://openrouter.ai/api/v1/models' => Http::response([
+                'data' => [
+                    ['id' => 'deepseek/deepseek-v4.1-flash-1214'],
+                    ['id' => 'openai/gpt-oss-20b'],
+                    ['id' => 'qwen/qwen4-35b-a3b'],
+                    ['id' => 'google/gemini-3.1-flash-lite-image'],
+                    ['id' => 'google/gemini-3.1-flash-image'],
+                ],
+            ], 200),
+        ]);
+
+        [$superAdmin, $superToken] = $this->createPlatformStaffUser('SUPER_ADMIN');
+        $config = AiRoutingConfig::query()->firstOrFail();
+
+        $this->assertSame(100000, $config->primary_timeout_ms);
+        $this->assertSame(100000, $config->backup_timeout_ms);
+
+        $this->withHeaders($this->platformAdminHeadersForRequest($superToken))
+            ->patchJson('/api/platform/admin/ai-routing/configs/'.$config->id, [
+                'primary_timeout_ms' => 300000,
+                'backup_timeout_ms' => 300000,
+                'reason' => 'Ujian had maksimum 5 minit',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.primary_timeout_ms', 300000)
+            ->assertJsonPath('data.backup_timeout_ms', 300000);
+
+        $this->withHeaders($this->platformAdminHeadersForRequest($superToken))
+            ->patchJson('/api/platform/admin/ai-routing/configs/'.$config->id, [
+                'primary_timeout_ms' => 300001,
+                'backup_timeout_ms' => 300001,
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['primary_timeout_ms', 'backup_timeout_ms']);
+
+        $quotaService = app(AiQuotaLedgerService::class);
+        [$user] = $this->createCustomerWithPlan('starter');
+        $now = CarbonImmutable::now('UTC');
+        ['job' => $job] = $quotaService->reserveForJob(
+            $user,
+            'website_create',
+            'timeout-ttl-1',
+            [
+                'primary_timeout_ms' => 300000,
+                'backup_timeout_ms' => 300000,
+            ],
+            null,
+            $now,
+        );
+
+        $this->assertGreaterThanOrEqual($now->addSeconds(660)->getTimestamp(), $job->expires_at->getTimestamp());
+        $this->assertSame(
+            1,
+            AdminAuditLog::query()
+                ->where('actor_user_id', $superAdmin->id)
+                ->where('action', 'ai_routing_config.updated')
+                ->where('target_id', (string) $config->id)
+                ->count(),
+        );
+    }
 }

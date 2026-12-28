@@ -71,15 +71,15 @@ final class OpenRouterCatalogValidator
      */
     public function validateModels(string $primaryModelId, string $backupModelId, int $primaryTimeoutMs, int $backupTimeoutMs): void
     {
-        if ($primaryTimeoutMs < 5000 || $primaryTimeoutMs > 75000) {
+        if ($primaryTimeoutMs < 5000 || $primaryTimeoutMs > 300000) {
             throw ValidationException::withMessages([
-                'primary_timeout_ms' => ['Timeout model utama mestilah antara 5000 hingga 75000 ms.'],
+                'primary_timeout_ms' => ['Timeout model utama mestilah antara 5000 hingga 300000 ms.'],
             ]);
         }
 
-        if ($backupTimeoutMs < 5000 || $backupTimeoutMs > 75000) {
+        if ($backupTimeoutMs < 5000 || $backupTimeoutMs > 300000) {
             throw ValidationException::withMessages([
-                'backup_timeout_ms' => ['Timeout model sandaran mestilah antara 5000 hingga 75000 ms.'],
+                'backup_timeout_ms' => ['Timeout model sandaran mestilah antara 5000 hingga 300000 ms.'],
             ]);
         }
 

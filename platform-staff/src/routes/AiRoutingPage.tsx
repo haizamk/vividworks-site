@@ -104,8 +104,8 @@ export function AiRoutingPage() {
   const [editingConfig, setEditingConfig] = useState<RoutingConfigRecord | null>(null);
   const [primaryModelDraft, setPrimaryModelDraft] = useState("");
   const [backupModelDraft, setBackupModelDraft] = useState("");
-  const [primaryTimeoutDraft, setPrimaryTimeoutDraft] = useState("75000");
-  const [backupTimeoutDraft, setBackupTimeoutDraft] = useState("75000");
+  const [primaryTimeoutDraft, setPrimaryTimeoutDraft] = useState("100000");
+  const [backupTimeoutDraft, setBackupTimeoutDraft] = useState("100000");
   const [configReason, setConfigReason] = useState("");
   const [configFormError, setConfigFormError] = useState<string | null>(null);
   const [savingConfigId, setSavingConfigId] = useState<number | null>(null);
@@ -528,14 +528,14 @@ export function AiRoutingPage() {
                     </div>
                     <div>
                       <label htmlFor={`${baseId}-primary-timeout`} className="mb-1 block text-xs font-medium text-slate-300">
-                        Timeout Utama (ms, 5000–75000)
+                        Timeout Utama (ms, 5000–300000)
                       </label>
                       <input
                         id={`${baseId}-primary-timeout`}
                         name="primary_timeout_ms"
                         type="number"
                         min={5000}
-                        max={75000}
+                        max={300000}
                         required
                         value={primaryTimeoutDraft}
                         onChange={(e) => setPrimaryTimeoutDraft(e.target.value)}
@@ -544,14 +544,14 @@ export function AiRoutingPage() {
                     </div>
                     <div>
                       <label htmlFor={`${baseId}-backup-timeout`} className="mb-1 block text-xs font-medium text-slate-300">
-                        Timeout Sandaran (ms, 5000–75000)
+                        Timeout Sandaran (ms, 5000–300000)
                       </label>
                       <input
                         id={`${baseId}-backup-timeout`}
                         name="backup_timeout_ms"
                         type="number"
                         min={5000}
-                        max={75000}
+                        max={300000}
                         required
                         value={backupTimeoutDraft}
                         onChange={(e) => setBackupTimeoutDraft(e.target.value)}

@@ -20,8 +20,8 @@ const sampleConfigs = [
     capability: "image",
     primary_model_id: "google/gemini-3.1-flash-lite-image",
     backup_model_id: "google/gemini-3.1-flash-image",
-    primary_timeout_ms: 75000,
-    backup_timeout_ms: 75000,
+    primary_timeout_ms: 100000,
+    backup_timeout_ms: 100000,
     max_output_tokens: null,
     temperature: null,
     is_enabled: true,
@@ -101,6 +101,8 @@ describe("AiRoutingPage", () => {
 
     expect(await screen.findByText("google/gemini-3.1-flash-lite-image")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Sunting" }));
+    expect(screen.getByLabelText("Timeout Utama (ms, 5000–300000)").getAttribute("max")).toBe("300000");
+    expect(screen.getByLabelText("Timeout Sandaran (ms, 5000–300000)").getAttribute("max")).toBe("300000");
     fireEvent.change(screen.getByLabelText("Model Utama (Primary)"), {
       target: { value: "bad/model" },
     });
