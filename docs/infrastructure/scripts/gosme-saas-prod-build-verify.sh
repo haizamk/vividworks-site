@@ -67,4 +67,4 @@ fi
 
 echo "OK: ${#assets[@]} JS chunk(s) on ${HOST}"
 echo "    prod_api_baked=${found_prod_api} prod_w1_copy=${found_prod_w1} grapes_chunk=${found_grapes_spike} grapes_api_save=${found_grapes_api_save} frontpage_dashboard_cta=${found_studio_cta_copy}"
-echo "    Redeploy: ./gosme-saas-apex-deploy.sh <COMMIT> on preview VPS after main merges."
+echo "    Redeploy (ag-vm101 /opt/gosme-hosting): ./docs/infrastructure/scripts/gosme-saas-apex-deploy-remote.sh <COMMIT>  |  ./docs/infrastructure/scripts/gosme-studio-app-deploy-remote.sh <COMMIT>"
