@@ -442,8 +442,9 @@ class DynamicAiRoutingTest extends TestCase
             'https://n8n.test/*' => Http::response(['status' => 'accepted'], 202),
         ]);
 
-        [$user, , $token] = $this->createCustomerWithPlan('starter');
+        [$user, $tenant, $token] = $this->createCustomerWithPlan('starter');
         $project = Project::query()->create([
+            'tenant_id' => $tenant->id,
             'project_id' => 'vw_img_flat',
             'public_id' => (string) Str::uuid(),
             'display_name' => 'Image Flat',

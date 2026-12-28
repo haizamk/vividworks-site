@@ -95,9 +95,12 @@ class AiRoutingJobController extends Controller
         $project = Project::query()
             ->where(function ($query) use ($validated): void {
                 $id = $validated['website_id'];
-                $query->where('id', $id)
-                    ->orWhere('public_id', $id)
-                    ->orWhere('project_id', $id);
+                if (Str::isUuid($id)) {
+                    $query->where('id', $id)
+                        ->orWhere('public_id', $id);
+                } else {
+                    $query->where('project_id', $id);
+                }
             })
             ->firstOrFail();
 
