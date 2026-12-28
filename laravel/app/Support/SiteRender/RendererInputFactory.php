@@ -2,6 +2,7 @@
 
 namespace App\Support\SiteRender;
 
+use App\Models\AiRouting\GeneratedImage;
 use App\Models\Generation;
 use App\Models\GenerationContext;
 use App\Models\Project;
@@ -9,7 +10,9 @@ use App\Support\SiteSpec\GenerationSemanticTemplateScope;
 use App\Support\SiteSpec\SiteSpecRequestContext;
 use App\Support\SiteSpec\SiteSpecSemanticValidator;
 use App\Support\SiteSpec\SiteSpecStructuralValidator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use JsonException;
 use stdClass;
@@ -48,15 +51,20 @@ final class RendererInputFactory
         $mediaPath = $tempDirectory.'/media.json';
 
         try {
+            $generatedImages = $this->projectGeneratedImages($project);
+            $sitespecArray = $this->applyGeneratedImagesToSiteSpec(
+                $this->sitespecForRenderer($sitespecObject),
+                $generatedImages,
+            );
             file_put_contents(
                 $specPath,
-                json_encode($this->sitespecForRenderer($sitespecObject), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                json_encode($sitespecArray, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
             );
             file_put_contents(
                 $profilePath,
                 json_encode($profile, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
             );
-            $mediaMap = $this->resolveMediaMap($sitespecObject, $generation, $project);
+            $mediaMap = $this->resolveMediaMap($sitespecObject, $generation, $project, $generatedImages);
             file_put_contents(
                 $mediaPath,
                 json_encode($mediaMap === [] ? new stdClass : $mediaMap, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
@@ -168,18 +176,137 @@ final class RendererInputFactory
     }
 
     /**
-     * Resolve `image_ref` entries from SiteSpec into real renderable URLs when available.
+     * Load AI-generated images linked to this project (safe when table is absent in legacy test schemas).
      *
-     * @return array<string, string>
+     * @return Collection<int, GeneratedImage>
      */
-    private function resolveMediaMap(stdClass $sitespec, Generation $generation, Project $project): array
+    private function projectGeneratedImages(Project $project): Collection
     {
-        $refs = $this->collectImageRefs($sitespec);
-        if ($refs === []) {
-            return [];
+        if (! Schema::hasTable('generated_images')) {
+            return collect();
         }
 
+        return GeneratedImage::query()
+            ->where('website_id', (string) $project->id)
+            ->where('public_url', '!=', '')
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
+     * Attach project-scoped AI-generated image asset IDs into renderer-bound SiteSpec copy
+     * without mutating the stored/validated canonical SiteSpec document.
+     *
+     * @param  array<string, mixed>  $sitespec
+     * @param  Collection<int, GeneratedImage>  $generatedImages
+     * @return array<string, mixed>
+     */
+    private function applyGeneratedImagesToSiteSpec(array $sitespec, Collection $generatedImages): array
+    {
+        if ($generatedImages->isEmpty()) {
+            return $sitespec;
+        }
+
+        $byAssetId = [];
+        foreach ($generatedImages as $img) {
+            $assetId = trim((string) $img->asset_id);
+            if ($assetId !== '') {
+                $byAssetId[$assetId] = $assetId;
+            }
+        }
+        $orderedIds = array_values($byAssetId);
+        if ($orderedIds === []) {
+            return $sitespec;
+        }
+
+        $heroRef = $byAssetId['wizard-hero'] ?? ($orderedIds[0] ?? null);
+        $aboutRef = $byAssetId['wizard-about'] ?? ($orderedIds[1] ?? null);
+        $reserved = array_filter([$heroRef, $aboutRef]);
+        $itemQueue = array_values(array_filter(
+            $orderedIds,
+            static fn (string $id): bool => ! in_array($id, $reserved, true),
+        ));
+        $itemCursor = 0;
+
+        if (! isset($sitespec['pages']) || ! is_array($sitespec['pages'])) {
+            return $sitespec;
+        }
+
+        foreach ($sitespec['pages'] as $pageIdx => $page) {
+            if (! is_array($page) || ! isset($page['sections']) || ! is_array($page['sections'])) {
+                continue;
+            }
+            foreach ($page['sections'] as $secIdx => $section) {
+                if (! is_array($section)) {
+                    continue;
+                }
+                $type = strtolower((string) ($section['type'] ?? ''));
+
+                if ($type === 'hero' && $heroRef !== null && empty($section['image_ref'])) {
+                    $sitespec['pages'][$pageIdx]['sections'][$secIdx]['image_ref'] = $heroRef;
+                    continue;
+                }
+
+                if ($type === 'about' && $aboutRef !== null && empty($section['image_ref'])) {
+                    $sitespec['pages'][$pageIdx]['sections'][$secIdx]['image_ref'] = $aboutRef;
+                    continue;
+                }
+
+                if (
+                    in_array($type, ['services', 'products', 'menu', 'gallery', 'features'], true) &&
+                    isset($section['items']) &&
+                    is_array($section['items'])
+                ) {
+                    foreach ($section['items'] as $itemIdx => $item) {
+                        if ($itemCursor >= count($itemQueue)) {
+                            break;
+                        }
+                        if (is_array($item) && empty($item['image_ref'])) {
+                            $sitespec['pages'][$pageIdx]['sections'][$secIdx]['items'][$itemIdx]['image_ref'] = $itemQueue[$itemCursor];
+                            $itemCursor += 1;
+                        }
+                    }
+                }
+            }
+        }
+
+        return $sitespec;
+    }
+
+    /**
+     * Resolve `image_ref` entries from SiteSpec into real renderable URLs when available.
+     *
+     * @param  Collection<int, GeneratedImage>  $generatedImages
+     * @return array<string, string>
+     */
+    private function resolveMediaMap(
+        stdClass $sitespec,
+        Generation $generation,
+        Project $project,
+        Collection $generatedImages,
+    ): array {
+        $refs = $this->collectImageRefs($sitespec);
         $media = [];
+
+        foreach ($generatedImages as $img) {
+            $url = trim((string) $img->public_url);
+            $assetId = trim((string) $img->asset_id);
+            if ($url === '') {
+                continue;
+            }
+            if ($assetId !== '') {
+                $media[$assetId] = $url;
+            }
+            $media[$url] = $url;
+        }
+
+        if ($refs === []) {
+            ksort($media);
+
+            return $media;
+        }
+
         $storedContext = GenerationContext::query()
             ->where('generation_id', $generation->id)
             ->first();
@@ -196,7 +323,7 @@ final class RendererInputFactory
         }
 
         // Resolve matching MediaAsset records when the table exists in the local schema.
-        if (class_exists(\App\Models\MediaAsset::class) && \Illuminate\Support\Facades\Schema::hasTable('media_assets')) {
+        if (class_exists(\App\Models\MediaAsset::class) && Schema::hasTable('media_assets')) {
             $unresolved = array_values(array_filter($refs, fn (string $ref) => ! isset($media[$ref])));
             if ($unresolved !== []) {
                 $publicBase = rtrim((string) config('services.r2.public_base_url', config('filesystems.disks.r2.url', '')), '/');

@@ -3,6 +3,11 @@ import type { FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ExternalLink, Info, Sparkles } from "lucide-react";
 import { LEGACY_REPLACEMENT_MAP, templates } from "../data/templates.ts";
+import {
+  dispatchAiImageGeneration,
+  fetchAiRoutingJob,
+  fetchAiRoutingQuota,
+} from "../lib/aiRoutingApi.ts";
 import { IdentityApiError, laravelIdentityApiBase, postOnboarding } from "../lib/identityApi.ts";
 import {
   checkSubdomainAvailability,
@@ -33,6 +38,7 @@ import {
   MAX_GENERATION_DESCRIPTION_CHARS,
   WIZARD_STEPS,
   buildGenerationDescriptionFull,
+  buildWizardAiImageSpecs,
   clearWizardDraft,
   createDefaultWizardDraft,
   findCategoryByName,
@@ -318,12 +324,89 @@ export default function WizardPage() {
     setDraftNote("Sesi baharu dimulakan.");
   }
 
+  async function generateWizardAiImages(projectId: string, generationId: string): Promise<string | null> {
+    if (draft.mediaMode !== "ai_generate" || !apiConfigured) {
+      return null;
+    }
+
+    const quota = await fetchAiRoutingQuota().catch(() => null);
+    if (quota && !quota.enabled) {
+      return null;
+    }
+
+    const ledger = quota?.ledgers.find(
+      (l) => l.bucket === "image_cycle" || l.bucket === "image_lifetime",
+    );
+    const remaining = quota
+      ? ledger
+        ? ledger.remaining
+        : quota.plan.image_quota_limit
+      : 6;
+    const requested = Math.min(6, Math.max(1, draft.aiImageCount || 2));
+    const targetCount = Math.min(requested, Math.max(0, remaining));
+    if (targetCount <= 0) {
+      return "Tiada baki kuota imej AI untuk dijana secara automatik.";
+    }
+
+    const specs = buildWizardAiImageSpecs(draft, targetCount);
+    setGenerationNote(`Menjana ${specs.length} imej AI pilihan anda…`);
+
+    const dispatched = await Promise.all(
+      specs.map(async (spec) => {
+        try {
+          const res = await dispatchAiImageGeneration({
+            idempotency_key: `wizard-${generationId}-${spec.assetId}`,
+            website_id: projectId,
+            asset_id: spec.assetId,
+            prompt_en: spec.promptEn,
+            aspect_ratio: spec.aspectRatio,
+          });
+          return res.job_id ?? null;
+        } catch {
+          return null;
+        }
+      }),
+    );
+
+    const jobIds = dispatched.filter((id): id is string => Boolean(id));
+    if (jobIds.length === 0) {
+      return "Imej AI tidak dapat dijana sekarang. Anda boleh menjana semula di menu Penjana AI.";
+    }
+
+    const results = await Promise.all(
+      jobIds.map(async (jobId) => {
+        for (let attempt = 0; attempt < 36; attempt += 1) {
+          if (unmountedRef.current) return false;
+          try {
+            const job = await fetchAiRoutingJob(jobId);
+            if (job.status === "succeeded") return true;
+            if (job.status === "failed" || job.status === "timed_out") return false;
+          } catch {
+            return false;
+          }
+          await new Promise<void>((resolve) => {
+            window.setTimeout(resolve, 2500);
+          });
+        }
+        return false;
+      }),
+    );
+
+    const succeeded = results.filter(Boolean).length;
+    if (succeeded === 0) {
+      return "Imej AI belum siap atau gagal dijana. Anda boleh menjana imej tambahan di menu Penjana AI.";
+    }
+    return `${succeeded}/${specs.length} imej AI berjaya dijana dan dipautkan ke website.`;
+  }
+
   async function renderAndShowPreview(projectId: string, generationId: string) {
     if (unmountedRef.current) return;
     setStep5Phase("generating");
     setStep5Stage(4);
     setStep5TimedOut(false);
     try {
+      const imageSummary = await generateWizardAiImages(projectId, generationId);
+      if (unmountedRef.current) return;
       await postGenerationRender(generationId);
       const html = await fetchSelfContainedPreviewHtml(generationId);
       if (unmountedRef.current) return;
@@ -333,7 +416,11 @@ export default function WizardPage() {
       setActiveProjectId(projectId);
       setStep5Stage(5);
       setStep5Phase("ready");
-      setGenerationNote("Website berjaya dijana dan dirender. Sedia untuk dibuka di Editor GrapesJS.");
+      setGenerationNote(
+        imageSummary
+          ? `Website berjaya dijana dan dirender. ${imageSummary}`
+          : "Website berjaya dijana dan dirender. Sedia untuk dibuka di Editor GrapesJS.",
+      );
       generationInFlight.current = false;
       setGenerating(false);
     } catch (error) {

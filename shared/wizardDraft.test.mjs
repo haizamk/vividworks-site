@@ -24,6 +24,7 @@ const {
   WIZARD_STEPS,
   buildGenerationDescription,
   buildGenerationDescriptionFull,
+  buildWizardAiImageSpecs,
   clearWizardDraft,
   createDefaultWizardDraft,
   findTemplateForCategory,
@@ -200,5 +201,28 @@ describe("wizardDraft foundation", () => {
     );
     assert.equal(readWizardDraft(), null);
     assert.equal(store.has("vividworks.wizard.draft.v1"), false);
+  });
+
+  it("builds bounded English AI image specs grounded in business draft", () => {
+    const draft = createDefaultWizardDraft("food-restaurant");
+    draft.businessName = "Kopi Warisan";
+    draft.businessCategory = "Makanan & Minuman";
+    draft.location = "Kajang, Selangor";
+    draft.products = [
+      { id: "p1", name: "Kopi Ais", description: "Kopi kampung kaw" },
+      { id: "p2", name: "Roti Bakar", description: "Kaya mentega" },
+    ];
+
+    assert.deepEqual(buildWizardAiImageSpecs(draft, 0), []);
+    const specs = buildWizardAiImageSpecs(draft, 4);
+    assert.equal(specs.length, 4);
+    assert.equal(specs[0].assetId, "wizard-hero");
+    assert.equal(specs[0].aspectRatio, "16:9");
+    assert.equal(specs[1].assetId, "wizard-about");
+    assert.equal(specs[2].assetId, "wizard-item-1");
+    assert.equal(specs[2].aspectRatio, "1:1");
+    assert.ok(specs[2].promptEn.includes("Kopi Ais"));
+    assert.ok(specs.every((s) => s.promptEn.includes("no watermark")));
+    assert.equal(buildWizardAiImageSpecs(draft, 99).length, 6);
   });
 });
