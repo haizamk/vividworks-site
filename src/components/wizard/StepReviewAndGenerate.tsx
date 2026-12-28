@@ -287,8 +287,11 @@ export function StepReviewAndGenerate({
             </div>
             <div>
               <span className="text-[10px] font-semibold text-[#71717A] uppercase">Subdomain</span>
-              <p className="mt-0.5 font-mono font-bold text-[#0B7A5C]">
+              <p className="mt-0.5 font-mono font-semibold text-[#52525B]">
                 {draft.slug}.gosme.my
+              </p>
+              <p className="mt-0.5 text-[10px] text-[#71717A]">
+                Aktif selepas diterbitkan di Editor.
               </p>
             </div>
             <div>
@@ -297,6 +300,13 @@ export function StepReviewAndGenerate({
                 Sedia untuk suntingan (belum diterbitkan)
               </p>
             </div>
+          </div>
+
+          <div className="rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-950">
+            <strong>Langkah Seterusnya:</strong> Laman anda disimpan sebagai <strong>draf</strong>. Klik{" "}
+            <strong>Buka di Editor GrapesJS</strong> untuk menyemak kandungan, kemudian klik{" "}
+            <strong>Terbitkan</strong> supaya <span className="font-mono font-semibold">{draft.slug}.gosme.my</span>{" "}
+            boleh dibuka secara awam.
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">

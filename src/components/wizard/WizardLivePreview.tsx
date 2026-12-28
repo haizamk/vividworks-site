@@ -205,6 +205,12 @@ export function WizardLivePreview({
           <span className="truncate">
             https://{draft.slug.trim() || "nama-perniagaan"}.gosme.my
           </span>
+          <span
+            title="Alamat ini akan aktif selepas laman diterbitkan di Editor"
+            className="ml-auto shrink-0 rounded-full bg-amber-100 px-2 py-0.5 font-sans text-[10px] font-semibold text-amber-900"
+          >
+            Draf
+          </span>
         </div>
       ) : null}
 
