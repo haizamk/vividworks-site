@@ -9,6 +9,7 @@ use App\Models\Project;
 use App\Services\AiRouting\AiJobOrchestrator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class AiRoutingJobController extends Controller
 {
@@ -16,6 +17,8 @@ class AiRoutingJobController extends Controller
     {
         $validated = $request->validate([
             'idempotency_key' => ['required', 'string', 'max:128'],
+            'project_id' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'website_id' => ['sometimes', 'nullable', 'uuid'],
             'business_name' => ['required', 'string', 'max:200'],
             'industry' => ['required', 'string', 'max:64'],
             'business_description' => ['sometimes', 'nullable', 'string', 'max:4000'],
@@ -28,11 +31,19 @@ class AiRoutingJobController extends Controller
             'image_requests' => ['sometimes', 'array', 'max:3'],
         ]);
 
+        $payload = array_merge($validated, [
+            'project_id' => ! empty($validated['project_id']) ? (string) $validated['project_id'] : 'proj_'.Str::lower(Str::random(12)),
+            'page_count' => isset($validated['page_count']) ? (int) $validated['page_count'] : 1,
+            'design_mode' => isset($validated['design_mode']) ? (string) $validated['design_mode'] : 'from_scratch',
+            'active_templates' => ! empty($validated['active_templates']) ? $validated['active_templates'] : ['sajian-signature'],
+        ]);
+
         $result = $orchestrator->dispatch(
             $request->user(),
             'website_create',
             $validated['idempotency_key'],
-            $validated,
+            $payload,
+            $validated['website_id'] ?? null,
         );
 
         return $this->formatDispatchResponse($result);

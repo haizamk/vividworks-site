@@ -70,17 +70,17 @@ class DynamicAiRoutingSeeder extends Seeder
             'starter' => [
                 'website_create' => ['deepseek/deepseek-v4.1-flash-1214:floor', 'openai/gpt-oss-20b:floor', 4500, 0.30],
                 'website_edit' => ['deepseek/deepseek-v4.1-flash-1214:floor', 'openai/gpt-oss-20b:floor', 4500, 0.30],
-                'image' => ['recraft/recraft-v4.1-flash-v2', 'meta/muse-image-2', null, null],
+                'image' => ['google/gemini-3.1-flash-lite-image', 'google/gemini-3.1-flash-image', null, null],
             ],
             'grow' => [
                 'website_create' => ['deepseek/deepseek-v4.1-flash-1214:floor', 'qwen/qwen4-35b-a3b:floor', 4500, 0.30],
                 'website_edit' => ['deepseek/deepseek-v4.1-flash-1214:floor', 'qwen/qwen4-35b-a3b:floor', 4500, 0.30],
-                'image' => ['recraft/recraft-v4.1-flash-v2', 'meta/muse-image-2', null, null],
+                'image' => ['google/gemini-3.1-flash-lite-image', 'google/gemini-3.1-flash-image', null, null],
             ],
             'pro' => [
                 'website_create' => ['qwen/qwen4-35b-a3b', 'deepseek/deepseek-v4.1-flash-1214', 4500, 0.30],
                 'website_edit' => ['qwen/qwen4-35b-a3b', 'deepseek/deepseek-v4.1-flash-1214', 4500, 0.30],
-                'image' => ['meta/muse-image-2', 'recraft/recraft-v4.1-flash-v2', null, null],
+                'image' => ['google/gemini-3.1-flash-image', 'google/gemini-3.1-flash-lite-image', null, null],
             ],
         ];
 

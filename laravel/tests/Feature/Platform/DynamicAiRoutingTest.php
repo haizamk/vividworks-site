@@ -414,7 +414,7 @@ class DynamicAiRoutingTest extends TestCase
         $callback = [
             'job_id' => $res->json('job_id'),
             'status' => 'succeeded',
-            'final_model_used' => 'recraft/recraft-v4.1-flash-v2',
+            'final_model_used' => 'google/gemini-3.1-flash-lite-image',
             'image' => [
                 'asset_id' => 'hero-image-1',
                 'storage_key' => "tenants/{$user->id}/projects/{$project->id}/assets/hero-image-1.webp",
@@ -424,13 +424,60 @@ class DynamicAiRoutingTest extends TestCase
                 'mime_type' => 'image/webp',
                 'size_bytes' => 45000,
             ],
-            'attempts' => [['attempt_no' => 1, 'is_fallback' => false, 'model_requested' => 'recraft/recraft-v4.1-flash-v2', 'http_status' => 200]],
+            'attempts' => [['attempt_no' => 1, 'is_fallback' => false, 'model_requested' => 'google/gemini-3.1-flash-lite-image', 'http_status' => 200]],
         ];
 
         $this->postSignedCallback($callback)->assertOk()->assertJsonPath('status', 'succeeded');
         $this->postSignedCallback($callback)->assertOk()->assertJsonPath('status', 'already_processed');
 
         $this->assertSame(1, GeneratedImage::query()->where('job_id', $res->json('job_id'))->count());
+        $ledger = UserQuotaLedger::query()->where('user_id', $user->id)->where('bucket', 'image_lifetime')->firstOrFail();
+        $this->assertSame(1, $ledger->used_count);
+        $this->assertSame(0, $ledger->reserved_count);
+    }
+
+    public function test_flat_top_level_image_callback_persists_generated_image_and_commits_quota(): void
+    {
+        Http::fake([
+            'https://n8n.example.test/*' => Http::response(['status' => 'accepted'], 202),
+        ]);
+
+        [$user, , $token] = $this->createCustomerWithPlan('starter');
+        $project = Project::query()->create([
+            'project_id' => 'vw_img_flat',
+            'public_id' => (string) Str::uuid(),
+            'display_name' => 'Image Flat',
+            'created_by_user_id' => $user->id,
+        ]);
+
+        $res = $this->withToken($token)->postJson('/api/ai-routing/images', [
+            'idempotency_key' => 'img-flat-1',
+            'website_id' => $project->id,
+            'asset_id' => 'hero-flat-1',
+            'prompt_en' => 'Editorial cafe table, warm light, no text',
+            'aspect_ratio' => '16:9',
+        ])->assertStatus(202);
+
+        $flatCallback = [
+            'job_id' => $res->json('job_id'),
+            'status' => 'succeeded',
+            'asset_id' => 'hero-flat-1',
+            'storage_key' => "tenants/{$user->id}/projects/{$project->id}/assets/hero-flat-1.png",
+            'public_url' => "https://assets.gosme.my/tenants/{$user->id}/projects/{$project->id}/assets/hero-flat-1.png",
+            'prompt_en' => 'Editorial cafe table, warm light, no text',
+            'aspect_ratio' => '16:9',
+            'mime_type' => 'image/png',
+            'size_bytes' => 52000,
+            'final_model_used' => 'google/gemini-3.1-flash-lite-image',
+            'attempts' => [['attempt_no' => 1, 'is_fallback' => false, 'model_requested' => 'google/gemini-3.1-flash-lite-image', 'http_status' => 200]],
+        ];
+
+        $this->postSignedCallback($flatCallback)->assertOk()->assertJsonPath('status', 'succeeded');
+
+        $saved = GeneratedImage::query()->where('job_id', $res->json('job_id'))->firstOrFail();
+        $this->assertSame('hero-flat-1', $saved->asset_id);
+        $this->assertSame('image/png', $saved->mime_type);
+        $this->assertSame(52000, $saved->size_bytes);
         $ledger = UserQuotaLedger::query()->where('user_id', $user->id)->where('bucket', 'image_lifetime')->firstOrFail();
         $this->assertSame(1, $ledger->used_count);
         $this->assertSame(0, $ledger->reserved_count);

@@ -110,25 +110,33 @@ final class AiCallbackProcessor
             }
 
             if ($callbackStatus === 'succeeded') {
-                if ($job->capability === 'image' && is_array($payload['image'] ?? null)) {
-                    $img = $payload['image'];
-                    GeneratedImage::query()->firstOrCreate(
-                        [
-                            'job_id' => $job->id,
-                            'asset_id' => (string) ($img['asset_id'] ?? 'image-1'),
-                        ],
-                        [
-                            'user_id' => $job->user_id,
-                            'website_id' => $job->website_id,
-                            'storage_key' => (string) ($img['storage_key'] ?? ''),
-                            'public_url' => (string) ($img['public_url'] ?? ''),
-                            'prompt_en' => (string) ($img['prompt_en'] ?? ''),
-                            'alt_text' => isset($img['alt_text']) ? (string) $img['alt_text'] : null,
-                            'aspect_ratio' => (string) ($img['aspect_ratio'] ?? '16:9'),
-                            'mime_type' => (string) ($img['mime_type'] ?? 'image/webp'),
-                            'size_bytes' => (int) ($img['size_bytes'] ?? 0),
-                        ],
-                    );
+                if ($job->capability === 'image') {
+                    $img = null;
+                    if (is_array($payload['image'] ?? null)) {
+                        $img = $payload['image'];
+                    } elseif (! empty($payload['storage_key']) && ! empty($payload['public_url'])) {
+                        $img = $payload;
+                    }
+
+                    if ($img !== null) {
+                        GeneratedImage::query()->firstOrCreate(
+                            [
+                                'job_id' => $job->id,
+                                'asset_id' => (string) ($img['asset_id'] ?? 'image-1'),
+                            ],
+                            [
+                                'user_id' => $job->user_id,
+                                'website_id' => $job->website_id,
+                                'storage_key' => (string) ($img['storage_key'] ?? ''),
+                                'public_url' => (string) ($img['public_url'] ?? ''),
+                                'prompt_en' => (string) ($img['prompt_en'] ?? ''),
+                                'alt_text' => isset($img['alt_text']) ? (string) $img['alt_text'] : null,
+                                'aspect_ratio' => (string) ($img['aspect_ratio'] ?? '16:9'),
+                                'mime_type' => (string) ($img['mime_type'] ?? 'image/png'),
+                                'size_bytes' => (int) ($img['size_bytes'] ?? 0),
+                            ],
+                        );
+                    }
                 }
 
                 $finalModel = isset($payload['final_model_used'])
