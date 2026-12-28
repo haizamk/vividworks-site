@@ -463,6 +463,7 @@ class PlatformAdminProjectsController extends Controller // pragma: allowlist se
                 ],
                 'permissions' => [
                     'can_manage' => $canManage,
+                    'can_delete' => $authorizer->isSuperAdmin($request->user()),
                     'can_view_users' => $canViewUsers,
                     'can_view_tenants' => $canViewTenants,
                 ],
@@ -561,11 +562,20 @@ class PlatformAdminProjectsController extends Controller // pragma: allowlist se
         ]);
     }
 
-    public function destroy(Request $request, string $projectId, PlatformProjectAdminService $service): JsonResponse // pragma: allowlist secret
+    public function destroy(Request $request, string $projectId, PlatformProjectAdminService $service, PlatformAuthorizer $authorizer): JsonResponse // pragma: allowlist secret
     {
+        $authorizer->authorizeSuperAdmin($request->user());
         $project = Project::query()->where('project_id', $projectId)->firstOrFail();
-        $validated = $request->validate(['reason' => ['sometimes', 'nullable', 'string', 'max:500']]);
-        $service->deleteProject($request->user(), $project, $validated['reason'] ?? null);
+        $validated = $request->validate([
+            'force' => ['sometimes', 'boolean'],
+            'reason' => ['sometimes', 'nullable', 'string', 'max:500'],
+        ]);
+        $service->deleteProject(
+            $request->user(),
+            $project,
+            $validated['reason'] ?? null,
+            (bool) ($validated['force'] ?? false),
+        );
 
         return response()->json(['message' => 'Projek dipadam.']);
     }

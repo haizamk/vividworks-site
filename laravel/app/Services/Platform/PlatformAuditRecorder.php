@@ -470,9 +470,12 @@ class PlatformAuditRecorder
         return $this->recordProjectMutation($actor, $project, 'project.unpublished', $metadata);
     }
 
-    public function recordProjectDeleted(User $actor, Project $project, ?string $reason = null): PlatformAuditEvent
+    /**
+     * @param  array<string, mixed>  $extraMetadata
+     */
+    public function recordProjectDeleted(User $actor, Project $project, ?string $reason = null, array $extraMetadata = []): PlatformAuditEvent
     {
-        $metadata = [];
+        $metadata = $extraMetadata;
         if ($reason !== null && trim($reason) !== '') {
             $metadata['reason'] = trim($reason);
         }

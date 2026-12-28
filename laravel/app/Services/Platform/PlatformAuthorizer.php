@@ -146,6 +146,22 @@ final class PlatformAuthorizer
         return in_array($permission, $this->effectivePermissionsForStaff($staff, $user), true);
     }
 
+    public function isSuperAdmin(User $user): bool
+    {
+        return $this->roleForUser($user) === PlatformRole::SuperAdmin;
+    }
+
+    public function authorizeSuperAdmin(User $user): void
+    {
+        if ($this->isSuperAdmin($user)) {
+            return;
+        }
+
+        abort(response()->json([
+            'message' => 'Hanya Super Admin dibenarkan memadam rekod secara kekal.',
+        ], 403));
+    }
+
     public function authorize(User $user, PlatformPermission $permission): void
     {
         if ($this->hasPermission($user, $permission)) {

@@ -34,6 +34,22 @@ vi.mock("@/app/auth/PlatformStaffAuthProvider", () => ({
   }),
 }));
 
+const SUPER_ADMIN_ME: MeResponse = {
+  user: {
+    id: "u-super",
+    email: "super@gosme.my",
+    email_verified: true,
+    account_status: "active",
+  },
+  staff: {
+    id: "s-super",
+    platform_role: "SUPER_ADMIN",
+    status: "active",
+    is_protected_super_admin: true,
+  },
+  permissions: permissionsForRole("SUPER_ADMIN"),
+};
+
 const ADMIN_ME: MeResponse = {
   user: {
     id: "u-admin",
@@ -383,6 +399,17 @@ describe("UsersPage & UserDetailPage (Fasa D)", () => {
 
   it("renders customer detail relationships, blocks unsafe deletion, and allows deactivate", async () => {
     apiMocks.post.mockResolvedValue({ data: { id: "u-nizam", account_status: "suspended" } });
+
+    // Regular ADMIN keeps suspend/view but does NOT see Padam Kekal
+    authState.current = ADMIN_ME;
+    const { unmount } = renderRoutes("/users/u-nizam");
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: "Mohd Nizam" })).toBeTruthy();
+    });
+    expect(screen.queryByRole("button", { name: /Padam Kekal/i })).toBeNull();
+    unmount();
+
+    authState.current = SUPER_ADMIN_ME;
     renderRoutes("/users/u-nizam");
 
     await waitFor(() => {
@@ -422,11 +449,12 @@ describe("UsersPage & UserDetailPage (Fasa D)", () => {
     });
   });
 
-  it("allows safe permanent deletion for eligible empty customer only after email confirmation", async () => {
+  it("allows safe permanent deletion for eligible empty customer for SUPER_ADMIN only after email confirmation", async () => {
     apiMocks.delete.mockResolvedValue({
       message: "Akaun pelanggan telah dipadam secara kekal.",
       deleted_user_id: "u-empty",
     });
+    authState.current = SUPER_ADMIN_ME;
 
     renderRoutes("/users/u-empty");
     await waitFor(() => {

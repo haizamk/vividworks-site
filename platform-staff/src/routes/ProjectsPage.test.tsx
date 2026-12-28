@@ -34,6 +34,22 @@ vi.mock("@/app/auth/PlatformStaffAuthProvider", () => ({
   }),
 }));
 
+const SUPER_ADMIN_ME: MeResponse = {
+  user: {
+    id: "u-super",
+    email: "super@gosme.my",
+    email_verified: true,
+    account_status: "active",
+  },
+  staff: {
+    id: "s-super",
+    platform_role: "SUPER_ADMIN",
+    status: "active",
+    is_protected_super_admin: true,
+  },
+  permissions: permissionsForRole("SUPER_ADMIN"),
+};
+
 const ADMIN_ME: MeResponse = {
   user: {
     id: "u-admin",
@@ -300,10 +316,21 @@ describe("ProjectsPage & ProjectDetailPage (Fasa E)", () => {
     });
   });
 
-  it("renders website detail, blocks unsafe delete, and allows unpublish", async () => {
+  it("renders website detail, blocks unsafe delete for SUPER_ADMIN, hides delete for ADMIN, and allows unpublish", async () => {
     apiMocks.post.mockResolvedValue({ message: "Penerbitan laman web telah dibatalkan." });
     apiMocks.patch.mockResolvedValue({ data: { display_name: "Nizam Baharu" } });
 
+    // Regular ADMIN retains unpublish/edit but does NOT see Padam Kekal
+    authState.current = ADMIN_ME;
+    const { unmount } = renderRoutes("/projects/proj_live");
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: "Nizam Digital Utama" })).toBeTruthy();
+    });
+    expect(screen.queryByRole("button", { name: /Padam Kekal/i })).toBeNull();
+    unmount();
+
+    // SUPER_ADMIN sees Padam Kekal -> blocked dialog when force delete is unavailable
+    authState.current = SUPER_ADMIN_ME;
     renderRoutes("/projects/proj_live");
     await waitFor(() => {
       expect(screen.getByRole("heading", { name: "Nizam Digital Utama" })).toBeTruthy();
@@ -336,8 +363,9 @@ describe("ProjectsPage & ProjectDetailPage (Fasa E)", () => {
     });
   });
 
-  it("allows safe delete of eligible empty draft only after exact name confirmation", async () => {
+  it("allows safe delete of eligible empty draft for SUPER_ADMIN only after exact name confirmation", async () => {
     apiMocks.delete.mockResolvedValue({ message: "Projek dipadam." });
+    authState.current = SUPER_ADMIN_ME;
 
     renderRoutes("/projects/proj_empty");
     await waitFor(() => {

@@ -359,6 +359,7 @@ class PlatformAdminUsersController extends Controller // pragma: allowlist secre
                 'deletion_eligibility' => $service->deletionEligibility($user, $request->user()),
                 'permissions' => [
                     'can_manage' => $canManage,
+                    'can_delete' => $authorizer->isSuperAdmin($request->user()),
                     'can_view_tenants' => $canViewTenants,
                     'can_view_projects' => $canViewProjects,
                 ],
@@ -403,9 +404,17 @@ class PlatformAdminUsersController extends Controller // pragma: allowlist secre
     {
         $authorizer->authorize($request->user(), PlatformPermission::UsersManage);
         $user = User::query()->whereKey($userId)->firstOrFail();
-        $reason = $request->validate(['reason' => ['sometimes', 'nullable', 'string', 'max:500']])['reason'] ?? null;
+        $validated = $request->validate([
+            'force' => ['sometimes', 'boolean'],
+            'reason' => ['sometimes', 'nullable', 'string', 'max:500'],
+        ]);
 
-        $service->deleteCustomer($request->user(), $user, $reason);
+        $service->deleteCustomer(
+            $request->user(),
+            $user,
+            $validated['reason'] ?? null,
+            (bool) ($validated['force'] ?? false),
+        );
 
         return response()->json([
             'message' => 'Akaun pelanggan telah dipadam secara kekal.',

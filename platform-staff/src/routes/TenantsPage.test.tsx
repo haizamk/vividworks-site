@@ -34,6 +34,22 @@ vi.mock("@/app/auth/PlatformStaffAuthProvider", () => ({
   }),
 }));
 
+const SUPER_ADMIN_ME: MeResponse = {
+  user: {
+    id: "u-super",
+    email: "super@gosme.my",
+    email_verified: true,
+    account_status: "active",
+  },
+  staff: {
+    id: "s-super",
+    platform_role: "SUPER_ADMIN",
+    status: "active",
+    is_protected_super_admin: true,
+  },
+  permissions: permissionsForRole("SUPER_ADMIN"),
+};
+
 const ADMIN_ME: MeResponse = {
   user: {
     id: "u-admin",
@@ -314,9 +330,18 @@ describe("TenantsPage & TenantDetailPage (Fasa F - Akaun Perniagaan)", () => {
     });
   });
 
-  it("renders detail view with owner, websites, activity, blocks unsafe delete, and suspends", async () => {
+  it("renders detail view with owner, websites, activity, hides delete for ADMIN, blocks unsafe delete for SUPER_ADMIN, and suspends", async () => {
     apiMocks.patch.mockResolvedValue({ data: { id: "t-nizam", status: "suspended" } });
 
+    authState.current = ADMIN_ME;
+    const { unmount } = renderRoutes("/tenants/t-nizam");
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: "Nizam Digital Solution" })).toBeTruthy();
+    });
+    expect(screen.queryByRole("button", { name: /Padam Kekal/i })).toBeNull();
+    unmount();
+
+    authState.current = SUPER_ADMIN_ME;
     renderRoutes("/tenants/t-nizam");
     await waitFor(() => {
       expect(screen.getByRole("heading", { name: "Nizam Digital Solution" })).toBeTruthy();
@@ -342,11 +367,12 @@ describe("TenantsPage & TenantDetailPage (Fasa F - Akaun Perniagaan)", () => {
     });
   });
 
-  it("allows safe delete of eligible empty business account only after exact name match", async () => {
+  it("allows safe delete of eligible empty business account for SUPER_ADMIN only after exact name match", async () => {
     apiMocks.delete.mockResolvedValue({
       message: "Akaun Perniagaan telah dipadam secara kekal.",
       deleted_tenant_id: "t-empty",
     });
+    authState.current = SUPER_ADMIN_ME;
 
     renderRoutes("/tenants/t-empty");
     await waitFor(() => {
