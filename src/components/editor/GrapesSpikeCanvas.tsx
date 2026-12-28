@@ -3,6 +3,10 @@ import grapesjs from "grapesjs";
 import "grapesjs/dist/css/grapes.min.css";
 import "./gosme-grapes.css";
 import { registerAnimatedTextComponent } from "./registerAnimatedTextComponent.ts";
+import {
+  ANIMATED_TEXT_STANDALONE_CSS,
+  syncAnimatedTextInDocument,
+} from "../../lib/animatedTextRuntime.ts";
 
 export type GrapesDeviceName = "Desktop" | "Tablet" | "Mobile";
 
@@ -624,6 +628,30 @@ export function GrapesSpikeCanvas({
     editor.on("component:selected component:deselected change:changesCount update", emitState);
     emitState();
 
+    const syncBaseStyleAndAnimatedText = (baseCss: string) => {
+      const frameDoc = editor.Canvas.getDocument();
+      if (!frameDoc?.head) return;
+      const existingBase = frameDoc.head.querySelector("#gosme-site-css-base");
+      if (baseCss) {
+        const baseStyle = existingBase ?? frameDoc.createElement("style");
+        baseStyle.id = "gosme-site-css-base";
+        baseStyle.textContent = baseCss;
+        if (!existingBase) {
+          frameDoc.head.insertBefore(baseStyle, frameDoc.head.firstChild);
+        }
+      } else if (existingBase) {
+        existingBase.remove();
+      }
+      const existingAtStyle = frameDoc.head.querySelector("#gosme-animated-text-style");
+      if (!existingAtStyle) {
+        const atStyle = frameDoc.createElement("style");
+        atStyle.id = "gosme-animated-text-style";
+        atStyle.textContent = ANIMATED_TEXT_STANDALONE_CSS;
+        frameDoc.head.appendChild(atStyle);
+      }
+      syncAnimatedTextInDocument(frameDoc);
+    };
+
     editorRef.current = editor;
     readyRef.current?.({
       getHtml: () => {
@@ -644,8 +672,17 @@ export function GrapesSpikeCanvas({
         return `${BASE_CSS_START}\n${baseCss}\n${BASE_CSS_END}\n${cleanEdited.trim()}`;
       },
       setCode: (html, css) => {
+        const rawCss = typeof css === "string" ? css.trim() : "";
+        const { baseCss, editedCss } = splitPreservedBaseCss(rawCss);
+        if (typeof css === "string") {
+          preservedBaseCssRef.current = baseCss;
+          // MUST call setStyle() BEFORE setComponents() — GrapesJS 0.22 clears CssComposer inside setStyle(),
+          // which otherwise wipes all inline style="..." rules extracted during setComponents(html).
+          editor.setStyle(editedCss);
+        }
         editor.setComponents(ensureBadgeHtml(html, planTierRef.current, false));
-        if (typeof css === "string") editor.setStyle(css);
+        syncBaseStyleAndAnimatedText(typeof css === "string" ? baseCss : preservedBaseCssRef.current);
+        window.setTimeout(() => syncBaseStyleAndAnimatedText(typeof css === "string" ? baseCss : preservedBaseCssRef.current), 80);
         emitState();
       },
       clearCanvas: () => {
@@ -743,8 +780,9 @@ export function GrapesSpikeCanvas({
       const { baseCss, editedCss } = splitPreservedBaseCss(rawCss);
       preservedBaseCssRef.current = baseCss;
 
-      editor.setComponents(ensureBadgeHtml(initialHtml, planTier, true));
+      // MUST call setStyle() BEFORE setComponents() so GrapesJS preserves inline styles extracted into CssComposer.
       editor.setStyle(editedCss);
+      editor.setComponents(ensureBadgeHtml(initialHtml, planTier, true));
 
       // Preserve @import lines (quote-aware so Google Fonts `;` inside `wght@0,500;0,600`
       // is never truncated) and CSS custom property rules (:root / [data-gosme-body-wrap] --*).
@@ -781,6 +819,13 @@ export function GrapesSpikeCanvas({
         } else if (existingVars) {
           existingVars.remove();
         }
+        const existingAtStyle = frameDoc.head.querySelector("#gosme-animated-text-style");
+        if (!existingAtStyle) {
+          const atStyle = frameDoc.createElement("style");
+          atStyle.id = "gosme-animated-text-style";
+          atStyle.textContent = ANIMATED_TEXT_STANDALONE_CSS;
+          frameDoc.head.appendChild(atStyle);
+        }
         if (Array.isArray(fontUrls) && fontUrls.length > 0) {
           for (const url of fontUrls) {
             if (!frameDoc.head.querySelector(`link[href="${url}"]`)) {
@@ -791,6 +836,7 @@ export function GrapesSpikeCanvas({
             }
           }
         }
+        syncAnimatedTextInDocument(frameDoc);
       };
 
       injectHeadAssets();

@@ -32,7 +32,6 @@ import {
   DEMO_FONT_URLS,
   DEMO_STATIC_MEDIA,
   DEMO_TEMPLATES,
-  type DemoTemplateKey,
 } from "../data/demoEditorTemplates.ts";
 import { cx } from "../lib/cx.ts";
 import { gosmeMarketingBaseUrl, gosmeStudioBaseUrl } from "../lib/surfaceMode.ts";
@@ -54,7 +53,7 @@ const deviceMap: Record<Device, GrapesDeviceName> = {
 };
 
 export default function DemoEditorPage() {
-  const [templateKey, setTemplateKey] = useState<DemoTemplateKey>("restoran");
+  const [templateKey, setTemplateKey] = useState<string>("restoran");
   const [resetNonce, setResetNonce] = useState(0);
   const [device, setDevice] = useState<Device>("desktop");
   const [leftTab, setLeftTab] = useState<LeftTab>("blocks");
@@ -85,7 +84,7 @@ export default function DemoEditorPage() {
     DEMO_TEMPLATES.find((tpl) => tpl.key === templateKey) ?? DEMO_TEMPLATES[0]!;
   const marketingHomeUrl = gosmeMarketingBaseUrl();
   const registerUrl = `${gosmeStudioBaseUrl()}/register`;
-  const lastLoadedRef = useRef<string>("");
+  const lastLoadedRef = useRef<string>(`${DEMO_TEMPLATES[0]!.key}:0`);
 
   useEffect(() => {
     if (!grapesExport) return;
@@ -146,33 +145,6 @@ export default function DemoEditorPage() {
         </div>
 
         <div className="hidden items-center gap-1.5 lg:flex">
-          <label className="sr-only" htmlFor="demo-template-select">
-            Pilih contoh laman
-          </label>
-          <select
-            id="demo-template-select"
-            value={templateKey}
-            onChange={(e) => setTemplateKey(e.target.value as DemoTemplateKey)}
-            className="h-8 rounded-full border border-[#E8EAE8] bg-[#F9F9F8] px-3 text-xs font-medium text-[#051303]"
-          >
-            {DEMO_TEMPLATES.map((tpl) => (
-              <option key={tpl.key} value={tpl.key}>
-                {tpl.label}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            onClick={() => setResetNonce((n) => n + 1)}
-            className="inline-flex h-8 items-center gap-1 rounded-full border border-[#E8EAE8] bg-white px-2.5 text-xs font-medium text-[#3F4740] hover:border-[#051303] hover:text-[#051303]"
-            title="Reset kanvas kepada contoh asal"
-          >
-            <RotateCcw size={13} aria-hidden="true" />
-            Reset
-          </button>
-
-          <span className="mx-1 h-4 w-px bg-[#E8EAE8]" aria-hidden="true" />
-
           <div className="flex items-center rounded-full border border-[#E8EAE8] bg-[#F9F9F8] p-0.5">
             {(
               [
@@ -277,33 +249,43 @@ export default function DemoEditorPage() {
         </div>
       </header>
 
-      {/* THIN DEMO NOTICE BANNER */}
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] text-amber-900 sm:px-4">
-        <p className="flex items-center gap-1.5 font-medium">
-          <Info size={13} className="shrink-0" aria-hidden="true" />
-          Mod Demo interaktif: tiada fungsi simpan, muat turun HTML, muat naik gambar atau janaan AI. Perubahan hanya dalam pelayar anda.
-        </p>
-        <div className="flex items-center gap-2 lg:hidden">
-          <select
-            aria-label="Pilih contoh laman"
-            value={templateKey}
-            onChange={(e) => setTemplateKey(e.target.value as DemoTemplateKey)}
-            className="h-6 rounded-md border border-amber-300 bg-white px-2 text-[11px] text-[#051303]"
-          >
-            {DEMO_TEMPLATES.map((tpl) => (
-              <option key={tpl.key} value={tpl.key}>
-                {tpl.label}
-              </option>
-            ))}
-          </select>
+      {/* ALWAYS-VISIBLE 4-DEMO SWITCHER BAR + NOTICE */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#E0E6E2] bg-[#F3F8F5] px-3 py-2 sm:px-4">
+        <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto pb-0.5">
+          <span className="mr-1 shrink-0 text-[11px] font-bold text-[#0F3828]">Pilih Demo (4):</span>
+          {DEMO_TEMPLATES.map((tpl) => {
+            const active = tpl.key === templateKey;
+            return (
+              <button
+                key={tpl.key}
+                type="button"
+                onClick={() => setTemplateKey(tpl.key)}
+                aria-pressed={active}
+                className={cx(
+                  "shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold transition-colors",
+                  active
+                    ? "bg-[#0F6B54] text-white shadow-sm"
+                    : "border border-[#CFD8D2] bg-white text-[#051303] hover:border-[#0F6B54] hover:text-[#0F6B54]",
+                )}
+              >
+                {tpl.shortLabel}
+              </button>
+            );
+          })}
           <button
             type="button"
             onClick={() => setResetNonce((n) => n + 1)}
-            className="rounded-md border border-amber-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-[#051303]"
+            className="ml-1 inline-flex shrink-0 items-center gap-1 rounded-full border border-[#CFD8D2] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#3F4740] hover:border-[#051303] hover:text-[#051303]"
+            title="Reset kanvas kepada contoh asal"
           >
+            <RotateCcw size={12} aria-hidden="true" />
             Reset
           </button>
         </div>
+        <p className="hidden items-center gap-1.5 text-[11px] font-medium text-[#526058] xl:flex">
+          <Info size={13} className="shrink-0 text-[#0F6B54]" aria-hidden="true" />
+          Mod Demo: tiada simpan, muat turun HTML, muat naik R2 atau janaan AI.
+        </p>
       </div>
 
       {/* MAIN 3-COLUMN WORKSPACE */}
