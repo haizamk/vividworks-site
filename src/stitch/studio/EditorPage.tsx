@@ -56,6 +56,7 @@ import {
   uploadCustomerMedia,
   type CustomerUploadedMedia,
 } from "../../lib/customerMediaApi.ts";
+import { injectAnimatedTextRuntimeIntoHtml } from "../../lib/animatedTextRuntime.ts";
 import { cx } from "../../lib/cx.ts";
 import { IdentityApiError, laravelIdentityApiBase } from "../../lib/identityApi.ts";
 import { putGenerationGrapesDraft } from "../../lib/projectApi.ts";
@@ -160,6 +161,7 @@ export function EditorPage() {
     canRedo: false,
     selectedLabel: null,
     selectedIsImageSlot: false,
+    selectedIsAnimatedText: false,
     outlines: true,
     preview: false,
   });
@@ -373,11 +375,19 @@ export function EditorPage() {
     }
   }
 
+  useEffect(() => {
+    if (grapesState.selectedIsAnimatedText) {
+      setShowRightPanel(true);
+      setRightTab("traits");
+    }
+  }, [grapesState.selectedIsAnimatedText]);
+
   function downloadFullHtml() {
     if (!grapesExport) return;
     const html = grapesExport.getHtml();
     const css = grapesExport.getCss();
-    const doc = `<!doctype html>\n<html lang="ms">\n<head>\n<meta charset="utf-8" />\n<meta name="viewport" content="width=device-width,initial-scale=1" />\n<title>${projectDisplayName}</title>\n<style>\n${css}\n</style>\n</head>\n<body>\n${html}\n</body>\n</html>`;
+    const rawDoc = `<!doctype html>\n<html lang="ms">\n<head>\n<meta charset="utf-8" />\n<meta name="viewport" content="width=device-width,initial-scale=1" />\n<title>${projectDisplayName}</title>\n<style>\n${css}\n</style>\n</head>\n<body>\n${html}\n</body>\n</html>`;
+    const doc = injectAnimatedTextRuntimeIntoHtml(rawDoc);
     const blob = new Blob([doc], { type: "text/html;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
