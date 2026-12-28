@@ -433,6 +433,9 @@ class PlatformAdminWebsitesManagementTest extends TestCase // pragma: allowlist 
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+        DB::table('generations')
+            ->where('id', $genId)
+            ->update(['current_attempt_id' => $attemptId]);
         DB::table('generation_contexts')->insert([
             'generation_id' => $genId,
             'project_id' => $genProject->project_id,

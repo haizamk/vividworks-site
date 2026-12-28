@@ -469,6 +469,12 @@ class PlatformProjectAdminService // pragma: allowlist secret
                 ->delete();
         }
 
+        if ($generationIds !== [] && Schema::hasTable('generations') && Schema::hasColumn('generations', 'current_attempt_id')) {
+            DB::table('generations')
+                ->whereIn('id', $generationIds)
+                ->update(['current_attempt_id' => null]);
+        }
+
         if ($generationIds !== [] && Schema::hasTable('generation_attempts')) {
             $purged['generation_attempts'] = DB::table('generation_attempts')
                 ->whereIn('generation_id', $generationIds)
