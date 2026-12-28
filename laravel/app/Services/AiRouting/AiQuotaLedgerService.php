@@ -175,7 +175,13 @@ final class AiQuotaLedgerService
                 }
             }
 
-            $ttl = max(30, (int) config('ai-routing.job_ttl_seconds', 240));
+            $baseTtl = max(30, (int) config('ai-routing.job_ttl_seconds', 240));
+            $primaryTimeoutMs = (int) ($routingSnapshot['primary_timeout_ms'] ?? 0);
+            $backupTimeoutMs = (int) ($routingSnapshot['backup_timeout_ms'] ?? 0);
+            $routingTtl = ($primaryTimeoutMs > 0 || $backupTimeoutMs > 0)
+                ? (int) ceil(($primaryTimeoutMs + $backupTimeoutMs) / 1000) + 60
+                : 0;
+            $ttl = max($baseTtl, $routingTtl);
 
             try {
                 $job = AiJob::query()->create([

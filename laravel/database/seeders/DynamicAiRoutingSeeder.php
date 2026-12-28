@@ -95,8 +95,8 @@ class DynamicAiRoutingSeeder extends Seeder
                     [
                         'primary_model_id' => $primary,
                         'backup_model_id' => $backup,
-                        'primary_timeout_ms' => 75000,
-                        'backup_timeout_ms' => 75000,
+                        'primary_timeout_ms' => 100000,
+                        'backup_timeout_ms' => 100000,
                         'max_output_tokens' => $maxTokens,
                         'temperature' => $temperature,
                         'provider_options' => ['data_collection' => 'deny'],

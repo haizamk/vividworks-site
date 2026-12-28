@@ -41,8 +41,8 @@ class PlatformAdminAiRoutingController extends Controller
         $validated = $request->validate([
             'primary_model_id' => ['sometimes', 'string', 'max:128'],
             'backup_model_id' => ['sometimes', 'string', 'max:128'],
-            'primary_timeout_ms' => ['sometimes', 'integer', 'between:5000,75000'],
-            'backup_timeout_ms' => ['sometimes', 'integer', 'between:5000,75000'],
+            'primary_timeout_ms' => ['sometimes', 'integer', 'between:5000,300000'],
+            'backup_timeout_ms' => ['sometimes', 'integer', 'between:5000,300000'],
             'max_output_tokens' => ['sometimes', 'nullable', 'integer', 'between:256,32000'],
             'temperature' => ['sometimes', 'nullable', 'numeric', 'between:0,2'],
             'provider_options' => ['sometimes', 'array'],
