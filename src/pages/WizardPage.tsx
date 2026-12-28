@@ -19,6 +19,7 @@ import {
   ensureWizardAttempt,
   markWizardAttemptSubmitted,
   setActiveProjectId,
+  setProjectPreferredSlug,
   startNewWizardAttempt,
   type WizardAttempt,
 } from "../lib/projectSession.ts";
@@ -462,13 +463,17 @@ export default function WizardPage() {
   function handleOpenGrapesEditor() {
     const targetProject = activeProjectIdState ?? wizardAttempt.projectId ?? "demo-project-1";
     const targetGen = activeGenerationId ?? "demo-gen-1";
+    const chosenSlug = draft.slug.trim().toLowerCase();
     setActiveProjectId(targetProject);
+    if (chosenSlug) {
+      setProjectPreferredSlug(targetProject, chosenSlug);
+    }
     navigate(
       `/studio/editor?project=${encodeURIComponent(targetProject)}&generation=${encodeURIComponent(targetGen)}`,
       {
         state: {
           insert: `${draft.businessName}: ${draft.tagline}`,
-          preferredSlug: draft.slug.trim().toLowerCase(),
+          preferredSlug: chosenSlug,
         },
       },
     );
@@ -643,6 +648,10 @@ export default function WizardPage() {
       const projectId = projectResult.projectId;
       setWizardAttempt(attempt);
       setActiveProjectIdState(projectId);
+      const chosenSlug = draft.slug.trim().toLowerCase();
+      if (chosenSlug) {
+        setProjectPreferredSlug(projectId, chosenSlug);
+      }
 
       const requestId = createGenerationRequestId(projectId);
       const authoritative = await startOrResumeDesignGeneration(projectId, requestId, {

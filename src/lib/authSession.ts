@@ -1,4 +1,6 @@
 import { isPersistentGosmeAuthHost } from "./gosmeApex.ts";
+import { clearAllProjectSessionState } from "./projectSession.ts";
+import { clearAllWizardMediaBlobs } from "./wizardMediaStore.ts";
 
 export type AuthSession = {
   token: string;
@@ -7,6 +9,19 @@ export type AuthSession = {
 };
 
 const STORAGE_KEY = "vividworks.auth.session";
+const WIZARD_DRAFT_KEY = "vividworks.wizard.draft.v1";
+
+function clearUserScopedWorkspaceState(): void {
+  clearAllProjectSessionState();
+  try {
+    if (typeof window !== "undefined" && typeof window.localStorage !== "undefined") {
+      window.localStorage.removeItem(WIZARD_DRAFT_KEY);
+    }
+  } catch {
+    /* ignore */
+  }
+  void clearAllWizardMediaBlobs();
+}
 
 function canUseStorage(): boolean {
   return typeof window !== "undefined" && typeof window.sessionStorage !== "undefined";
@@ -57,6 +72,11 @@ function notifyAuthSessionChange(): void {
 export function setAuthSession(session: AuthSession): void {
   const store = authPersistenceStorage();
   if (!store) return;
+  const previousEmail = getAuthSession()?.email?.trim().toLowerCase() ?? null;
+  const nextEmail = session.email.trim().toLowerCase();
+  if (previousEmail !== null && previousEmail !== nextEmail) {
+    clearUserScopedWorkspaceState();
+  }
   store.setItem(STORAGE_KEY, JSON.stringify(session));
   if (store === window.localStorage && canUseStorage()) {
     window.sessionStorage.removeItem(STORAGE_KEY);
@@ -72,6 +92,7 @@ export function clearAuthSession(): void {
   } catch {
     /* ignore */
   }
+  clearUserScopedWorkspaceState();
   notifyAuthSessionChange();
 }
 

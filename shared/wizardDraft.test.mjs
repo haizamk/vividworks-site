@@ -2,12 +2,20 @@ import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 
 const store = new Map();
-globalThis.window = {
-  localStorage: {
-    getItem: (k) => store.get(k) ?? null,
-    setItem: (k, v) => store.set(k, v),
-    removeItem: (k) => store.delete(k),
+const sessionStore = new Map();
+const makeMockStorage = (map) => ({
+  get length() {
+    return map.size;
   },
+  key: (i) => Array.from(map.keys())[i] ?? null,
+  getItem: (k) => map.get(k) ?? null,
+  setItem: (k, v) => map.set(k, v),
+  removeItem: (k) => map.delete(k),
+});
+globalThis.window = {
+  localStorage: makeMockStorage(store),
+  sessionStorage: makeMockStorage(sessionStore),
+  location: { hostname: "app.gosme.my" },
 };
 
 const {
@@ -31,6 +39,7 @@ const { templates } = await import("../src/data/templates.ts");
 describe("wizardDraft foundation", () => {
   beforeEach(() => {
     store.clear();
+    sessionStore.clear();
   });
 
   it("defines the official 5-step flow", () => {
@@ -168,5 +177,28 @@ describe("wizardDraft foundation", () => {
     oversized.tagline = "B".repeat(500);
     const oversizedFull = buildGenerationDescriptionFull(oversized, "Food & Restaurant", "Makanan & F&B");
     assert.ok(oversizedFull.length > MAX_GENERATION_DESCRIPTION_CHARS);
+  });
+
+  it("isolates wizard draft by ownerEmail and clears draft belonging to another account", () => {
+    store.set(
+      "vividworks.auth.session",
+      JSON.stringify({ token: "t1", email: "user1@example.com", emailVerified: true }),
+    );
+    const draft = createDefaultWizardDraft("food-restaurant");
+    draft.businessName = "Kedai User 1";
+    draft.slug = "kedai-user-1";
+    writeWizardDraft(draft);
+
+    const loadedSameUser = readWizardDraft();
+    assert.equal(loadedSameUser?.ownerEmail, "user1@example.com");
+    assert.equal(loadedSameUser?.businessName, "Kedai User 1");
+
+    // Simulate another account session with stale draft still present in localStorage
+    store.set(
+      "vividworks.auth.session",
+      JSON.stringify({ token: "t2", email: "user2@example.com", emailVerified: true }),
+    );
+    assert.equal(readWizardDraft(), null);
+    assert.equal(store.has("vividworks.wizard.draft.v1"), false);
   });
 });

@@ -50,6 +50,55 @@ function wizardGenerationKey(projectId: string): string {
   return `vividworks.project.${projectId}.generationIntent`;
 }
 
+function projectPreferredSlugKey(projectId: string): string {
+  return `vividworks.project.${projectId}.preferredSlug`;
+}
+
+export function setProjectPreferredSlug(projectId: string, slug: string): void {
+  if (typeof window === "undefined") return;
+  const normalized = slug.trim().toLowerCase();
+  if (!normalized) return;
+  window.sessionStorage.setItem(projectPreferredSlugKey(projectId), normalized);
+}
+
+export function getProjectPreferredSlug(projectId: string): string | null {
+  if (typeof window === "undefined") return null;
+  const raw = window.sessionStorage.getItem(projectPreferredSlugKey(projectId));
+  const normalized = raw?.trim().toLowerCase() ?? "";
+  return normalized.length > 0 ? normalized : null;
+}
+
+export function clearProjectPreferredSlug(projectId: string): void {
+  if (typeof window === "undefined") return;
+  window.sessionStorage.removeItem(projectPreferredSlugKey(projectId));
+}
+
+export function clearAllProjectSessionState(): void {
+  if (typeof window === "undefined") return;
+  const store = window.sessionStorage;
+  store.removeItem(ACTIVE_PROJECT_KEY);
+  store.removeItem(WIZARD_ATTEMPT_KEY);
+
+  const keysToRemove: string[] = [];
+  if (typeof store.length === "number" && typeof store.key === "function") {
+    for (let i = 0; i < store.length; i += 1) {
+      const key = store.key(i);
+      if (key && key.startsWith("vividworks.project.")) {
+        keysToRemove.push(key);
+      }
+    }
+  } else {
+    for (const key of Object.keys(store)) {
+      if (key.startsWith("vividworks.project.")) {
+        keysToRemove.push(key);
+      }
+    }
+  }
+  for (const key of keysToRemove) {
+    store.removeItem(key);
+  }
+}
+
 export function setActiveProjectId(projectId: string): void {
   if (typeof window === "undefined") return;
   window.sessionStorage.setItem(ACTIVE_PROJECT_KEY, projectId);
