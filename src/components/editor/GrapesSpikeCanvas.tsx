@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import grapesjs from "grapesjs";
 import "grapesjs/dist/css/grapes.min.css";
 import "./gosme-grapes.css";
+import { registerAnimatedTextComponent } from "./registerAnimatedTextComponent.ts";
 
 export type GrapesDeviceName = "Desktop" | "Tablet" | "Mobile";
 
@@ -10,6 +11,7 @@ export type GrapesEditorState = {
   canRedo: boolean;
   selectedLabel: string | null;
   selectedIsImageSlot: boolean;
+  selectedIsAnimatedText: boolean;
   outlines: boolean;
   preview: boolean;
 };
@@ -560,6 +562,7 @@ export function GrapesSpikeCanvas({
     });
 
     registerGosmeBlocks(editor);
+    const cleanupAnimatedText = registerAnimatedTextComponent(editor);
 
     // Lock Starter attribution badge inside GrapesJS so Starter users cannot delete or edit it
     editor.Components.addType("gosme-badge-starter", {
@@ -597,6 +600,7 @@ export function GrapesSpikeCanvas({
           ? (selected.getName?.() ?? String(selected.get("tagName") || "Elemen"))
           : null,
         selectedIsImageSlot: Boolean(imageTarget),
+        selectedIsAnimatedText: selected?.get("type") === "gosme-animated-text",
         outlines: outlinesOn,
         preview: previewOn,
       });
@@ -724,6 +728,7 @@ export function GrapesSpikeCanvas({
     });
 
     return () => {
+      cleanupAnimatedText();
       editor.destroy();
       editorRef.current = null;
     };

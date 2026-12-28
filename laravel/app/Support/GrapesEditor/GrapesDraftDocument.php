@@ -9,7 +9,7 @@ final class GrapesDraftDocument
         $body = trim($bodyHtml);
         $style = trim($css);
 
-        return <<<HTML
+        $html = <<<HTML
 <!DOCTYPE html>
 <html lang="ms">
 <head>
@@ -23,5 +23,7 @@ final class GrapesDraftDocument
 </body>
 </html>
 HTML;
+
+        return AnimatedTextRuntimeInjector::injectIfNeeded($html);
     }
 }

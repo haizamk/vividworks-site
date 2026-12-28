@@ -1,6 +1,7 @@
 import { ArrowRight, ArrowUpRight, Sparkles, WandSparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { futureTarget } from "../lib/actions.ts";
+import { AnimatedHeroText } from "./AnimatedHeroText.tsx";
 
 export function HeroSection() {
   const start = futureTarget("bina-website");
@@ -17,6 +18,7 @@ export function HeroSection() {
           Bina Website<br />Dengan <span className="gosme-gradient-text">AI</span>
         </h1>
         <p className="mt-4 text-xl font-bold tracking-[-.025em] text-white sm:text-2xl">Untuk Perniagaan Anda</p>
+        <AnimatedHeroText />
         <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-200/85 sm:text-base">
           Website profesional, cantik dan mudah digunakan. Hanya isi maklumat perniagaan, tambah produk dan biar AI uruskan selebihnya.
         </p>
