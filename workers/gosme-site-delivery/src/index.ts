@@ -1,6 +1,7 @@
 import { contentTypeForPath, mapRequestPath, r2KeyForRelease } from "./paths";
 import { isSystemReservedSubdomain, kvSlugKey, slugFromHost } from "./slug";
 import type { Env, SlugIndexEntry } from "./types";
+import { isHtmlNavigationRequest, unpublishedHtmlResponse } from "./unpublishedPage";
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -38,6 +39,9 @@ export default {
 
     const index = await resolveSlugIndex(slugIndex, parentHost, slug);
     if (index === null) {
+      if (isHtmlNavigationRequest(request, relative)) {
+        return unpublishedHtmlResponse(request, host, parentHost);
+      }
       return jsonError("Laman belum diterbitkan.", 404);
     }
 
