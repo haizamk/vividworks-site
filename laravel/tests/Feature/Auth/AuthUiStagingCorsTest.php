@@ -382,4 +382,27 @@ class AuthUiStagingCorsTest extends TestCase
             strtoupper((string) $response->headers->get('Access-Control-Allow-Methods')),
         );
     }
+
+    public function test_production_preflight_on_ai_routing_media_upload_and_hosting_usage_allows_app_gosme(): void
+    {
+        $this->applyCorsConfig($this->corsConfigWithAppEnv('production', 'https://app.gosme.my'));
+
+        $cases = [
+            ['/api/ai-routing/quota', 'GET', ['authorization', 'accept']],
+            ['/api/ai-routing/images', 'POST', ['authorization', 'content-type', 'accept']],
+            ['/api/media/uploads', 'GET', ['authorization', 'accept']],
+            ['/api/media/upload', 'POST', ['authorization', 'accept']],
+            ['/api/tenant/hosting-usage', 'GET', ['authorization', 'accept']],
+        ];
+
+        foreach ($cases as [$path, $method, $headers]) {
+            $response = $this->preflight($path, 'https://app.gosme.my', $method, $headers);
+            $response->assertNoContent();
+            $response->assertHeader('Access-Control-Allow-Origin', 'https://app.gosme.my');
+            $this->assertStringContainsString(
+                $method,
+                strtoupper((string) $response->headers->get('Access-Control-Allow-Methods')),
+            );
+        }
+    }
 }

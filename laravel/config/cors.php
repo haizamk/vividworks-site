@@ -30,6 +30,7 @@ return [
         'api/ai/design-generations',
         // GOSME M3: Grow Monthly sandbox checkout + post-webhook plan refresh (Studio).
         'api/tenant',
+        'api/tenant/*',
         'api/billing/grow-monthly/consent',
         'api/billing/grow-monthly/checkout',
         // Promotions banner (gosme.my) & support tickets (app.gosme.my)
@@ -38,6 +39,10 @@ return [
         'api/support/tickets/*',
         'api/media-library',
         'api/media-library/*',
+        // Dynamic AI routing (quota, image generation, job polling)
+        'api/ai-routing/*',
+        // Customer media uploads (Editor Media tab)
+        'api/media/*',
     ],
 
     'allowed_methods' => ['GET', 'POST', 'PUT', 'OPTIONS'],

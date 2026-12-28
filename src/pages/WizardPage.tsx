@@ -122,6 +122,7 @@ export default function WizardPage() {
   const [activeProjectIdState, setActiveProjectIdState] = useState<string | null>(null);
   const [renderedHtml, setRenderedHtml] = useState<string | null>(null);
   const generationInFlight = useRef(false);
+  const renderInFlightRef = useRef<string | null>(null);
   const pollTimerRef = useRef<number | null>(null);
   const unmountedRef = useRef(false);
 
@@ -400,7 +401,8 @@ export default function WizardPage() {
   }
 
   async function renderAndShowPreview(projectId: string, generationId: string) {
-    if (unmountedRef.current) return;
+    if (unmountedRef.current || renderInFlightRef.current === generationId) return;
+    renderInFlightRef.current = generationId;
     setStep5Phase("generating");
     setStep5Stage(4);
     setStep5TimedOut(false);
@@ -433,6 +435,10 @@ export default function WizardPage() {
           ? error.message
           : "Pratonton website tidak dapat dirender buat masa ini. Anda boleh mencuba render semula.";
       setFlowError(msg);
+    } finally {
+      if (renderInFlightRef.current === generationId) {
+        renderInFlightRef.current = null;
+      }
     }
   }
 
@@ -483,12 +489,12 @@ export default function WizardPage() {
 
   // Sambung semula polling jika pelanggan refresh semasa penjanaan aktif pada Langkah 5
   useEffect(() => {
-    if (!apiConfigured || draft.step !== 4 || !wizardAttempt.projectId) return;
+    if (!apiConfigured || draft.step !== 4 || !wizardAttempt.projectId || generationInFlight.current) return;
     let cancelled = false;
     void (async () => {
       try {
         const project = await getProject(wizardAttempt.projectId!);
-        if (cancelled || !project.latest_generation) return;
+        if (cancelled || generationInFlight.current || !project.latest_generation) return;
         const latest = project.latest_generation;
         setActiveProjectIdState(project.project_id);
         setActiveGenerationId(latest.generation_id);

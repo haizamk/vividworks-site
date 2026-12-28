@@ -89,7 +89,7 @@ class AiRoutingJobController extends Controller
             'website_id' => ['required', 'string', 'max:100'],
             'asset_id' => ['required', 'string', 'max:64', 'regex:/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/'],
             'prompt_en' => ['required', 'string', 'max:2000'],
-            'aspect_ratio' => ['sometimes', 'string', 'in:1:1,16:9,9:16,4:3,3:4'],
+            'aspect_ratio' => ['sometimes', 'string', 'in:1:1,16:9,9:16,4:3,3:4,3:2'],
         ]);
 
         $project = Project::query()

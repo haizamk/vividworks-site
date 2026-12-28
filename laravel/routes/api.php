@@ -78,7 +78,7 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
     Route::post('/email/verification-notification', ResendVerificationController::class)
         ->middleware('throttle:6,1');
     Route::post('/onboarding', OnboardingController::class)
-        ->middleware(['verified', 'throttle:12,1']);
+        ->middleware(['verified', 'throttle:30,1,onboarding']);
     Route::middleware(['tenant.operational'])->group(function (): void {
     Route::get('/tenant', TenantProfileController::class)
         ->middleware(['verified', 'throttle:60,1']);
@@ -87,7 +87,7 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
     Route::get('/subdomains/check', CheckSubdomainController::class)
         ->middleware(['verified', 'throttle:60,1']);
     Route::post('/projects', StoreProjectController::class)
-        ->middleware(['verified', 'throttle:12,1']);
+        ->middleware(['verified', 'throttle:20,1,project-create']);
     Route::get('/projects', IndexProjectsController::class)
         ->middleware(['verified', 'throttle:60,1']);
     Route::get('/projects/{projectId}', ShowProjectController::class)
@@ -112,7 +112,7 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
         ->middleware(['verified', 'throttle:60,1'])
         ->where('generationId', '[0-9a-f-]{36}');
     Route::post('/generations/{generationId}/render', RenderGenerationController::class)
-        ->middleware(['verified', 'throttle:12,1'])
+        ->middleware(['verified', 'throttle:30,1,gen-render'])
         ->where('generationId', '[0-9a-f-]{36}');
     Route::get('/generations/{generationId}/grapes-draft', ShowGenerationGrapesDraftController::class)
         ->middleware(['verified', 'throttle:60,1'])
@@ -131,15 +131,15 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
         ->where('generationId', '[0-9a-f-]{36}')
         ->where('filePath', '.+');
     Route::post('/ai/design-generations', DesignGenerationController::class)
-        ->middleware(['verified', 'throttle:12,1']);
+        ->middleware(['verified', 'throttle:20,1,design-gen']);
     Route::post('/ai-routing/websites', [AiRoutingJobController::class, 'createWebsite'])
-        ->middleware(['verified', 'throttle:12,1']);
+        ->middleware(['verified', 'throttle:20,1,ai-websites']);
     Route::get('/ai-routing/quota', [AiRoutingJobController::class, 'quota'])
         ->middleware(['verified', 'throttle:60,1']);
     Route::post('/ai-routing/websites/{projectId}/edits', [AiRoutingJobController::class, 'editWebsite'])
-        ->middleware(['verified', 'throttle:12,1']);
+        ->middleware(['verified', 'throttle:20,1,ai-edits']);
     Route::post('/ai-routing/images', [AiRoutingJobController::class, 'generateImage'])
-        ->middleware(['verified', 'throttle:12,1']);
+        ->middleware(['verified', 'throttle:30,1,ai-images']);
     Route::get('/ai-routing/jobs/{jobId}', [AiRoutingJobController::class, 'showJob'])
         ->middleware(['verified', 'throttle:60,1'])
         ->whereUuid('jobId');
@@ -158,7 +158,7 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
     Route::get('/media/uploads', [CustomerMediaUploadController::class, 'index'])
         ->middleware(['verified', 'throttle:60,1']);
     Route::post('/media/upload', [CustomerMediaUploadController::class, 'store'])
-        ->middleware(['verified', 'throttle:30,1']);
+        ->middleware(['verified', 'throttle:30,1,media-upload']);
     Route::get('/support/tickets', [SupportTicketsController::class, 'index'])
         ->middleware(['verified', 'throttle:60,1']);
     Route::post('/support/tickets', [SupportTicketsController::class, 'store'])
