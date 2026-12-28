@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class PlatformProjectAdminService // pragma: allowlist secret
 {
@@ -29,6 +30,7 @@ class PlatformProjectAdminService // pragma: allowlist secret
         private TenantSubscriptionEntitlementResolver $entitlementResolver,
         private ProjectTemplatePolicy $templatePolicy,
         private SitePublishDeliveryCoordinator $deliveryCoordinator,
+        private PlatformAuthorizer $authorizer,
     ) {}
 
     /**
@@ -286,7 +288,9 @@ class PlatformProjectAdminService // pragma: allowlist secret
     /**
      * @return array{
      *     can_delete: bool,
+     *     can_force_delete: bool,
      *     blocking_reasons: list<string>,
+     *     force_blocking_reasons: list<string>,
      *     counts: array{
      *         active_publications: int,
      *         unpublished_publications: int,
@@ -300,6 +304,7 @@ class PlatformProjectAdminService // pragma: allowlist secret
     {
         $projectId = $project->project_id;
         $blockingReasons = [];
+        $forceBlockingReasons = [];
 
         $activePubs = 0;
         $unpublishedPubs = 0;
@@ -338,14 +343,18 @@ class PlatformProjectAdminService // pragma: allowlist secret
             $blockingReasons[] = 'Laman web mempunyai rekod keluaran (release) yang masih tersimpan.';
         }
         if ($activeGens > 0) {
-            $blockingReasons[] = 'Laman web sedang dalam proses penjanaan aktif.';
+            $msg = 'Laman web sedang dalam proses penjanaan aktif.';
+            $blockingReasons[] = $msg;
+            $forceBlockingReasons[] = $msg;
         } elseif ($generationsCount > 0) {
             $blockingReasons[] = 'Laman web mempunyai sejarah penjanaan kandungan yang masih tersimpan.';
         }
 
         return [
             'can_delete' => $blockingReasons === [],
+            'can_force_delete' => $forceBlockingReasons === [],
             'blocking_reasons' => $blockingReasons,
+            'force_blocking_reasons' => $forceBlockingReasons,
             'counts' => [
                 'active_publications' => $activePubs,
                 'unpublished_publications' => $unpublishedPubs,
@@ -356,27 +365,220 @@ class PlatformProjectAdminService // pragma: allowlist secret
         ];
     }
 
-    public function deleteProject(User $actor, Project $project, ?string $reason = null): void
+    /**
+     * Permanently purge a project and all FK-dependent child rows inside an active DB transaction.
+     * Returns detached SitePublication models so the caller can remove Cloudflare KV keys after commit.
+     *
+     * @return array{
+     *     publications_for_kv: list<SitePublication>,
+     *     purged: array{
+     *         site_publications: int,
+     *         site_releases: int,
+     *         generations: int,
+     *         generation_attempts: int,
+     *         generation_contexts: int,
+     *         generation_outbox: int,
+     *         generation_audit_events: int,
+     *         generation_reopens: int,
+     *         callback_inbox: int
+     *     }
+     * }
+     */
+    public function purgeProjectRecordsInTransaction(Project $project): array
     {
+        $projectId = $project->project_id;
+        $publicationsForKv = [];
+        $purged = [
+            'site_publications' => 0,
+            'site_releases' => 0,
+            'generations' => 0,
+            'generation_attempts' => 0,
+            'generation_contexts' => 0,
+            'generation_outbox' => 0,
+            'generation_audit_events' => 0,
+            'generation_reopens' => 0,
+            'callback_inbox' => 0,
+        ];
+
+        if (Schema::hasTable('site_publications')) {
+            $pubs = SitePublication::query()
+                ->where('project_id', $projectId)
+                ->get();
+            foreach ($pubs as $pub) {
+                $publicationsForKv[] = new SitePublication([
+                    'slug' => $pub->slug,
+                    'parent_host' => $pub->parent_host,
+                ]);
+            }
+            $purged['site_publications'] = DB::table('site_publications')
+                ->where('project_id', $projectId)
+                ->delete();
+        }
+
+        if (Schema::hasTable('site_releases')) {
+            $purged['site_releases'] = DB::table('site_releases')
+                ->where('project_id', $projectId)
+                ->delete();
+        }
+
+        $generationIds = Schema::hasTable('generations')
+            ? DB::table('generations')->where('project_id', $projectId)->pluck('id')->all()
+            : [];
+
+        $attemptIds = ($generationIds !== [] && Schema::hasTable('generation_attempts'))
+            ? DB::table('generation_attempts')->whereIn('generation_id', $generationIds)->pluck('id')->all()
+            : [];
+
+        if (Schema::hasTable('generation_audit_events') && ($generationIds !== [] || $attemptIds !== [])) {
+            $purged['generation_audit_events'] = DB::table('generation_audit_events')
+                ->where(function ($query) use ($generationIds, $attemptIds): void {
+                    if ($generationIds !== []) {
+                        $query->whereIn('generation_id', $generationIds);
+                    }
+                    if ($attemptIds !== []) {
+                        if ($generationIds !== []) {
+                            $query->orWhereIn('attempt_id', $attemptIds);
+                        } else {
+                            $query->whereIn('attempt_id', $attemptIds);
+                        }
+                    }
+                })
+                ->delete();
+        }
+
+        if ($generationIds !== [] && Schema::hasTable('generation_reopens')) {
+            $purged['generation_reopens'] = DB::table('generation_reopens')
+                ->whereIn('generation_id', $generationIds)
+                ->delete();
+        }
+
+        if ($attemptIds !== [] && Schema::hasTable('generation_outbox')) {
+            $purged['generation_outbox'] = DB::table('generation_outbox')
+                ->whereIn('attempt_id', $attemptIds)
+                ->delete();
+        }
+
+        if (Schema::hasTable('generation_contexts')) {
+            $purged['generation_contexts'] = DB::table('generation_contexts')
+                ->where(function ($query) use ($generationIds, $projectId): void {
+                    $query->where('project_id', $projectId);
+                    if ($generationIds !== []) {
+                        $query->orWhereIn('generation_id', $generationIds);
+                    }
+                })
+                ->delete();
+        }
+
+        if ($generationIds !== [] && Schema::hasTable('generation_attempts')) {
+            $purged['generation_attempts'] = DB::table('generation_attempts')
+                ->whereIn('generation_id', $generationIds)
+                ->delete();
+        }
+
+        if ($generationIds !== [] && Schema::hasTable('generations')) {
+            $purged['generations'] = DB::table('generations')
+                ->whereIn('id', $generationIds)
+                ->delete();
+        }
+
+        if (Schema::hasTable('callback_inbox')) {
+            $purged['callback_inbox'] = DB::table('callback_inbox')
+                ->where('project_id', $projectId)
+                ->delete();
+        }
+
+        if (Schema::hasTable('project_profiles')) {
+            DB::table('project_profiles')
+                ->where('project_id', $project->getKey())
+                ->delete();
+        }
+
+        $project->delete();
+
+        return [
+            'publications_for_kv' => $publicationsForKv,
+            'purged' => $purged,
+        ];
+    }
+
+    /**
+     * @param  list<SitePublication>  $publications
+     */
+    public function removePublicationsFromKv(array $publications): void
+    {
+        if ($publications === []) {
+            return;
+        }
+
+        $kvIndex = app(SitePublishKvIndex::class);
+        foreach ($publications as $publication) {
+            if (trim((string) $publication->slug) === '') {
+                continue;
+            }
+            try {
+                $kvIndex->removeIfEnabled($publication);
+            } catch (Throwable $exception) {
+                report($exception);
+            }
+        }
+    }
+
+    public function deleteProject(User $actor, Project $project, ?string $reason = null, bool $force = false): void
+    {
+        $this->authorizer->authorizeSuperAdmin($actor);
+
+        $normalizedReason = $reason !== null ? trim($reason) : '';
+        if ($force && mb_strlen($normalizedReason) < 3) {
+            throw ValidationException::withMessages([
+                'reason' => ['Sebab pemadaman paksa wajib diisi (sekurang-kurangnya 3 aksara).'],
+            ]);
+        }
+
         $eligibility = $this->deletionEligibility($project);
-        if (! $eligibility['can_delete']) {
+        if (! $force && ! $eligibility['can_delete']) {
             throw ValidationException::withMessages([
                 'project' => $eligibility['blocking_reasons'],
             ]);
         }
+        if ($force && ! $eligibility['can_force_delete']) {
+            throw ValidationException::withMessages([
+                'project' => $eligibility['force_blocking_reasons'],
+            ]);
+        }
 
-        DB::transaction(function () use ($actor, $project, $reason): void {
+        $publicationsForKv = DB::transaction(function () use ($actor, $project, $normalizedReason, $force): array {
             $freshProject = Project::query()->whereKey($project->getKey())->lockForUpdate()->firstOrFail();
             $freshEligibility = $this->deletionEligibility($freshProject);
-            if (! $freshEligibility['can_delete']) {
+            if (! $force && ! $freshEligibility['can_delete']) {
                 throw ValidationException::withMessages([
                     'project' => $freshEligibility['blocking_reasons'],
                 ]);
             }
+            if ($force && ! $freshEligibility['can_force_delete']) {
+                throw ValidationException::withMessages([
+                    'project' => $freshEligibility['force_blocking_reasons'],
+                ]);
+            }
 
-            $this->auditRecorder->recordProjectDeleted($actor, $freshProject, $reason);
+            if ($force) {
+                $result = $this->purgeProjectRecordsInTransaction($freshProject);
+                $this->auditRecorder->recordProjectDeleted(
+                    $actor,
+                    $freshProject,
+                    $normalizedReason,
+                    ['force' => true, 'purged' => $result['purged']],
+                );
+
+                return $result['publications_for_kv'];
+            }
+
+            $this->auditRecorder->recordProjectDeleted($actor, $freshProject, $normalizedReason !== '' ? $normalizedReason : null);
             $freshProject->delete();
+
+            return [];
         });
+
+        $this->removePublicationsFromKv($publicationsForKv);
     }
 
     private function isCreationRequestDuplicate(QueryException $exception): bool

@@ -246,8 +246,9 @@ class PlatformAdminBusinessAccountsTest extends TestCase // pragma: allowlist se
         $this->assertTrue(PlatformAuditEvent::query()->where('action', 'tenant.status_changed')->where('target_id', $tenant->id)->exists());
     }
 
-    public function test_safe_delete_blocks_all_dependencies_and_preserves_customer_on_empty_delete(): void
+    public function test_safe_delete_and_super_admin_force_delete_for_business_accounts(): void
     {
+        [, $superToken] = $this->createPlatformStaffUser('SUPER_ADMIN'); // pragma: allowlist secret
         [, $adminToken] = $this->createPlatformStaffUser('ADMIN'); // pragma: allowlist secret
         [, $supportToken] = $this->createPlatformStaffUser('SUPPORT');
         [, $billingToken] = $this->createPlatformStaffUser('BILLING_ADMIN'); // pragma: allowlist secret
@@ -255,17 +256,17 @@ class PlatformAdminBusinessAccountsTest extends TestCase // pragma: allowlist se
 
         $owner = User::factory()->create(['email' => 'keepme@biz.my']);
 
-        // 1. Blocked by project
+        // 1. Blocked by project on safe delete
         $tProj = Tenant::query()->create(['name' => 'Has Project', 'slug' => 'has-proj', 'status' => 'active']);
         Project::query()->create(['tenant_id' => $tProj->id, 'project_id' => 'p_block', 'public_id' => (string) Str::uuid(), 'display_name' => 'P']);
-        $this->withHeaders($this->platformAdminHeadersForRequest($adminToken))->deleteJson('/api/platform/admin/tenants/'.$tProj->id)->assertUnprocessable();
+        $this->withHeaders($this->platformAdminHeadersForRequest($superToken))->deleteJson('/api/platform/admin/tenants/'.$tProj->id)->assertUnprocessable();
 
-        // 2. Blocked by subscription
+        // 2. Blocked by subscription on safe delete
         $tSub = Tenant::query()->create(['name' => 'Has Sub', 'slug' => 'has-sub', 'status' => 'active']);
         Subscription::query()->create(['tenant_id' => $tSub->id, 'plan_code' => 'grow', 'status' => 'active']);
-        $this->withHeaders($this->platformAdminHeadersForRequest($adminToken))->deleteJson('/api/platform/admin/tenants/'.$tSub->id)->assertUnprocessable();
+        $this->withHeaders($this->platformAdminHeadersForRequest($superToken))->deleteJson('/api/platform/admin/tenants/'.$tSub->id)->assertUnprocessable();
 
-        // 3. Blocked by support ticket
+        // 3. Blocked by support ticket on safe delete
         $tTicket = Tenant::query()->create(['name' => 'Has Ticket', 'slug' => 'has-ticket', 'status' => 'active']);
         DB::table('support_tickets')->insert([
             'id' => (string) Str::uuid(),
@@ -278,9 +279,9 @@ class PlatformAdminBusinessAccountsTest extends TestCase // pragma: allowlist se
             'created_at' => now(),
             'updated_at' => now(),
         ]);
-        $this->withHeaders($this->platformAdminHeadersForRequest($adminToken))->deleteJson('/api/platform/admin/tenants/'.$tTicket->id)->assertUnprocessable();
+        $this->withHeaders($this->platformAdminHeadersForRequest($superToken))->deleteJson('/api/platform/admin/tenants/'.$tTicket->id)->assertUnprocessable();
 
-        // 4. Blocked by hosting usage
+        // 4. Blocked by hosting usage on safe delete
         $tHost = Tenant::query()->create(['name' => 'Has Hosting', 'slug' => 'has-host', 'status' => 'active']);
         DB::table('tenant_hosting_usage')->insert([
             'tenant_id' => $tHost->id,
@@ -288,22 +289,28 @@ class PlatformAdminBusinessAccountsTest extends TestCase // pragma: allowlist se
             'created_at' => now(),
             'updated_at' => now(),
         ]);
-        $this->withHeaders($this->platformAdminHeadersForRequest($adminToken))->deleteJson('/api/platform/admin/tenants/'.$tHost->id)->assertUnprocessable();
+        $this->withHeaders($this->platformAdminHeadersForRequest($superToken))->deleteJson('/api/platform/admin/tenants/'.$tHost->id)->assertUnprocessable();
 
         // 5. Empty business account owned by customer & Super Admin
         $tEmpty = Tenant::query()->create(['name' => 'Empty Biz', 'slug' => 'empty-biz', 'status' => 'closed']);
         TenantMembership::query()->create(['tenant_id' => $tEmpty->id, 'user_id' => $owner->id, 'role' => 'owner', 'joined_at' => now()]);
         TenantMembership::query()->create(['tenant_id' => $tEmpty->id, 'user_id' => $superOwner->id, 'role' => 'member', 'joined_at' => now()]);
 
-        // Unauthorized roles forbidden
-        foreach ([$supportToken, $billingToken] as $token) {
+        // Non-SUPER_ADMIN roles (including ADMIN) are forbidden from deleting tenants
+        foreach ([$adminToken, $supportToken, $billingToken] as $token) {
             $this->withHeaders($this->platformAdminHeadersForRequest($token))
                 ->deleteJson('/api/platform/admin/tenants/'.$tEmpty->id)
                 ->assertForbidden();
+            $this->withHeaders($this->platformAdminHeadersForRequest($token))
+                ->deleteJson('/api/platform/admin/tenants/'.$tProj->id, [
+                    'force' => true,
+                    'reason' => 'Cuba padam paksa',
+                ])
+                ->assertForbidden();
         }
 
-        // Safe delete succeeds; BOTH customer & Super Admin remain 100% intact!
-        $this->withHeaders($this->platformAdminHeadersForRequest($adminToken))
+        // Safe delete succeeds for SUPER_ADMIN; BOTH customer & Super Admin remain intact!
+        $this->withHeaders($this->platformAdminHeadersForRequest($superToken))
             ->deleteJson('/api/platform/admin/tenants/'.$tEmpty->id, ['reason' => 'Akaun kosong'])
             ->assertOk()
             ->assertJsonPath('deleted_tenant_id', $tEmpty->id);
@@ -314,5 +321,19 @@ class PlatformAdminBusinessAccountsTest extends TestCase // pragma: allowlist se
         $this->assertDatabaseHas('users', ['id' => $superOwner->id, 'account_status' => 'active']);
         $this->assertDatabaseHas('platform_staff', ['user_id' => $superOwner->id, 'platform_role' => 'SUPER_ADMIN', 'status' => 'active']);
         $this->assertTrue(PlatformAuditEvent::query()->where('action', 'tenant.deleted')->where('target_id', $tEmpty->id)->exists());
+
+        // Force delete cascades project + subscriptions + memberships, keeping owner user intact
+        TenantMembership::query()->create(['tenant_id' => $tProj->id, 'user_id' => $owner->id, 'role' => 'owner', 'joined_at' => now()]);
+        Subscription::query()->create(['tenant_id' => $tProj->id, 'plan_code' => 'starter', 'status' => 'active']);
+        $this->withHeaders($this->platformAdminHeadersForRequest($superToken))
+            ->deleteJson('/api/platform/admin/tenants/'.$tProj->id, [
+                'force' => true,
+                'reason' => 'Pembersihan akaun perniagaan ujian',
+            ])
+            ->assertOk();
+        $this->assertDatabaseMissing('tenants', ['id' => $tProj->id]);
+        $this->assertDatabaseMissing('projects', ['project_id' => 'p_block']);
+        $this->assertDatabaseMissing('subscriptions', ['tenant_id' => $tProj->id]);
+        $this->assertDatabaseHas('users', ['id' => $owner->id, 'account_status' => 'active']);
     }
 }

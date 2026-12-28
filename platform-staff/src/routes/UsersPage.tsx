@@ -35,14 +35,16 @@ import {
 } from "@/components/ui";
 import { formatDateTime } from "@/lib/format";
 import { platformStaffApi } from "@/lib/platformStaffApi";
-import { hasPermission } from "@/lib/platformStaffPermissions";
+import { hasPermission, isSuperAdmin } from "@/lib/platformStaffPermissions";
 import type { ApiError, PaginationMeta } from "@/lib/platformStaffTypes";
 import { CreateCustomerDialog, type CreatedCustomerRecord } from "./CreateCustomerDialog";
 
 type DeletionEligibility = {
   can_delete: boolean;
+  can_force_delete?: boolean;
   is_protected_super_admin: boolean;
   blocking_reasons: string[];
+  force_blocking_reasons?: string[];
   counts: {
     business_accounts: number;
     websites: number;
@@ -171,6 +173,7 @@ export function UsersPage() {
 
   const canView = hasPermission(me, "users.view");
   const canManage = hasPermission(me, "users.manage");
+  const canDelete = isSuperAdmin(me);
   const currentUserId = me?.user.id ?? "";
   const staffId = me?.staff.id ?? "";
 
@@ -344,17 +347,25 @@ export function UsersPage() {
     [pushToast],
   );
 
-  const confirmSafeDelete = async () => {
-    if (!deleteTarget || !deleteTarget.eligibility.can_delete) return;
+  const confirmSafeDelete = async (reason?: string) => {
+    if (!deleteTarget) return;
+    const isForce = !deleteTarget.eligibility.can_delete && Boolean(deleteTarget.eligibility.can_force_delete);
+    if (!deleteTarget.eligibility.can_delete && !isForce) return;
     setDeleteSubmitting(true);
     try {
       await platformStaffApi.delete(`/users/${deleteTarget.user.id}`, {
-        reason: "Pemadaman kekal selamat melalui konsol admin GOSME",
+        ...(isForce ? { force: true } : {}),
+        reason:
+          reason && reason.trim().length > 0
+            ? reason.trim()
+            : isForce
+              ? "Pemadaman paksa Super Admin melalui konsol admin GOSME"
+              : "Pemadaman kekal selamat melalui konsol admin GOSME",
       });
       pushToast({
         tone: "success",
-        title: "Pelanggan dipadam kekal",
-        description: `Akaun ${deleteTarget.user.email} telah dipadam tanpa kebergantungan aktif.`,
+        title: isForce ? "Pelanggan dipadam paksa" : "Pelanggan dipadam kekal",
+        description: `Akaun ${deleteTarget.user.email} telah dipadam daripada sistem.`,
       });
       setDeleteTarget(null);
       await loadUsers();
@@ -485,6 +496,7 @@ export function UsersPage() {
           const isSelf = row.id === currentUserId;
           const isProtected = Boolean(row.is_protected_super_admin);
           const canMutateRow = canManage && !isProtected && !isSelf;
+          const canDeleteRow = canDelete && !isProtected && !isSelf;
 
           return (
             <ActionMenu
@@ -517,7 +529,7 @@ export function UsersPage() {
                   tone: "danger",
                   separatorBefore: true,
                   disabled: deleteCheckLoadingId === row.id,
-                  hidden: !canMutateRow,
+                  hidden: !canDeleteRow,
                   onSelect: () => void openDeleteFlow(row),
                 },
               ]}
@@ -526,7 +538,7 @@ export function UsersPage() {
         },
       },
     ],
-    [canManage, currentUserId, deleteCheckLoadingId, openDeleteFlow],
+    [canDelete, canManage, currentUserId, deleteCheckLoadingId, openDeleteFlow],
   );
 
   if (!canView) {
@@ -714,6 +726,7 @@ export function UsersPage() {
           const isSelf = row.id === currentUserId;
           const isProtected = Boolean(row.is_protected_super_admin);
           const canMutateRow = canManage && !isProtected && !isSelf;
+          const canDeleteRow = canDelete && !isProtected && !isSelf;
           const businessCount = row.business_accounts_count ?? row.tenant_count ?? 0;
 
           return (
@@ -760,7 +773,7 @@ export function UsersPage() {
                       icon: <Trash2 size={14} />,
                       tone: "danger",
                       separatorBefore: true,
-                      hidden: !canMutateRow,
+                      hidden: !canDeleteRow,
                       onSelect: () => void openDeleteFlow(row),
                     },
                   ]}
@@ -846,19 +859,27 @@ export function UsersPage() {
         }}
       />
 
-      {/* Safe Delete Dialog (Eligible OR Blocked) */}
+      {/* Safe / Force Delete Dialog */}
       <ConfirmDialog
         open={Boolean(deleteTarget)}
-        tone={deleteTarget?.eligibility.can_delete ? "danger" : "warning"}
+        tone={
+          deleteTarget?.eligibility.can_delete || deleteTarget?.eligibility.can_force_delete
+            ? "danger"
+            : "warning"
+        }
         title={
           deleteTarget?.eligibility.can_delete
             ? "Padam Akaun Pelanggan Secara Kekal"
-            : "Pemadaman Kekal Disekat (Polisi Selamat)"
+            : deleteTarget?.eligibility.can_force_delete
+              ? "Padam Paksa Akaun Pelanggan (Super Admin)"
+              : "Pemadaman Kekal Disekat (Polisi Selamat)"
         }
         description={
           deleteTarget?.eligibility.can_delete
             ? `Tindakan ini akan memadam akaun ${deleteTarget.user.name || deleteTarget.user.email} (${deleteTarget.user.email}) secara kekal.`
-            : `Akaun ${deleteTarget?.user.email ?? ""} tidak boleh dipadam secara kekal kerana masih mempunyai kebergantungan yang perlu dipelihara.`
+            : deleteTarget?.eligibility.can_force_delete
+              ? `Akaun ${deleteTarget.user.email} mempunyai Akaun Perniagaan/laman web berkaitan. Sebagai Super Admin, akaun ini dan aset miliknya sendiri akan dipadam kekal (akaun berkongsi & pelanggan lain dipelihara).`
+              : `Akaun ${deleteTarget?.user.email ?? ""} tidak boleh dipadam secara kekal kerana masih mempunyai kebergantungan yang perlu dipelihara.`
         }
         consequences={
           deleteTarget?.eligibility.can_delete
@@ -866,25 +887,47 @@ export function UsersPage() {
                 "Tiada Akaun Perniagaan, laman web, langganan atau rekod pembayaran dikaitkan.",
                 "Tindakan ini tidak boleh dibatalkan dan akan direkodkan dalam log audit.",
               ]
-            : [
-                ...(deleteTarget?.eligibility.blocking_reasons ?? []),
-                "Sila gunakan tindakan Nyahaktifkan Akaun sebagai pilihan lalai yang selamat.",
-              ]
+            : deleteTarget?.eligibility.can_force_delete
+              ? [
+                  ...deleteTarget.eligibility.blocking_reasons,
+                  "Akaun Perniagaan milik tunggal pelanggan ini beserta laman webnya akan dipadam kekal.",
+                  "Pelanggan lain dan akaun Super Admin tidak akan terjejas.",
+                ]
+              : [
+                  ...(deleteTarget?.eligibility.force_blocking_reasons ??
+                    deleteTarget?.eligibility.blocking_reasons ??
+                    []),
+                  "Sila gunakan tindakan Nyahaktifkan Akaun sebagai pilihan lalai yang selamat.",
+                ]
         }
-        requireConfirmText={deleteTarget?.eligibility.can_delete ? deleteTarget.user.email : undefined}
+        requireConfirmText={
+          deleteTarget?.eligibility.can_delete || deleteTarget?.eligibility.can_force_delete
+            ? deleteTarget.user.email
+            : undefined
+        }
+        requireReason={
+          !deleteTarget?.eligibility.can_delete &&
+          Boolean(deleteTarget?.eligibility.can_force_delete)
+        }
         confirmLabel={
           deleteTarget?.eligibility.can_delete
             ? "Padam Kekal"
-            : deleteTarget?.user.account_status === "active"
-              ? "Nyahaktifkan Sebaliknya"
-              : "Faham"
+            : deleteTarget?.eligibility.can_force_delete
+              ? "Padam Paksa Kekal"
+              : deleteTarget?.user.account_status === "active"
+                ? "Nyahaktifkan Sebaliknya"
+                : "Faham"
         }
-        cancelLabel={deleteTarget?.eligibility.can_delete ? "Batal" : "Tutup"}
+        cancelLabel={
+          deleteTarget?.eligibility.can_delete || deleteTarget?.eligibility.can_force_delete
+            ? "Batal"
+            : "Tutup"
+        }
         loading={deleteSubmitting}
-        onConfirm={() => {
+        onConfirm={(reason) => {
           if (!deleteTarget) return;
-          if (deleteTarget.eligibility.can_delete) {
-            void confirmSafeDelete();
+          if (deleteTarget.eligibility.can_delete || deleteTarget.eligibility.can_force_delete) {
+            void confirmSafeDelete(reason);
           } else if (deleteTarget.user.account_status === "active") {
             const target = deleteTarget.user;
             setDeleteTarget(null);
@@ -909,6 +952,7 @@ export function UserDetailPage() {
 
   const canView = hasPermission(me, "users.view");
   const canManage = hasPermission(me, "users.manage");
+  const canDelete = isSuperAdmin(me);
   const currentUserId = me?.user.id ?? "";
 
   const [data, setData] = useState<UserDetail | null>(null);
@@ -978,6 +1022,7 @@ export function UserDetailPage() {
   const isProtected = Boolean(data.is_protected_super_admin);
   const isSelf = data.id === currentUserId;
   const canMutateAccount = canManage && !isProtected && !isSelf;
+  const canDeleteAccount = canDelete && !isProtected && !isSelf;
   const canEditProfile = Boolean(data.can_edit_profile ?? (canManage && !isProtected));
 
   const handleSaveName = async (e: React.FormEvent) => {
@@ -1039,16 +1084,24 @@ export function UserDetailPage() {
     }
   };
 
-  const handleSafeDeleteConfirm = async () => {
-    if (!userId || !eligibility?.can_delete) return;
+  const handleSafeDeleteConfirm = async (reason?: string) => {
+    if (!userId || !eligibility) return;
+    const isForce = !eligibility.can_delete && Boolean(eligibility.can_force_delete);
+    if (!eligibility.can_delete && !isForce) return;
     setDeleteSubmitting(true);
     try {
       await platformStaffApi.delete(`/users/${userId}`, {
-        reason: "Pemadaman kekal selamat melalui halaman butiran pelanggan",
+        ...(isForce ? { force: true } : {}),
+        reason:
+          reason && reason.trim().length > 0
+            ? reason.trim()
+            : isForce
+              ? "Pemadaman paksa Super Admin melalui halaman butiran pelanggan"
+              : "Pemadaman kekal selamat melalui halaman butiran pelanggan",
       });
       pushToast({
         tone: "success",
-        title: "Akaun pelanggan dipadam kekal",
+        title: isForce ? "Akaun pelanggan dipadam paksa" : "Akaun pelanggan dipadam kekal",
         description: `Akaun ${data.email} telah dipadam daripada sistem.`,
       });
       navigate("/users");
@@ -1150,14 +1203,16 @@ export function UserDetailPage() {
                 </button>
               )}
 
-              <button
-                type="button"
-                onClick={() => setDeleteDialogOpen(true)}
-                className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-200 transition-colors hover:bg-rose-500/20"
-              >
-                <Trash2 size={15} aria-hidden="true" />
-                <span>Padam Kekal</span>
-              </button>
+              {canDeleteAccount ? (
+                <button
+                  type="button"
+                  onClick={() => setDeleteDialogOpen(true)}
+                  className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-200 transition-colors hover:bg-rose-500/20"
+                >
+                  <Trash2 size={15} aria-hidden="true" />
+                  <span>Padam Kekal</span>
+                </button>
+              ) : null}
             </div>
           ) : null}
         </div>
@@ -1465,19 +1520,23 @@ export function UserDetailPage() {
         }}
       />
 
-      {/* Safe Delete Dialog */}
+      {/* Safe / Force Delete Dialog */}
       <ConfirmDialog
         open={deleteDialogOpen && Boolean(eligibility)}
-        tone={eligibility?.can_delete ? "danger" : "warning"}
+        tone={eligibility?.can_delete || eligibility?.can_force_delete ? "danger" : "warning"}
         title={
           eligibility?.can_delete
             ? "Padam Akaun Pelanggan Secara Kekal"
-            : "Pemadaman Kekal Disekat (Polisi Selamat)"
+            : eligibility?.can_force_delete
+              ? "Padam Paksa Akaun Pelanggan (Super Admin)"
+              : "Pemadaman Kekal Disekat (Polisi Selamat)"
         }
         description={
           eligibility?.can_delete
             ? `Akaun ${data.name || data.email} (${data.email}) akan dipadam secara kekal.`
-            : `Akaun ${data.email} tidak boleh dipadam secara kekal kerana kebergantungan berikut masih wujud.`
+            : eligibility?.can_force_delete
+              ? `Akaun ${data.email} mempunyai Akaun Perniagaan/laman web berkaitan. Sebagai Super Admin, akaun ini dan aset miliknya sendiri akan dipadam kekal (akaun berkongsi & pelanggan lain dipelihara).`
+              : `Akaun ${data.email} tidak boleh dipadam secara kekal kerana kebergantungan berikut masih wujud.`
         }
         consequences={
           eligibility?.can_delete
@@ -1485,24 +1544,35 @@ export function UserDetailPage() {
                 "Tiada Akaun Perniagaan, laman web, langganan atau rekod pembayaran berkaitan.",
                 "Tindakan ini tidak boleh dibatalkan dan direkodkan dalam log audit.",
               ]
-            : [
-                ...(eligibility?.blocking_reasons ?? []),
-                "Sila gunakan Nyahaktifkan Akaun sebagai tindakan lalai yang selamat.",
-              ]
+            : eligibility?.can_force_delete
+              ? [
+                  ...eligibility.blocking_reasons,
+                  "Akaun Perniagaan milik tunggal pelanggan ini beserta laman webnya akan dipadam kekal.",
+                  "Pelanggan lain dan akaun Super Admin tidak akan terjejas.",
+                ]
+              : [
+                  ...(eligibility?.force_blocking_reasons ?? eligibility?.blocking_reasons ?? []),
+                  "Sila gunakan Nyahaktifkan Akaun sebagai tindakan lalai yang selamat.",
+                ]
         }
-        requireConfirmText={eligibility?.can_delete ? data.email : undefined}
+        requireConfirmText={
+          eligibility?.can_delete || eligibility?.can_force_delete ? data.email : undefined
+        }
+        requireReason={!eligibility?.can_delete && Boolean(eligibility?.can_force_delete)}
         confirmLabel={
           eligibility?.can_delete
             ? "Padam Kekal"
-            : data.account_status === "active"
-              ? "Nyahaktifkan Sebaliknya"
-              : "Faham"
+            : eligibility?.can_force_delete
+              ? "Padam Paksa Kekal"
+              : data.account_status === "active"
+                ? "Nyahaktifkan Sebaliknya"
+                : "Faham"
         }
-        cancelLabel={eligibility?.can_delete ? "Batal" : "Tutup"}
+        cancelLabel={eligibility?.can_delete || eligibility?.can_force_delete ? "Batal" : "Tutup"}
         loading={deleteSubmitting}
-        onConfirm={() => {
-          if (eligibility?.can_delete) {
-            void handleSafeDeleteConfirm();
+        onConfirm={(reason) => {
+          if (eligibility?.can_delete || eligibility?.can_force_delete) {
+            void handleSafeDeleteConfirm(reason);
           } else if (data.account_status === "active") {
             setDeleteDialogOpen(false);
             setStatusDialog("suspend");

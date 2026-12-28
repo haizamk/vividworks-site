@@ -15,8 +15,12 @@ export type ConfirmDialogProps = {
   /** When set, the user must type this exact text before confirming (e.g. email for permanent delete). */
   requireConfirmText?: string;
   requireConfirmLabel?: string;
+  /** When true, the user must provide a reason (min 3 characters) passed to onConfirm(reason). */
+  requireReason?: boolean;
+  reasonLabel?: string;
+  reasonPlaceholder?: string;
   loading?: boolean;
-  onConfirm: () => void;
+  onConfirm: (reason?: string) => void;
   onCancel: () => void;
 };
 
@@ -51,18 +55,24 @@ export function ConfirmDialog({
   tone = "primary",
   requireConfirmText,
   requireConfirmLabel,
+  requireReason = false,
+  reasonLabel = "Sebab pemadaman (wajib direkodkan dalam log audit):",
+  reasonPlaceholder = "Contoh: Pembersihan data ujian oleh Super Admin",
   loading = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
   const titleId = useId();
   const inputId = useId();
+  const reasonId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [typedText, setTypedText] = useState("");
+  const [reasonText, setReasonText] = useState("");
 
   useEffect(() => {
     if (!open) {
       setTypedText("");
+      setReasonText("");
     }
   }, [open]);
 
@@ -91,7 +101,9 @@ export function ConfirmDialog({
   const meta = TONE_META[tone];
   const requiresMatch = Boolean(requireConfirmText);
   const matches = !requiresMatch || typedText.trim() === requireConfirmText;
-  const confirmDisabled = loading || !matches;
+  const trimmedReason = reasonText.trim();
+  const reasonValid = !requireReason || trimmedReason.length >= 3;
+  const confirmDisabled = loading || !matches || !reasonValid;
 
   return (
     <dialog
@@ -173,6 +185,22 @@ export function ConfirmDialog({
           </div>
         ) : null}
 
+        {requireReason ? (
+          <div className="mt-4">
+            <label htmlFor={reasonId} className="block text-xs font-medium text-slate-300">
+              {reasonLabel}
+            </label>
+            <textarea
+              id={reasonId}
+              rows={2}
+              value={reasonText}
+              onChange={(e) => setReasonText(e.target.value)}
+              placeholder={reasonPlaceholder}
+              className="mt-2 w-full rounded-xl border border-slate-400/25 bg-[#0B1324] px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-rose-400 focus:outline-none"
+            />
+          </div>
+        ) : null}
+
         <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
           <button
             type="button"
@@ -186,7 +214,7 @@ export function ConfirmDialog({
           <button
             type="button"
             disabled={confirmDisabled}
-            onClick={onConfirm}
+            onClick={() => onConfirm(requireReason ? trimmedReason : undefined)}
             className={`min-h-10 cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${meta.confirmBtn}`}
           >
             {loading ? "Memproses…" : confirmLabel}

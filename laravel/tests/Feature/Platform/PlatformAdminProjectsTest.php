@@ -88,7 +88,15 @@ class PlatformAdminProjectsTest extends TestCase // pragma: allowlist secret
             ->patchJson('/api/platform/admin/projects/'.$projectId, ['display_name' => 'Renamed']) // pragma: allowlist secret
             ->assertOk();
 
+        // Non-SUPER_ADMIN (ADMIN) is forbidden from deleting projects
         $this->withHeaders($this->platformAdminHeadersForRequest($admin)) // pragma: allowlist secret
+            ->deleteJson('/api/platform/admin/projects/'.$projectId) // pragma: allowlist secret
+            ->assertForbidden();
+        $this->assertTrue(Project::query()->where('project_id', $projectId)->exists());
+
+        // SUPER_ADMIN can delete empty projects
+        [, $superAdmin] = $this->createPlatformStaffUser('SUPER_ADMIN'); // pragma: allowlist secret
+        $this->withHeaders($this->platformAdminHeadersForRequest($superAdmin)) // pragma: allowlist secret
             ->deleteJson('/api/platform/admin/projects/'.$projectId) // pragma: allowlist secret
             ->assertOk();
 

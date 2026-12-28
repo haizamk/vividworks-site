@@ -12,6 +12,7 @@ use App\Models\Subscription;
 use App\Models\Tenant;
 use App\Models\TenantMembership;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\Feature\Platform\Concerns\InteractsWithPlatformAdminApi; // pragma: allowlist secret
@@ -346,8 +347,9 @@ class PlatformAdminWebsitesManagementTest extends TestCase // pragma: allowlist 
             ->assertJsonPath('data.publication.slug', 'nizam-live');
     }
 
-    public function test_safe_delete_blocks_projects_with_dependencies_and_preserves_customer_and_tenant(): void
+    public function test_safe_delete_and_super_admin_force_delete_for_websites(): void
     {
+        [, $superToken] = $this->createPlatformStaffUser('SUPER_ADMIN'); // pragma: allowlist secret
         [, $adminToken] = $this->createPlatformStaffUser('ADMIN'); // pragma: allowlist secret
         [, $supportToken] = $this->createPlatformStaffUser('SUPPORT');
         [, $billingToken] = $this->createPlatformStaffUser('BILLING_ADMIN'); // pragma: allowlist secret
@@ -363,11 +365,19 @@ class PlatformAdminWebsitesManagementTest extends TestCase // pragma: allowlist 
             'selected_template_id' => 'minimal-clean',
             'created_by_user_id' => $owner->id,
         ]);
+        $liveGenId = (string) Str::uuid();
+        Generation::query()->create([
+            'id' => $liveGenId,
+            'project_id' => $liveProject->project_id,
+            'request_id' => 'req_faris_live',
+            'status' => 'completed',
+            'accepted_at' => now(),
+        ]);
         $release = SiteRelease::query()->create([
             'id' => (string) Str::uuid(),
             'tenant_id' => $tenant->id,
             'project_id' => $liveProject->project_id,
-            'generation_id' => (string) Str::uuid(),
+            'generation_id' => $liveGenId,
             'output_sha256' => str_repeat('d', 64),
             'manifest' => ['files' => []],
             'storage_prefix' => 'releases/faris',
@@ -384,13 +394,20 @@ class PlatformAdminWebsitesManagementTest extends TestCase // pragma: allowlist 
             'created_by_user_id' => $owner->id,
         ]);
 
-        $this->withHeaders($this->platformAdminHeadersForRequest($adminToken))
+        // Safe delete blocked for SUPER_ADMIN when dependencies exist
+        $this->withHeaders($this->platformAdminHeadersForRequest($superToken))
             ->deleteJson('/api/platform/admin/projects/'.$liveProject->project_id)
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['project']);
         $this->assertDatabaseHas('projects', ['project_id' => $liveProject->project_id]);
 
-        // Blocked project with generation history
+        // Force delete requires reason
+        $this->withHeaders($this->platformAdminHeadersForRequest($superToken))
+            ->deleteJson('/api/platform/admin/projects/'.$liveProject->project_id, ['force' => true])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['reason']);
+
+        // Project with full generation chain (attempts + contexts + outbox + audit)
         $genProject = Project::query()->create([
             'tenant_id' => $tenant->id,
             'project_id' => 'site_faris_gen',
@@ -399,14 +416,50 @@ class PlatformAdminWebsitesManagementTest extends TestCase // pragma: allowlist 
             'selected_template_id' => 'minimal-clean',
             'created_by_user_id' => $owner->id,
         ]);
+        $genId = (string) Str::uuid();
+        $attemptId = (string) Str::uuid();
         Generation::query()->create([
-            'id' => (string) Str::uuid(),
+            'id' => $genId,
             'project_id' => $genProject->project_id,
             'request_id' => 'req_faris_1',
             'status' => 'completed',
             'accepted_at' => now(),
         ]);
-        $this->withHeaders($this->platformAdminHeadersForRequest($adminToken))
+        DB::table('generation_attempts')->insert([
+            'id' => $attemptId,
+            'generation_id' => $genId,
+            'attempt_number' => 1,
+            'status' => 'completed',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        DB::table('generation_contexts')->insert([
+            'generation_id' => $genId,
+            'project_id' => $genProject->project_id,
+            'request_id' => 'req_faris_1',
+            'page_count' => 1,
+            'active_templates' => json_encode(['minimal-clean']),
+            'media_allowlist' => json_encode([]),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        DB::table('generation_outbox')->insert([
+            'id' => (string) Str::uuid(),
+            'attempt_id' => $attemptId,
+            'state' => 'sent',
+            'body' => json_encode([]),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        DB::table('generation_audit_events')->insert([
+            'id' => (string) Str::uuid(),
+            'event' => 'completed',
+            'generation_id' => $genId,
+            'attempt_id' => $attemptId,
+            'context' => json_encode([]),
+            'created_at' => now(),
+        ]);
+        $this->withHeaders($this->platformAdminHeadersForRequest($superToken))
             ->deleteJson('/api/platform/admin/projects/'.$genProject->project_id)
             ->assertUnprocessable();
         $this->assertDatabaseHas('projects', ['project_id' => $genProject->project_id]);
@@ -421,16 +474,22 @@ class PlatformAdminWebsitesManagementTest extends TestCase // pragma: allowlist 
             'created_by_user_id' => $owner->id,
         ]);
 
-        // Unauthorized roles blocked
-        foreach ([$supportToken, $billingToken] as $token) {
+        // Non-SUPER_ADMIN roles (including ADMIN) are strictly forbidden from deleting
+        foreach ([$adminToken, $supportToken, $billingToken] as $token) {
             $this->withHeaders($this->platformAdminHeadersForRequest($token))
                 ->deleteJson('/api/platform/admin/projects/'.$emptyProject->project_id)
+                ->assertForbidden();
+            $this->withHeaders($this->platformAdminHeadersForRequest($token))
+                ->deleteJson('/api/platform/admin/projects/'.$genProject->project_id, [
+                    'force' => true,
+                    'reason' => 'Cuba padam paksa oleh bukan super admin',
+                ])
                 ->assertForbidden();
         }
         $this->assertDatabaseHas('projects', ['project_id' => $emptyProject->project_id]);
 
-        // Safe delete succeeds and keeps owner + tenant intact
-        $this->withHeaders($this->platformAdminHeadersForRequest($adminToken))
+        // SUPER_ADMIN safe delete succeeds on empty project
+        $this->withHeaders($this->platformAdminHeadersForRequest($superToken))
             ->deleteJson('/api/platform/admin/projects/'.$emptyProject->project_id, ['reason' => 'Draf kosong'])
             ->assertOk();
 
@@ -445,5 +504,55 @@ class PlatformAdminWebsitesManagementTest extends TestCase // pragma: allowlist 
                 ->where('metadata->reason', 'Draf kosong')
                 ->exists(),
         );
+
+        // SUPER_ADMIN force delete succeeds on projects with generations & live publications
+        $this->withHeaders($this->platformAdminHeadersForRequest($superToken))
+            ->deleteJson('/api/platform/admin/projects/'.$genProject->project_id, [
+                'force' => true,
+                'reason' => 'Pembersihan projek ujian',
+            ])
+            ->assertOk();
+        $this->assertDatabaseMissing('projects', ['project_id' => $genProject->project_id]);
+        $this->assertDatabaseMissing('generations', ['id' => $genId]);
+        $this->assertDatabaseMissing('generation_attempts', ['id' => $attemptId]);
+        $this->assertDatabaseMissing('generation_contexts', ['generation_id' => $genId]);
+        $this->assertDatabaseMissing('generation_outbox', ['attempt_id' => $attemptId]);
+        $this->assertDatabaseMissing('generation_audit_events', ['generation_id' => $genId]);
+
+        $this->withHeaders($this->platformAdminHeadersForRequest($superToken))
+            ->deleteJson('/api/platform/admin/projects/'.$liveProject->project_id, [
+                'force' => true,
+                'reason' => 'Pembersihan laman live ujian',
+            ])
+            ->assertOk();
+        $this->assertDatabaseMissing('projects', ['project_id' => $liveProject->project_id]);
+        $this->assertDatabaseMissing('site_publications', ['project_id' => $liveProject->project_id]);
+        $this->assertDatabaseMissing('site_releases', ['project_id' => $liveProject->project_id]);
+        $this->assertDatabaseHas('users', ['id' => $owner->id]);
+        $this->assertDatabaseHas('tenants', ['id' => $tenant->id]);
+
+        // Active in-flight generation blocks even force delete
+        $runningProject = Project::query()->create([
+            'tenant_id' => $tenant->id,
+            'project_id' => 'site_faris_running',
+            'public_id' => (string) Str::uuid(),
+            'display_name' => 'Faris Running',
+            'selected_template_id' => 'minimal-clean',
+            'created_by_user_id' => $owner->id,
+        ]);
+        Generation::query()->create([
+            'id' => (string) Str::uuid(),
+            'project_id' => $runningProject->project_id,
+            'request_id' => 'req_faris_run',
+            'status' => 'processing',
+            'accepted_at' => now(),
+        ]);
+        $this->withHeaders($this->platformAdminHeadersForRequest($superToken))
+            ->deleteJson('/api/platform/admin/projects/'.$runningProject->project_id, [
+                'force' => true,
+                'reason' => 'Cuba padam semasa aktif',
+            ])
+            ->assertUnprocessable();
+        $this->assertDatabaseHas('projects', ['project_id' => $runningProject->project_id]);
     }
 }

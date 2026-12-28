@@ -37,7 +37,7 @@ import {
 } from "@/components/ui";
 import { formatDateTime } from "@/lib/format";
 import { platformStaffApi } from "@/lib/platformStaffApi";
-import { hasPermission } from "@/lib/platformStaffPermissions";
+import { hasPermission, isSuperAdmin } from "@/lib/platformStaffPermissions";
 import type { ApiError, PaginationMeta } from "@/lib/platformStaffTypes";
 import {
   CreateWebsiteDialog,
@@ -49,7 +49,9 @@ type PublicationStatus = "published" | "unpublished" | "draft";
 
 type DeletionEligibility = {
   can_delete: boolean;
+  can_force_delete?: boolean;
   blocking_reasons: string[];
+  force_blocking_reasons?: string[];
   counts: {
     active_publications: number;
     unpublished_publications: number;
@@ -369,6 +371,7 @@ export function ProjectsPage() {
 
   const canView = hasPermission(me, "projects.view");
   const canManage = hasPermission(me, "projects.manage");
+  const canDelete = isSuperAdmin(me);
   const staffId = me?.staff.id ?? "";
 
   const tenantFilter = searchParams.get("tenantId") ?? "";
@@ -557,16 +560,24 @@ export function ProjectsPage() {
     [pushToast],
   );
 
-  const confirmSafeDelete = async () => {
-    if (!deleteTarget || !deleteTarget.eligibility.can_delete) return;
+  const confirmSafeDelete = async (reason?: string) => {
+    if (!deleteTarget) return;
+    const isForce = !deleteTarget.eligibility.can_delete && Boolean(deleteTarget.eligibility.can_force_delete);
+    if (!deleteTarget.eligibility.can_delete && !isForce) return;
     setDeleteSubmitting(true);
     try {
       await platformStaffApi.delete(`/projects/${deleteTarget.row.project_id}`, {
-        reason: "Pemadaman kekal selamat melalui konsol admin GOSME",
+        ...(isForce ? { force: true } : {}),
+        reason:
+          reason && reason.trim().length > 0
+            ? reason.trim()
+            : isForce
+              ? "Pemadaman paksa Super Admin melalui konsol admin GOSME"
+              : "Pemadaman kekal selamat melalui konsol admin GOSME",
       });
       pushToast({
         tone: "success",
-        title: "Laman web dipadam kekal",
+        title: isForce ? "Laman web dipadam paksa" : "Laman web dipadam kekal",
         description: `Rekod "${deleteTarget.row.display_name}" telah dipadam. Data pelanggan dan Akaun Perniagaan dikekalkan.`,
       });
       setDeleteTarget(null);
@@ -749,7 +760,7 @@ export function ProjectsPage() {
                   tone: "danger",
                   separatorBefore: true,
                   disabled: deleteCheckLoadingId === row.project_id,
-                  hidden: !canManage,
+                  hidden: !canDelete,
                   onSelect: () => void openDeleteFlow(row),
                 },
               ]}
@@ -758,7 +769,7 @@ export function ProjectsPage() {
         },
       },
     ],
-    [canManage, deleteCheckLoadingId, openDeleteFlow],
+    [canDelete, canManage, deleteCheckLoadingId, openDeleteFlow],
   );
 
   if (!canView) {
@@ -1017,7 +1028,7 @@ export function ProjectsPage() {
                       icon: <Trash2 size={14} />,
                       tone: "danger",
                       separatorBefore: true,
-                      hidden: !canManage,
+                      hidden: !canDelete,
                       onSelect: () => void openDeleteFlow(row),
                     },
                   ]}
@@ -1111,16 +1122,24 @@ export function ProjectsPage() {
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
-        tone={deleteTarget?.eligibility.can_delete ? "danger" : "warning"}
+        tone={
+          deleteTarget?.eligibility.can_delete || deleteTarget?.eligibility.can_force_delete
+            ? "danger"
+            : "warning"
+        }
         title={
           deleteTarget?.eligibility.can_delete
             ? "Padam Laman Web Secara Kekal"
-            : "Pemadaman Kekal Disekat (Polisi Selamat)"
+            : deleteTarget?.eligibility.can_force_delete
+              ? "Padam Paksa Secara Kekal (Super Admin)"
+              : "Pemadaman Kekal Disekat (Polisi Selamat)"
         }
         description={
           deleteTarget?.eligibility.can_delete
             ? `Rekod laman web "${deleteTarget.row.display_name}" akan dipadam secara kekal. Data pelanggan dan Akaun Perniagaan tidak akan dipadam.`
-            : `Laman web "${deleteTarget?.row.display_name ?? ""}" tidak boleh dipadam secara kekal kerana kebergantungan berikut masih wujud.`
+            : deleteTarget?.eligibility.can_force_delete
+              ? `Laman web "${deleteTarget.row.display_name}" mempunyai sejarah penjanaan/penerbitan. Sebagai Super Admin, semua rekod anak berkaitan akan dipadam secara kekal dan subdomain akan dinyahaktif.`
+              : `Laman web "${deleteTarget?.row.display_name ?? ""}" tidak boleh dipadam secara kekal kerana kebergantungan berikut masih wujud.`
         }
         consequences={
           deleteTarget?.eligibility.can_delete
@@ -1128,25 +1147,47 @@ export function ProjectsPage() {
                 "Tiada rekod penerbitan aktif, subdomain, keluaran atau penjanaan kandungan.",
                 "Tindakan ini tidak boleh dibatalkan dan direkodkan dalam log audit.",
               ]
-            : [
-                ...(deleteTarget?.eligibility.blocking_reasons ?? []),
-                "Data pelanggan dan Akaun Perniagaan sentiasa dipelihara.",
-              ]
+            : deleteTarget?.eligibility.can_force_delete
+              ? [
+                  ...deleteTarget.eligibility.blocking_reasons,
+                  "Semua sejarah penjanaan, keluaran (release) dan rekod subdomain laman ini akan dipadam kekal.",
+                  "Data pelanggan dan Akaun Perniagaan sentiasa dipelihara.",
+                ]
+              : [
+                  ...(deleteTarget?.eligibility.force_blocking_reasons ??
+                    deleteTarget?.eligibility.blocking_reasons ??
+                    []),
+                  "Data pelanggan dan Akaun Perniagaan sentiasa dipelihara.",
+                ]
         }
-        requireConfirmText={deleteTarget?.eligibility.can_delete ? deleteTarget.row.display_name : undefined}
+        requireConfirmText={
+          deleteTarget?.eligibility.can_delete || deleteTarget?.eligibility.can_force_delete
+            ? deleteTarget.row.display_name
+            : undefined
+        }
+        requireReason={
+          !deleteTarget?.eligibility.can_delete &&
+          Boolean(deleteTarget?.eligibility.can_force_delete)
+        }
         confirmLabel={
           deleteTarget?.eligibility.can_delete
             ? "Padam Kekal"
-            : deleteTarget?.row.publication_status === "published"
-              ? "Batalkan Penerbitan Sebaliknya"
-              : "Faham"
+            : deleteTarget?.eligibility.can_force_delete
+              ? "Padam Paksa Kekal"
+              : deleteTarget?.row.publication_status === "published"
+                ? "Batalkan Penerbitan Sebaliknya"
+                : "Faham"
         }
-        cancelLabel={deleteTarget?.eligibility.can_delete ? "Batal" : "Tutup"}
+        cancelLabel={
+          deleteTarget?.eligibility.can_delete || deleteTarget?.eligibility.can_force_delete
+            ? "Batal"
+            : "Tutup"
+        }
         loading={deleteSubmitting}
-        onConfirm={() => {
+        onConfirm={(reason) => {
           if (!deleteTarget) return;
-          if (deleteTarget.eligibility.can_delete) {
-            void confirmSafeDelete();
+          if (deleteTarget.eligibility.can_delete || deleteTarget.eligibility.can_force_delete) {
+            void confirmSafeDelete(reason);
           } else if (deleteTarget.row.publication_status === "published") {
             const target = deleteTarget.row;
             setDeleteTarget(null);
@@ -1171,6 +1212,7 @@ export function ProjectDetailPage() {
 
   const canView = hasPermission(me, "projects.view");
   const canManage = hasPermission(me, "projects.manage");
+  const canDelete = isSuperAdmin(me);
 
   const [data, setData] = useState<WebsiteDetail | null>(null);
   const [displayName, setDisplayName] = useState("");
@@ -1316,16 +1358,24 @@ export function ProjectDetailPage() {
     }
   };
 
-  const handleSafeDeleteConfirm = async () => {
-    if (!projectId || !eligibility.can_delete) return;
+  const handleSafeDeleteConfirm = async (reason?: string) => {
+    if (!projectId) return;
+    const isForce = !eligibility.can_delete && Boolean(eligibility.can_force_delete);
+    if (!eligibility.can_delete && !isForce) return;
     setDeleteSubmitting(true);
     try {
       await platformStaffApi.delete(`/projects/${projectId}`, {
-        reason: "Pemadaman kekal selamat melalui halaman butiran laman web",
+        ...(isForce ? { force: true } : {}),
+        reason:
+          reason && reason.trim().length > 0
+            ? reason.trim()
+            : isForce
+              ? "Pemadaman paksa Super Admin melalui halaman butiran laman web"
+              : "Pemadaman kekal selamat melalui halaman butiran laman web",
       });
       pushToast({
         tone: "success",
-        title: "Laman web dipadam kekal",
+        title: isForce ? "Laman web dipadam paksa" : "Laman web dipadam kekal",
         description: `Rekod "${data.display_name}" telah dipadam. Pelanggan dan Akaun Perniagaan dikekalkan.`,
       });
       navigate("/projects");
@@ -1445,14 +1495,16 @@ export function ProjectDetailPage() {
                 </button>
               ) : null}
 
-              <button
-                type="button"
-                onClick={() => setDeleteOpen(true)}
-                className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-200 transition-colors hover:bg-rose-500/20"
-              >
-                <Trash2 size={15} aria-hidden="true" />
-                <span>Padam Kekal</span>
-              </button>
+              {canDelete ? (
+                <button
+                  type="button"
+                  onClick={() => setDeleteOpen(true)}
+                  className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-200 transition-colors hover:bg-rose-500/20"
+                >
+                  <Trash2 size={15} aria-hidden="true" />
+                  <span>Padam Kekal</span>
+                </button>
+              ) : null}
             </div>
           ) : null}
         </div>
@@ -1732,16 +1784,20 @@ export function ProjectDetailPage() {
 
       <ConfirmDialog
         open={deleteOpen}
-        tone={eligibility.can_delete ? "danger" : "warning"}
+        tone={eligibility.can_delete || eligibility.can_force_delete ? "danger" : "warning"}
         title={
           eligibility.can_delete
             ? "Padam Laman Web Secara Kekal"
-            : "Pemadaman Kekal Disekat (Polisi Selamat)"
+            : eligibility.can_force_delete
+              ? "Padam Paksa Secara Kekal (Super Admin)"
+              : "Pemadaman Kekal Disekat (Polisi Selamat)"
         }
         description={
           eligibility.can_delete
             ? `Rekod laman web "${data.display_name}" akan dipadam secara kekal.`
-            : `Laman web "${data.display_name}" tidak boleh dipadam secara kekal kerana kebergantungan berikut masih wujud.`
+            : eligibility.can_force_delete
+              ? `Laman web "${data.display_name}" mempunyai sejarah penjanaan/penerbitan. Sebagai Super Admin, semua rekod anak berkaitan akan dipadam kekal dan subdomain akan dinyahaktif.`
+              : `Laman web "${data.display_name}" tidak boleh dipadam secara kekal kerana kebergantungan berikut masih wujud.`
         }
         consequences={
           eligibility.can_delete
@@ -1749,24 +1805,35 @@ export function ProjectDetailPage() {
                 "Tiada penerbitan aktif, subdomain, keluaran atau penjanaan kandungan.",
                 "Data pelanggan dan Akaun Perniagaan tidak akan terjejas.",
               ]
-            : [
-                ...eligibility.blocking_reasons,
-                "Data pelanggan dan Akaun Perniagaan sentiasa dipelihara.",
-              ]
+            : eligibility.can_force_delete
+              ? [
+                  ...eligibility.blocking_reasons,
+                  "Semua sejarah penjanaan, keluaran (release) dan rekod subdomain laman ini akan dipadam kekal.",
+                  "Data pelanggan dan Akaun Perniagaan sentiasa dipelihara.",
+                ]
+              : [
+                  ...(eligibility.force_blocking_reasons ?? eligibility.blocking_reasons),
+                  "Data pelanggan dan Akaun Perniagaan sentiasa dipelihara.",
+                ]
         }
-        requireConfirmText={eligibility.can_delete ? data.display_name : undefined}
+        requireConfirmText={
+          eligibility.can_delete || eligibility.can_force_delete ? data.display_name : undefined
+        }
+        requireReason={!eligibility.can_delete && Boolean(eligibility.can_force_delete)}
         confirmLabel={
           eligibility.can_delete
             ? "Padam Kekal"
-            : data.publication_status === "published"
-              ? "Batalkan Penerbitan Sebaliknya"
-              : "Faham"
+            : eligibility.can_force_delete
+              ? "Padam Paksa Kekal"
+              : data.publication_status === "published"
+                ? "Batalkan Penerbitan Sebaliknya"
+                : "Faham"
         }
-        cancelLabel={eligibility.can_delete ? "Batal" : "Tutup"}
+        cancelLabel={eligibility.can_delete || eligibility.can_force_delete ? "Batal" : "Tutup"}
         loading={deleteSubmitting}
-        onConfirm={() => {
-          if (eligibility.can_delete) {
-            void handleSafeDeleteConfirm();
+        onConfirm={(reason) => {
+          if (eligibility.can_delete || eligibility.can_force_delete) {
+            void handleSafeDeleteConfirm(reason);
           } else if (data.publication_status === "published") {
             setDeleteOpen(false);
             setUnpublishOpen(true);

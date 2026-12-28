@@ -301,6 +301,7 @@ class PlatformAdminTenantsController extends Controller // pragma: allowlist sec
                 'deletion_eligibility' => $service->deletionEligibility($tenant),
                 'permissions' => [
                     'can_manage' => $canManage,
+                    'can_delete' => $authorizer->isSuperAdmin($request->user()),
                     'can_view_users' => $canViewUsers,
                     'can_view_projects' => $canViewProjects,
                 ],
@@ -352,14 +353,21 @@ class PlatformAdminTenantsController extends Controller // pragma: allowlist sec
         return response()->json(['data' => $this->tenantPayload($updated)]);
     }
 
-    public function destroy(Request $request, string $tenantId, PlatformTenantAdminService $service): JsonResponse // pragma: allowlist secret
+    public function destroy(Request $request, string $tenantId, PlatformTenantAdminService $service, PlatformAuthorizer $authorizer): JsonResponse // pragma: allowlist secret
     {
+        $authorizer->authorizeSuperAdmin($request->user());
         $tenant = Tenant::query()->whereKey($tenantId)->firstOrFail();
         $validated = $request->validate([
+            'force' => ['sometimes', 'boolean'],
             'reason' => ['sometimes', 'nullable', 'string', 'max:500'],
         ]);
 
-        $service->deleteBusinessAccount($request->user(), $tenant, $validated['reason'] ?? null);
+        $service->deleteBusinessAccount(
+            $request->user(),
+            $tenant,
+            $validated['reason'] ?? null,
+            (bool) ($validated['force'] ?? false),
+        );
 
         return response()->json([
             'message' => 'Akaun Perniagaan telah dipadam secara kekal.',

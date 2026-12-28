@@ -87,6 +87,10 @@ export const NAV_ITEMS: NavItem[] = [
   },
 ];
 
+export function isSuperAdmin(me: MeResponse | null): boolean {
+  return me?.staff?.platform_role === "SUPER_ADMIN" && me?.staff?.status === "active";
+}
+
 export function hasPermission(me: MeResponse | null, permission: string): boolean {
   if (!me) return false;
   return me.permissions.includes(permission);
