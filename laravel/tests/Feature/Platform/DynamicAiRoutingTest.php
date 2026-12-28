@@ -744,4 +744,68 @@ class DynamicAiRoutingTest extends TestCase
                 ->count(),
         );
     }
+
+    public function test_renderer_input_factory_injects_project_generated_images_into_media_and_sitespec(): void
+    {
+        [$user, $tenant] = $this->createCustomerWithPlan('starter');
+        $project = Project::query()->create([
+            'tenant_id' => $tenant->id,
+            'project_id' => 'vw_ai_render_test',
+            'public_id' => (string) Str::uuid(),
+            'display_name' => 'AI Render Test',
+            'created_by_user_id' => $user->id,
+        ]);
+
+        $job = AiJob::query()->create([
+            'id' => (string) Str::uuid(),
+            'user_id' => $user->id,
+            'website_id' => $project->id,
+            'plan_code' => 'starter',
+            'capability' => 'image',
+            'idempotency_key' => 'render-img-1',
+            'status' => 'succeeded',
+            'quota_state' => 'committed',
+            'reserved_ledgers' => [],
+            'routing_snapshot' => [],
+            'used_fallback' => false,
+            'total_cost_usd' => 0,
+            'expires_at' => now()->addMinutes(5),
+        ]);
+
+        GeneratedImage::query()->create([
+            'user_id' => $user->id,
+            'website_id' => $project->id,
+            'job_id' => $job->id,
+            'asset_id' => 'wizard-hero',
+            'storage_key' => "tenants/{$user->id}/projects/{$project->id}/assets/wizard-hero.jpg",
+            'public_url' => "https://assets.gosme.my/tenants/{$user->id}/projects/{$project->id}/assets/wizard-hero.jpg",
+            'prompt_en' => 'Modern architecture hero photo, no text',
+            'aspect_ratio' => '16:9',
+            'mime_type' => 'image/jpeg',
+            'size_bytes' => 123456,
+        ]);
+
+        $factory = app(\App\Support\SiteRender\RendererInputFactory::class);
+        $ref = new \ReflectionClass($factory);
+
+        $getImages = $ref->getMethod('projectGeneratedImages');
+        $images = $getImages->invoke($factory, $project);
+        $this->assertCount(1, $images);
+
+        $apply = $ref->getMethod('applyGeneratedImagesToSiteSpec');
+        $patched = $apply->invoke($factory, [
+            'pages' => [
+                [
+                    'slug' => 'home',
+                    'sections' => [
+                        ['type' => 'hero', 'heading' => 'Hero Title'],
+                        ['type' => 'about', 'heading' => 'About Title'],
+                    ],
+                ],
+            ],
+        ], $images);
+
+        $this->assertSame('wizard-hero', $patched['pages'][0]['sections'][0]['image_ref']);
+        $this->assertArrayNotHasKey('image_ref', $patched['pages'][0]['sections'][1]);
+    }
 }

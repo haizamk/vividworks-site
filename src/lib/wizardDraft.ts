@@ -619,6 +619,7 @@ export type WizardDraftState = {
   products: WizardProductItem[];
   mediaMode: MediaSourceMode;
   aiImageSlots: Record<MediaSlotId, boolean>;
+  aiImageCount: number;
   // Step 4: Reka Bentuk Website
   templateId: string;
   colorTheme: WizardColorThemeId;
@@ -665,6 +666,7 @@ export function createDefaultWizardDraft(initialTemplateId = "food-restaurant"):
       services: true,
       about: true,
     },
+    aiImageCount: 2,
     templateId: initialTemplateId,
     colorTheme: "emerald",
     fontStyle: "modern",
@@ -711,6 +713,10 @@ export function readWizardDraft(): WizardDraftState | null {
       ...parsed,
       sections: { ...base.sections, ...(parsed.sections ?? {}) },
       aiImageSlots: { ...base.aiImageSlots, ...(parsed.aiImageSlots ?? {}) },
+      aiImageCount:
+        typeof parsed.aiImageCount === "number" && Number.isFinite(parsed.aiImageCount)
+          ? Math.min(6, Math.max(1, Math.round(parsed.aiImageCount)))
+          : base.aiImageCount,
       sellingPoints: Array.isArray(parsed.sellingPoints) ? parsed.sellingPoints.slice(0, 5) : base.sellingPoints,
       products: Array.isArray(parsed.products) ? parsed.products.slice(0, 10) : base.products,
     };
@@ -811,4 +817,90 @@ export function buildGenerationDescription(
     0,
     MAX_GENERATION_DESCRIPTION_CHARS,
   );
+}
+
+export type WizardAiImageSpec = {
+  assetId: string;
+  slotLabel: string;
+  aspectRatio: "16:9" | "1:1" | "3:2";
+  promptEn: string;
+};
+
+/**
+ * Builds up to 6 deterministic English image-generation specs grounded in the customer's business info.
+ * Zero text/watermark instructions are enforced to keep generated visuals clean across all templates.
+ */
+export function buildWizardAiImageSpecs(
+  draft: WizardDraftState,
+  requestedCount: number,
+): WizardAiImageSpec[] {
+  const count = Math.min(6, Math.max(0, Math.floor(requestedCount)));
+  if (count === 0) return [];
+
+  const category =
+    draft.businessCategory === "Lain-lain" && draft.customCategory.trim()
+      ? draft.customCategory.trim()
+      : draft.businessCategory.trim() || "modern local business";
+  const businessName = draft.businessName.trim() || "Malaysian business";
+  const location = draft.location.trim() || "Malaysia";
+  const summary = draft.servicesSummary.trim().slice(0, 220);
+  const styleLabel = draft.visualStyle || "modern";
+  const products = draft.products
+    .filter((p) => p.name.trim().length > 0)
+    .slice(0, 3);
+
+  const clampPrompt = (text: string): string => text.replace(/\s+/g, " ").trim().slice(0, 950);
+
+  const candidates: WizardAiImageSpec[] = [
+    {
+      assetId: "wizard-hero",
+      slotLabel: "Hero",
+      aspectRatio: "16:9",
+      promptEn: clampPrompt(
+        `Professional editorial wide hero photograph for ${businessName}, a ${category} business in ${location}. ${summary}. Aesthetic: ${styleLabel}, natural warm lighting, crisp depth of field, authentic Southeast Asian setting, ultra clean composition, no text, no logos, no watermark.`,
+      ),
+    },
+    {
+      assetId: "wizard-about",
+      slotLabel: "Tentang Kami",
+      aspectRatio: "16:9",
+      promptEn: clampPrompt(
+        `Warm behind-the-scenes editorial photograph representing the team, craft, and workspace of ${businessName} (${category}) in ${location}. Aesthetic: ${styleLabel}, inviting atmosphere, realistic photography, high detail, no text, no logos, no watermark.`,
+      ),
+    },
+    {
+      assetId: "wizard-item-1",
+      slotLabel: products[0]?.name.trim() ? `Produk: ${products[0].name.trim()}` : "Produk 1",
+      aspectRatio: "1:1",
+      promptEn: clampPrompt(
+        `Commercial square photograph showcasing ${products[0]?.name.trim() || `signature offering of ${category}`}${products[0]?.description.trim() ? ` (${products[0].description.trim().slice(0, 120)})` : ""} for ${businessName}. Clean studio-natural lighting, refined ${styleLabel} aesthetic, sharp focus, no text, no labels, no watermark.`,
+      ),
+    },
+    {
+      assetId: "wizard-item-2",
+      slotLabel: products[1]?.name.trim() ? `Produk: ${products[1].name.trim()}` : "Produk 2",
+      aspectRatio: "1:1",
+      promptEn: clampPrompt(
+        `Commercial square photograph showcasing ${products[1]?.name.trim() || `popular service of ${category}`}${products[1]?.description.trim() ? ` (${products[1].description.trim().slice(0, 120)})` : ""} for ${businessName}. Clean natural lighting, refined ${styleLabel} aesthetic, sharp focus, no text, no labels, no watermark.`,
+      ),
+    },
+    {
+      assetId: "wizard-item-3",
+      slotLabel: products[2]?.name.trim() ? `Produk: ${products[2].name.trim()}` : "Produk 3",
+      aspectRatio: "1:1",
+      promptEn: clampPrompt(
+        `Commercial square photograph showcasing ${products[2]?.name.trim() || `featured package of ${category}`}${products[2]?.description.trim() ? ` (${products[2].description.trim().slice(0, 120)})` : ""} for ${businessName}. Clean natural lighting, refined ${styleLabel} aesthetic, sharp focus, no text, no labels, no watermark.`,
+      ),
+    },
+    {
+      assetId: "wizard-gallery-1",
+      slotLabel: "Galeri",
+      aspectRatio: "3:2",
+      promptEn: clampPrompt(
+        `Lifestyle gallery photograph highlighting the customer experience and quality details of ${businessName} (${category}) in ${location}. Natural daylight, cohesive ${styleLabel} editorial mood, realistic photography, no text, no logos, no watermark.`,
+      ),
+    },
+  ];
+
+  return candidates.slice(0, count);
 }

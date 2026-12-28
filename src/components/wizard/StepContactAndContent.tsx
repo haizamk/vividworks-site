@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import {
   Check,
@@ -16,8 +16,10 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { fetchAiRoutingQuota, type AiRoutingQuotaResponse } from "../../lib/aiRoutingApi.ts";
 import { cx } from "../../lib/cx.ts";
 import {
+  buildWizardAiImageSpecs,
   findCategoryByName,
   validateWhatsappPhone,
   type WizardDraftState,
@@ -87,6 +89,53 @@ export function StepContactAndContent({
   const [newFile, setNewFile] = useState<File | null>(null);
   const [newFilePreview, setNewFilePreview] = useState<string | null>(null);
   const [newProductError, setNewProductError] = useState<string | null>(null);
+  const [aiQuota, setAiQuota] = useState<AiRoutingQuotaResponse | null>(null);
+  const [aiQuotaLoading, setAiQuotaLoading] = useState(false);
+
+  useEffect(() => {
+    if (draft.mediaMode !== "ai_generate") return;
+    let active = true;
+    setAiQuotaLoading(true);
+    fetchAiRoutingQuota()
+      .then((res) => {
+        if (!active) return;
+        setAiQuota(res);
+        const ledger = res.ledgers.find(
+          (l) => l.bucket === "image_cycle" || l.bucket === "image_lifetime",
+        );
+        const remaining = ledger ? ledger.remaining : res.plan.image_quota_limit;
+        const maxAllowed = Math.min(6, Math.max(0, remaining));
+        if (maxAllowed > 0 && draft.aiImageCount > maxAllowed) {
+          onUpdateDraft({ aiImageCount: maxAllowed });
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        setAiQuota(null);
+      })
+      .finally(() => {
+        if (active) setAiQuotaLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [draft.mediaMode]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const imageLedger = aiQuota?.ledgers.find(
+    (l) => l.bucket === "image_cycle" || l.bucket === "image_lifetime",
+  );
+  const imageLimit = aiQuota ? aiQuota.plan.image_quota_limit : 6;
+  const imageRemaining = aiQuota
+    ? imageLedger
+      ? imageLedger.remaining
+      : imageLimit
+    : 6;
+  const maxAiSelectable = Math.min(6, Math.max(0, imageRemaining));
+  const selectedAiCount =
+    maxAiSelectable === 0
+      ? 0
+      : Math.min(maxAiSelectable, Math.max(1, draft.aiImageCount || 2));
+  const plannedAiSlots = buildWizardAiImageSpecs(draft, selectedAiCount);
 
   const selectedCategoryObj = findCategoryByName(draft.businessCategory);
   const displayBusinessName =
@@ -856,6 +905,63 @@ export function StepContactAndContent({
               </div>
             </button>
           </div>
+
+          {draft.mediaMode === "ai_generate" ? (
+            <div className="mt-3 rounded-xl border border-[#0B7A5C]/25 bg-[#F4FBF8] p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-bold text-[#18181B]">
+                  Bilangan imej AI untuk dijana sekarang
+                </p>
+                <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#0B7A5C] ring-1 ring-[#0B7A5C]/20">
+                  {aiQuotaLoading
+                    ? "Menyemak kuota…"
+                    : aiQuota
+                      ? `Baki kuota: ${imageRemaining} / ${imageLimit} (${aiQuota.plan.name})`
+                      : "Maksimum 6 imej / janaan"}
+                </span>
+              </div>
+
+              {maxAiSelectable > 0 ? (
+                <>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    {Array.from({ length: maxAiSelectable }, (_, idx) => idx + 1).map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        aria-pressed={selectedAiCount === n}
+                        onClick={() => onUpdateDraft({ aiImageCount: n })}
+                        className={cx(
+                          "cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition",
+                          selectedAiCount === n
+                            ? "border-[#0B7A5C] bg-[#0B7A5C] text-white"
+                            : "border-[#DDD9D0] bg-white text-[#18181B] hover:border-[#0B7A5C]/60",
+                        )}
+                      >
+                        {n} imej
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-2 text-[11px] text-[#52525B]">
+                    Slot akan dijana:{" "}
+                    <span className="font-semibold text-[#18181B]">
+                      {plannedAiSlots.map((s) => s.slotLabel).join(", ")}
+                    </span>
+                  </p>
+                </>
+              ) : (
+                <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-800">
+                  Baki kuota imej AI anda ialah 0. Pilih <strong>Imej kategori</strong> atau naik
+                  taraf pelan untuk menjana imej AI tambahan.
+                </p>
+              )}
+
+              <p className="mt-2 text-[11px] text-[#52525B]">
+                Anda boleh menjana imej AI tambahan bila-bila masa selepas ini di menu{" "}
+                <strong className="text-[#18181B]">Penjana AI</strong> selagi kuota pelan masih
+                berbaki.
+              </p>
+            </div>
+          ) : null}
         </div>
       </WizardCard>
     </div>

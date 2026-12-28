@@ -16,6 +16,7 @@ import {
   Plus,
   Search,
   Settings,
+  Sparkles,
   Store,
   X,
 } from "lucide-react";
@@ -63,6 +64,13 @@ function buildStudioNav(
       icon: PenLine,
       end: false,
       matchPaths: ["/studio/editor"],
+    },
+    {
+      id: "ai",
+      to: "/studio/ai",
+      label: "Penjana AI",
+      icon: Sparkles,
+      end: false,
     },
     {
       id: "analytics",
