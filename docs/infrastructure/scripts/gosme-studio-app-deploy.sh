@@ -1,78 +1,117 @@
 #!/usr/bin/env bash
-# Deploy GOSME Studio & Auth SPA on app.gosme.my (Coolify Traefik network). Run on preview VPS.
-# Prerequisites: public DNS A record `app.gosme.my -> 51.79.159.241` must resolve BEFORE first run so Traefik Let's Encrypt succeeds.
+# Deploy or rollback GOSME Studio & Auth SPA (app.gosme.my) on ag-vm101 (/opt/gosme-hosting).
+#
+# Usage:
+#   ./gosme-studio-app-deploy.sh <COMMIT_SHA> [SRC_TAR]
+#   ./gosme-studio-app-deploy.sh --rollback <ROLLBACK_IMAGE_TAG>
+#
+# Important:
+# - Targets ONLY the `gosme-studio` service via `docker compose up -d --no-deps`.
+# - NEVER touches, restarts, or recreates `caddy` or `gosme-marketing`.
 set -euo pipefail
 
-COMMIT="${1:?usage: $0 COMMIT_SHA}"
-SRC_TAR="${2:-/tmp/vw-src-${COMMIT}.tar.gz}"
-CONTAINER_NAME="${GOSME_STUDIO_CONTAINER:-gosme-studio-prod-site}"
-IMAGE_REPO="${GOSME_STUDIO_IMAGE:-gosme-studio-prod}"
-NETWORK="${GOSME_STUDIO_NETWORK:-coolify}"
-DATA_VOLUME="${GOSME_STUDIO_DATA_VOLUME:-gosme-studio-prod-inquiries-data}"
+SERVICE_NAME="gosme-studio"
+IMAGE_REPO="${GOSME_STUDIO_IMAGE:-gosme-studio}"
+HOSTING_DIR="${GOSME_HOSTING_DIR:-/opt/gosme-hosting}"
+COMPOSE_FILE="${HOSTING_DIR}/docker-compose.yml"
+CONTAINER_NAME="${GOSME_STUDIO_CONTAINER:-gosme-hosting-gosme-studio-1}"
 ROUTING_HOST="${GOSME_STUDIO_ROUTING_HOST:-app.gosme.my}"
-MARKETING_URL="${GOSME_MARKETING_URL:-https://gosme.my}"
+MARKETING_URL="${VITE_GOSME_MARKETING_URL:-https://gosme.my}"
+API_URL="${VITE_LARAVEL_API_URL:-https://api.vividworks.my}"
+CONTACT_EMAIL="${VITE_CONTACT_EMAIL:-support@vividworks.my}"
+PROD_W1_ENABLED="${VITE_PROD_W1_ENABLED:-true}"
+GRAPES_SPIKE_ENABLED="${VITE_GRAPES_SPIKE_ENABLED:-true}"
+SKIP_HTTP_VERIFY="${GOSME_SKIP_HTTP_VERIFY:-0}"
 
 log() { echo "[gosme-studio-app-deploy] $*"; }
+die() { echo "[gosme-studio-app-deploy] ERROR: $*" >&2; exit 1; }
 
-[[ -f "$SRC_TAR" ]] || { log "missing $SRC_TAR"; exit 1; }
+[[ -f "$COMPOSE_FILE" ]] || die "missing compose file: ${COMPOSE_FILE}"
+
+verify_live_http() {
+  if [[ "$SKIP_HTTP_VERIFY" == "1" ]]; then
+    log "skipping HTTP verification (GOSME_SKIP_HTTP_VERIFY=1)"
+    return 0
+  fi
+  local code
+  code="$(curl -fsS -o /dev/null -w '%{http_code}' "https://${ROUTING_HOST}/login" || true)"
+  log "https://${ROUTING_HOST}/login -> HTTP ${code:-ERR}"
+  [[ "$code" == "200" ]] || die "health check failed for https://${ROUTING_HOST}/login (HTTP ${code:-ERR})"
+}
+
+if [[ "${1:-}" == "--rollback" ]]; then
+  ROLLBACK_TAG="${2:-}"
+  [[ -n "$ROLLBACK_TAG" ]] || die "usage: $0 --rollback <ROLLBACK_IMAGE_TAG>"
+  [[ "$ROLLBACK_TAG" =~ ^[A-Za-z0-9._:/-]+$ ]] || die "invalid rollback image tag: ${ROLLBACK_TAG}"
+  docker image inspect "$ROLLBACK_TAG" >/dev/null 2>&1 || die "rollback image not found locally: ${ROLLBACK_TAG}"
+
+  log "rolling back ${SERVICE_NAME} -> ${ROLLBACK_TAG}"
+  docker tag "$ROLLBACK_TAG" "${IMAGE_REPO}:latest"
+  (cd "$HOSTING_DIR" && docker compose up -d --no-deps "$SERVICE_NAME")
+  verify_live_http
+  log "rollback complete: ${SERVICE_NAME} now running ${ROLLBACK_TAG}"
+  exit 0
+fi
+
+COMMIT="${1:-}"
+[[ "$COMMIT" =~ ^[0-9a-f]{7,40}$ ]] || die "usage: $0 <COMMIT_SHA> [SRC_TAR] | --rollback <IMAGE_TAG>"
+SHORT_SHA="${COMMIT:0:7}"
+SRC_TAR="${2:-/tmp/vw-src-${COMMIT}.tar.gz}"
+[[ -f "$SRC_TAR" ]] || die "missing source archive: ${SRC_TAR}"
 
 stamp="$(date -u +%Y%m%dT%H%M%SZ)"
-build_dir="/tmp/gosme-studio-build-${stamp}"
+build_dir="/tmp/gosme-studio-build-${SHORT_SHA}-${stamp}"
+cleanup() { rm -rf "$build_dir"; }
+trap cleanup EXIT
+
+# Preserve rollback tag BEFORE building/replacing :latest
+prev_img_id="$(docker inspect --format '{{.Image}}' "$CONTAINER_NAME" 2>/dev/null || true)"
+if [[ -z "$prev_img_id" ]]; then
+  prev_img_id="$(docker image inspect --format '{{.Id}}' "${IMAGE_REPO}:latest" 2>/dev/null || true)"
+fi
+rollback_tag=""
+if [[ -n "$prev_img_id" ]]; then
+  prev_short="${prev_img_id#sha256:}"
+  prev_short="${prev_short:0:12}"
+  rollback_tag="${IMAGE_REPO}:rollback-${prev_short}-${stamp}"
+  docker tag "$prev_img_id" "$rollback_tag"
+  log "preserved rollback image tag: ${rollback_tag}"
+else
+  log "no previous ${IMAGE_REPO} image found; skipping rollback tag"
+fi
+
 rm -rf "$build_dir"
 mkdir -p "$build_dir"
 tar -xzf "$SRC_TAR" -C "$build_dir"
 
-image_tag="${IMAGE_REPO}:${stamp}"
-log "building ${image_tag} for ${ROUTING_HOST}"
-sudo docker build \
+image_tag="${IMAGE_REPO}:${SHORT_SHA}"
+log "building ${image_tag} (and ${IMAGE_REPO}:latest) for https://${ROUTING_HOST}"
+docker build \
   --build-arg "VIVIDWORKS_GIT_SHA=${COMMIT}" \
-  --build-arg "VIVIDWORKS_RELEASE_TAG=gosme-studio/${stamp}" \
+  --build-arg "VIVIDWORKS_RELEASE_TAG=gosme-studio/${SHORT_SHA}" \
   --build-arg "VITE_APP_SURFACE=gosme_studio" \
   --build-arg "VITE_SITE_URL=https://${ROUTING_HOST}" \
   --build-arg "VITE_GOSME_MARKETING_URL=${MARKETING_URL}" \
   --build-arg "VITE_SAAS_APP_BASE_URL=https://${ROUTING_HOST}" \
-  --build-arg "VITE_LARAVEL_API_URL=https://api.vividworks.my" \
-  --build-arg "VITE_PROD_W1_ENABLED=${VITE_PROD_W1_ENABLED:-true}" \
-  --build-arg "VITE_GRAPES_SPIKE_ENABLED=${VITE_GRAPES_SPIKE_ENABLED:-true}" \
-  --build-arg "VITE_CONTACT_EMAIL=support@vividworks.my" \
+  --build-arg "VITE_LARAVEL_API_URL=${API_URL}" \
+  --build-arg "VITE_PROD_W1_ENABLED=${PROD_W1_ENABLED}" \
+  --build-arg "VITE_GRAPES_SPIKE_ENABLED=${GRAPES_SPIKE_ENABLED}" \
+  --build-arg "VITE_CONTACT_EMAIL=${CONTACT_EMAIL}" \
   -t "$image_tag" \
   -t "${IMAGE_REPO}:latest" \
   "$build_dir"
 
-sudo docker volume create "$DATA_VOLUME" >/dev/null 2>&1 || true
-sudo docker rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true
+log "cutting over ${SERVICE_NAME} via docker compose up -d --no-deps (caddy untouched)"
+(cd "$HOSTING_DIR" && docker compose up -d --no-deps "$SERVICE_NAME")
 
-traefik_rule="Host(\`${ROUTING_HOST}\`)"
-log "Traefik rule: ${traefik_rule}"
+if ! verify_live_http; then
+  if [[ -n "$rollback_tag" ]]; then
+    log "rollback command: $0 --rollback ${rollback_tag}"
+  fi
+  exit 1
+fi
 
-sudo docker run -d \
-  --name "$CONTAINER_NAME" \
-  --restart unless-stopped \
-  --network "$NETWORK" \
-  -e NODE_ENV=production \
-  -e PORT=8080 \
-  -v "${DATA_VOLUME}:/app/data" \
-  --label traefik.enable=true \
-  --label traefik.http.middlewares.gosme-studio-gzip.compress=true \
-  --label traefik.http.middlewares.gosme-studio-redirect-to-https.redirectscheme.scheme=https \
-  --label traefik.http.routers.gosme-studio-http.entrypoints=http \
-  --label traefik.http.routers.gosme-studio-http.middlewares=gosme-studio-redirect-to-https \
-  --label "traefik.http.routers.gosme-studio-http.rule=${traefik_rule}" \
-  --label traefik.http.routers.gosme-studio-http.service=gosme-studio-svc \
-  --label traefik.http.routers.gosme-studio-http.priority=97 \
-  --label traefik.http.routers.gosme-studio-https.entrypoints=https \
-  --label traefik.http.routers.gosme-studio-https.middlewares=gosme-studio-gzip \
-  --label "traefik.http.routers.gosme-studio-https.rule=${traefik_rule}" \
-  --label traefik.http.routers.gosme-studio-https.service=gosme-studio-svc \
-  --label traefik.http.routers.gosme-studio-https.tls=true \
-  --label traefik.http.routers.gosme-studio-https.tls.certresolver=letsencrypt \
-  --label traefik.http.routers.gosme-studio-https.priority=97 \
-  --label traefik.http.services.gosme-studio-svc.loadbalancer.server.port=8080 \
-  --label coolify.managed=false \
-  --label vividworks.git.sha="${COMMIT}" \
-  "$image_tag"
-
-sleep 4
-curl -fsS -o /dev/null -w 'login:%{http_code}\n' -H "Host: ${ROUTING_HOST}" "http://127.0.0.1/login"
-curl -fsS -o /dev/null -w 'register:%{http_code}\n' -H "Host: ${ROUTING_HOST}" "http://127.0.0.1/register"
-log "done — verify https://${ROUTING_HOST}/login"
+log "done — ${SERVICE_NAME} deployed at ${SHORT_SHA}"
+if [[ -n "$rollback_tag" ]]; then
+  log "rollback tag available: ${rollback_tag}"
+fi
