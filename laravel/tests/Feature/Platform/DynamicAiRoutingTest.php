@@ -808,4 +808,57 @@ class DynamicAiRoutingTest extends TestCase
         $this->assertSame('wizard-hero', $patched['pages'][0]['sections'][0]['image_ref']);
         $this->assertArrayNotHasKey('image_ref', $patched['pages'][0]['sections'][1]);
     }
+
+    public function test_customer_media_upload_stores_image_to_r2_and_rejects_non_images(): void
+    {
+        config()->set('site-publishing.r2.enabled', true);
+        config()->set('site-publishing.r2.bucket', 'vividworks-site-releases-production');
+        config()->set('site-publishing.r2.account_id', 'test-account-id');
+        config()->set('site-publishing.r2.api_token', 'test-api-token');
+        config()->set('site-publishing.kv.namespace_id', 'test-kv-ns');
+        config()->set('ai-routing.r2_public_base_url', 'https://assets.gosme.my');
+
+        Http::fake([
+            'https://api.cloudflare.com/*' => Http::response(['success' => true, 'result' => []], 200),
+        ]);
+
+        // Unauthenticated rejected
+        $this->postJson('/api/media/upload')->assertUnauthorized();
+
+        [$user, , $token] = $this->createCustomerWithPlan('starter');
+
+        // Valid 1x1 PNG upload succeeds
+        $pngBytes = base64_decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+            true,
+        );
+        $validFile = \Illuminate\Http\UploadedFile::fake()->createWithContent('rumah-hero.png', (string) $pngBytes);
+
+        $upload = $this->withToken($token)
+            ->post('/api/media/upload', ['file' => $validFile, 'alt_text' => 'Rumah Impian'], ['Accept' => 'application/json'])
+            ->assertCreated()
+            ->assertJsonPath('ok', true)
+            ->assertJsonPath('data.mime_type', 'image/png')
+            ->assertJsonPath('data.label', 'Rumah Impian');
+
+        $publicUrl = (string) $upload->json('data.public_url');
+        $this->assertStringStartsWith("https://assets.gosme.my/tenants/{$user->id}/uploads/", $publicUrl);
+
+        $this->withToken($token)
+            ->getJson('/api/media/uploads')
+            ->assertOk()
+            ->assertJsonPath('ok', true)
+            ->assertJsonPath('data.0.public_url', $publicUrl);
+
+        // SVG disguised upload rejected (422)
+        $svgFile = \Illuminate\Http\UploadedFile::fake()->createWithContent(
+            'evil.svg',
+            '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>',
+        );
+
+        $this->withToken($token)
+            ->post('/api/media/upload', ['file' => $svgFile], ['Accept' => 'application/json'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['file']);
+    }
 }

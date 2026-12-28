@@ -12,6 +12,7 @@ import {
   Grid2x2,
   Image as ImageIcon,
   Layers,
+  Loader2,
   Maximize2,
   Minimize2,
   Monitor,
@@ -23,10 +24,12 @@ import {
   Search,
   SlidersHorizontal,
   Smartphone,
+  Sparkles,
   SquareDashed,
   Tablet,
   Trash2,
   Undo2,
+  Upload,
 } from "lucide-react";
 import { Logo } from "../../components/brand/Logo.tsx";
 import { Seo } from "../../components/seo/Seo.tsx";
@@ -42,6 +45,17 @@ import { useBackendProject } from "../../hooks/useBackendProject.ts";
 import { useEnsureEditorProjectQuery } from "../../hooks/useEnsureEditorProjectQuery.ts";
 import { useGrapesEditorSource } from "../../hooks/useGrapesEditorSource.ts";
 import { useTenantProfile } from "../../hooks/useTenantProfile.ts";
+import {
+  dispatchAiImageGeneration,
+  fetchAiRoutingJob,
+  fetchAiRoutingQuota,
+  type AiRoutingQuotaResponse,
+} from "../../lib/aiRoutingApi.ts";
+import {
+  fetchCustomerUploads,
+  uploadCustomerMedia,
+  type CustomerUploadedMedia,
+} from "../../lib/customerMediaApi.ts";
 import { cx } from "../../lib/cx.ts";
 import { IdentityApiError, laravelIdentityApiBase } from "../../lib/identityApi.ts";
 import { putGenerationGrapesDraft } from "../../lib/projectApi.ts";
@@ -115,6 +129,15 @@ export function EditorPage() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [blockSearch, setBlockSearch] = useState("");
   const [customImageUrl, setCustomImageUrl] = useState("");
+  const uploadInputRef = useRef<HTMLInputElement>(null);
+  const [uploadedMedia, setUploadedMedia] = useState<CustomerUploadedMedia[]>([]);
+  const [mediaQuota, setMediaQuota] = useState<AiRoutingQuotaResponse | null>(null);
+  const [mediaLoading, setMediaLoading] = useState(false);
+  const [uploadingMedia, setUploadingMedia] = useState(false);
+  const [mediaNotice, setMediaNotice] = useState<{ tone: "info" | "success" | "error"; text: string } | null>(null);
+  const [editorAiPrompt, setEditorAiPrompt] = useState("");
+  const [editorAiRatio, setEditorAiRatio] = useState<"16:9" | "1:1" | "3:2">("16:9");
+  const [generatingEditorAi, setGeneratingEditorAi] = useState(false);
   const [publishOpen, setPublishOpen] = useState(false);
   const [codeModalOpen, setCodeModalOpen] = useState(false);
   const [importModalOpen, setImportModalOpen] = useState(false);
@@ -136,6 +159,7 @@ export function EditorPage() {
     canUndo: false,
     canRedo: false,
     selectedLabel: null,
+    selectedIsImageSlot: false,
     outlines: true,
     preview: false,
   });
@@ -143,6 +167,112 @@ export function EditorPage() {
   const [grapesSaveNote, setGrapesSaveNote] = useState<string | null>(null);
 
   const apiProject = Boolean(projectId) && laravelIdentityApiBase().length > 0;
+  const apiConfigured = laravelIdentityApiBase().length > 0;
+
+  async function refreshEditorMediaLibrary() {
+    if (!apiConfigured) return;
+    setMediaLoading(true);
+    try {
+      const [uploads, quotaRes] = await Promise.all([
+        fetchCustomerUploads().catch(() => [] as CustomerUploadedMedia[]),
+        fetchAiRoutingQuota().catch(() => null),
+      ]);
+      setUploadedMedia(uploads);
+      if (quotaRes) setMediaQuota(quotaRes);
+    } finally {
+      setMediaLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (leftTab === "media" && apiConfigured) {
+      void refreshEditorMediaLibrary();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [leftTab, apiConfigured]);
+
+  async function handleCustomerFileUpload(file: File | undefined) {
+    if (!file) return;
+    setMediaNotice({ tone: "info", text: "Mengoptimumkan & memuat naik gambar…" });
+    setUploadingMedia(true);
+    try {
+      const uploaded = await uploadCustomerMedia(file, projectId);
+      setUploadedMedia((prev) => [uploaded, ...prev]);
+      grapesExport?.insertImageUrl(uploaded.public_url, uploaded.label);
+      setMediaNotice({
+        tone: "success",
+        text: grapesState.selectedIsImageSlot
+          ? "Gambar berjaya dimuat naik & terus diganti pada slot pilihan!"
+          : "Gambar berjaya dimuat naik & disisip ke kanvas!",
+      });
+    } catch (error) {
+      setMediaNotice({
+        tone: "error",
+        text: error instanceof Error ? error.message : "Gagal memuat naik gambar.",
+      });
+    } finally {
+      setUploadingMedia(false);
+      if (uploadInputRef.current) uploadInputRef.current.value = "";
+    }
+  }
+
+  async function handleGenerateEditorAiImage(event: React.FormEvent) {
+    event.preventDefault();
+    const trimmedPrompt = editorAiPrompt.trim();
+    if (!trimmedPrompt || !projectId) return;
+    setGeneratingEditorAi(true);
+    setMediaNotice({ tone: "info", text: "Menjana imej AI…" });
+    try {
+      const assetId = `editor-${Date.now().toString(36)}`;
+      const res = await dispatchAiImageGeneration({
+        idempotency_key: `editor-${projectId}-${assetId}`,
+        website_id: projectId,
+        asset_id: assetId,
+        prompt_en: trimmedPrompt,
+        aspect_ratio: editorAiRatio,
+      });
+      if (!res.job_id) {
+        throw new Error(res.message ?? "Gagal memulakan penjanaan imej AI.");
+      }
+      let finalUrl: string | null = null;
+      for (let attempt = 0; attempt < 36; attempt += 1) {
+        const job = await fetchAiRoutingJob(res.job_id);
+        if (job.status === "succeeded") {
+          finalUrl = job.generated_images?.[0]?.public_url ?? null;
+          break;
+        }
+        if (job.status === "failed" || job.status === "timed_out") {
+          throw new Error(job.error_message ?? "Penjanaan imej AI gagal.");
+        }
+        await new Promise<void>((resolve) => window.setTimeout(resolve, 2500));
+      }
+      if (finalUrl) {
+        grapesExport?.insertImageUrl(finalUrl, trimmedPrompt.slice(0, 80));
+        setMediaNotice({ tone: "success", text: "Imej AI siap & terus dimasukkan ke kanvas!" });
+        setEditorAiPrompt("");
+      } else {
+        setMediaNotice({ tone: "info", text: "Imej masih diproses. Klik semula bila muncul di bawah." });
+      }
+      void refreshEditorMediaLibrary();
+    } catch (error) {
+      setMediaNotice({
+        tone: "error",
+        text: error instanceof Error ? error.message : "Gagal menjana imej AI.",
+      });
+    } finally {
+      setGeneratingEditorAi(false);
+    }
+  }
+
+  const editorImageLedger = mediaQuota?.ledgers.find(
+    (l) => l.bucket === "image_cycle" || l.bucket === "image_lifetime",
+  );
+  const editorImageRemaining = mediaQuota
+    ? editorImageLedger
+      ? editorImageLedger.remaining
+      : mediaQuota.plan.image_quota_limit
+    : null;
+  const editorImageLimit = mediaQuota?.plan.image_quota_limit ?? null;
   const { state: backendState } = useBackendProject(projectId);
   const { publishSlug, state: tenantState } = useTenantProfile(apiProject);
   const publishParentHost =
@@ -617,7 +747,180 @@ export function EditorPage() {
 
               {leftTab === "media" ? (
                 <div className="space-y-4 p-3">
+                  <div
+                    className={cx(
+                      "rounded-lg border px-2.5 py-2 text-[11px] leading-snug",
+                      grapesState.selectedIsImageSlot
+                        ? "border-[#0B7A5C]/30 bg-[#ECFDF5] font-medium text-[#0B7A5C]"
+                        : "border-[#E8EAE8] bg-[#F9F9F8] text-[#52525B]",
+                    )}
+                  >
+                    {grapesState.selectedIsImageSlot
+                      ? "Slot gambar dipilih — klik mana-mana gambar untuk ganti terus (1-klik)."
+                      : "Tip: Klik kotak gambar/kelabu di kanvas dahulu (atau double-click), kemudian pilih gambar di bawah."}
+                  </div>
+
+                  {mediaNotice ? (
+                    <div
+                      role="status"
+                      className={cx(
+                        "rounded-lg border px-2.5 py-2 text-[11px]",
+                        mediaNotice.tone === "success" && "border-[#0B7A5C]/30 bg-[#ECFDF5] text-[#0B7A5C]",
+                        mediaNotice.tone === "error" && "border-red-200 bg-red-50 text-red-700",
+                        mediaNotice.tone === "info" && "border-sky-200 bg-sky-50 text-sky-800",
+                      )}
+                    >
+                      {mediaNotice.text}
+                    </div>
+                  ) : null}
+
+                  {/* 1. Muat Naik Gambar Sendiri */}
                   <div>
+                    <p className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#52525B] uppercase">
+                      MUAT NAIK GAMBAR ANDA
+                    </p>
+                    <input
+                      ref={uploadInputRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      onChange={(event) => void handleCustomerFileUpload(event.target.files?.[0])}
+                    />
+                    <button
+                      type="button"
+                      disabled={!apiConfigured || uploadingMedia}
+                      onClick={() => uploadInputRef.current?.click()}
+                      className="mt-2 flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#0B7A5C] bg-[#0B7A5C] text-xs font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {uploadingMedia ? (
+                        <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Upload size={14} aria-hidden="true" />
+                      )}
+                      {uploadingMedia ? "Memuat naik…" : "Muat Naik Gambar Anda"}
+                    </button>
+                    <p className="mt-1 text-center text-[10px] text-[#71717A]">
+                      JPG, PNG, WebP — dioptimumkan automatik
+                    </p>
+                  </div>
+
+                  {/* 2. Jana Imej AI Terus Dalam Editor */}
+                  {apiProject ? (
+                    <div className="border-t border-[#E8EAE8] pt-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#52525B] uppercase">
+                          JANA IMEJ AI
+                        </p>
+                        {editorImageRemaining !== null && editorImageLimit !== null ? (
+                          <span className="rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-semibold text-[#0B7A5C]">
+                            Baki: {editorImageRemaining}/{editorImageLimit}
+                          </span>
+                        ) : null}
+                      </div>
+                      <form className="mt-2 space-y-2" onSubmit={(e) => void handleGenerateEditorAiImage(e)}>
+                        <textarea
+                          rows={2}
+                          value={editorAiPrompt}
+                          onChange={(e) => setEditorAiPrompt(e.target.value)}
+                          placeholder="Cth: Modern Malaysian bungalow exterior, daylight, no text"
+                          className="w-full rounded-xl border border-[#E8EAE8] bg-[#F9F9F8] px-3 py-2 text-xs text-[#051303] focus:border-[#0B7A5C] focus:bg-white focus:outline-none"
+                        />
+                        <div className="flex gap-1.5">
+                          <select
+                            value={editorAiRatio}
+                            onChange={(e) => setEditorAiRatio(e.target.value as "16:9" | "1:1" | "3:2")}
+                            aria-label="Nisbah imej AI"
+                            className="h-8 rounded-full border border-[#E8EAE8] bg-white px-2.5 text-[11px] font-medium text-[#051303]"
+                          >
+                            <option value="16:9">16:9</option>
+                            <option value="1:1">1:1</option>
+                            <option value="3:2">3:2</option>
+                          </select>
+                          <button
+                            type="submit"
+                            disabled={
+                              generatingEditorAi ||
+                              !editorAiPrompt.trim() ||
+                              (editorImageRemaining !== null && editorImageRemaining <= 0)
+                            }
+                            className="flex h-8 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#051303] text-xs font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {generatingEditorAi ? (
+                              <Loader2 size={13} className="animate-spin" aria-hidden="true" />
+                            ) : (
+                              <Sparkles size={13} aria-hidden="true" />
+                            )}
+                            {generatingEditorAi ? "Menjana…" : "Jana & Ganti"}
+                          </button>
+                        </div>
+                      </form>
+                    </div>
+                  ) : null}
+
+                  {/* 3. Gambar Saya (Muat Naik & Imej AI) */}
+                  {apiConfigured ? (
+                    <div className="border-t border-[#E8EAE8] pt-3">
+                      <p className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#52525B] uppercase">
+                        GAMBAR SAYA ({uploadedMedia.length + (mediaQuota?.generated_images.length ?? 0)})
+                      </p>
+                      {mediaLoading &&
+                      uploadedMedia.length === 0 &&
+                      (mediaQuota?.generated_images.length ?? 0) === 0 ? (
+                        <p className="mt-2 text-[11px] text-[#71717A]">Memuatkan galeri…</p>
+                      ) : uploadedMedia.length === 0 &&
+                        (mediaQuota?.generated_images.length ?? 0) === 0 ? (
+                        <p className="mt-2 text-[11px] text-[#71717A]">
+                          Belum ada gambar. Muat naik gambar anda atau jana imej AI di atas.
+                        </p>
+                      ) : (
+                        <div className="mt-2 grid grid-cols-2 gap-2">
+                          {uploadedMedia.map((item) => (
+                            <button
+                              key={`up-${item.id}`}
+                              type="button"
+                              onClick={() => grapesExport?.insertImageUrl(item.public_url, item.label)}
+                              className="group relative cursor-pointer overflow-hidden rounded-lg border border-[#E8EAE8] bg-[#F9F9F8] text-left transition hover:border-[#0B7A5C]"
+                              title={item.label}
+                            >
+                              <img
+                                src={item.public_url}
+                                alt={item.label}
+                                className="aspect-[16/10] w-full object-cover"
+                              />
+                              <span className="absolute top-1 left-1 rounded bg-black/65 px-1.5 py-0.5 text-[9px] font-semibold text-white">
+                                Muat Naik
+                              </span>
+                            </button>
+                          ))}
+                          {(mediaQuota?.generated_images ?? []).map((img) => (
+                            <button
+                              key={`ai-${img.id}`}
+                              type="button"
+                              onClick={() =>
+                                grapesExport?.insertImageUrl(
+                                  img.public_url,
+                                  img.alt_text || img.asset_id,
+                                )
+                              }
+                              className="group relative cursor-pointer overflow-hidden rounded-lg border border-[#E8EAE8] bg-[#F9F9F8] text-left transition hover:border-[#0B7A5C]"
+                              title={img.prompt_en}
+                            >
+                              <img
+                                src={img.public_url}
+                                alt={img.alt_text || img.asset_id}
+                                className="aspect-[16/10] w-full object-cover"
+                              />
+                              <span className="absolute top-1 left-1 rounded bg-[#0B7A5C]/90 px-1.5 py-0.5 text-[9px] font-semibold text-white">
+                                AI
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ) : null}
+
+                  <div className="border-t border-[#E8EAE8] pt-3">
                     <p className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#52525B] uppercase">
                       MASUKKAN URL GAMBAR
                     </p>
@@ -695,6 +998,10 @@ export function EditorPage() {
                 traitsContainer={traitsEl}
                 onEditorReady={(editor) => setGrapesExport(editor)}
                 onStateChange={(nextState) => setGrapesState(nextState)}
+                onRequestMediaTab={() => {
+                  setShowLeftPanel(true);
+                  setLeftTab("media");
+                }}
               />
             </Suspense>
           </main>

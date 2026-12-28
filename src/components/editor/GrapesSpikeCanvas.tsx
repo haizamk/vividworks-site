@@ -9,6 +9,7 @@ export type GrapesEditorState = {
   canUndo: boolean;
   canRedo: boolean;
   selectedLabel: string | null;
+  selectedIsImageSlot: boolean;
   outlines: boolean;
   preview: boolean;
 };
@@ -38,7 +39,42 @@ type GrapesSpikeCanvasProps = {
   traitsContainer: HTMLDivElement | null;
   onEditorReady?: (editor: GrapesEditorExport) => void;
   onStateChange?: (state: GrapesEditorState) => void;
+  onRequestMediaTab?: () => void;
 };
+
+type GjsComponentLike = {
+  get: (key: string) => unknown;
+  getClasses?: () => string[];
+  getName?: () => string;
+  setAttributes?: (attrs: Record<string, string>) => void;
+  find?: (selector: string) => GjsComponentLike[];
+  replaceWith?: (content: unknown) => GjsComponentLike | GjsComponentLike[];
+};
+
+function isFallbackPlaceholder(comp: GjsComponentLike | null | undefined): boolean {
+  if (!comp) return false;
+  const classes = comp.getClasses?.() ?? [];
+  return classes.some((cls) => cls === "fallback" || cls.endsWith("-fallback"));
+}
+
+function findImageOrFallbackTarget(comp: GjsComponentLike | null | undefined): GjsComponentLike | null {
+  if (!comp) return null;
+  if (comp.get("type") === "image" || String(comp.get("tagName") ?? "").toLowerCase() === "img") {
+    return comp;
+  }
+  if (isFallbackPlaceholder(comp)) {
+    return comp;
+  }
+  const nested = comp.find?.("img, [class*='-fallback']") ?? [];
+  if (nested.length === 1) {
+    return nested[0] ?? null;
+  }
+  if (nested.length > 1) {
+    const firstFallback = nested.find((item) => isFallbackPlaceholder(item));
+    return firstFallback ?? null;
+  }
+  return null;
+}
 
 const STARTER_BADGE_HTML =
   '<div data-gosme-badge="starter" style="border-top:1px solid #E4E4E0;background:#F9F9F8;padding:12px 16px;text-align:center;font-family:system-ui,-apple-system,sans-serif;font-size:12px;color:#3F4740;"><a href="https://gosme.my" target="_blank" rel="noopener noreferrer" style="color:#051303;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;"><span style="display:inline-block;width:7px;height:7px;border-radius:999px;background:#0F6B54;"></span>Dibina Percuma oleh GOSME</a></div>';
@@ -428,16 +464,19 @@ export function GrapesSpikeCanvas({
   traitsContainer,
   onEditorReady,
   onStateChange,
+  onRequestMediaTab,
 }: GrapesSpikeCanvasProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<ReturnType<typeof grapesjs.init> | null>(null);
   const readyRef = useRef(onEditorReady);
   const stateChangeRef = useRef(onStateChange);
+  const mediaTabRef = useRef(onRequestMediaTab);
   const planTierRef = useRef(planTier);
   const preservedBaseCssRef = useRef("");
   const preservedCssPreambleRef = useRef("");
   readyRef.current = onEditorReady;
   stateChangeRef.current = onStateChange;
+  mediaTabRef.current = onRequestMediaTab;
   planTierRef.current = planTier;
 
   useEffect(() => {
@@ -549,16 +588,35 @@ export function GrapesSpikeCanvas({
 
     const emitState = () => {
       const um = editor.UndoManager;
-      const selected = editor.getSelected();
+      const selected = editor.getSelected() as unknown as GjsComponentLike | undefined;
+      const imageTarget = findImageOrFallbackTarget(selected);
       stateChangeRef.current?.({
         canUndo: um.hasUndo(),
         canRedo: um.hasRedo(),
-        selectedLabel: selected ? selected.getName() || selected.get("tagName") || "Elemen" : null,
+        selectedLabel: selected
+          ? (selected.getName?.() ?? String(selected.get("tagName") || "Elemen"))
+          : null,
+        selectedIsImageSlot: Boolean(imageTarget),
         outlines: outlinesOn,
         preview: previewOn,
       });
     };
 
+    const bindCanvasDblClick = () => {
+      const doc = editor.Canvas.getDocument();
+      if (!doc) return;
+      const handleDblClick = (event: MouseEvent) => {
+        const el = event.target as HTMLElement | null;
+        if (!el) return;
+        const hit = el.closest?.("img, [class*='-fallback'], .fallback");
+        if (hit) {
+          mediaTabRef.current?.();
+        }
+      };
+      doc.addEventListener("dblclick", handleDblClick);
+    };
+
+    editor.on("canvas:frame:load", bindCanvasDblClick);
     editor.on("component:selected component:deselected change:changesCount update", emitState);
     emitState();
 
@@ -624,13 +682,44 @@ export function GrapesSpikeCanvas({
         emitState();
       },
       insertImageUrl: (url, alt = "Gambar perniagaan") => {
-        const selected = editor.getSelected();
-        if (selected && selected.get("type") === "image") {
-          selected.setAttributes({ src: url, alt });
+        const selected = editor.getSelected() as unknown as GjsComponentLike | undefined;
+        const target = findImageOrFallbackTarget(selected);
+        if (target && target.get("type") === "image") {
+          target.setAttributes?.({ src: url, alt });
+          editor.select(target as unknown as Parameters<typeof editor.select>[0]);
+          emitState();
+          return;
+        }
+        if (target && isFallbackPlaceholder(target) && typeof target.replaceWith === "function") {
+          const keptClasses = (target.getClasses?.() ?? [])
+            .filter((cls) => cls !== "fallback" && !cls.endsWith("-fallback"))
+            .join(" ");
+          const replaced = target.replaceWith({
+            type: "image",
+            attributes: {
+              src: url,
+              alt,
+              ...(keptClasses ? { class: keptClasses } : {}),
+            },
+            style: keptClasses
+              ? {}
+              : {
+                  width: "100%",
+                  height: "100%",
+                  "object-fit": "cover",
+                  display: "block",
+                },
+          });
+          const nextComp = Array.isArray(replaced) ? replaced[0] : replaced;
+          if (nextComp) {
+            editor.select(nextComp as unknown as Parameters<typeof editor.select>[0]);
+          }
+          emitState();
           return;
         }
         const wrapper = editor.getWrapper();
         wrapper?.append(`<img src="${url}" alt="${alt}" style="max-width:100%;height:auto;display:block;margin:16px auto;" />`);
+        emitState();
       },
     });
 
