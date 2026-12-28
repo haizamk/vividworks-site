@@ -40,3 +40,10 @@ if ((bool) config('hosting-usage.scheduler_enabled', false)) {
         ->timezone($tz)
         ->withoutOverlapping();
 }
+
+if ((bool) config('ai-routing.sweeper_enabled', false)) {
+    Schedule::command('ai-routing:reconcile-expired')
+        ->everyMinute()
+        ->timezone((string) config('ai-routing.timezone', 'Asia/Kuala_Lumpur'))
+        ->withoutOverlapping();
+}

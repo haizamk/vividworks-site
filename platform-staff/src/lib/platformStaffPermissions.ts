@@ -16,6 +16,7 @@ export type NavItem = {
   label: string;
   /** Any listed permission grants visibility (empty = all authenticated staff). */
   anyOf: string[];
+  superAdminOnly?: boolean;
   group?: NavGroup;
   hiddenInSidebar?: boolean;
 };
@@ -85,6 +86,13 @@ export const NAV_ITEMS: NavItem[] = [
     anyOf: ["audit.full", "audit.support_filtered"],
     group: "PENTADBIRAN",
   },
+  {
+    to: "/ai-routing",
+    label: "AI Routing & Pelan",
+    anyOf: [],
+    superAdminOnly: true,
+    group: "PENTADBIRAN",
+  },
 ];
 
 export function isSuperAdmin(me: MeResponse | null): boolean {
@@ -98,6 +106,7 @@ export function hasPermission(me: MeResponse | null, permission: string): boolea
 
 export function canSeeNavItem(me: MeResponse | null, item: NavItem): boolean {
   if (!me) return false;
+  if (item.superAdminOnly) return isSuperAdmin(me);
   if (item.anyOf.length === 0) return true;
   return item.anyOf.some((p) => me.permissions.includes(p));
 }

@@ -41,6 +41,10 @@ final class SitePublishSlug
             return false;
         }
 
+        if (str_starts_with($slug, 'xn--')) {
+            return false;
+        }
+
         /** @var list<string> $reserved */
         $reserved = config('site-publishing.reserved_slugs', []);
 

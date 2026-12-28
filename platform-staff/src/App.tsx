@@ -6,6 +6,7 @@ import { AdminShellLayout } from "@/components/layout/AdminShellLayout";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { AccountingPage } from "@/routes/AccountingPage";
 import { ActivityPage } from "@/routes/ActivityPage";
+import { AiRoutingPage } from "@/routes/AiRoutingPage";
 import { AuditPage } from "@/routes/AuditPage";
 import { BillingPage } from "@/routes/BillingPage";
 import { InquiryDetailPage, InquiriesPage } from "@/routes/InquiriesPage";
@@ -65,6 +66,9 @@ export function App() {
                 </Route>
                 <Route element={<RequireNavPermission navPath="/activity" />}>
                   <Route path="activity" element={<ActivityPage />} />
+                </Route>
+                <Route element={<RequireNavPermission navPath="/ai-routing" />}>
+                  <Route path="ai-routing" element={<AiRoutingPage />} />
                 </Route>
                 <Route element={<RequireNavPermission navPath="/inquiries" />}>
                   <Route path="inquiries" element={<InquiriesPage />} />

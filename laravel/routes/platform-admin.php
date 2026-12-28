@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\Platform\Admin\PlatformAdminSearchController; // pr
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminTenantsController; // pragma: allowlist secret
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminUsersController; // pragma: allowlist secret
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminAccountingController;
+use App\Http\Controllers\Api\Platform\Admin\PlatformAdminAiRoutingController;
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminPromotionsController;
 use App\Http\Controllers\Api\Platform\Admin\PlatformAdminTicketsController;
 use App\Http\Controllers\Api\Platform\Admin\PlatformAuditEventsController; // pragma: allowlist secret
@@ -274,5 +275,20 @@ Route::prefix('platform/admin') // pragma: allowlist secret
             Route::patch('/tickets/{id}/status', [PlatformAdminTicketsController::class, 'updateStatus'])
                 ->middleware('platform.permission:tickets.manage')
                 ->name('tickets.status');
+
+            Route::get('/ai-routing/configs', [PlatformAdminAiRoutingController::class, 'indexConfigs'])
+                ->name('ai-routing.configs.index');
+            Route::patch('/ai-routing/configs/{configId}', [PlatformAdminAiRoutingController::class, 'updateConfig'])
+                ->whereNumber('configId')
+                ->name('ai-routing.configs.update');
+            Route::get('/ai-routing/plans', [PlatformAdminAiRoutingController::class, 'indexPlans'])
+                ->name('ai-routing.plans.index');
+            Route::patch('/ai-routing/plans/{planCode}', [PlatformAdminAiRoutingController::class, 'updatePlan'])
+                ->where('planCode', '[a-z0-9_]+')
+                ->name('ai-routing.plans.update');
+            Route::get('/ai-routing/attempts', [PlatformAdminAiRoutingController::class, 'indexAttempts'])
+                ->name('ai-routing.attempts.index');
+            Route::get('/ai-routing/audit-logs', [PlatformAdminAiRoutingController::class, 'indexAuditLogs'])
+                ->name('ai-routing.audit-logs.index');
         });
     });
