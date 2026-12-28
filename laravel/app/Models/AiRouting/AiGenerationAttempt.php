@@ -4,6 +4,7 @@
 namespace App\Models\AiRouting;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AiGenerationAttempt extends Model
 {
@@ -42,5 +43,10 @@ class AiGenerationAttempt extends Model
             'latency_ms' => 'integer',
             'created_at' => 'immutable_datetime',
         ];
+    }
+
+    public function job(): BelongsTo
+    {
+        return $this->belongsTo(AiJob::class, 'job_id');
     }
 }

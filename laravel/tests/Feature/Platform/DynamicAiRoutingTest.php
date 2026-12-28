@@ -439,7 +439,7 @@ class DynamicAiRoutingTest extends TestCase
     public function test_flat_top_level_image_callback_persists_generated_image_and_commits_quota(): void
     {
         Http::fake([
-            'https://n8n.example.test/*' => Http::response(['status' => 'accepted'], 202),
+            'https://n8n.test/*' => Http::response(['status' => 'accepted'], 202),
         ]);
 
         [$user, , $token] = $this->createCustomerWithPlan('starter');
