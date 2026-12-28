@@ -809,6 +809,12 @@ class DynamicAiRoutingTest extends TestCase
         $this->assertArrayNotHasKey('image_ref', $patched['pages'][0]['sections'][1]);
     }
 
+    public function test_customer_media_upload_requires_authentication(): void
+    {
+        $this->postJson('/api/media/upload')->assertUnauthorized();
+        $this->getJson('/api/media/uploads')->assertUnauthorized();
+    }
+
     public function test_customer_media_upload_stores_image_to_r2_and_rejects_non_images(): void
     {
         config()->set('site-publishing.r2.enabled', true);
@@ -821,9 +827,6 @@ class DynamicAiRoutingTest extends TestCase
         Http::fake([
             'https://api.cloudflare.com/*' => Http::response(['success' => true, 'result' => []], 200),
         ]);
-
-        // Unauthenticated rejected
-        $this->postJson('/api/media/upload')->assertUnauthorized();
 
         [$user, , $token] = $this->createCustomerWithPlan('starter');
 
