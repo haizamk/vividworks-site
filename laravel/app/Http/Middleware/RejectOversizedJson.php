@@ -17,9 +17,9 @@ class RejectOversizedJson
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // The design callback has its own raw-body limit. Contact and every
-        // other API route keep this 20KB plain-text response.
-        if ($request->is('api/ai/design-callback')) {
+        // The design callback and customer image upload have their own size limits.
+        // Contact and every other API route keep this 20KB plain-text response.
+        if ($request->is('api/ai/design-callback') || $request->is('api/media/upload')) {
             return $next($request);
         }
 

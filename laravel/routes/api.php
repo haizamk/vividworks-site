@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\AiRouting\AiRoutingCallbackController;
 use App\Http\Controllers\Api\AiRouting\AiRoutingJobController;
 use App\Http\Controllers\Api\AiRouting\UserSubdomainController;
 use App\Http\Controllers\Api\CheckSubdomainController;
+use App\Http\Controllers\Api\CustomerMediaUploadController;
 use App\Http\Controllers\Api\MediaLibraryController;
 use App\Http\Controllers\Api\ContactController;
 use App\Http\Controllers\Api\DesignCallbackController;
@@ -154,6 +155,10 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
         ->middleware(['verified', 'throttle:60,1']);
     Route::post('/media-library/generate', [MediaLibraryController::class, 'generate'])
         ->middleware(['verified', 'throttle:10,1']);
+    Route::get('/media/uploads', [CustomerMediaUploadController::class, 'index'])
+        ->middleware(['verified', 'throttle:60,1']);
+    Route::post('/media/upload', [CustomerMediaUploadController::class, 'store'])
+        ->middleware(['verified', 'throttle:30,1']);
     Route::get('/support/tickets', [SupportTicketsController::class, 'index'])
         ->middleware(['verified', 'throttle:60,1']);
     Route::post('/support/tickets', [SupportTicketsController::class, 'store'])
