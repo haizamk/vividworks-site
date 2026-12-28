@@ -4,12 +4,14 @@
 namespace Tests\Feature\Platform;
 
 use App\Models\PlatformAuditEvent;
+use App\Models\PlatformStaff;
 use App\Models\Project;
 use App\Models\ProjectProfile;
 use App\Models\Subscription;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Platform\PlatformProjectAdminService; // pragma: allowlist secret
+use App\Support\Platform\PlatformRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -33,6 +35,11 @@ class PlatformProjectDeletionSemanticsTest extends TestCase
         ]);
 
         $actor = User::factory()->create();
+        PlatformStaff::query()->create([
+            'user_id' => $actor->id,
+            'platform_role' => PlatformRole::SuperAdmin->value, // pragma: allowlist secret
+            'status' => 'active',
+        ]);
         app(PlatformProjectAdminService::class)->deleteProject($actor, $project, 'phpunit'); // pragma: allowlist secret
 
         $this->assertFalse(Project::query()->whereKey($project->id)->exists());
