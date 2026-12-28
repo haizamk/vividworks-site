@@ -133,6 +133,8 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
         ->middleware(['verified', 'throttle:12,1']);
     Route::post('/ai-routing/websites', [AiRoutingJobController::class, 'createWebsite'])
         ->middleware(['verified', 'throttle:12,1']);
+    Route::get('/ai-routing/quota', [AiRoutingJobController::class, 'quota'])
+        ->middleware(['verified', 'throttle:60,1']);
     Route::post('/ai-routing/websites/{projectId}/edits', [AiRoutingJobController::class, 'editWebsite'])
         ->middleware(['verified', 'throttle:12,1']);
     Route::post('/ai-routing/images', [AiRoutingJobController::class, 'generateImage'])

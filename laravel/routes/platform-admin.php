@@ -286,5 +286,9 @@ Route::prefix('platform/admin') // pragma: allowlist secret
             Route::patch('/ai-routing/plans/{planCode}', [PlatformAdminAiRoutingController::class, 'updatePlan'])
                 ->where('planCode', '[a-z0-9_]+')
                 ->name('ai-routing.plans.update');
+            Route::get('/ai-routing/attempts', [PlatformAdminAiRoutingController::class, 'indexAttempts'])
+                ->name('ai-routing.attempts.index');
+            Route::get('/ai-routing/audit-logs', [PlatformAdminAiRoutingController::class, 'indexAuditLogs'])
+                ->name('ai-routing.audit-logs.index');
         });
     });

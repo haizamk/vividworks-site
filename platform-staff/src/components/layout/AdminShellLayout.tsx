@@ -5,6 +5,7 @@ import {
   Bell,
   Building2,
   ChevronRight,
+  Cpu,
   CreditCard,
   Crown,
   Globe,
@@ -81,6 +82,7 @@ const NAV_ICONS: Record<string, ComponentType<{ size?: number; className?: strin
   "/staff": ShieldCheck,
   "/audit": Activity,
   "/activity": History,
+  "/ai-routing": Cpu,
 };
 
 function getInitials(email: string | undefined | null): string {

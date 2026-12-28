@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Platform\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AiRouting\AdminAuditLog;
+use App\Models\AiRouting\AiGenerationAttempt;
 use App\Models\AiRouting\AiPlan;
 use App\Models\AiRouting\AiRoutingConfig;
 use App\Services\AiRouting\OpenRouterCatalogValidator;
@@ -144,5 +145,30 @@ class PlatformAdminAiRoutingController extends Controller
         });
 
         return response()->json(['data' => $updated]);
+    }
+
+    public function indexAttempts(Request $request, PlatformAuthorizer $authorizer): JsonResponse
+    {
+        $authorizer->authorizeSuperAdmin($request->user());
+
+        $attempts = AiGenerationAttempt::query()
+            ->with('job:id,capability,plan_code,status,used_fallback,total_cost_usd,created_at')
+            ->orderByDesc('created_at')
+            ->limit(50)
+            ->get();
+
+        return response()->json(['data' => $attempts]);
+    }
+
+    public function indexAuditLogs(Request $request, PlatformAuthorizer $authorizer): JsonResponse
+    {
+        $authorizer->authorizeSuperAdmin($request->user());
+
+        $logs = AdminAuditLog::query()
+            ->orderByDesc('created_at')
+            ->limit(50)
+            ->get();
+
+        return response()->json(['data' => $logs]);
     }
 }

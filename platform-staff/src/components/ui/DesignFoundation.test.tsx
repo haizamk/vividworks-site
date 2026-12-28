@@ -77,7 +77,7 @@ describe("Fasa B Design Foundation", () => {
     authState.role = "SUPER_ADMIN";
   });
 
-  it("renders all 12 official menus in 5 groups for SUPER_ADMIN without exposing 'Tenant'", () => {
+  it("renders all 13 official menus in 5 groups for SUPER_ADMIN without exposing 'Tenant'", () => {
     renderShell("/");
     const nav = screen.getByRole("navigation", { name: "Navigasi Admin" });
 
@@ -85,7 +85,7 @@ describe("Fasa B Design Foundation", () => {
       expect(within(nav).getByText(group)).toBeTruthy();
     }
 
-    const expected12 = [
+    const expected13 = [
       "Ringkasan Admin",
       "Pelanggan",
       "Laman Web",
@@ -98,11 +98,12 @@ describe("Fasa B Design Foundation", () => {
       "Pasukan Admin",
       "Rekod Audit",
       "Rekod Aktiviti",
+      "AI Routing & Pelan",
     ];
     const links = within(nav).getAllByRole("link");
-    expect(links).toHaveLength(12);
+    expect(links).toHaveLength(13);
     const linkLabels = links.map((el) => el.textContent?.trim());
-    for (const label of expected12) {
+    for (const label of expected13) {
       expect(linkLabels).toContain(label);
     }
     expect(document.body.textContent).not.toMatch(/\btenant\b/i);

@@ -648,4 +648,35 @@ class DynamicAiRoutingTest extends TestCase
         $this->assertSame('released', $job->quota_state);
         $this->assertSame(0, UserQuotaLedger::query()->where('user_id', $user->id)->value('reserved_count'));
     }
+
+    public function test_quota_and_admin_log_endpoints_enforce_auth_and_return_expected_shapes(): void
+    {
+        [$superAdmin, $superToken] = $this->createPlatformStaffUser('SUPER_ADMIN');
+        [, $adminToken] = $this->createPlatformStaffUser('ADMIN');
+        [$user, , $customerToken] = $this->createCustomerWithPlan('starter');
+
+        $this->withToken($customerToken)
+            ->getJson('/api/ai-routing/quota')
+            ->assertOk()
+            ->assertJsonPath('plan.code', 'starter')
+            ->assertJsonPath('plan.max_websites', 1)
+            ->assertJsonPath('plan.image_quota_limit', 6)
+            ->assertJsonStructure(['enabled', 'plan', 'ledgers', 'generated_images']);
+
+        $this->withHeaders($this->platformAdminHeadersForRequest($adminToken))
+            ->getJson('/api/platform/admin/ai-routing/attempts')
+            ->assertForbidden();
+        $this->withHeaders($this->platformAdminHeadersForRequest($adminToken))
+            ->getJson('/api/platform/admin/ai-routing/audit-logs')
+            ->assertForbidden();
+
+        $this->withHeaders($this->platformAdminHeadersForRequest($superToken))
+            ->getJson('/api/platform/admin/ai-routing/attempts')
+            ->assertOk()
+            ->assertJsonStructure(['data']);
+        $this->withHeaders($this->platformAdminHeadersForRequest($superToken))
+            ->getJson('/api/platform/admin/ai-routing/audit-logs')
+            ->assertOk()
+            ->assertJsonStructure(['data']);
+    }
 }

@@ -55,4 +55,12 @@ describe("platformStaffPermissions", () => {
     expect(canSeeNavItem(sa, payments)).toBe(true);
     expect(hasPermission(sa, "billing.webhooks.replay")).toBe(true);
   });
+
+  it("shows ai-routing only to active SUPER_ADMIN", () => {
+    const aiRouting = NAV_ITEMS.find((n) => n.to === "/ai-routing")!;
+    expect(canSeeNavItem(me([], "SUPER_ADMIN"), aiRouting)).toBe(true);
+    expect(canSeeNavItem(me(["staff.manage", "audit.full"], "ADMIN"), aiRouting)).toBe(false);
+    expect(canSeeNavItem(me(["subscriptions.view"], "BILLING_ADMIN"), aiRouting)).toBe(false);
+    expect(canSeeNavItem(me(["users.view"], "SUPPORT"), aiRouting)).toBe(false);
+  });
 });

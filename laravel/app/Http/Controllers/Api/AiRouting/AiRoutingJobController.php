@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Api\AiRouting;
 
 use App\Http\Controllers\Controller;
 use App\Models\AiRouting\AiJob;
+use App\Models\AiRouting\GeneratedImage;
+use App\Models\AiRouting\UserQuotaLedger;
 use App\Models\Project;
 use App\Services\AiRouting\AiJobOrchestrator;
+use App\Services\AiRouting\AiQuotaLedgerService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -83,18 +86,31 @@ class AiRoutingJobController extends Controller
     {
         $validated = $request->validate([
             'idempotency_key' => ['required', 'string', 'max:128'],
-            'website_id' => ['required', 'uuid'],
+            'website_id' => ['required', 'string', 'max:100'],
             'asset_id' => ['required', 'string', 'max:64', 'regex:/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/'],
             'prompt_en' => ['required', 'string', 'max:2000'],
             'aspect_ratio' => ['sometimes', 'string', 'in:1:1,16:9,9:16,4:3,3:4'],
+        ]);
+
+        $project = Project::query()
+            ->where(function ($query) use ($validated): void {
+                $id = $validated['website_id'];
+                $query->where('id', $id)
+                    ->orWhere('public_id', $id)
+                    ->orWhere('project_id', $id);
+            })
+            ->firstOrFail();
+
+        $payload = array_merge($validated, [
+            'website_id' => (string) $project->id,
         ]);
 
         $result = $orchestrator->dispatch(
             $request->user(),
             'image',
             $validated['idempotency_key'],
-            $validated,
-            $validated['website_id'],
+            $payload,
+            (string) $project->id,
         );
 
         return $this->formatDispatchResponse($result);
@@ -110,6 +126,66 @@ class AiRoutingJobController extends Controller
 
         return response()->json([
             'data' => $job,
+        ]);
+    }
+
+    public function quota(Request $request, AiQuotaLedgerService $quotaService): JsonResponse
+    {
+        $user = $request->user();
+        ['plan' => $plan, 'subscription' => $subscription] = $quotaService->resolveActivePlanAndSubscription($user);
+
+        $ledgers = UserQuotaLedger::query()
+            ->where('user_id', $user->getKey())
+            ->orderBy('bucket')
+            ->orderByDesc('period_key')
+            ->get()
+            ->map(static fn (UserQuotaLedger $ledger): array => [
+                'bucket' => $ledger->bucket,
+                'period_key' => $ledger->period_key,
+                'used_count' => (int) $ledger->used_count,
+                'reserved_count' => (int) $ledger->reserved_count,
+                'quota_limit' => (int) $ledger->quota_limit,
+                'remaining' => max(0, (int) $ledger->quota_limit - (int) $ledger->used_count - (int) $ledger->reserved_count),
+                'resets_at' => $ledger->resets_at?->toIso8601String(),
+            ])
+            ->values();
+
+        $images = GeneratedImage::query()
+            ->where('user_id', $user->getKey())
+            ->orderByDesc('created_at')
+            ->limit(20)
+            ->get([
+                'id',
+                'website_id',
+                'job_id',
+                'asset_id',
+                'storage_key',
+                'public_url',
+                'prompt_en',
+                'alt_text',
+                'aspect_ratio',
+                'mime_type',
+                'size_bytes',
+                'created_at',
+            ]);
+
+        return response()->json([
+            'enabled' => (bool) config('ai-routing.enabled'),
+            'plan' => [
+                'code' => $plan->code,
+                'name' => $plan->name,
+                'max_websites' => (int) $plan->max_websites,
+                'website_quota_mode' => $plan->website_quota_mode,
+                'max_subdomains' => (int) $plan->max_subdomains,
+                'image_quota_limit' => (int) $plan->image_quota_limit,
+                'image_quota_mode' => $plan->image_quota_mode,
+                'ai_edit_daily_limit' => $plan->ai_edit_daily_limit !== null ? (int) $plan->ai_edit_daily_limit : null,
+                'ai_edit_monthly_limit' => $plan->ai_edit_monthly_limit !== null ? (int) $plan->ai_edit_monthly_limit : null,
+                'ai_edit_lifetime_limit' => $plan->ai_edit_lifetime_limit !== null ? (int) $plan->ai_edit_lifetime_limit : null,
+            ],
+            'billing_cycle_end' => $subscription?->billing_cycle_end?->toIso8601String(),
+            'ledgers' => $ledgers,
+            'generated_images' => $images,
         ]);
     }
 
