@@ -45,6 +45,12 @@ import { useTenantProfile } from "../../hooks/useTenantProfile.ts";
 import { cx } from "../../lib/cx.ts";
 import { IdentityApiError, laravelIdentityApiBase } from "../../lib/identityApi.ts";
 import { putGenerationGrapesDraft } from "../../lib/projectApi.ts";
+import {
+  getProjectPreferredSlug,
+  readWizardAttempt,
+  setProjectPreferredSlug,
+} from "../../lib/projectSession.ts";
+import { readWizardDraft } from "../../lib/wizardDraft.ts";
 import { demoUser } from "../demo.ts";
 import { StudioShell } from "./Shell.tsx";
 
@@ -83,7 +89,9 @@ const fallbackPalette = [
 export function EditorPage() {
   const location = useLocation();
   const projectId = useEnsureEditorProjectQuery();
-  const inserted = (location.state as { insert?: string } | null)?.insert;
+  const locationState = location.state as { insert?: string; preferredSlug?: string } | null;
+  const inserted = locationState?.insert;
+  const locationPreferredSlug = locationState?.preferredSlug?.trim().toLowerCase() || null;
 
   // Fallback local demo state (only used when VITE_GRAPES_SPIKE_ENABLED !== "true")
   const initial = useMemo<Block[]>(() => {
@@ -139,6 +147,21 @@ export function EditorPage() {
   const { publishSlug, state: tenantState } = useTenantProfile(apiProject);
   const publishParentHost =
     tenantState.kind === "ready" ? tenantState.profile.publish_parent_host ?? null : null;
+
+  useEffect(() => {
+    if (projectId && locationPreferredSlug) {
+      setProjectPreferredSlug(projectId, locationPreferredSlug);
+    }
+  }, [projectId, locationPreferredSlug]);
+
+  const storedPreferredSlug = projectId ? getProjectPreferredSlug(projectId) : null;
+  const wizardAttemptProjectId = readWizardAttempt()?.projectId ?? null;
+  const draftPreferredSlug =
+    projectId && wizardAttemptProjectId === projectId
+      ? readWizardDraft()?.slug?.trim().toLowerCase() || null
+      : null;
+  const effectivePublishSlug =
+    locationPreferredSlug || storedPreferredSlug || draftPreferredSlug || publishSlug;
   const rawPlanCode =
     tenantState.kind === "ready" && "plan_code" in tenantState.profile
       ? String((tenantState.profile as { plan_code?: string }).plan_code ?? "starter").toLowerCase()
@@ -876,7 +899,7 @@ export function EditorPage() {
             open={publishOpen}
             generationId={publishGenerationId}
             projectId={projectId}
-            defaultPublishSlug={publishSlug}
+            defaultPublishSlug={effectivePublishSlug}
             publishParentHost={publishParentHost}
             onClose={() => setPublishOpen(false)}
           />

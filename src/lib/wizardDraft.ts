@@ -1,3 +1,4 @@
+import { getAuthSession } from "./authSession.ts";
 import { generateSuggestedSlug } from "./slugHelper.ts";
 import type { MediaSlotId, MediaSourceMode } from "./mediaLibrary.ts";
 
@@ -591,6 +592,7 @@ export function validateWhatsappPhone(phone: string): { valid: boolean; error?: 
 
 export type WizardDraftState = {
   step: WizardStepIndex;
+  ownerEmail?: string;
   // Step 1: Aktiviti Perniagaan
   businessCategory: string;
   customCategory: string;
@@ -692,6 +694,15 @@ export function readWizardDraft(): WizardDraftState | null {
     if (typeof parsed.businessName !== "string" || typeof parsed.slug !== "string") {
       return null;
     }
+    const currentEmail = getAuthSession()?.email?.trim().toLowerCase() || null;
+    const draftOwnerEmail =
+      typeof parsed.ownerEmail === "string" && parsed.ownerEmail.trim().length > 0
+        ? parsed.ownerEmail.trim().toLowerCase()
+        : null;
+    if (currentEmail && draftOwnerEmail && draftOwnerEmail !== currentEmail) {
+      window.localStorage.removeItem(WIZARD_DRAFT_STORAGE_KEY);
+      return null;
+    }
     const base = createDefaultWizardDraft(
       typeof parsed.templateId === "string" ? parsed.templateId : "food-restaurant",
     );
@@ -711,9 +722,14 @@ export function readWizardDraft(): WizardDraftState | null {
 export function writeWizardDraft(draft: WizardDraftState): void {
   if (typeof window === "undefined" || !window.localStorage) return;
   try {
+    const ownerEmail = getAuthSession()?.email?.trim().toLowerCase() || draft.ownerEmail;
     window.localStorage.setItem(
       WIZARD_DRAFT_STORAGE_KEY,
-      JSON.stringify({ ...draft, updatedAt: new Date().toISOString() }),
+      JSON.stringify({
+        ...draft,
+        ...(ownerEmail ? { ownerEmail } : {}),
+        updatedAt: new Date().toISOString(),
+      }),
     );
   } catch {
     // Ignore storage quota errors cleanly

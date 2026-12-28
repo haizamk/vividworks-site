@@ -15,12 +15,18 @@ Object.defineProperty(globalThis, "crypto", {
 });
 
 const {
+  clearAllProjectSessionState,
+  clearProjectPreferredSlug,
   createGenerationRequestId,
   ensureWizardAttempt,
+  getActiveProjectId,
+  getProjectPreferredSlug,
   markWizardAttemptSubmitted,
   mintWizardCreationRequestId,
   readWizardAttempt,
   readWizardGenerationIntent,
+  setActiveProjectId,
+  setProjectPreferredSlug,
   setWizardAttemptProjectId,
   startNewWizardAttempt,
   WIZARD_CREATION_REQUEST_ID_PATTERN,
@@ -105,5 +111,49 @@ describe("wizard attempt lifecycle", () => {
       requestId: "spa-old",
       generationId: "gen-old",
     });
+  });
+
+  it("persists and clears per-project preferredSlug", () => {
+    setProjectPreferredSlug("vw_proj_1", "  Freelance-Khairul  ");
+    assert.equal(getProjectPreferredSlug("vw_proj_1"), "freelance-khairul");
+    assert.equal(getProjectPreferredSlug("vw_other"), null);
+    clearProjectPreferredSlug("vw_proj_1");
+    assert.equal(getProjectPreferredSlug("vw_proj_1"), null);
+  });
+
+  it("clearAllProjectSessionState removes active project, attempt, generation intent, and preferredSlug", () => {
+    setActiveProjectId("vw_clear");
+    setWizardAttemptProjectId(ensureWizardAttempt(), "vw_clear");
+    writeWizardGenerationIntent({ projectId: "vw_clear", requestId: "spa-clear", generationId: "gen-clear" });
+    setProjectPreferredSlug("vw_clear", "kedai-ali");
+    storage.set("unrelated.key", "keep-me");
+
+    // Add length/key helpers on mock temporarily to mirror real Storage API
+    const prevLength = globalThis.sessionStorage.length;
+    const prevKey = globalThis.sessionStorage.key;
+    Object.defineProperty(globalThis.sessionStorage, "length", {
+      configurable: true,
+      get: () => storage.size,
+    });
+    globalThis.sessionStorage.key = (index) => Array.from(storage.keys())[index] ?? null;
+
+    try {
+      clearAllProjectSessionState();
+    } finally {
+      if (prevLength === undefined) {
+        delete globalThis.sessionStorage.length;
+      }
+      if (prevKey === undefined) {
+        delete globalThis.sessionStorage.key;
+      } else {
+        globalThis.sessionStorage.key = prevKey;
+      }
+    }
+
+    assert.equal(getActiveProjectId(), null);
+    assert.equal(readWizardAttempt(), null);
+    assert.equal(readWizardGenerationIntent("vw_clear"), null);
+    assert.equal(getProjectPreferredSlug("vw_clear"), null);
+    assert.equal(storage.get("unrelated.key"), "keep-me");
   });
 });
