@@ -1,4 +1,4 @@
-export type AppSurface = "gosme_marketing" | "gosme_studio" | "corporate" | "full";
+export type AppSurface = "gosme_marketing" | "gosme_studio" | "gosme_demo" | "corporate" | "full";
 
 function readEnv(key: string): string {
   const viteVal = (import.meta.env as Record<string, unknown> | undefined)?.[key];
@@ -18,25 +18,29 @@ export function currentHostname(): string {
 
 /**
  * Resolves which surface mode is active:
- *   1. Explicit build/runtime env `VITE_APP_SURFACE` (`gosme_marketing` | `gosme_studio` | `corporate` | `full`)
- *   2. Production hostname detection (`app.gosme.my` -> `gosme_studio`, `gosme.my` -> `gosme_marketing`)
- *   3. Default `"full"` for localhost / preview / staging (`app-staging.vividworks.my`) so all routes remain testable.
+ *   1. Hostname `demo.gosme.my` always maps to `"gosme_demo"` (even inside the shared `gosme-studio` container).
+ *   2. Explicit build/runtime env `VITE_APP_SURFACE` (`gosme_marketing` | `gosme_studio` | `gosme_demo` | `corporate` | `full`).
+ *   3. Production hostname detection (`app.gosme.my` -> `gosme_studio`, `gosme.my` -> `gosme_marketing`).
+ *   4. Default `"full"` for localhost / preview / staging (`app-staging.vividworks.my`) so all routes remain testable.
  */
 export function resolveAppSurface(
   explicitSurface = readEnv("VITE_APP_SURFACE"),
   hostname = currentHostname(),
 ): AppSurface {
+  const host = hostname.trim().toLowerCase();
+  if (host === "demo.gosme.my") return "gosme_demo";
+
   const normalized = explicitSurface.trim().toLowerCase();
   if (
     normalized === "gosme_marketing" ||
     normalized === "gosme_studio" ||
+    normalized === "gosme_demo" ||
     normalized === "corporate" ||
     normalized === "full"
   ) {
     return normalized;
   }
 
-  const host = hostname.trim().toLowerCase();
   if (host === "app.gosme.my") return "gosme_studio";
   if (host === "gosme.my" || host === "www.gosme.my") return "gosme_marketing";
   return "full";
@@ -48,6 +52,10 @@ export function gosmeMarketingBaseUrl(): string {
 
 export function gosmeStudioBaseUrl(): string {
   return (readEnv("VITE_SAAS_APP_BASE_URL") || "https://app.gosme.my").replace(/\/$/, "");
+}
+
+export function gosmeDemoBaseUrl(): string {
+  return (readEnv("VITE_GOSME_DEMO_URL") || "https://demo.gosme.my").replace(/\/$/, "");
 }
 
 export function buildExternalSurfaceUrl(

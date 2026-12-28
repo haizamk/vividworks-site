@@ -5,6 +5,7 @@ import { Logo } from "../components/brand/Logo.tsx";
 import { futureTarget } from "../lib/actions.ts";
 import { useAuthSession } from "../hooks/useAuthSession.ts";
 import { isGosmeStudioHost } from "../lib/gosmeApex.ts";
+import { gosmeDemoBaseUrl } from "../lib/surfaceMode.ts";
 import { frontNav } from "./content.ts";
 
 export function Navbar() {
@@ -20,6 +21,7 @@ export function Navbar() {
   const startHref = showStudioNav ? "/wizard" : start.href;
   const loginExternal = showStudioNav ? false : login.external;
   const startExternal = showStudioNav ? false : start.external;
+  const demoEditorUrl = gosmeDemoBaseUrl();
 
   useEffect(() => { setOpen(false); }, [location.pathname, location.hash]);
   useEffect(() => {
@@ -39,7 +41,7 @@ export function Navbar() {
       <div className="gosme-navbar-inner">
         <Link to="/#utama" aria-label="GOSME halaman utama"><Logo tone="light" size="md" /></Link>
         <nav className="gosme-desktop-nav" aria-label="Navigasi utama">
-          <NavLink to="/templates">Template</NavLink><a href="/#ciri">Ciri-ciri</a><a href="/#harga">Harga</a><a href="/#faq">FAQ</a>
+          <NavLink to="/templates">Template</NavLink><a href={demoEditorUrl}>Demo Editor</a><a href="/#ciri">Ciri-ciri</a><a href="/#harga">Harga</a><a href="/#faq">FAQ</a>
         </nav>
         <div className="gosme-navbar-actions">
           {loginExternal ? <a href={loginHref} className="gosme-login-link">Log Masuk</a> : <Link to={loginHref} className="gosme-login-link">Log Masuk</Link>}
@@ -47,7 +49,7 @@ export function Navbar() {
         </div>
         <button className="gosme-mobile-toggle" type="button" aria-expanded={open} aria-label={open ? "Tutup menu" : "Buka menu"} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
       </div>
-      {open ? <nav className="gosme-mobile-nav" aria-label="Navigasi mudah alih">{frontNav.filter((item) => ["utama", "templates", "ciri", "harga", "faq", "hubungi"].includes(item.id)).map((item) => <a key={item.id} href={item.href} onClick={() => setOpen(false)}>{item.label}</a>)}{loginExternal ? <a href={loginHref}>Log Masuk</a> : <Link to={loginHref}>Log Masuk</Link>}{startExternal ? <a className="gosme-nav-cta" href={startHref}>Daftar Percuma</a> : <Link className="gosme-nav-cta" to={startHref}>Daftar Percuma</Link>}</nav> : null}
+      {open ? <nav className="gosme-mobile-nav" aria-label="Navigasi mudah alih">{frontNav.filter((item) => ["utama", "templates", "ciri", "harga", "faq", "hubungi"].includes(item.id)).map((item) => <a key={item.id} href={item.href} onClick={() => setOpen(false)}>{item.label}</a>)}<a href={demoEditorUrl} onClick={() => setOpen(false)}>Demo Editor</a>{loginExternal ? <a href={loginHref}>Log Masuk</a> : <Link to={loginHref}>Log Masuk</Link>}{startExternal ? <a className="gosme-nav-cta" href={startHref}>Daftar Percuma</a> : <Link className="gosme-nav-cta" to={startHref}>Daftar Percuma</Link>}</nav> : null}
     </header>
   );
 }

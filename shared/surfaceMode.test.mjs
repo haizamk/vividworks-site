@@ -7,10 +7,13 @@ describe("surfaceMode & hostname resolution", () => {
   it("resolves explicit VITE_APP_SURFACE overrides first", () => {
     assert.equal(resolveAppSurface("gosme_marketing", "localhost"), "gosme_marketing");
     assert.equal(resolveAppSurface("gosme_studio", "localhost"), "gosme_studio");
+    assert.equal(resolveAppSurface("gosme_demo", "localhost"), "gosme_demo");
     assert.equal(resolveAppSurface("corporate", "localhost"), "corporate");
   });
 
   it("falls back to production hostname detection when VITE_APP_SURFACE is empty", () => {
+    assert.equal(resolveAppSurface("", "demo.gosme.my"), "gosme_demo");
+    assert.equal(resolveAppSurface("gosme_studio", "demo.gosme.my"), "gosme_demo");
     assert.equal(resolveAppSurface("", "app.gosme.my"), "gosme_studio");
     assert.equal(resolveAppSurface("", "gosme.my"), "gosme_marketing");
     assert.equal(resolveAppSurface("", "www.gosme.my"), "gosme_marketing");
@@ -36,6 +39,7 @@ describe("surfaceMode & hostname resolution", () => {
   it("restricts persistent localStorage auth strictly to app.gosme.my and gosme.my (excluding customer {slug}.gosme.my)", () => {
     assert.equal(isPersistentGosmeAuthHost("app.gosme.my"), true);
     assert.equal(isPersistentGosmeAuthHost("gosme.my"), true);
+    assert.equal(isPersistentGosmeAuthHost("demo.gosme.my"), false);
     assert.equal(isPersistentGosmeAuthHost("ayamkhairul.gosme.my"), false);
     assert.equal(isPersistentGosmeAuthHost("vividworks.my"), false);
   });

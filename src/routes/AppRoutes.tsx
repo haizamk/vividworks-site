@@ -25,6 +25,7 @@ const LoginPage = lazy(() => import("../pages/LoginPage.tsx"));
 const RegisterPage = lazy(() => import("../pages/RegisterPage.tsx"));
 const VerifyEmailPage = lazy(() => import("../pages/VerifyEmailPage.tsx"));
 const WizardPage = lazy(() => import("../pages/WizardPage.tsx"));
+const DemoEditorPage = lazy(() => import("../pages/DemoEditorPage.tsx"));
 const NotFoundPage = lazy(() => import("../pages/NotFoundPage.tsx"));
 
 const DashboardPage = lazy(() =>
@@ -115,6 +116,18 @@ export function AppRoutes() {
   const studioBase = gosmeStudioBaseUrl();
   const marketingBase = gosmeMarketingBaseUrl();
 
+  // Surface 0: GOSME Demo Editor (`https://demo.gosme.my`) — client-side only, zero auth, zero save/AI/download
+  if (surface === "gosme_demo") {
+    return (
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<DemoEditorPage />} />
+          <Route path="*" element={<DemoEditorPage />} />
+        </Routes>
+      </BrowserRouter>
+    );
+  }
+
   // Surface 1: GOSME Marketing (`https://gosme.my`) — Pilihan 2A redirects Auth, Wizard & Studio to `https://app.gosme.my`
   if (surface === "gosme_marketing") {
     return (
@@ -192,6 +205,7 @@ export function AppRoutes() {
     <BrowserRouter>
       <Routes>
         <Route path="/wizard" element={withAuth(<WizardPage />)} />
+        <Route path="/demo-editor" element={<DemoEditorPage />} />
         <Route path="/studio" element={withAuth(<DashboardPage />)} />
         <Route path="/studio/laman" element={withAuth(<SitesPage />)} />
         <Route path="/studio/editor" element={withAuth(<EditorPage />)} />
