@@ -86,10 +86,17 @@ class DatabaseHostingTest extends TestCase
         ]);
     }
 
+    private function asToken(string $token): self
+    {
+        $this->app['auth']->forgetGuards();
+
+        return $this->withToken($token);
+    }
+
     public function test_super_admin_can_register_server_and_non_super_admin_is_forbidden(): void
     {
-        [, $supportToken] = $this->createPlatformStaffActor('support');
-        $this->withToken($supportToken)
+        [, $supportToken] = $this->createPlatformStaffUser('SUPPORT');
+        $this->asToken($supportToken)
             ->postJson('/api/platform/admin/databases/servers', [
                 'code' => 'gdh-pg-01',
                 'name' => 'GDH SG',
@@ -97,8 +104,8 @@ class DatabaseHostingTest extends TestCase
             ])
             ->assertStatus(403);
 
-        [, $adminToken] = $this->createPlatformStaffActor('super_admin');
-        $res = $this->withToken($adminToken)
+        [, $adminToken] = $this->createPlatformStaffUser('SUPER_ADMIN');
+        $res = $this->asToken($adminToken)
             ->postJson('/api/platform/admin/databases/servers', [
                 'code' => 'gdh-pg-01',
                 'name' => 'GDH Primary SG',
@@ -114,7 +121,7 @@ class DatabaseHostingTest extends TestCase
         $raw = DB::table('database_servers')->where('id', $serverId)->value('provisioner_password_encrypted');
         $this->assertNotSame('super-secret-value', $raw);
 
-        $this->withToken($adminToken)
+        $this->asToken($adminToken)
             ->postJson("/api/platform/admin/databases/servers/{$serverId}/health-check")
             ->assertOk()
             ->assertJsonPath('data.status', 'active');
@@ -125,7 +132,7 @@ class DatabaseHostingTest extends TestCase
         $this->createActiveServer();
         [, , $token] = $this->createCustomer('starter');
 
-        $this->withToken($token)
+        $this->asToken($token)
             ->postJson('/api/databases', ['display_name' => 'Starter Blocked DB'])
             ->assertStatus(403);
     }
@@ -136,7 +143,7 @@ class DatabaseHostingTest extends TestCase
         [, , $tokenA] = $this->createCustomer('grow');
         [, , $tokenB] = $this->createCustomer('grow');
 
-        $res1 = $this->withToken($tokenA)
+        $res1 = $this->asToken($tokenA)
             ->postJson('/api/databases', [
                 'display_name' => 'Kedai Online DB',
                 'idempotency_key' => 'req-key-001',
@@ -156,7 +163,7 @@ class DatabaseHostingTest extends TestCase
         $rawCred = DB::table('database_credentials')->where('database_instance_id', $instanceId)->value('password_encrypted');
         $this->assertNotSame($password, $rawCred);
 
-        $res2 = $this->withToken($tokenA)
+        $res2 = $this->asToken($tokenA)
             ->postJson('/api/databases', [
                 'display_name' => 'Kedai Online DB',
                 'idempotency_key' => 'req-key-001',
@@ -164,13 +171,13 @@ class DatabaseHostingTest extends TestCase
             ->assertStatus(201);
         $this->assertSame($instanceId, (string) $res2->json('data.id'));
 
-        $this->withToken($tokenB)
+        $this->asToken($tokenB)
             ->getJson("/api/databases/{$instanceId}")
             ->assertStatus(404);
-        $this->withToken($tokenB)
+        $this->asToken($tokenB)
             ->postJson("/api/databases/{$instanceId}/credentials/rotate")
             ->assertStatus(404);
-        $this->withToken($tokenB)
+        $this->asToken($tokenB)
             ->deleteJson("/api/databases/{$instanceId}")
             ->assertStatus(404);
     }
@@ -179,9 +186,9 @@ class DatabaseHostingTest extends TestCase
     {
         $this->createActiveServer();
         [, $tenant, $token] = $this->createCustomer('grow');
-        [, $adminToken] = $this->createPlatformStaffActor('super_admin');
+        [, $adminToken] = $this->createPlatformStaffUser('SUPER_ADMIN');
 
-        $res = $this->withToken($token)
+        $res = $this->asToken($token)
             ->postJson('/api/databases', ['display_name' => 'Quota Test DB'])
             ->assertStatus(201);
         $instanceId = (string) $res->json('data.id');
@@ -206,7 +213,7 @@ class DatabaseHostingTest extends TestCase
         $this->assertSame('read_only', $instance->status);
         $this->assertTrue($this->driver->databases[$dbName]['read_only']);
 
-        $this->withToken($adminToken)
+        $this->asToken($adminToken)
             ->putJson("/api/platform/admin/databases/quotas/{$tenant->id}", [
                 'max_databases' => 10,
                 'max_storage_bytes' => 10 * 1024 * 1024 * 1024,
@@ -226,35 +233,35 @@ class DatabaseHostingTest extends TestCase
     {
         $this->createActiveServer();
         [, , $token] = $this->createCustomer('grow');
-        [, $adminToken] = $this->createPlatformStaffActor('super_admin');
+        [, $adminToken] = $this->createPlatformStaffUser('SUPER_ADMIN');
 
-        $res = $this->withToken($token)
+        $res = $this->asToken($token)
             ->postJson('/api/databases', ['display_name' => 'Lifecycle DB'])
             ->assertStatus(201);
         $instanceId = (string) $res->json('data.id');
         $dbName = (string) $res->json('data.db_name');
         $oldPass = (string) $res->json('data.connection.password');
 
-        $rot = $this->withToken($token)
+        $rot = $this->asToken($token)
             ->postJson("/api/databases/{$instanceId}/credentials/rotate")
             ->assertOk();
         $newPass = (string) $rot->json('data.connection.password');
         $this->assertNotSame($oldPass, $newPass);
         $this->assertSame(1, DatabaseCredential::query()->where('database_instance_id', $instanceId)->whereNull('revoked_at')->count());
 
-        $this->withToken($adminToken)
+        $this->asToken($adminToken)
             ->postJson("/api/platform/admin/databases/instances/{$instanceId}/suspend", ['reason' => 'Abuse check'])
             ->assertOk()
             ->assertJsonPath('data.status', 'suspended');
         $this->assertTrue($this->driver->databases[$dbName]['suspended']);
 
-        $this->withToken($adminToken)
+        $this->asToken($adminToken)
             ->postJson("/api/platform/admin/databases/instances/{$instanceId}/restore")
             ->assertOk()
             ->assertJsonPath('data.status', 'active');
         $this->assertFalse($this->driver->databases[$dbName]['suspended']);
 
-        $this->withToken($token)
+        $this->asToken($token)
             ->deleteJson("/api/databases/{$instanceId}")
             ->assertOk()
             ->assertJsonPath('data.status', 'deleted');
