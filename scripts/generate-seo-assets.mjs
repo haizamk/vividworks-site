@@ -61,6 +61,7 @@ if (isStudioSurface) {
   const marketingRoutes = [
     "/",
     "/pricing",
+    "/bandingkan-pelan",
     "/templates",
     "/how-it-works",
     "/faq",

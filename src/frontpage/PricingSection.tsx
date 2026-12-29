@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ArrowRight, Check, Crown, Leaf, Sparkles, Zap } from "lucide-react";
+import { ArrowRight, Check, Crown, Leaf, Minus, Sparkles, Zap } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useMarketingPricing } from "../context/MarketingPricingContext.tsx";
 import { BILLING_CYCLES, planPrice, type BillingCycle } from "../data/billingCycles.ts";
 import { futureTarget } from "../lib/actions.ts";
@@ -18,12 +19,18 @@ export function PricingSection() {
     <div className="text-center"><span className="gosme-section-kicker"><Sparkles size={13}/> PILIH MENGIKUT KEPERLUAN</span><h2 id="harga-tajuk" className="gosme-section-title">Pakej GOSME</h2><p className="gosme-section-subtitle">Pilih pakej yang sesuai dengan keperluan perniagaan anda.</p>
       <div className="gosme-billing-toggle" role="group" aria-label="Tempoh bil">{BILLING_CYCLES.map((item) => <button key={item.id} type="button" aria-pressed={cycle === item.id} className={cycle === item.id ? "active" : ""} onClick={() => setCycle(item.id)}>{item.label}{item.id === "triennial" ? <small>Nilai terbaik</small> : null}</button>)}</div>
     </div>
-    <div className="mt-10 grid items-stretch gap-5 lg:grid-cols-3">{visiblePlans.map(({ plan, title, icon: Icon, tone }) => { if (!plan) return null; const price = planPrice(title, cycle); const ctaLabel = tone === "starter" ? "Bina Website Percuma" : "Pilih Pelan Grow"; const features = plan.quotas ?? plan.features.filter((f) => f.confirmed).slice(0, 5).map((f) => f.value); return <article key={plan.id} className={`gosme-plan-card gosme-plan-${tone}`}>
+    <div className="mt-10 grid items-stretch gap-5 lg:grid-cols-3">{visiblePlans.map(({ plan, title, icon: Icon, tone }) => { if (!plan) return null; const price = planPrice(title, cycle); const ctaLabel = tone === "starter" ? "Bina Website Percuma" : "Pilih Pelan Grow"; const features = plan.quotas ?? plan.features.filter((f) => f.confirmed).slice(0, 5).map((f) => f.value); const excluded = plan.excluded ?? []; return <article key={plan.id} className={`gosme-plan-card gosme-plan-${tone}`}>
       {tone === "pro" ? <span className="gosme-plan-recommended">Kapasiti Tinggi</span> : null}<div className="gosme-plan-heading"><span className="gosme-plan-icon"><Icon size={24}/></span><div><h3>{title}</h3><span>{tone === "starter" ? "Percuma Selamanya" : tone === "grow" ? "Paling Popular" : "Kapasiti Tinggi"}</span></div></div>
       <p className="gosme-plan-summary">{plan.summary}</p><div className="gosme-plan-price"><strong>{price?.display ?? plan.price.display}</strong><span>{tone === "starter" ? "/selamanya" : "/bulan"}</span></div><p className="gosme-plan-note">{price?.note ?? plan.price.note}</p>
       {cycle !== "monthly" && tone !== "starter" && price ? <p className="gosme-plan-total">Bayaran sekali: {`RM${price.total.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}</p> : null}
-      <ul className="gosme-plan-features">{features.map((feature) => <li key={feature}><Check size={17}/>{feature}</li>)}</ul>
+      <ul className="gosme-plan-features">{features.map((feature) => <li key={feature}><Check size={17} aria-hidden="true"/><span>{feature}</span></li>)}{excluded.map((item) => <li key={item} className="gosme-plan-feature-excluded"><Minus size={17} aria-hidden="true"/><span>{item}</span></li>)}</ul>
       {tone === "pro" ? <button type="button" disabled aria-disabled="true" className="gosme-plan-button gosme-plan-button-disabled">Pakej Pro Akan Datang</button> : start.external ? <a href={start.href} className="gosme-plan-button">{ctaLabel}<ArrowRight size={16}/></a> : <a href={start.href} className="gosme-plan-button">{ctaLabel}<ArrowRight size={16}/></a>}
     </article>; })}</div>
+    <div className="mt-10 flex justify-center">
+      <Link to="/bandingkan-pelan" className="gosme-outline-button gosme-compare-cta">
+        Bandingkan Plan Kami
+        <ArrowRight size={15} aria-hidden="true" />
+      </Link>
+    </div>
   </div></section>;
 }

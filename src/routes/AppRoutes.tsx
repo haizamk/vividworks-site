@@ -12,6 +12,7 @@ import {
 import { HomePage } from "../pages/HomePage.tsx";
 
 const PricingPage = lazy(() => import("../pages/PricingPage.tsx"));
+const ComparePlansPage = lazy(() => import("../pages/ComparePlansPage.tsx"));
 const TemplatesPage = lazy(() => import("../pages/TemplatesPage.tsx"));
 const HowItWorksPage = lazy(() => import("../pages/HowItWorksPage.tsx"));
 const FaqPage = lazy(() => import("../pages/FaqPage.tsx"));
@@ -148,6 +149,7 @@ export function AppRoutes() {
           <Route element={<RootLayout />}>
             <Route index element={<HomePage />} />
             <Route path="pricing" element={<PricingPage />} />
+            <Route path="bandingkan-pelan" element={<ComparePlansPage />} />
             <Route path="templates" element={<TemplatesPage />} />
             <Route path="how-it-works" element={<HowItWorksPage />} />
             <Route path="faq" element={<FaqPage />} />
@@ -183,6 +185,7 @@ export function AppRoutes() {
           <Route path="/studio/tetapan" element={withAuth(<SettingsPage />)} />
 
           <Route path="/pricing" element={<ExternalSurfaceRedirect targetBase={marketingBase} />} />
+          <Route path="/bandingkan-pelan" element={<ExternalSurfaceRedirect targetBase={marketingBase} />} />
           <Route path="/templates" element={<ExternalSurfaceRedirect targetBase={marketingBase} />} />
           <Route path="/how-it-works" element={<ExternalSurfaceRedirect targetBase={marketingBase} />} />
           <Route path="/faq" element={<ExternalSurfaceRedirect targetBase={marketingBase} />} />
@@ -226,6 +229,7 @@ export function AppRoutes() {
         <Route element={<RootLayout />}>
           <Route index element={<HomePage />} />
           <Route path="pricing" element={<PricingPage />} />
+          <Route path="bandingkan-pelan" element={<ComparePlansPage />} />
           <Route path="templates" element={<TemplatesPage />} />
           <Route path="how-it-works" element={<HowItWorksPage />} />
           <Route path="faq" element={<FaqPage />} />

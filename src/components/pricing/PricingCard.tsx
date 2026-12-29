@@ -1,4 +1,4 @@
-import { Check, Crown, Leaf, Zap } from "lucide-react";
+import { Check, Crown, Leaf, Minus, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { PricingPlan } from "../../data/pricing.ts";
 import { useMarketingPricing } from "../../context/MarketingPricingContext.tsx";
@@ -30,7 +30,8 @@ export function PricingCard({ plan, cycle = "triennial" }: { plan: PricingPlan; 
         {cycle !== "monthly" && !isStarter ? <p className="mt-1 text-[11px] font-semibold text-emerald-600">Jumlah bayaran: {price ? `RM${price.total.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Rujuk pasukan kami"}</p> : null}
       </div>
       <ul className="mt-6 grid gap-3 text-sm leading-6">
-        {plan.quotas?.map((quota) => <li key={quota} className="flex items-start gap-2"><Check size={17} className="mt-1 shrink-0 text-emerald-500" />{quota}</li>)}
+        {plan.quotas?.map((quota) => <li key={quota} className="flex items-start gap-2"><Check size={17} className="mt-1 shrink-0 text-emerald-500" aria-hidden="true" /><span>{quota}</span></li>)}
+        {plan.excluded?.map((item) => <li key={item} className="flex items-start gap-2 opacity-60"><Minus size={17} className="mt-1 shrink-0 text-slate-400" aria-hidden="true" /><span>{item}</span></li>)}
       </ul>
       <div className="mt-auto pt-7">
         {isPro ? (

@@ -15,6 +15,7 @@ import {
   Info,
   Layers,
   Mail,
+  Minus,
   RefreshCw,
   Settings,
   Sprout,
@@ -708,6 +709,12 @@ export function BillingPage() {
                           <span>{item}</span>
                         </li>
                       ))}
+                      {(plan.excluded ?? []).map((item) => (
+                        <li key={item} className="flex items-start gap-2 text-[#6B7280]">
+                          <Minus size={14} className="mt-0.5 shrink-0 text-[#9CA3AF]" aria-hidden="true" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
                     </ul>
                   ) : (
                     <div className="flex-1" />
@@ -785,12 +792,12 @@ export function BillingPage() {
           <div className="flex flex-col gap-2 pt-1 text-xs leading-5 text-[#6B7280] sm:flex-row sm:items-center sm:justify-between">
             <p className="max-w-3xl">{pricingDisclaimer}</p>
             <a
-              href={`${site.marketingUrl}/pricing`}
+              href={`${site.marketingUrl}/bandingkan-pelan`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#0B7A5C] underline-offset-4 hover:underline"
             >
-              Bandingkan di halaman harga
+              Bandingkan semua pelan
               <ExternalLink size={12} aria-hidden="true" />
             </a>
           </div>
