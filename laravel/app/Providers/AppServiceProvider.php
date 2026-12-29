@@ -44,6 +44,14 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(PlatformProjectAdminService::class); // pragma: allowlist secret
         $this->app->singleton(\App\Services\Platform\PlatformPaymentTransactionQuery::class);
 
+        $this->app->singleton(\App\Services\DatabaseHosting\FakeClusterDriver::class);
+        $this->app->bind(\App\Services\DatabaseHosting\DatabaseClusterDriver::class, function ($app): \App\Services\DatabaseHosting\DatabaseClusterDriver {
+            return match ((string) config('database-hosting.driver', 'pgsql')) {
+                'fake' => $app->make(\App\Services\DatabaseHosting\FakeClusterDriver::class),
+                default => $app->make(\App\Services\DatabaseHosting\PostgresClusterDriver::class),
+            };
+        });
+
         $this->app->when(PayPalSandboxProvider::class)
             ->needs(PayPalHttpClient::class)
             ->give(fn (): PayPalHttpClient => new PayPalHttpClient('paypal_sandbox'));

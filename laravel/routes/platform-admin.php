@@ -290,5 +290,28 @@ Route::prefix('platform/admin') // pragma: allowlist secret
                 ->name('ai-routing.attempts.index');
             Route::get('/ai-routing/audit-logs', [PlatformAdminAiRoutingController::class, 'indexAuditLogs'])
                 ->name('ai-routing.audit-logs.index');
+
+            Route::get('/databases/servers', [\App\Http\Controllers\Api\Platform\Admin\PlatformAdminDatabaseHostingController::class, 'indexServers'])
+                ->name('databases.servers.index');
+            Route::post('/databases/servers', [\App\Http\Controllers\Api\Platform\Admin\PlatformAdminDatabaseHostingController::class, 'storeServer'])
+                ->name('databases.servers.store');
+            Route::post('/databases/servers/{serverId}/health-check', [\App\Http\Controllers\Api\Platform\Admin\PlatformAdminDatabaseHostingController::class, 'healthCheckServer'])
+                ->whereUuid('serverId')
+                ->name('databases.servers.health-check');
+            Route::get('/databases/instances', [\App\Http\Controllers\Api\Platform\Admin\PlatformAdminDatabaseHostingController::class, 'indexInstances'])
+                ->name('databases.instances.index');
+            Route::post('/databases/instances/{instanceId}/suspend', [\App\Http\Controllers\Api\Platform\Admin\PlatformAdminDatabaseHostingController::class, 'suspendInstance'])
+                ->whereUuid('instanceId')
+                ->name('databases.instances.suspend');
+            Route::post('/databases/instances/{instanceId}/restore', [\App\Http\Controllers\Api\Platform\Admin\PlatformAdminDatabaseHostingController::class, 'restoreInstance'])
+                ->whereUuid('instanceId')
+                ->name('databases.instances.restore');
+            Route::put('/databases/quotas/{tenantId}', [\App\Http\Controllers\Api\Platform\Admin\PlatformAdminDatabaseHostingController::class, 'updateTenantQuota'])
+                ->whereUuid('tenantId')
+                ->name('databases.quotas.update');
+            Route::get('/databases/backups', [\App\Http\Controllers\Api\Platform\Admin\PlatformAdminDatabaseHostingController::class, 'indexBackups'])
+                ->name('databases.backups.index');
+            Route::get('/databases/operations', [\App\Http\Controllers\Api\Platform\Admin\PlatformAdminDatabaseHostingController::class, 'indexOperations'])
+                ->name('databases.operations.index');
         });
     });

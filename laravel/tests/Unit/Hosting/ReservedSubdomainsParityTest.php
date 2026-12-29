@@ -26,11 +26,11 @@ class ReservedSubdomainsParityTest extends TestCase
         $sortedCollector = $collectorList;
         sort($sortedCollector);
 
-        $this->assertCount(30, $expected);
+        $this->assertCount(31, $expected);
         $this->assertSame($expected, $sortedConfig);
         $this->assertSame($expected, $sortedCollector);
 
-        foreach (['account', 'support', 'status', 'www', 'm', 'app', 'api', 'gosme', 'dialysis'] as $slug) {
+        foreach (['account', 'support', 'status', 'www', 'm', 'app', 'api', 'gosme', 'db', 'dialysis'] as $slug) {
             $this->assertFalse(SitePublishSlug::isValid($slug), "Expected {$slug} to be rejected by SitePublishSlug::isValid");
         }
 

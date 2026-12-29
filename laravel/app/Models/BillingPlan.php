@@ -20,6 +20,10 @@ class BillingPlan extends Model
         'disk_quota_bytes',
         'bandwidth_quota_bytes',
         'usage_reset_day',
+        'max_databases',
+        'database_storage_quota_bytes',
+        'database_max_connections',
+        'database_external_access',
     ];
 
     /** @return array<string, string> */
@@ -30,6 +34,10 @@ class BillingPlan extends Model
             'disk_quota_bytes' => 'integer',
             'bandwidth_quota_bytes' => 'integer',
             'usage_reset_day' => 'integer',
+            'max_databases' => 'integer',
+            'database_storage_quota_bytes' => 'integer',
+            'database_max_connections' => 'integer',
+            'database_external_access' => 'boolean',
         ];
     }
 }
