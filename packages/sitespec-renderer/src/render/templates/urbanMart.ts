@@ -268,7 +268,7 @@ function renderContactAndFooter(sec: SiteSpecSection | undefined, ctx: RenderCon
         ${phone.status === "ok" ? `<div class="um-footer-label">Hubungi Kami</div><p class="um-footer-text"><a href="${escapeExternalHref(phone.href)}">${escapeHtml(ctx.project.primary_phone ?? phone.label)}</a></p>` : ""}
       </div>
       <div class="um-footer-cta">
-        ${ctaHref ? `<a class="um-btn um-btn-lime" href="${escapeExternalHref(ctaHref)}">${escapeHtml(ctaLabel)}</a>` : ""}
+        ${ctaHref ? `<a class="um-btn um-btn-lime" href="${escapeLinkHref(ctaHref)}"${/^https?:\/\//i.test(ctaHref) ? ' target="_blank" rel="noopener noreferrer"' : ""}>${escapeHtml(ctaLabel)}</a>` : ""}
       </div>
     </div>
     <div class="um-footer-bottom">

@@ -28,16 +28,20 @@ import {
   SquareDashed,
   Tablet,
   Trash2,
+  Type,
   Undo2,
   Upload,
+  X,
 } from "lucide-react";
 import { Logo } from "../../components/brand/Logo.tsx";
 import { Seo } from "../../components/seo/Seo.tsx";
 import { EditorPublishModal } from "../../components/studio/EditorPublishModal.tsx";
+import { MobileTextEditModal } from "../../components/editor/MobileTextEditModal.tsx";
 import type {
   GrapesDeviceName,
   GrapesEditorExport,
   GrapesEditorState,
+  SelectedTextSnapshot,
 } from "../../components/editor/GrapesSpikeCanvas.tsx";
 import { Button } from "../../components/ui/Button.tsx";
 import { Modal } from "../../components/ui/Modal.tsx";
@@ -122,11 +126,17 @@ export function EditorPage() {
 
   // Pro GrapesJS Studio UI state
   const workspaceRef = useRef<HTMLDivElement>(null);
-  const [device, setDevice] = useState<Device>("desktop");
+  const [device, setDevice] = useState<Device>(() =>
+    typeof window !== "undefined" && window.innerWidth < 768 ? "phone" : "desktop",
+  );
   const [leftTab, setLeftTab] = useState<LeftTab>("blocks");
   const [rightTab, setRightTab] = useState<RightTab>("styles");
-  const [showLeftPanel, setShowLeftPanel] = useState(true);
-  const [showRightPanel, setShowRightPanel] = useState(true);
+  const [showLeftPanel, setShowLeftPanel] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 1024 : true,
+  );
+  const [showRightPanel, setShowRightPanel] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 1024 : true,
+  );
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [blockSearch, setBlockSearch] = useState("");
   const [customImageUrl, setCustomImageUrl] = useState("");
@@ -156,12 +166,19 @@ export function EditorPage() {
   const [traitsEl, setTraitsEl] = useState<HTMLDivElement | null>(null);
 
   const [grapesExport, setGrapesExport] = useState<GrapesEditorExport | null>(null);
+  const [textEditModalOpen, setTextEditModalOpen] = useState(false);
+  const [textEditSnapshot, setTextEditSnapshot] = useState<SelectedTextSnapshot | null>(null);
   const [grapesState, setGrapesState] = useState<GrapesEditorState>({
     canUndo: false,
     canRedo: false,
     selectedLabel: null,
     selectedIsImageSlot: false,
     selectedIsAnimatedText: false,
+    selectedIsTextEditable: false,
+    selectedTextPreview: "",
+    selectedFontFamily: "",
+    selectedFontSize: "",
+    selectedColor: "",
     outlines: true,
     preview: false,
   });
@@ -322,6 +339,57 @@ export function EditorPage() {
     document.addEventListener("fullscreenchange", onFsChange);
     return () => document.removeEventListener("fullscreenchange", onFsChange);
   }, []);
+
+  // Close mobile overlay drawers on Escape
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || textEditModalOpen) return;
+      if (typeof window !== "undefined" && window.innerWidth < 768) {
+        setShowLeftPanel(false);
+        setShowRightPanel(false);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [textEditModalOpen]);
+
+  // Default mobile viewport to Mobile canvas device when editor mounts
+  const didInitMobileDeviceRef = useRef(false);
+  useEffect(() => {
+    if (!grapesExport || didInitMobileDeviceRef.current) return;
+    didInitMobileDeviceRef.current = true;
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      grapesExport.setDevice("Mobile");
+      setDevice("phone");
+    }
+  }, [grapesExport]);
+
+  function toggleLeftPanel() {
+    setShowLeftPanel((prev) => {
+      const next = !prev;
+      if (next && typeof window !== "undefined" && window.innerWidth < 768) {
+        setShowRightPanel(false);
+      }
+      return next;
+    });
+  }
+
+  function toggleRightPanel() {
+    setShowRightPanel((prev) => {
+      const next = !prev;
+      if (next && typeof window !== "undefined" && window.innerWidth < 768) {
+        setShowLeftPanel(false);
+      }
+      return next;
+    });
+  }
+
+  function openTextEditorModal() {
+    const snap = grapesExport?.getSelectedTextSnapshot();
+    if (!snap) return;
+    setTextEditSnapshot(snap);
+    setTextEditModalOpen(true);
+  }
 
   // Filter GrapesJS block cards in the DOM cleanly when user searches
   useEffect(() => {
@@ -606,7 +674,7 @@ export function EditorPage() {
 
             <button
               type="button"
-              onClick={() => setShowLeftPanel((v) => !v)}
+              onClick={toggleLeftPanel}
               aria-pressed={showLeftPanel}
               title="Tunjuk/sembunyi panel kiri"
               className={cx(
@@ -621,7 +689,7 @@ export function EditorPage() {
 
             <button
               type="button"
-              onClick={() => setShowRightPanel((v) => !v)}
+              onClick={toggleRightPanel}
               aria-pressed={showRightPanel}
               title="Tunjuk/sembunyi panel gaya"
               className={cx(
@@ -701,15 +769,28 @@ export function EditorPage() {
         ) : null}
 
         {/* MAIN 3-COLUMN STUDIO WORKSPACE */}
-        <div className="flex min-h-0 flex-1 overflow-hidden">
+        <div className="relative flex min-h-0 flex-1 overflow-hidden">
+          {(showLeftPanel || showRightPanel) && !grapesState.preview ? (
+            <button
+              type="button"
+              aria-label="Tutup panel"
+              onClick={() => {
+                setShowLeftPanel(false);
+                setShowRightPanel(false);
+              }}
+              className="fixed inset-0 z-30 bg-black/40 md:hidden"
+            />
+          ) : null}
+
           {/* LEFT SIDEBAR: Blok (28 komponen + carian) / Lapisan / Media */}
           <aside
             className={cx(
-              "flex w-64 shrink-0 flex-col border-r border-[#E8EAE8] bg-white",
+              "flex w-64 shrink-0 flex-col border-r border-[#E8EAE8] bg-white max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:w-[min(22rem,88vw)] max-md:shadow-2xl",
               showLeftPanel && !grapesState.preview ? "flex" : "hidden",
             )}
           >
-            <div className="grid grid-cols-3 gap-1 border-b border-[#E8EAE8] p-2">
+            <div className="flex items-center gap-1 border-b border-[#E8EAE8] p-2">
+              <div className="grid min-w-0 flex-1 grid-cols-3 gap-1">
               {(
                 [
                   { id: "blocks", label: "Blok", icon: Grid2x2 },
@@ -730,6 +811,15 @@ export function EditorPage() {
                   {tab.label}
                 </button>
               ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowLeftPanel(false)}
+                aria-label="Tutup panel kiri"
+                className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border border-[#E8EAE8] bg-[#F9F9F8] text-[#52525B] hover:text-[#051303] md:hidden"
+              >
+                <X size={14} aria-hidden="true" />
+              </button>
             </div>
 
             {leftTab === "blocks" ? (
@@ -1010,21 +1100,84 @@ export function EditorPage() {
                 onStateChange={(nextState) => setGrapesState(nextState)}
                 onRequestMediaTab={() => {
                   setShowLeftPanel(true);
+                  if (typeof window !== "undefined" && window.innerWidth < 768) {
+                    setShowRightPanel(false);
+                  }
                   setLeftTab("media");
                 }}
+                onRequestTextEdit={openTextEditorModal}
               />
             </Suspense>
+
+            {/* Quick Selection Bar (mobile-friendly 1-tap text edit, image swap, style, delete) */}
+            {grapesState.selectedLabel && !grapesState.preview ? (
+              <div className="pointer-events-none fixed inset-x-0 bottom-3 z-20 flex justify-center px-3 md:absolute">
+                <div className="pointer-events-auto flex max-w-full items-center gap-1.5 overflow-x-auto rounded-full border border-[#051303]/15 bg-[#051303]/95 px-3 py-1.5 text-white shadow-xl backdrop-blur">
+                  <span className="max-w-[110px] truncate pr-1 text-[11px] font-medium text-white/80">
+                    {grapesState.selectedLabel}
+                  </span>
+                  {grapesState.selectedIsTextEditable ? (
+                    <button
+                      type="button"
+                      onClick={openTextEditorModal}
+                      className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[#0F6B54] px-2.5 text-[11px] font-semibold text-white hover:bg-[#138568]"
+                    >
+                      <Type size={12} aria-hidden="true" />
+                      Edit Teks &amp; Font
+                    </button>
+                  ) : null}
+                  {grapesState.selectedIsImageSlot ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowLeftPanel(true);
+                        if (typeof window !== "undefined" && window.innerWidth < 768) {
+                          setShowRightPanel(false);
+                        }
+                        setLeftTab("media");
+                      }}
+                      className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[#0F6B54] px-2.5 text-[11px] font-semibold text-white hover:bg-[#138568]"
+                    >
+                      <ImageIcon size={12} aria-hidden="true" />
+                      Ganti Gambar
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowRightPanel(true);
+                      if (typeof window !== "undefined" && window.innerWidth < 768) {
+                        setShowLeftPanel(false);
+                      }
+                      setRightTab("styles");
+                    }}
+                    className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-white/15 px-2.5 text-[11px] font-medium text-white hover:bg-white/25"
+                  >
+                    <Paintbrush size={12} aria-hidden="true" />
+                    Gaya
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => grapesExport?.deleteSelected()}
+                    aria-label="Padam elemen dipilih"
+                    className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-full bg-white/10 text-red-200 hover:bg-red-600 hover:text-white"
+                  >
+                    <Trash2 size={12} aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            ) : null}
           </main>
 
           {/* RIGHT INSPECTOR: Gaya / Tetapan */}
           <aside
             className={cx(
-              "flex w-72 shrink-0 flex-col border-l border-[#E8EAE8] bg-white",
+              "flex w-72 shrink-0 flex-col border-l border-[#E8EAE8] bg-white max-md:fixed max-md:inset-y-0 max-md:right-0 max-md:z-40 max-md:w-[min(22rem,88vw)] max-md:shadow-2xl",
               showRightPanel && !grapesState.preview ? "flex" : "hidden",
             )}
           >
-            <div className="flex items-center justify-between border-b border-[#E8EAE8] px-3 py-2">
-              <div className="grid w-full grid-cols-2 gap-1">
+            <div className="flex items-center gap-1.5 border-b border-[#E8EAE8] px-3 py-2">
+              <div className="grid min-w-0 flex-1 grid-cols-2 gap-1">
                 <button
                   type="button"
                   onClick={() => setRightTab("styles")}
@@ -1048,6 +1201,14 @@ export function EditorPage() {
                   Tetapan
                 </button>
               </div>
+              <button
+                type="button"
+                onClick={() => setShowRightPanel(false)}
+                aria-label="Tutup panel gaya"
+                className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border border-[#E8EAE8] bg-[#F9F9F8] text-[#52525B] hover:text-[#051303] md:hidden"
+              >
+                <X size={14} aria-hidden="true" />
+              </button>
             </div>
 
             <div className="border-b border-[#E8EAE8] bg-[#F9F9F8] px-3 py-2">
@@ -1061,13 +1222,23 @@ export function EditorPage() {
 
             <div className="gosme-gjs-panel min-h-0 flex-1 overflow-y-auto">
               <div className={rightTab === "styles" ? "block" : "hidden"}>
-                <div ref={setSelectorsEl} />
+                <div ref={setSelectorsEl} className="gosme-gjs-selectors" />
                 <div ref={setStylesEl} className="gosme-gjs-styles-only" />
               </div>
               <div ref={setTraitsEl} className={rightTab === "traits" ? "block" : "hidden"} />
             </div>
           </aside>
         </div>
+
+        <MobileTextEditModal
+          open={textEditModalOpen}
+          snapshot={textEditSnapshot}
+          onClose={() => setTextEditModalOpen(false)}
+          onApply={(patch) => {
+            grapesExport?.updateSelectedText(patch);
+            setTextEditModalOpen(false);
+          }}
+        />
 
         {/* Export / View Code Modal */}
         <Modal

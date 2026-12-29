@@ -7,8 +7,22 @@ import {
   ANIMATED_TEXT_STANDALONE_CSS,
   syncAnimatedTextInDocument,
 } from "../../lib/animatedTextRuntime.ts";
+import {
+  EDITOR_FONT_OPTIONS,
+  EDITOR_GOOGLE_FONTS_URL,
+  normalizeFontFamilyValue,
+} from "../../lib/editorFonts.ts";
 
 export type GrapesDeviceName = "Desktop" | "Tablet" | "Mobile";
+
+export type SelectedTextSnapshot = {
+  text: string;
+  tagName: string;
+  label: string;
+  fontFamily: string;
+  fontSize: string;
+  color: string;
+};
 
 export type GrapesEditorState = {
   canUndo: boolean;
@@ -16,6 +30,11 @@ export type GrapesEditorState = {
   selectedLabel: string | null;
   selectedIsImageSlot: boolean;
   selectedIsAnimatedText: boolean;
+  selectedIsTextEditable: boolean;
+  selectedTextPreview: string;
+  selectedFontFamily: string;
+  selectedFontSize: string;
+  selectedColor: string;
   outlines: boolean;
   preview: boolean;
 };
@@ -31,6 +50,14 @@ export type GrapesEditorExport = {
   toggleOutlines: () => void;
   togglePreview: () => void;
   insertImageUrl: (url: string, alt?: string) => void;
+  getSelectedTextSnapshot: () => SelectedTextSnapshot | null;
+  updateSelectedText: (patch: {
+    text?: string;
+    fontFamily?: string;
+    fontSize?: string;
+    color?: string;
+  }) => boolean;
+  deleteSelected: () => void;
 };
 
 type GrapesSpikeCanvasProps = {
@@ -46,16 +73,154 @@ type GrapesSpikeCanvasProps = {
   onEditorReady?: (editor: GrapesEditorExport) => void;
   onStateChange?: (state: GrapesEditorState) => void;
   onRequestMediaTab?: () => void;
+  onRequestTextEdit?: () => void;
 };
 
 type GjsComponentLike = {
   get: (key: string) => unknown;
+  set?: (key: string, value: unknown) => void;
   getClasses?: () => string[];
   getName?: () => string;
+  getEl?: () => HTMLElement | null;
+  getStyle?: () => Record<string, string>;
+  addStyle?: (style: Record<string, string>) => void;
+  removeStyle?: (prop: string) => void;
   setAttributes?: (attrs: Record<string, string>) => void;
   find?: (selector: string) => GjsComponentLike[];
+  components?: (content?: unknown) => { models?: GjsComponentLike[]; length?: number } | GjsComponentLike[];
   replaceWith?: (content: unknown) => GjsComponentLike | GjsComponentLike[];
+  remove?: () => void;
 };
+
+const TEXT_EDITABLE_TAGS = new Set([
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "p",
+  "span",
+  "a",
+  "button",
+  "li",
+  "blockquote",
+  "cite",
+  "label",
+  "dt",
+  "dd",
+  "strong",
+  "em",
+  "small",
+  "figcaption",
+]);
+
+const NON_TEXT_TAGS = new Set([
+  "img",
+  "svg",
+  "path",
+  "circle",
+  "rect",
+  "line",
+  "video",
+  "iframe",
+  "hr",
+  "br",
+  "input",
+  "select",
+  "textarea",
+]);
+
+function escapeTextToHtml(raw: string): string {
+  return raw
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/\r?\n/g, "<br />");
+}
+
+function rgbToHex(color: string): string {
+  const trimmed = color.trim();
+  if (/^#[0-9a-f]{6}$/i.test(trimmed)) return trimmed.toLowerCase();
+  const short = trimmed.match(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i);
+  if (short) {
+    return `#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}`.toLowerCase();
+  }
+  const rgb = trimmed.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+  if (!rgb) return "";
+  const toHex = (n: string) => Math.max(0, Math.min(255, Number(n))).toString(16).padStart(2, "0");
+  return `#${toHex(rgb[1]!)}${toHex(rgb[2]!)}${toHex(rgb[3]!)}`;
+}
+
+function isTextEditableComponent(comp: GjsComponentLike | null | undefined): boolean {
+  if (!comp) return false;
+  const type = String(comp.get("type") ?? "").toLowerCase();
+  if (type === "gosme-badge-starter" || type === "gosme-animated-text" || type === "image") {
+    return false;
+  }
+  if (isFallbackPlaceholder(comp)) return false;
+  const tag = String(comp.get("tagName") ?? "").toLowerCase();
+  if (NON_TEXT_TAGS.has(tag)) return false;
+  if (type === "text" || type === "link" || type === "textnode") return true;
+  if (TEXT_EDITABLE_TAGS.has(tag)) return true;
+  return false;
+}
+
+function extractComponentText(comp: GjsComponentLike): string {
+  const el = comp.getEl?.();
+  if (el) {
+    const raw = (typeof el.innerText === "string" ? el.innerText : el.textContent) ?? "";
+    return raw.replace(/\u00a0/g, " ").trim();
+  }
+  const content = comp.get("content");
+  if (typeof content === "string") {
+    return content.replace(/<[^>]*>/g, " ").trim();
+  }
+  return "";
+}
+
+function applyComponentText(comp: GjsComponentLike, nextText: string): void {
+  const type = String(comp.get("type") ?? "").toLowerCase();
+  if (type === "textnode") {
+    comp.set?.("content", nextText);
+    return;
+  }
+  const svgChildren = comp.find?.("svg") ?? [];
+  if (svgChildren.length > 0) {
+    const spanChildren = comp.find?.("span") ?? [];
+    if (spanChildren.length > 0 && spanChildren[0]) {
+      spanChildren[0].components?.(escapeTextToHtml(nextText));
+      return;
+    }
+  }
+  comp.components?.(escapeTextToHtml(nextText));
+}
+
+function ensureGoogleFontsLink(doc: Document | null | undefined): void {
+  if (!doc?.head) return;
+  if (doc.head.querySelector("#gosme-editor-google-fonts")) return;
+  const link = doc.createElement("link");
+  link.id = "gosme-editor-google-fonts";
+  link.rel = "stylesheet";
+  link.href = EDITOR_GOOGLE_FONTS_URL;
+  doc.head.appendChild(link);
+}
+
+function dedupeSelectorManagerPanels(
+  selectorsContainer: HTMLDivElement | null,
+  stylesContainer: HTMLDivElement | null,
+): void {
+  if (selectorsContainer) {
+    const tags = selectorsContainer.querySelectorAll(".gjs-clm-tags");
+    tags.forEach((el, index) => {
+      if (index > 0) el.remove();
+    });
+  }
+  if (stylesContainer) {
+    stylesContainer.querySelectorAll(".gjs-clm-tags").forEach((el) => el.remove());
+  }
+}
 
 function isFallbackPlaceholder(comp: GjsComponentLike | null | undefined): boolean {
   if (!comp) return false;
@@ -471,18 +636,21 @@ export function GrapesSpikeCanvas({
   onEditorReady,
   onStateChange,
   onRequestMediaTab,
+  onRequestTextEdit,
 }: GrapesSpikeCanvasProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<ReturnType<typeof grapesjs.init> | null>(null);
   const readyRef = useRef(onEditorReady);
   const stateChangeRef = useRef(onStateChange);
   const mediaTabRef = useRef(onRequestMediaTab);
+  const textEditRef = useRef(onRequestTextEdit);
   const planTierRef = useRef(planTier);
   const preservedBaseCssRef = useRef("");
   const preservedCssPreambleRef = useRef("");
   readyRef.current = onEditorReady;
   stateChangeRef.current = onStateChange;
   mediaTabRef.current = onRequestMediaTab;
+  textEditRef.current = onRequestTextEdit;
   planTierRef.current = planTier;
 
   useEffect(() => {
@@ -533,6 +701,15 @@ export function GrapesSpikeCanvas({
               "text-align",
               "text-decoration",
             ],
+            properties: [
+              {
+                name: "Jenis Font",
+                property: "font-family",
+                type: "select",
+                default: "",
+                options: EDITOR_FONT_OPTIONS.map((opt) => ({ id: opt.id, label: opt.label })),
+              },
+            ],
           },
           {
             name: "Dimensi & Ruang",
@@ -567,6 +744,17 @@ export function GrapesSpikeCanvas({
 
     registerGosmeBlocks(editor);
     const cleanupAnimatedText = registerAnimatedTextComponent(editor);
+    ensureGoogleFontsLink(document);
+    dedupeSelectorManagerPanels(selectorsContainer, stylesContainer);
+    window.requestAnimationFrame(() => {
+      dedupeSelectorManagerPanels(selectorsContainer, stylesContainer);
+    });
+
+    editor.Commands.add("gosme-open-text-editor", {
+      run: () => {
+        textEditRef.current?.();
+      },
+    });
 
     // Lock Starter attribution badge inside GrapesJS so Starter users cannot delete or edit it
     editor.Components.addType("gosme-badge-starter", {
@@ -593,10 +781,30 @@ export function GrapesSpikeCanvas({
     let outlinesOn = true;
     let previewOn = false;
 
+    const readTextSnapshot = (comp: GjsComponentLike | undefined): SelectedTextSnapshot | null => {
+      if (!comp || !isTextEditableComponent(comp)) return null;
+      const style = comp.getStyle?.() ?? {};
+      const el = comp.getEl?.();
+      const win = el?.ownerDocument?.defaultView;
+      const computed = el && win ? win.getComputedStyle(el) : null;
+      const rawFont = style["font-family"] || computed?.fontFamily || "";
+      const rawColor = style.color || "";
+      return {
+        text: extractComponentText(comp),
+        tagName: String(comp.get("tagName") ?? "div").toLowerCase(),
+        label: comp.getName?.() ?? String(comp.get("tagName") || "Teks"),
+        fontFamily: normalizeFontFamilyValue(rawFont),
+        fontSize: style["font-size"] || "",
+        color: rawColor ? rgbToHex(rawColor) : "",
+      };
+    };
+
     const emitState = () => {
       const um = editor.UndoManager;
       const selected = editor.getSelected() as unknown as GjsComponentLike | undefined;
       const imageTarget = findImageOrFallbackTarget(selected);
+      const isText = isTextEditableComponent(selected);
+      const snapshot = isText ? readTextSnapshot(selected) : null;
       stateChangeRef.current?.({
         canUndo: um.hasUndo(),
         canRedo: um.hasRedo(),
@@ -605,9 +813,31 @@ export function GrapesSpikeCanvas({
           : null,
         selectedIsImageSlot: Boolean(imageTarget),
         selectedIsAnimatedText: selected?.get("type") === "gosme-animated-text",
+        selectedIsTextEditable: isText,
+        selectedTextPreview: snapshot?.text.slice(0, 60) ?? "",
+        selectedFontFamily: snapshot?.fontFamily ?? "",
+        selectedFontSize: snapshot?.fontSize ?? "",
+        selectedColor: snapshot?.color ?? "",
         outlines: outlinesOn,
         preview: previewOn,
       });
+    };
+
+    const ensureTextToolbarButton = (comp: GjsComponentLike | undefined) => {
+      if (!comp || !isTextEditableComponent(comp) || !comp.set) return;
+      const current = comp.get("toolbar");
+      if (!Array.isArray(current)) return;
+      if (current.some((item: { id?: string }) => item?.id === "gosme-edit-text")) return;
+      comp.set("toolbar", [
+        {
+          id: "gosme-edit-text",
+          attributes: { title: "Edit Teks & Font", class: "gjs-toolbar-item" },
+          label:
+            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+          command: "gosme-open-text-editor",
+        },
+        ...current,
+      ]);
     };
 
     const bindCanvasDblClick = () => {
@@ -621,16 +851,47 @@ export function GrapesSpikeCanvas({
           mediaTabRef.current?.();
         }
       };
+      let lastTapTime = 0;
+      let lastTapX = 0;
+      let lastTapY = 0;
+      const handleTouchEnd = (event: TouchEvent) => {
+        const touch = event.changedTouches?.[0];
+        if (!touch) return;
+        const now = Date.now();
+        const delta = now - lastTapTime;
+        const dist = Math.hypot(touch.clientX - lastTapX, touch.clientY - lastTapY);
+        lastTapTime = now;
+        lastTapX = touch.clientX;
+        lastTapY = touch.clientY;
+        if (delta > 0 && delta < 360 && dist < 28) {
+          const el = event.target as HTMLElement | null;
+          const hitImage = el?.closest?.("img, [class*='-fallback'], .fallback");
+          if (hitImage) {
+            mediaTabRef.current?.();
+            return;
+          }
+          const selected = editor.getSelected() as unknown as GjsComponentLike | undefined;
+          if (isTextEditableComponent(selected)) {
+            textEditRef.current?.();
+          }
+        }
+      };
       doc.addEventListener("dblclick", handleDblClick);
+      doc.addEventListener("touchend", handleTouchEnd, { passive: true });
     };
 
     editor.on("canvas:frame:load", bindCanvasDblClick);
+    editor.on("component:selected", (comp: unknown) => {
+      ensureTextToolbarButton(comp as GjsComponentLike);
+      dedupeSelectorManagerPanels(selectorsContainer, stylesContainer);
+    });
     editor.on("component:selected component:deselected change:changesCount update", emitState);
     emitState();
 
     const syncBaseStyleAndAnimatedText = (baseCss: string) => {
       const frameDoc = editor.Canvas.getDocument();
       if (!frameDoc?.head) return;
+      ensureGoogleFontsLink(frameDoc);
       const existingBase = frameDoc.head.querySelector("#gosme-site-css-base");
       if (baseCss) {
         const baseStyle = existingBase ?? frameDoc.createElement("style");
@@ -762,6 +1023,51 @@ export function GrapesSpikeCanvas({
         wrapper?.append(`<img src="${url}" alt="${alt}" style="max-width:100%;height:auto;display:block;margin:16px auto;" />`);
         emitState();
       },
+      getSelectedTextSnapshot: () => {
+        const selected = editor.getSelected() as unknown as GjsComponentLike | undefined;
+        return readTextSnapshot(selected);
+      },
+      updateSelectedText: (patch) => {
+        const selected = editor.getSelected() as unknown as GjsComponentLike | undefined;
+        if (!selected || !isTextEditableComponent(selected)) return false;
+        if (typeof patch.text === "string") {
+          applyComponentText(selected, patch.text);
+        }
+        const styleUpdates: Record<string, string> = {};
+        if (patch.fontFamily !== undefined) {
+          if (patch.fontFamily === "") {
+            selected.removeStyle?.("font-family");
+          } else {
+            styleUpdates["font-family"] = patch.fontFamily;
+          }
+        }
+        if (patch.fontSize !== undefined) {
+          if (patch.fontSize === "") {
+            selected.removeStyle?.("font-size");
+          } else {
+            styleUpdates["font-size"] = patch.fontSize;
+          }
+        }
+        if (patch.color !== undefined) {
+          if (patch.color === "") {
+            selected.removeStyle?.("color");
+          } else {
+            styleUpdates.color = patch.color;
+          }
+        }
+        if (Object.keys(styleUpdates).length > 0) {
+          selected.addStyle?.(styleUpdates);
+        }
+        editor.trigger("update");
+        emitState();
+        return true;
+      },
+      deleteSelected: () => {
+        const selected = editor.getSelected() as unknown as GjsComponentLike | undefined;
+        if (!selected || selected.get("type") === "gosme-badge-starter") return;
+        selected.remove?.();
+        emitState();
+      },
     });
 
     return () => {
@@ -799,6 +1105,7 @@ export function GrapesSpikeCanvas({
       const injectHeadAssets = () => {
         const frameDoc = editor.Canvas.getDocument();
         if (!frameDoc?.head) return;
+        ensureGoogleFontsLink(frameDoc);
         const existingBase = frameDoc.head.querySelector("#gosme-site-css-base");
         if (baseCss) {
           const baseStyle = existingBase ?? frameDoc.createElement("style");

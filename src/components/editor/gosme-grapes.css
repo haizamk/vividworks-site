@@ -271,3 +271,20 @@
   padding: 10px 12px !important;
   background: #ffffff !important;
 }
+
+/* Defensive guard: never render duplicate SelectorManager "Classes" bars */
+.gosme-gjs-selectors .gjs-clm-tags:nth-of-type(n + 2) {
+  display: none !important;
+}
+
+/* Native <dialog> scroll containment for MobileTextEditModal */
+.gosme-native-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.gosme-native-dialog::backdrop {
+  background: rgb(5 19 3 / 0.55);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}

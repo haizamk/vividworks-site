@@ -259,7 +259,7 @@ function renderContactAndFooter(sec: SiteSpecSection | undefined, ctx: RenderCon
         ${phone.status === "ok" ? `<p class="de-footer-text"><a href="${escapeExternalHref(phone.href)}">${escapeHtml(ctx.project.primary_phone ?? phone.label)}</a></p>` : ""}
       </div>
       <div class="de-footer-right">
-        ${ctaHref ? `<a class="de-btn de-btn-teal" href="${escapeExternalHref(ctaHref)}">${escapeHtml(ctaLabel)}</a>` : ""}
+        ${ctaHref ? `<a class="de-btn de-btn-teal" href="${escapeLinkHref(ctaHref)}"${/^https?:\/\//i.test(ctaHref) ? ' target="_blank" rel="noopener noreferrer"' : ""}>${escapeHtml(ctaLabel)}</a>` : ""}
       </div>
     </div>
     <div class="de-footer-bottom">

@@ -331,7 +331,7 @@ function renderContactAndFooter(sec: SiteSpecSection | undefined, ctx: RenderCon
         ${ctx.project.tagline ? `<p class="ub-footer-tag">${escapeHtml(ctx.project.tagline)}</p>` : ""}
       </div>
       ${metaCols ? `<div class="ub-footer-metas">${metaCols}</div>` : ""}
-      ${ctaHref ? `<div class="ub-footer-cta"><a class="ub-btn ub-btn-orange" href="${escapeExternalHref(ctaHref)}">${escapeHtml(ctaLabel)}</a></div>` : ""}
+      ${ctaHref ? `<div class="ub-footer-cta"><a class="ub-btn ub-btn-orange" href="${escapeLinkHref(ctaHref)}"${/^https?:\/\//i.test(ctaHref) ? ' target="_blank" rel="noopener noreferrer"' : ""}>${escapeHtml(ctaLabel)}</a></div>` : ""}
     </div>
     <div class="ub-footer-bottom">
       <p>&copy; ${new Date().getFullYear()} ${escapeHtml(brand)}. Hak Cipta Terpelihara.</p>

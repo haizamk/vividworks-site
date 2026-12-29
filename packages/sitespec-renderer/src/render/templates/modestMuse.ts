@@ -132,7 +132,7 @@ export function renderModestMusePageHtml(
     <nav class="mm-nav" aria-label="Navigasi utama">${navHtml}</nav>
     <a class="mm-brand" href="${page.slug === "home" ? "#hero" : "index.html"}">${escapeHtml(brand)}</a>
     <div class="mm-actions">
-      <a class="mm-btn mm-btn-sm" href="${escapeExternalHref(cta.href)}">${escapeHtml(cta.label)}</a>
+      <a class="mm-btn mm-btn-sm" href="${escapeLinkHref(cta.href)}"${/^https?:\/\//i.test(cta.href) ? ' target="_blank" rel="noopener noreferrer"' : ""}>${escapeHtml(cta.label)}</a>
       <details class="mm-mob"><summary aria-label="Buka menu">${ICON_MENU_SVG}</summary><div class="mm-drawer">${navHtml}</div></details>
     </div>
   </div>

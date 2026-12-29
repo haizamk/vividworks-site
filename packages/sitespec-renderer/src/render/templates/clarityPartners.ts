@@ -101,7 +101,7 @@ export function renderClarityPartnersPageHtml(
     <a class="cp-brand" href="${page.slug === "home" ? "#hero" : "index.html"}">${escapeHtml(brand)}</a>
     <nav class="cp-nav" aria-label="Navigasi utama">${navHtml}</nav>
     <div class="cp-act">
-      <a class="cp-btn cp-btn-sm" href="${escapeExternalHref(cta.href)}">${escapeHtml(cta.label)}</a>
+      <a class="cp-btn cp-btn-sm" href="${escapeLinkHref(cta.href)}"${/^https?:\/\//i.test(cta.href) ? ' target="_blank" rel="noopener noreferrer"' : ""}>${escapeHtml(cta.label)}</a>
       <details class="cp-mob"><summary aria-label="Buka menu">${ICON_MENU_SVG}</summary><div class="cp-drawer">${navHtml}</div></details>
     </div>
   </div>

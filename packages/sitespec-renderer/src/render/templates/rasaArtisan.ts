@@ -269,7 +269,7 @@ function renderContactAndFooter(sec: SiteSpecSection | undefined, ctx: RenderCon
         ${metaLine ? `<p class="rt-footer-meta">${escapeHtml(metaLine)}</p>` : ""}
         ${phone.status === "ok" ? `<p class="rt-footer-meta"><a href="${escapeExternalHref(phone.href)}">${escapeHtml(ctx.project.primary_phone ?? phone.label)}</a></p>` : ""}
       </div>
-      ${ctaHref ? `<a class="rt-btn rt-btn-terra" href="${escapeExternalHref(ctaHref)}">${escapeHtml(ctaLabel)}</a>` : ""}
+      ${ctaHref ? `<a class="rt-btn rt-btn-terra" href="${escapeLinkHref(ctaHref)}"${/^https?:\/\//i.test(ctaHref) ? ' target="_blank" rel="noopener noreferrer"' : ""}>${escapeHtml(ctaLabel)}</a>` : ""}
     </div>
     <div class="rt-footer-bottom">
       <p>&copy; ${new Date().getFullYear()} ${escapeHtml(brand)}. Hak Cipta Terpelihara.</p>

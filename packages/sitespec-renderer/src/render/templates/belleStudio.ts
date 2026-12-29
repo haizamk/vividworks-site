@@ -109,7 +109,7 @@ export function renderBelleStudioPageHtml(
     <a class="bs-brand" href="${page.slug === "home" ? "#hero" : "index.html"}">${escapeHtml(brand)}</a>
     <nav class="bs-nav" aria-label="Navigasi utama">${navHtml}</nav>
     <div class="bs-act">
-      <a class="bs-btn bs-btn-sm" href="${escapeExternalHref(cta.href)}">${escapeHtml(cta.label)}</a>
+      <a class="bs-btn bs-btn-sm" href="${escapeLinkHref(cta.href)}"${/^https?:\/\//i.test(cta.href) ? ' target="_blank" rel="noopener noreferrer"' : ""}>${escapeHtml(cta.label)}</a>
       <details class="bs-mob"><summary aria-label="Buka menu">${ICON_MENU_SVG}</summary><div class="bs-drawer">${navHtml}</div></details>
     </div>
   </div>

@@ -102,7 +102,7 @@ export function renderApexConsultingPageHtml(
     <a class="ac-brand" href="${page.slug === "home" ? "#hero" : "index.html"}">${escapeHtml(brand.toUpperCase())}</a>
     <nav class="ac-nav" aria-label="Navigasi utama">${navHtml}</nav>
     <div class="ac-act">
-      <a class="ac-btn ac-btn-sm" href="${escapeExternalHref(cta.href)}">${escapeHtml(cta.label)}</a>
+      <a class="ac-btn ac-btn-sm" href="${escapeLinkHref(cta.href)}"${/^https?:\/\//i.test(cta.href) ? ' target="_blank" rel="noopener noreferrer"' : ""}>${escapeHtml(cta.label)}</a>
       <details class="ac-mob"><summary aria-label="Buka menu">${ICON_MENU_SVG}</summary><div class="ac-drawer">${navHtml}</div></details>
     </div>
   </div>
