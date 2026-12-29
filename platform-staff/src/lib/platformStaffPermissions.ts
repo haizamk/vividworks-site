@@ -93,6 +93,13 @@ export const NAV_ITEMS: NavItem[] = [
     superAdminOnly: true,
     group: "PENTADBIRAN",
   },
+  {
+    to: "/databases",
+    label: "Database Hosting",
+    anyOf: [],
+    superAdminOnly: true,
+    group: "PENTADBIRAN",
+  },
 ];
 
 export function isSuperAdmin(me: MeResponse | null): boolean {

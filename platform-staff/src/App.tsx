@@ -9,6 +9,7 @@ import { ActivityPage } from "@/routes/ActivityPage";
 import { AiRoutingPage } from "@/routes/AiRoutingPage";
 import { AuditPage } from "@/routes/AuditPage";
 import { BillingPage } from "@/routes/BillingPage";
+import { DatabaseHostingPage } from "@/routes/DatabaseHostingPage";
 import { InquiryDetailPage, InquiriesPage } from "@/routes/InquiriesPage";
 import { LoginPage } from "@/routes/LoginPage";
 import { OverviewPage } from "@/routes/OverviewPage";
@@ -69,6 +70,9 @@ export function App() {
                 </Route>
                 <Route element={<RequireNavPermission navPath="/ai-routing" />}>
                   <Route path="ai-routing" element={<AiRoutingPage />} />
+                </Route>
+                <Route element={<RequireNavPermission navPath="/databases" />}>
+                  <Route path="databases" element={<DatabaseHostingPage />} />
                 </Route>
                 <Route element={<RequireNavPermission navPath="/inquiries" />}>
                   <Route path="inquiries" element={<InquiriesPage />} />

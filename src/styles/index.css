@@ -638,3 +638,14 @@ body {
   .gosme-auth-section { padding: 42px 0 64px; }
   .gosme-auth-card { padding: 26px 20px; border-radius: 20px; }
 }
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(5, 19, 3, 0.45);
+  backdrop-filter: blur(2px);
+}

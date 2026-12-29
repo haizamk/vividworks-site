@@ -8,6 +8,7 @@ import {
   Cpu,
   CreditCard,
   Crown,
+  Database,
   Globe,
   History,
   LayoutDashboard,
@@ -83,6 +84,7 @@ const NAV_ICONS: Record<string, ComponentType<{ size?: number; className?: strin
   "/audit": Activity,
   "/activity": History,
   "/ai-routing": Cpu,
+  "/databases": Database,
 };
 
 function getInitials(email: string | undefined | null): string {

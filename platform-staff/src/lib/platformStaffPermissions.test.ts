@@ -63,4 +63,12 @@ describe("platformStaffPermissions", () => {
     expect(canSeeNavItem(me(["subscriptions.view"], "BILLING_ADMIN"), aiRouting)).toBe(false);
     expect(canSeeNavItem(me(["users.view"], "SUPPORT"), aiRouting)).toBe(false);
   });
+
+  it("shows databases only to active SUPER_ADMIN", () => {
+    const databases = NAV_ITEMS.find((n) => n.to === "/databases")!;
+    expect(canSeeNavItem(me([], "SUPER_ADMIN"), databases)).toBe(true);
+    expect(canSeeNavItem(me(["staff.manage", "audit.full"], "ADMIN"), databases)).toBe(false);
+    expect(canSeeNavItem(me(["subscriptions.view"], "BILLING_ADMIN"), databases)).toBe(false);
+    expect(canSeeNavItem(me(["users.view"], "SUPPORT"), databases)).toBe(false);
+  });
 });
