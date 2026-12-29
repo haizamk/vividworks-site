@@ -99,6 +99,7 @@ function renderHeader(spec: SiteSpecV11, page: SiteSpecPage, ctx: RenderContext)
   const wa = resolveContactRef("primary_whatsapp", ctx.project);
   const phone = resolveContactRef("primary_phone", ctx.project);
   const ctaHref = wa.status === "ok" ? wa.href : phone.status === "ok" ? phone.href : "#contact";
+  const ctaTarget = wa.status === "ok" ? ' target="_blank" rel="noopener noreferrer"' : "";
   const ctaLabel = wa.status === "ok" ? "Pesan Sekarang" : phone.status === "ok" ? "Hubungi" : "Lokasi";
 
   return `<header class="rt-header" data-section="header">
@@ -109,13 +110,13 @@ function renderHeader(spec: SiteSpecV11, page: SiteSpecPage, ctx: RenderContext)
     </a>
     <details class="rt-mobile-menu">
       <summary aria-label="Buka menu">${ICON_MENU}</summary>
-      <div class="rt-mobile-drawer">${navHtml}<a class="rt-btn rt-btn-terra" href="${escapeExternalHref(ctaHref)}">${escapeHtml(ctaLabel)}</a></div>
+      <div class="rt-mobile-drawer">${navHtml}<a class="rt-btn rt-btn-terra" href="${escapeLinkHref(ctaHref)}"${ctaTarget}>${escapeHtml(ctaLabel)}</a></div>
     </details>
   </div>
   <div class="rt-nav-bar">
     <div class="rt-container rt-nav-bar-inner">
       <nav class="rt-nav-desktop" aria-label="Navigasi utama">${navHtml}</nav>
-      <a class="rt-btn rt-btn-terra rt-btn-sm" href="${escapeExternalHref(ctaHref)}">${escapeHtml(ctaLabel)}</a>
+      <a class="rt-btn rt-btn-terra rt-btn-sm" href="${escapeLinkHref(ctaHref)}"${ctaTarget}>${escapeHtml(ctaLabel)}</a>
     </div>
   </div>
 </header>`;
@@ -167,6 +168,7 @@ function renderProducts(sec: SiteSpecSection, ctx: RenderContext): string {
   if (items.length === 0) return "";
   const wa = resolveContactRef("primary_whatsapp", ctx.project);
   const actionHref = wa.status === "ok" ? wa.href : "#contact";
+  const actionTarget = wa.status === "ok" ? ' target="_blank" rel="noopener noreferrer"' : "";
   const cards = items
     .map((item) => {
       const { title, subtitle, price } = parsePriceMeta(item);
@@ -178,7 +180,7 @@ function renderProducts(sec: SiteSpecSection, ctx: RenderContext): string {
     <h3>${escapeHtml(title)}</h3>
     <div class="rt-product-foot">
       ${price ? `<span class="rt-price">${escapeHtml(price)}</span>` : `<span></span>`}
-      <a class="rt-btn rt-btn-terra rt-btn-xs" href="${escapeExternalHref(actionHref)}">Tempah</a>
+      <a class="rt-btn rt-btn-terra rt-btn-xs" href="${escapeLinkHref(actionHref)}"${actionTarget}>Tempah</a>
     </div>
   </div>
 </article>`;

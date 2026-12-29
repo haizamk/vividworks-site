@@ -26,6 +26,7 @@ import {
   Users,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { ProjectLiveThumbnail } from "../../components/studio/ProjectLiveThumbnail.tsx";
 import { useBackendProjectList } from "../../hooks/useBackendProjectList.ts";
 import { useTenantProfile } from "../../hooks/useTenantProfile.ts";
 import { getAuthSession } from "../../lib/authSession.ts";
@@ -42,36 +43,6 @@ import {
   studioPreviewPathForGeneration,
 } from "../../lib/studioProjectRoutes.ts";
 import { StudioShell } from "./Shell.tsx";
-
-const OFFICIAL_TEMPLATES = new Set([
-  "minimal-clean",
-  "premium-luxury",
-  "modern-commerce",
-  "corporate-pro",
-  "food-restaurant",
-  "creative-tech",
-  "klinik-kesihatan",
-  "salon-kecantikan",
-  "bengkel-automotif",
-  "hartanah-ejen",
-  "homestay-penginapan",
-  "tuisyen-pendidikan",
-  "katering-kenduri",
-  "fesyen-muslimah",
-  "gim-kecergasan",
-  "servis-aircond",
-  "guaman-akaun",
-  "pelancongan-umrah",
-  "kedai-bunga",
-  "fotografi-kreatif",
-]);
-
-function previewImageFor(templateId: string | null | undefined): string {
-  if (templateId && OFFICIAL_TEMPLATES.has(templateId)) {
-    return `/templates/${templateId}-desktop.svg`;
-  }
-  return "/templates/minimal-clean-desktop.svg";
-}
 
 function formatMalayDate(iso: string | null | undefined): string | null {
   if (!iso) return null;
@@ -822,10 +793,9 @@ export function DashboardPage() {
                   {/* Website Preview Thumbnail */}
                   <div className="md:col-span-6">
                     <div className="overflow-hidden rounded-xl border border-[#E5E3DC] bg-[#F9F8F5]">
-                      <img
-                        src={previewImageFor(selectedProject.selected_template_id)}
-                        alt={`Pratonton laman ${selectedProject.display_name}`}
-                        className="aspect-[16/10] w-full object-cover object-top"
+                      <ProjectLiveThumbnail
+                        project={selectedProject}
+                        aspectClass="aspect-[16/10]"
                       />
                     </div>
                   </div>

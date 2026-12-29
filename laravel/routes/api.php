@@ -42,6 +42,7 @@ use App\Http\Controllers\Api\ShowGenerationGrapesDraftController;
 use App\Http\Controllers\Api\StoreGenerationGrapesDraftController;
 use App\Http\Controllers\Api\ShowProjectController;
 use App\Http\Controllers\Api\StoreProjectController;
+use App\Http\Controllers\Api\UpdateProjectProfileController;
 use App\Http\Controllers\Api\SupportEmailInboundWebhookController;
 use App\Http\Controllers\Api\SupportTicketsController;
 use App\Http\Controllers\Api\TenantHostingUsageController;
@@ -93,6 +94,9 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
         ->middleware(['verified', 'throttle:60,1']);
     Route::get('/projects/{projectId}', ShowProjectController::class)
         ->middleware(['verified', 'throttle:60,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::put('/projects/{projectId}/profile', UpdateProjectProfileController::class)
+        ->middleware(['verified', 'throttle:30,1'])
         ->where('projectId', '[A-Za-z0-9_]+');
     Route::get('/projects/{projectId}/publication', [ProjectPublicationController::class, 'show'])
         ->middleware(['verified', 'throttle:60,1'])

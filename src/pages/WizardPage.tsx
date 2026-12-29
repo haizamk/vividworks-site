@@ -17,6 +17,7 @@ import {
   isGenerationInProgress,
   listProjects,
   postGenerationRender,
+  putProjectProfile,
 } from "../lib/projectApi.ts";
 import { generateSuggestedSlug, validateSlug } from "../lib/slugHelper.ts";
 import {
@@ -737,13 +738,25 @@ export default function WizardPage() {
     setStep5Stage(1);
 
     try {
+      const profilePayload = {
+        business_name: draft.businessName.trim() || null,
+        primary_whatsapp:
+          draft.whatsappOrderEnabled && draft.whatsappPhone.trim()
+            ? draft.whatsappPhone.trim()
+            : null,
+        primary_phone: draft.officePhone.trim() || null,
+        primary_email: draft.contactEmail.trim() || null,
+        business_address: draft.location.trim() || null,
+      };
       let attempt = wizardAttempt;
       const projectResult = await createOrResumeWizardProject(attempt, {
         display_name: draft.businessName.trim() || "Projek GOSME",
         selected_template_id: draft.templateId,
+        profile: profilePayload,
       });
       attempt = projectResult.attempt;
       const projectId = projectResult.projectId;
+      await putProjectProfile(projectId, profilePayload).catch(() => undefined);
       setWizardAttempt(attempt);
       setActiveProjectIdState(projectId);
       const chosenSlug = draft.slug.trim().toLowerCase();

@@ -3,6 +3,7 @@ import { Alert } from "../../components/ui/Alert.tsx";
 import { Badge, type BadgeTone } from "../../components/ui/Badge.tsx";
 import { Button } from "../../components/ui/Button.tsx";
 import { Card } from "../../components/ui/Card.tsx";
+import { ProjectLiveThumbnail } from "../../components/studio/ProjectLiveThumbnail.tsx";
 import { useBackendProjectList } from "../../hooks/useBackendProjectList.ts";
 import { postOnboarding } from "../../lib/identityApi.ts";
 import { generationStatusLabel, type ProjectListItem } from "../../lib/projectApi.ts";
@@ -10,36 +11,6 @@ import { rememberStudioProject, studioEditorPath, studioPreviewPathForGeneration
 import { demoUser } from "../demo.ts";
 import { projectsListIntro } from "../../lib/saasStudioEnvironment.ts";
 import { StudioShell } from "./Shell.tsx";
-
-const OFFICIAL_TEMPLATE_PREVIEWS = new Set([
-  "minimal-clean",
-  "premium-luxury",
-  "modern-commerce",
-  "corporate-pro",
-  "food-restaurant",
-  "creative-tech",
-  "klinik-kesihatan",
-  "salon-kecantikan",
-  "bengkel-automotif",
-  "hartanah-ejen",
-  "homestay-penginapan",
-  "tuisyen-pendidikan",
-  "katering-kenduri",
-  "fesyen-muslimah",
-  "gim-kecergasan",
-  "servis-aircond",
-  "guaman-akaun",
-  "pelancongan-umrah",
-  "kedai-bunga",
-  "fotografi-kreatif",
-]);
-
-function templatePreviewSrc(templateId: string | null): string {
-  if (templateId && OFFICIAL_TEMPLATE_PREVIEWS.has(templateId)) {
-    return `/templates/${templateId}-desktop.svg`;
-  }
-  return "/templates/minimal-clean-desktop.svg";
-}
 
 function projectStatusMeta(project: ProjectListItem): { label: string; tone: BadgeTone } {
   const generation = project.latest_generation;
@@ -83,11 +54,7 @@ function ProjectCard({ project }: { project: ProjectListItem }) {
         </Badge>
       </div>
       <div className="mt-4 overflow-hidden border border-[#E8EAE8] bg-[#F9F9F8]">
-        <img
-          src={templatePreviewSrc(project.selected_template_id)}
-          alt=""
-          className="aspect-[16/7] w-full object-cover object-top"
-        />
+        <ProjectLiveThumbnail project={project} aspectClass="aspect-[16/7]" />
       </div>
       <p className="mt-4 text-sm leading-6 text-[#52525B]">{statusText}</p>
       {project.latest_generation?.status === "invoking" && project.latest_generation.has_sitespec !== true ? (

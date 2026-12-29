@@ -2,10 +2,19 @@ import { authRequestHeaders, clearAuthSession, getBearerToken } from "./authSess
 import { IdentityApiError, laravelIdentityApiBase, type IdentityFieldErrors } from "./identityApi.ts";
 import { generationInvokingLabel } from "./saasStudioEnvironment.ts";
 
+export type ProjectProfilePayload = {
+  business_name?: string | null;
+  primary_whatsapp?: string | null;
+  primary_email?: string | null;
+  primary_phone?: string | null;
+  business_address?: string | null;
+};
+
 export type ProjectCreatePayload = {
   display_name: string;
   selected_template_id: string;
   creation_request_id: string;
+  profile?: ProjectProfilePayload;
 };
 
 export type ProjectCreateResult = {
@@ -152,6 +161,31 @@ export async function postProject(payload: ProjectCreatePayload): Promise<Projec
     return body as unknown as ProjectCreateResult;
   }
   throwFromResponse(response, body, "Gagal mencipta projek.");
+}
+
+export async function putProjectProfile(
+  projectId: string,
+  profile: ProjectProfilePayload,
+): Promise<{ received: boolean; project_id: string; profile: ProjectProfilePayload }> {
+  const base = apiBase();
+  if (!base) throw missingApiError();
+  requireToken();
+
+  const response = await fetch(`${base}/api/projects/${encodeURIComponent(projectId)}/profile`, {
+    method: "PUT",
+    headers: authRequestHeaders({ "Content-Type": "application/json", Accept: "application/json" }),
+    body: JSON.stringify(profile),
+  });
+
+  const body = await parseJsonBody(response);
+  if (response.ok && body) {
+    return body as unknown as {
+      received: boolean;
+      project_id: string;
+      profile: ProjectProfilePayload;
+    };
+  }
+  throwFromResponse(response, body, "Gagal menyimpan maklumat hubungan projek.");
 }
 
 /** Refresh in-progress rows using GET /api/generations (authoritative has_sitespec). */

@@ -119,6 +119,7 @@ function renderHeader(spec: SiteSpecV11, page: SiteSpecPage, ctx: RenderContext)
   const wa = resolveContactRef("primary_whatsapp", ctx.project);
   const phone = resolveContactRef("primary_phone", ctx.project);
   const ctaHref = wa.status === "ok" ? wa.href : phone.status === "ok" ? phone.href : "#contact";
+  const ctaTarget = wa.status === "ok" ? ' target="_blank" rel="noopener noreferrer"' : "";
   const ctaLabel = wa.status === "ok" ? "Tempah Meja" : phone.status === "ok" ? "Hubungi Kami" : "Lihat Lokasi";
 
   return `<header class="ub-header" data-section="header">
@@ -129,10 +130,10 @@ function renderHeader(spec: SiteSpecV11, page: SiteSpecPage, ctx: RenderContext)
     </a>
     <nav class="ub-nav-desktop" aria-label="Navigasi utama">${navHtml}</nav>
     <div class="ub-header-actions">
-      <a class="ub-btn ub-btn-orange ub-btn-sm" href="${escapeExternalHref(ctaHref)}">${escapeHtml(ctaLabel)}</a>
+      <a class="ub-btn ub-btn-orange ub-btn-sm" href="${escapeLinkHref(ctaHref)}"${ctaTarget}>${escapeHtml(ctaLabel)}</a>
       <details class="ub-mobile-menu">
         <summary aria-label="Buka menu navigasi">${ICON_MENU}</summary>
-        <div class="ub-mobile-drawer">${navHtml}<a class="ub-btn ub-btn-orange" href="${escapeExternalHref(ctaHref)}">${escapeHtml(ctaLabel)}</a></div>
+        <div class="ub-mobile-drawer">${navHtml}<a class="ub-btn ub-btn-orange" href="${escapeLinkHref(ctaHref)}"${ctaTarget}>${escapeHtml(ctaLabel)}</a></div>
       </details>
     </div>
   </div>

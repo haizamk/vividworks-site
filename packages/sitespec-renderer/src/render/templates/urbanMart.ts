@@ -107,6 +107,7 @@ function renderHeader(spec: SiteSpecV11, page: SiteSpecPage, ctx: RenderContext)
   const wa = resolveContactRef("primary_whatsapp", ctx.project);
   const phone = resolveContactRef("primary_phone", ctx.project);
   const ctaHref = wa.status === "ok" ? wa.href : phone.status === "ok" ? phone.href : "#contact";
+  const ctaTarget = wa.status === "ok" ? ' target="_blank" rel="noopener noreferrer"' : "";
   const ctaLabel = wa.status === "ok" ? "Pesan Sekarang" : phone.status === "ok" ? "Hubungi" : "Lokasi";
 
   return `<header class="um-header" data-section="header">
@@ -117,10 +118,10 @@ function renderHeader(spec: SiteSpecV11, page: SiteSpecPage, ctx: RenderContext)
     </a>
     <nav class="um-nav-desktop" aria-label="Navigasi utama">${navHtml}</nav>
     <div class="um-header-actions">
-      <a class="um-btn um-btn-cobalt um-btn-sm" href="${escapeExternalHref(ctaHref)}">${ICON_CART}<span>${escapeHtml(ctaLabel)}</span></a>
+      <a class="um-btn um-btn-cobalt um-btn-sm" href="${escapeLinkHref(ctaHref)}"${ctaTarget}>${ICON_CART}<span>${escapeHtml(ctaLabel)}</span></a>
       <details class="um-mobile-menu">
         <summary aria-label="Buka menu">${ICON_MENU}</summary>
-        <div class="um-mobile-drawer">${navHtml}<a class="um-btn um-btn-cobalt" href="${escapeExternalHref(ctaHref)}">${escapeHtml(ctaLabel)}</a></div>
+        <div class="um-mobile-drawer">${navHtml}<a class="um-btn um-btn-cobalt" href="${escapeLinkHref(ctaHref)}"${ctaTarget}>${escapeHtml(ctaLabel)}</a></div>
       </details>
     </div>
   </div>
@@ -151,6 +152,7 @@ function renderProducts(sec: SiteSpecSection, ctx: RenderContext): string {
   if (items.length === 0) return "";
   const wa = resolveContactRef("primary_whatsapp", ctx.project);
   const actionHref = wa.status === "ok" ? wa.href : "#contact";
+  const actionTarget = wa.status === "ok" ? ' target="_blank" rel="noopener noreferrer"' : "";
   const cards = items
     .map((item) => {
       const { title, tag, price } = parseDealMeta(item);
@@ -164,7 +166,7 @@ function renderProducts(sec: SiteSpecSection, ctx: RenderContext): string {
     <h3>${escapeHtml(title)}</h3>
     <div class="um-deal-foot">
       ${price ? `<span class="um-price">${escapeHtml(price)}</span>` : `<span></span>`}
-      <a class="um-btn um-btn-cobalt um-btn-xs" href="${escapeExternalHref(actionHref)}">Beli</a>
+      <a class="um-btn um-btn-cobalt um-btn-xs" href="${escapeLinkHref(actionHref)}"${actionTarget}>Beli</a>
     </div>
   </div>
 </article>`;

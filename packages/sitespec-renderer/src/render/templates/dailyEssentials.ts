@@ -102,6 +102,7 @@ function renderHeader(spec: SiteSpecV11, page: SiteSpecPage, ctx: RenderContext)
   const wa = resolveContactRef("primary_whatsapp", ctx.project);
   const phone = resolveContactRef("primary_phone", ctx.project);
   const ctaHref = wa.status === "ok" ? wa.href : phone.status === "ok" ? phone.href : "#contact";
+  const ctaTarget = wa.status === "ok" ? ' target="_blank" rel="noopener noreferrer"' : "";
   const ctaLabel = wa.status === "ok" ? "Pesan via WhatsApp" : phone.status === "ok" ? "Hubungi Kami" : "Hubungi";
 
   return `<header class="de-header" data-section="header">
@@ -112,10 +113,10 @@ function renderHeader(spec: SiteSpecV11, page: SiteSpecPage, ctx: RenderContext)
     </a>
     <nav class="de-nav-desktop" aria-label="Navigasi utama">${navHtml}</nav>
     <div class="de-header-actions">
-      <a class="de-btn de-btn-outline de-btn-sm" href="${escapeExternalHref(ctaHref)}">${escapeHtml(ctaLabel)}</a>
+      <a class="de-btn de-btn-outline de-btn-sm" href="${escapeLinkHref(ctaHref)}"${ctaTarget}>${escapeHtml(ctaLabel)}</a>
       <details class="de-mobile-menu">
         <summary aria-label="Buka menu">${ICON_MENU}</summary>
-        <div class="de-mobile-drawer">${navHtml}<a class="de-btn de-btn-teal" href="${escapeExternalHref(ctaHref)}">${escapeHtml(ctaLabel)}</a></div>
+        <div class="de-mobile-drawer">${navHtml}<a class="de-btn de-btn-teal" href="${escapeLinkHref(ctaHref)}"${ctaTarget}>${escapeHtml(ctaLabel)}</a></div>
       </details>
     </div>
   </div>
@@ -149,6 +150,7 @@ function renderProducts(sec: SiteSpecSection, ctx: RenderContext): string {
   if (items.length === 0) return "";
   const wa = resolveContactRef("primary_whatsapp", ctx.project);
   const actionHref = wa.status === "ok" ? wa.href : "#contact";
+  const actionTarget = wa.status === "ok" ? ' target="_blank" rel="noopener noreferrer"' : "";
   const cards = items
     .map((item) => {
       const { title, price } = parsePriceMeta(item);
@@ -159,7 +161,7 @@ function renderProducts(sec: SiteSpecSection, ctx: RenderContext): string {
     <h3>${escapeHtml(title)}</h3>
     <div class="de-item-foot">
       ${price ? `<span class="de-price">${escapeHtml(price)}</span>` : `<span></span>`}
-      <a class="de-item-link" href="${escapeExternalHref(actionHref)}"><span>Pesan</span>${ICON_ARROW}</a>
+      <a class="de-item-link" href="${escapeLinkHref(actionHref)}"${actionTarget}><span>Pesan</span>${ICON_ARROW}</a>
     </div>
   </div>
 </article>`;

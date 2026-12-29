@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { businessDisplayName } from "../contact/resolver.js";
+import { businessDisplayName, resolveContactRef } from "../contact/resolver.js";
 import { sha256Hex, stableJsonStringify } from "../hash.js";
 import { isRenderableTemplateId } from "../catalogue.js";
 import { getTemplateConfig, type TemplateConfig } from "../templates/config.js";
@@ -63,7 +63,7 @@ export function renderSiteToDirectory(
 
   for (const page of spec.pages) {
     const fileName = page.slug === "home" ? "index.html" : `${page.slug}.html`;
-    const html =
+    const rawHtml =
       template.id === "sajian-signature"
         ? renderSajianSignaturePageHtml(spec, page, ctx, template, `../${cssRel}`)
         : template.id === "retail-avenue"
@@ -83,6 +83,7 @@ export function renderSiteToDirectory(
                       : CATALOG_TEMPLATE_RENDERERS[template.id]
                         ? CATALOG_TEMPLATE_RENDERERS[template.id]!.renderPage(spec, page, ctx, template, `../${cssRel}`)
                         : renderPageHtml(spec, page, ctx, template, `../${cssRel}`);
+    const html = normalizePageCtaAndAnchors(rawHtml, page, ctx);
     const rel = `pages/${fileName}`;
     const abs = join(pagesDir, fileName);
     writeFileSync(abs, html, "utf8");
@@ -172,4 +173,76 @@ function pageMetaDescription(page: SiteSpecPage): string {
   const hero = page.sections.find((s) => s.type === "hero");
   const text = hero?.description?.trim() || hero?.heading?.trim() || page.title;
   return text.slice(0, 160);
+}
+
+const SECTION_TYPE_ID_CANDIDATES: Record<string, readonly string[]> = {
+  contact: ["contact", "hubungi"],
+  hero: ["hero"],
+  about: ["about", "tentang"],
+  products: ["promosi", "menu", "produk", "koleksi", "katalog"],
+  menu: ["promosi", "menu", "produk", "koleksi", "katalog"],
+  services: ["servis", "perkhidmatan"],
+  gallery: ["tawaran", "galeri", "gallery"],
+  testimonials: ["testimonials", "testimoni"],
+  faq: ["faq"],
+};
+
+function normalizePageCtaAndAnchors(
+  html: string,
+  page: SiteSpecPage,
+  ctx: RenderContext,
+): string {
+  const existingIds = new Set<string>();
+  const idPattern = /\bid="([^"]+)"/gi;
+  let idMatch: RegExpExecArray | null;
+  while ((idMatch = idPattern.exec(html)) !== null) {
+    if (idMatch[1]) existingIds.add(idMatch[1]);
+  }
+
+  const wa = resolveContactRef("primary_whatsapp", ctx.project);
+  const brand = businessDisplayName(ctx.project);
+  const waPrefilledHref =
+    wa.status === "ok"
+      ? `${wa.href}?text=${encodeURIComponent(`Halo ${brand}, saya berminat untuk membuat tempahan.`)}`
+      : null;
+
+  return html.replace(
+    /<a\b([^>]*?)\bhref="#([^"]*)"([^>]*)>([\s\S]*?)<\/a>/gi,
+    (fullMatch, beforeAttrs: string, fragment: string, afterAttrs: string, innerHtml: string) => {
+      const visibleText = innerHtml.replace(/<[^>]*>/g, " ").trim();
+
+      if (waPrefilledHref && /whatsapp/i.test(visibleText)) {
+        const mergedAttrs = `${beforeAttrs}${afterAttrs}`;
+        const targetAttr = /\btarget=/i.test(mergedAttrs)
+          ? ""
+          : ' target="_blank" rel="noopener noreferrer"';
+        return `<a${beforeAttrs}href="${escapeHtml(waPrefilledHref)}"${afterAttrs}${targetAttr}>${innerHtml}</a>`;
+      }
+
+      if (fragment === "" || existingIds.has(fragment)) {
+        return fullMatch;
+      }
+
+      const sec = page.sections.find((s) => s.id === fragment);
+      if (!sec) {
+        return fullMatch;
+      }
+
+      const candidates = SECTION_TYPE_ID_CANDIDATES[sec.type] ?? [];
+      const resolvedId = candidates.find((candidate) => existingIds.has(candidate));
+      if (resolvedId) {
+        return `<a${beforeAttrs}href="#${escapeHtml(resolvedId)}"${afterAttrs}>${innerHtml}</a>`;
+      }
+
+      if (sec.type === "contact" && wa.status === "ok") {
+        const mergedAttrs = `${beforeAttrs}${afterAttrs}`;
+        const targetAttr = /\btarget=/i.test(mergedAttrs)
+          ? ""
+          : ' target="_blank" rel="noopener noreferrer"';
+        return `<a${beforeAttrs}href="${escapeHtml(wa.href)}"${afterAttrs}${targetAttr}>${innerHtml}</a>`;
+      }
+
+      return fullMatch;
+    },
+  );
 }

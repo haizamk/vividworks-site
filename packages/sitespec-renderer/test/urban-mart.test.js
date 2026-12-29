@@ -68,3 +68,62 @@ test("urban-mart renders 3-page plan with dynamic aria-current", () => {
   assert.match(navOf("about.html"), /href="#about" aria-current="page">Tentang<\/a>/);
   assert.match(navOf("contact.html"), /href="#contact" aria-current="page">Hubungi<\/a>/);
 });
+
+test("urban-mart resolves WhatsApp hero CTA and heals #sec_contact anchor", () => {
+  const base = loadFixture("sitespec/urban-mart-full.json");
+  const specWithSecContact = assertSiteSpecV11({
+    ...base,
+    pages: [
+      {
+        ...base.pages[0],
+        sections: base.pages[0].sections.map((sec) =>
+          sec.type === "hero"
+            ? { ...sec, cta: { label: "Tempah via WhatsApp", href: "#sec_contact" } }
+            : sec.type === "contact"
+              ? { ...sec, id: "sec_contact" }
+              : sec,
+        ),
+      },
+    ],
+  });
+
+  // Case 1: with primary_whatsapp configured -> resolves to wa.me with prefilled message
+  const outWithWa = join(tmpdir(), `vw-um-wa-${process.pid}`);
+  rmSync(outWithWa, { recursive: true, force: true });
+  renderSiteToDirectory(
+    specWithSecContact,
+    {
+      project: {
+        project_id: "proj_khairul",
+        display_name: "Pasar Segar Khairul",
+        primary_whatsapp: "+60182501435",
+      },
+      media: loadFixture("media/urban-mart-media.json"),
+    },
+    outWithWa,
+  );
+  const htmlWithWa = readFileSync(join(outWithWa, "pages", "index.html"), "utf8");
+  assert.match(
+    htmlWithWa,
+    /href="https:\/\/wa\.me\/60182501435\?text=[^"]+"[^>]*target="_blank" rel="noopener noreferrer">Tempah via WhatsApp<\/a>/,
+  );
+
+  // Case 2: without primary_whatsapp -> heals #sec_contact to #contact and keeps header/product #contact links
+  const outNoWa = join(tmpdir(), `vw-um-nowa-${process.pid}`);
+  rmSync(outNoWa, { recursive: true, force: true });
+  renderSiteToDirectory(
+    specWithSecContact,
+    {
+      project: {
+        project_id: "proj_khairul",
+        display_name: "Pasar Segar Khairul",
+      },
+      media: loadFixture("media/urban-mart-media.json"),
+    },
+    outNoWa,
+  );
+  const htmlNoWa = readFileSync(join(outNoWa, "pages", "index.html"), "utf8");
+  assert.match(htmlNoWa, /href="#contact">Tempah via WhatsApp<\/a>/);
+  assert.doesNotMatch(htmlNoWa, /href="#sec_contact"/);
+  assert.doesNotMatch(htmlNoWa, /href="#"/);
+});
