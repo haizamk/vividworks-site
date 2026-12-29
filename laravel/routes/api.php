@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\AiRouting\AiRoutingCallbackController;
 use App\Http\Controllers\Api\AiRouting\AiRoutingJobController;
 use App\Http\Controllers\Api\AiRouting\UserSubdomainController;
 use App\Http\Controllers\Api\CheckSubdomainController;
+use App\Http\Controllers\Api\DatabaseHosting\TenantDatabaseController;
 use App\Http\Controllers\Api\CustomerMediaUploadController;
 use App\Http\Controllers\Api\MediaLibraryController;
 use App\Http\Controllers\Api\ContactController;
@@ -167,6 +168,19 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
         ->middleware(['verified', 'throttle:60,1']);
     Route::post('/support/tickets/{id}/reply', [SupportTicketsController::class, 'reply'])
         ->middleware(['verified', 'throttle:20,1']);
+    Route::get('/databases', [TenantDatabaseController::class, 'index'])
+        ->middleware(['verified', 'throttle:60,1,gdh-read']);
+    Route::post('/databases', [TenantDatabaseController::class, 'store'])
+        ->middleware(['verified', 'throttle:20,1,gdh-write']);
+    Route::get('/databases/{instanceId}', [TenantDatabaseController::class, 'show'])
+        ->middleware(['verified', 'throttle:60,1,gdh-read'])
+        ->whereUuid('instanceId');
+    Route::post('/databases/{instanceId}/credentials/rotate', [TenantDatabaseController::class, 'rotateCredentials'])
+        ->middleware(['verified', 'throttle:12,1,gdh-write'])
+        ->whereUuid('instanceId');
+    Route::delete('/databases/{instanceId}', [TenantDatabaseController::class, 'destroy'])
+        ->middleware(['verified', 'throttle:12,1,gdh-write'])
+        ->whereUuid('instanceId');
     });
 });
 

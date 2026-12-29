@@ -25,6 +25,7 @@ $fallbackReservedSlugs = [
     'cdn',
     'coolify',
     'dashboard',
+    'db',
     'dialysis',
     'gosme',
     'health',

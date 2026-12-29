@@ -47,3 +47,17 @@ if ((bool) config('ai-routing.sweeper_enabled', false)) {
         ->timezone((string) config('ai-routing.timezone', 'Asia/Kuala_Lumpur'))
         ->withoutOverlapping();
 }
+
+if ((bool) config('database-hosting.usage_poll_enabled', false)) {
+    $gdhTz = (string) config('database-hosting.timezone', 'Asia/Kuala_Lumpur');
+
+    Schedule::command('gdh:collect-usage')
+        ->everyFifteenMinutes()
+        ->timezone($gdhTz)
+        ->withoutOverlapping();
+
+    Schedule::command('gdh:health-check')
+        ->everyFiveMinutes()
+        ->timezone($gdhTz)
+        ->withoutOverlapping();
+}
