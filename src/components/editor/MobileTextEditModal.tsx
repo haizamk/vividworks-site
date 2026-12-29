@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Type, X } from "lucide-react";
+import { Link2, Type, X } from "lucide-react";
 import { EDITOR_FONT_OPTIONS } from "../../lib/editorFonts.ts";
+import { sanitizeEditorHref } from "../../lib/editorLinkUrl.ts";
 import type { SelectedTextSnapshot } from "./GrapesSpikeCanvas.tsx";
 
 export type MobileTextEditModalProps = {
@@ -12,6 +13,8 @@ export type MobileTextEditModalProps = {
     fontFamily: string;
     fontSize: string;
     color: string;
+    href: string;
+    openInNewTab: boolean;
   }) => void;
 };
 
@@ -30,6 +33,9 @@ export function MobileTextEditModal({
   const [fontFamily, setFontFamily] = useState("");
   const [fontSize, setFontSize] = useState("");
   const [color, setColor] = useState("");
+  const [href, setHref] = useState("");
+  const [openInNewTab, setOpenInNewTab] = useState(true);
+  const [urlError, setUrlError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open || !snapshot) return;
@@ -37,6 +43,9 @@ export function MobileTextEditModal({
     setFontFamily(snapshot.fontFamily);
     setFontSize(snapshot.fontSize);
     setColor(snapshot.color);
+    setHref(snapshot.href);
+    setOpenInNewTab(snapshot.openInNewTab);
+    setUrlError(null);
   }, [open, snapshot]);
 
   useEffect(() => {
@@ -106,7 +115,20 @@ export function MobileTextEditModal({
         className="flex max-h-[90svh] flex-col"
         onSubmit={(event) => {
           event.preventDefault();
-          onApply({ text, fontFamily, fontSize: fontSize.trim(), color: color.trim() });
+          const sanitized = sanitizeEditorHref(href);
+          if (!sanitized.valid) {
+            setUrlError(sanitized.error ?? "Format URL tidak sah.");
+            return;
+          }
+          setUrlError(null);
+          onApply({
+            text,
+            fontFamily,
+            fontSize: fontSize.trim(),
+            color: color.trim(),
+            href: sanitized.href,
+            openInNewTab,
+          });
         }}
       >
         <div className="flex items-center justify-between gap-3 border-b border-[#E8EAE8] bg-[#F9F9F8] px-4 py-3">
@@ -116,7 +138,7 @@ export function MobileTextEditModal({
             </span>
             <div className="min-w-0">
               <h2 id={titleId} className="truncate text-sm font-semibold text-[#051303]">
-                Edit Teks &amp; Font
+                Edit Teks, Pautan &amp; Font
               </h2>
               <p className="truncate text-[11px] text-[#52525B]">
                 {snapshot?.label ?? "Elemen teks"}
@@ -151,6 +173,66 @@ export function MobileTextEditModal({
               }}
               className="w-full rounded-xl border border-[#D4D4CE] bg-white px-3 py-2.5 text-sm leading-relaxed focus:border-[#0F6B54] focus:outline-none focus:ring-2 focus:ring-[#0F6B54]/20"
             />
+          </div>
+
+          <div className="space-y-1.5">
+            <label
+              htmlFor="gosme-mobile-url-input"
+              className="flex items-center gap-1.5 text-xs font-semibold text-[#051303]"
+            >
+              <Link2 size={13} className="text-[#0F6B54]" aria-hidden="true" />
+              {snapshot?.isLinkElement
+                ? "Pautan / URL Butang / Link"
+                : "Pautan / URL (Pilihan — jadikan teks boleh diklik)"}
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                id="gosme-mobile-url-input"
+                type="text"
+                inputMode="url"
+                value={href}
+                onChange={(event) => {
+                  setHref(event.target.value);
+                  if (urlError) setUrlError(null);
+                }}
+                placeholder="https://wa.me/60... · https://laman.com · #contact"
+                className="h-10 min-w-0 flex-1 rounded-xl border border-[#D4D4CE] bg-white px-3 text-xs text-[#051303] focus:border-[#0F6B54] focus:outline-none focus:ring-2 focus:ring-[#0F6B54]/20"
+              />
+              {href ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHref("");
+                    setUrlError(null);
+                  }}
+                  className="h-10 shrink-0 cursor-pointer rounded-xl border border-[#E8EAE8] bg-[#F9F9F8] px-2.5 text-[11px] font-medium text-[#52525B] hover:text-[#051303]"
+                >
+                  Padam
+                </button>
+              ) : null}
+            </div>
+            {urlError ? (
+              <p role="alert" className="text-[11px] font-medium text-[#9F1D35]">
+                {urlError}
+              </p>
+            ) : (
+              <p className="text-[10px] leading-4 text-[#71717A]">
+                Contoh: https://wa.me/60123456789 · https://contoh.com · tel:+60123456789 · #contact
+              </p>
+            )}
+            {href.trim() &&
+            !href.trim().startsWith("#") &&
+            !/^(?:mailto:|tel:)/i.test(href.trim()) ? (
+              <label className="mt-1 inline-flex cursor-pointer items-center gap-2 text-xs text-[#3F4740]">
+                <input
+                  type="checkbox"
+                  checked={openInNewTab}
+                  onChange={(event) => setOpenInNewTab(event.target.checked)}
+                  className="size-4 accent-[#0F6B54]"
+                />
+                Buka di tab baharu
+              </label>
+            ) : null}
           </div>
 
           <div className="space-y-1.5">

@@ -12,6 +12,7 @@ import {
   EDITOR_GOOGLE_FONTS_URL,
   normalizeFontFamilyValue,
 } from "../../lib/editorFonts.ts";
+import { sanitizeEditorHref } from "../../lib/editorLinkUrl.ts";
 
 export type GrapesDeviceName = "Desktop" | "Tablet" | "Mobile";
 
@@ -22,6 +23,9 @@ export type SelectedTextSnapshot = {
   fontFamily: string;
   fontSize: string;
   color: string;
+  href: string;
+  openInNewTab: boolean;
+  isLinkElement: boolean;
 };
 
 export type GrapesEditorState = {
@@ -56,6 +60,8 @@ export type GrapesEditorExport = {
     fontFamily?: string;
     fontSize?: string;
     color?: string;
+    href?: string;
+    openInNewTab?: boolean;
   }) => boolean;
   deleteSelected: () => void;
 };
@@ -85,7 +91,9 @@ type GjsComponentLike = {
   getStyle?: () => Record<string, string>;
   addStyle?: (style: Record<string, string>) => void;
   removeStyle?: (prop: string) => void;
+  getAttributes?: () => Record<string, string>;
   setAttributes?: (attrs: Record<string, string>) => void;
+  removeAttributes?: (attrs: string | string[]) => void;
   find?: (selector: string) => GjsComponentLike[];
   components?: (content?: unknown) => { models?: GjsComponentLike[]; length?: number } | GjsComponentLike[];
   replaceWith?: (content: unknown) => GjsComponentLike | GjsComponentLike[];
@@ -781,6 +789,14 @@ export function GrapesSpikeCanvas({
     let outlinesOn = true;
     let previewOn = false;
 
+    const readLinkAttrs = (comp: GjsComponentLike): { href: string; target: string } => {
+      const attrs = comp.getAttributes?.() ?? {};
+      const el = comp.getEl?.();
+      const href = String(attrs.href ?? el?.getAttribute("href") ?? "").trim();
+      const target = String(attrs.target ?? el?.getAttribute("target") ?? "").trim();
+      return { href, target };
+    };
+
     const readTextSnapshot = (comp: GjsComponentLike | undefined): SelectedTextSnapshot | null => {
       if (!comp || !isTextEditableComponent(comp)) return null;
       const style = comp.getStyle?.() ?? {};
@@ -789,13 +805,39 @@ export function GrapesSpikeCanvas({
       const computed = el && win ? win.getComputedStyle(el) : null;
       const rawFont = style["font-family"] || computed?.fontFamily || "";
       const rawColor = style.color || "";
+      const tagName = String(comp.get("tagName") ?? "div").toLowerCase();
+      const type = String(comp.get("type") ?? "").toLowerCase();
+      const isDirectLink = tagName === "a" || type === "link";
+      const text = extractComponentText(comp);
+
+      let href = "";
+      let target = "";
+      let isLinkElement = isDirectLink;
+      if (isDirectLink) {
+        ({ href, target } = readLinkAttrs(comp));
+      } else {
+        const nestedLinks = comp.find?.("a") ?? [];
+        if (nestedLinks.length === 1 && nestedLinks[0]) {
+          const linkText = extractComponentText(nestedLinks[0]);
+          if (linkText && linkText === text) {
+            ({ href, target } = readLinkAttrs(nestedLinks[0]));
+            isLinkElement = true;
+          }
+        }
+      }
+
+      const cleanHref = href === "#" ? "" : href;
+
       return {
-        text: extractComponentText(comp),
-        tagName: String(comp.get("tagName") ?? "div").toLowerCase(),
+        text,
+        tagName,
         label: comp.getName?.() ?? String(comp.get("tagName") || "Teks"),
         fontFamily: normalizeFontFamilyValue(rawFont),
         fontSize: style["font-size"] || "",
         color: rawColor ? rgbToHex(rawColor) : "",
+        href: cleanHref,
+        openInNewTab: cleanHref ? target === "_blank" : true,
+        isLinkElement,
       };
     };
 
@@ -831,7 +873,7 @@ export function GrapesSpikeCanvas({
       comp.set("toolbar", [
         {
           id: "gosme-edit-text",
-          attributes: { title: "Edit Teks & Font", class: "gjs-toolbar-item" },
+          attributes: { title: "Edit Teks, URL & Font", class: "gjs-toolbar-item" },
           label:
             '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>',
           command: "gosme-open-text-editor",
@@ -1030,9 +1072,75 @@ export function GrapesSpikeCanvas({
       updateSelectedText: (patch) => {
         const selected = editor.getSelected() as unknown as GjsComponentLike | undefined;
         if (!selected || !isTextEditableComponent(selected)) return false;
-        if (typeof patch.text === "string") {
+
+        const tagName = String(selected.get("tagName") ?? "").toLowerCase();
+        const type = String(selected.get("type") ?? "").toLowerCase();
+        const isDirectLink = tagName === "a" || type === "link";
+
+        const applyAnchorAttrs = (anchorComp: GjsComponentLike, hrefValue: string, wantNewTab: boolean) => {
+          const nextAttrs: Record<string, string> = { ...(anchorComp.getAttributes?.() ?? {}) };
+          const cleanHref = hrefValue || "#";
+          nextAttrs.href = cleanHref;
+          const useNewTab = Boolean(
+            wantNewTab &&
+              hrefValue &&
+              !hrefValue.startsWith("#") &&
+              !/^(?:mailto:|tel:)/i.test(hrefValue),
+          );
+          if (useNewTab) {
+            nextAttrs.target = "_blank";
+            nextAttrs.rel = "noopener noreferrer";
+          } else {
+            delete nextAttrs.target;
+            delete nextAttrs.rel;
+            anchorComp.removeAttributes?.(["target", "rel"]);
+          }
+          anchorComp.setAttributes?.(nextAttrs);
+        };
+
+        if (patch.href !== undefined) {
+          const sanitized = sanitizeEditorHref(patch.href);
+          if (!sanitized.valid) return false;
+          const wantNewTab = Boolean(patch.openInNewTab);
+          const nextText = typeof patch.text === "string" ? patch.text : extractComponentText(selected);
+
+          if (isDirectLink) {
+            if (typeof patch.text === "string") {
+              applyComponentText(selected, patch.text);
+            }
+            applyAnchorAttrs(selected, sanitized.href, wantNewTab);
+          } else {
+            const nestedLinks = selected.find?.("a") ?? [];
+            const singleMatchingLink =
+              nestedLinks.length === 1 && nestedLinks[0] ? nestedLinks[0] : null;
+            if (sanitized.href) {
+              if (singleMatchingLink) {
+                applyComponentText(singleMatchingLink, nextText);
+                applyAnchorAttrs(singleMatchingLink, sanitized.href, wantNewTab);
+              } else {
+                const useNewTab = Boolean(
+                  wantNewTab &&
+                    !sanitized.href.startsWith("#") &&
+                    !/^(?:mailto:|tel:)/i.test(sanitized.href),
+                );
+                const escapedHref = sanitized.href
+                  .replace(/&/g, "&amp;")
+                  .replace(/"/g, "&quot;")
+                  .replace(/</g, "&lt;")
+                  .replace(/>/g, "&gt;");
+                const targetAttr = useNewTab ? ' target="_blank" rel="noopener noreferrer"' : "";
+                selected.components?.(
+                  `<a href="${escapedHref}"${targetAttr} style="color:inherit;text-decoration:underline;">${escapeTextToHtml(nextText)}</a>`,
+                );
+              }
+            } else {
+              applyComponentText(selected, nextText);
+            }
+          }
+        } else if (typeof patch.text === "string") {
           applyComponentText(selected, patch.text);
         }
+
         const styleUpdates: Record<string, string> = {};
         if (patch.fontFamily !== undefined) {
           if (patch.fontFamily === "") {

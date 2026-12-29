@@ -555,7 +555,7 @@ export default function DemoEditorPage() {
                     className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[#0F6B54] px-2.5 text-[11px] font-semibold text-white hover:bg-[#138568]"
                   >
                     <Type size={12} aria-hidden="true" />
-                    Edit Teks &amp; Font
+                    Edit Teks, URL &amp; Font
                   </button>
                 ) : null}
                 {grapesState.selectedIsImageSlot ? (
