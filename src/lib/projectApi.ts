@@ -51,12 +51,21 @@ export type StoreGrapesDraftResult = {
   preview_updated: boolean;
 };
 
+export type ProjectPublicationSummary = {
+  published: boolean;
+  slug: string;
+  parent_host: string;
+  active_release_id: string | null;
+  site_url: string;
+};
+
 export type ProjectRecord = {
   project_id: string;
   public_id: string;
   display_name: string;
   selected_template_id: string | null;
   latest_generation: GenerationSummary | null;
+  publication?: ProjectPublicationSummary | null;
 };
 
 export type ProjectListItem = ProjectRecord & {
@@ -548,8 +557,65 @@ export type ProjectReleaseRow = {
 export type ProjectReleasesList = {
   project_id: string;
   active_release_id: string | null;
+  publication?: ProjectPublicationSummary | null;
   releases: ProjectReleaseRow[];
 };
+
+export function resolveProjectPublicationUrl(options: {
+  project?: { publication?: ProjectPublicationSummary | null } | null;
+  releases?: ProjectReleasesList | null;
+  preferredSlug?: string | null;
+  fallbackTenantSlug?: string | null;
+  fallbackParentHost?: string | null;
+}): {
+  slug: string | null;
+  hostLabel: string | null;
+  siteUrl: string | null;
+  isPublished: boolean;
+} {
+  const defaultParentHost = options.fallbackParentHost?.trim() || "gosme.my";
+  const pub = options.releases?.publication ?? options.project?.publication ?? null;
+
+  if (pub && pub.slug && pub.slug.trim().length > 0) {
+    const slug = pub.slug.trim().toLowerCase();
+    const parentHost = pub.parent_host?.trim() || defaultParentHost;
+    const hostLabel = `${slug}.${parentHost}`;
+    const siteUrl = pub.site_url?.trim() || `https://${hostLabel}/`;
+    const isPublished = Boolean(
+      pub.published || pub.active_release_id || options.releases?.active_release_id,
+    );
+    return { slug, hostLabel, siteUrl, isPublished };
+  }
+
+  const preferred = options.preferredSlug?.trim().toLowerCase() || null;
+  if (preferred) {
+    const hostLabel = `${preferred}.${defaultParentHost}`;
+    return {
+      slug: preferred,
+      hostLabel,
+      siteUrl: `https://${hostLabel}/`,
+      isPublished: Boolean(options.releases?.active_release_id),
+    };
+  }
+
+  const fallback = options.fallbackTenantSlug?.trim().toLowerCase() || null;
+  if (fallback) {
+    const hostLabel = `${fallback}.${defaultParentHost}`;
+    return {
+      slug: fallback,
+      hostLabel,
+      siteUrl: `https://${hostLabel}/`,
+      isPublished: Boolean(options.releases?.active_release_id),
+    };
+  }
+
+  return {
+    slug: null,
+    hostLabel: null,
+    siteUrl: null,
+    isPublished: Boolean(options.releases?.active_release_id),
+  };
+}
 
 export async function listProjectReleases(projectId: string): Promise<ProjectReleasesList> {
   const base = apiBase();

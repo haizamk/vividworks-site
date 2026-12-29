@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Alert } from "../../components/ui/Alert.tsx";
+import { useBackendProjectList } from "../../hooks/useBackendProjectList.ts";
 import { useTenantProfile } from "../../hooks/useTenantProfile.ts";
 import { clearAuthSession, getAuthSession } from "../../lib/authSession.ts";
 import { cx } from "../../lib/cx.ts";
@@ -246,6 +247,17 @@ export function SettingsPage() {
   const userEmail = session?.email ?? "";
   const apiConfigured = laravelIdentityApiBase().length > 0;
   const { state: tenantState, publishSlug } = useTenantProfile(Boolean(session));
+  const { state: projectsState } = useBackendProjectList();
+  const activePublishedSubdomains = useMemo(() => {
+    if (projectsState.kind !== "ready") return [];
+    return projectsState.result.data
+      .map((p) => {
+        const pub = p.publication;
+        if (!pub?.published || !pub.slug) return null;
+        return `${pub.slug}.${pub.parent_host || "gosme.my"}`;
+      })
+      .filter((host): host is string => Boolean(host));
+  }, [projectsState]);
 
   const [activeTab, setActiveTab] = useState<SettingsTabId>("profile");
   const tabRefs = useRef<Record<SettingsTabId, HTMLButtonElement | null>>({
@@ -924,7 +936,11 @@ export function SettingsPage() {
                     <Globe size={14} className="text-[#0B7A5C]" aria-hidden="true" />
                     Subdomain Percuma (.{publishParentHost})
                   </div>
-                  {publishSlug ? (
+                  {activePublishedSubdomains.length > 0 ? (
+                    <p className="mt-1.5 break-all font-mono text-xs font-semibold text-[#0B7A5C]">
+                      {activePublishedSubdomains.join(", ")}
+                    </p>
+                  ) : publishSlug ? (
                     <p className="mt-1.5 break-all font-mono text-xs font-semibold text-[#0B7A5C]">
                       {publishSlug}.{publishParentHost}
                     </p>
@@ -1365,7 +1381,11 @@ export function SettingsPage() {
                   <div className="rounded-lg bg-[#F9F8F5] p-3">
                     <dt className="text-[#6B7280]">Subdomain</dt>
                     <dd className="mt-1 break-all font-mono font-semibold text-[#0B7A5C]">
-                      {publishSlug ? `${publishSlug}.${publishParentHost}` : "—"}
+                      {activePublishedSubdomains.length > 0
+                        ? activePublishedSubdomains.join(", ")
+                        : publishSlug
+                          ? `${publishSlug}.${publishParentHost}`
+                          : "—"}
                     </dd>
                   </div>
                 </dl>

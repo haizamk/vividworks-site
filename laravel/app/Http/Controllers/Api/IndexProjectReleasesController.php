@@ -32,6 +32,13 @@ class IndexProjectReleasesController extends Controller
         return response()->json([
             'project_id' => $projectId,
             'active_release_id' => $activeId,
+            'publication' => $publication === null ? null : [
+                'published' => $publication->active_release_id !== null,
+                'slug' => $publication->slug,
+                'parent_host' => $publication->parent_host,
+                'active_release_id' => $publication->active_release_id,
+                'site_url' => $publication->publicBaseUrl().'/',
+            ],
             'releases' => SiteReleaseSummary::mapMany($releases, $activeId),
         ]);
     }

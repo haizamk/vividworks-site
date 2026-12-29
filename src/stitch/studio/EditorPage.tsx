@@ -297,11 +297,17 @@ export function EditorPage() {
   const publishParentHost =
     tenantState.kind === "ready" ? tenantState.profile.publish_parent_host ?? null : null;
 
+  const publishedProjectSlug =
+    backendState.kind === "ready"
+      ? backendState.project.publication?.slug?.trim().toLowerCase() || null
+      : null;
+
   useEffect(() => {
-    if (projectId && locationPreferredSlug) {
-      setProjectPreferredSlug(projectId, locationPreferredSlug);
+    const nextSlug = publishedProjectSlug || locationPreferredSlug;
+    if (projectId && nextSlug) {
+      setProjectPreferredSlug(projectId, nextSlug);
     }
-  }, [projectId, locationPreferredSlug]);
+  }, [projectId, publishedProjectSlug, locationPreferredSlug]);
 
   const storedPreferredSlug = projectId ? getProjectPreferredSlug(projectId) : null;
   const wizardAttemptProjectId = readWizardAttempt()?.projectId ?? null;
@@ -310,7 +316,7 @@ export function EditorPage() {
       ? readWizardDraft()?.slug?.trim().toLowerCase() || null
       : null;
   const effectivePublishSlug =
-    locationPreferredSlug || storedPreferredSlug || draftPreferredSlug || publishSlug;
+    publishedProjectSlug || locationPreferredSlug || storedPreferredSlug || draftPreferredSlug || publishSlug;
   const rawPlanCode =
     tenantState.kind === "ready" && "plan_code" in tenantState.profile
       ? String((tenantState.profile as { plan_code?: string }).plan_code ?? "starter").toLowerCase()

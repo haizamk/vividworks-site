@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Generation;
 use App\Models\Project;
+use App\Models\SitePublication;
 use App\Support\Identity\PersonalTenantResolver;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class IndexProjectsController extends Controller
 {
@@ -28,8 +30,11 @@ class IndexProjectsController extends Controller
 
         $projectIds = $paginator->getCollection()->pluck('project_id')->all();
         $latestByProject = $this->latestGenerationSummaries($projectIds);
+        $publicationsByProject = $this->publicationsByProject($projectIds);
 
-        $data = $paginator->getCollection()->map(function (Project $project) use ($latestByProject): array {
+        $data = $paginator->getCollection()->map(function (Project $project) use ($latestByProject, $publicationsByProject): array {
+            $pub = $publicationsByProject[$project->project_id] ?? null;
+
             return [
                 'project_id' => $project->project_id,
                 'public_id' => $project->public_id,
@@ -37,6 +42,13 @@ class IndexProjectsController extends Controller
                 'selected_template_id' => $project->selected_template_id,
                 'created_at' => $project->created_at?->toIso8601String(),
                 'latest_generation' => $latestByProject[$project->project_id] ?? null,
+                'publication' => $pub === null ? null : [
+                    'published' => $pub->active_release_id !== null,
+                    'slug' => $pub->slug,
+                    'parent_host' => $pub->parent_host,
+                    'active_release_id' => $pub->active_release_id,
+                    'site_url' => $pub->publicBaseUrl().'/',
+                ],
             ];
         })->values();
 
@@ -75,6 +87,28 @@ class IndexProjectsController extends Controller
         }
 
         return $summaries;
+    }
+
+    /**
+     * @param  list<string>  $projectIds
+     * @return array<string, SitePublication>
+     */
+    private function publicationsByProject(array $projectIds): array
+    {
+        if ($projectIds === [] || ! Schema::hasTable('site_publications')) {
+            return [];
+        }
+
+        $map = [];
+        $publications = SitePublication::query()
+            ->whereIn('project_id', $projectIds)
+            ->get();
+
+        foreach ($publications as $publication) {
+            $map[$publication->project_id] = $publication;
+        }
+
+        return $map;
     }
 
     /**

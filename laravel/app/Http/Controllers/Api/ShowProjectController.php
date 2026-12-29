@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Generation;
 use App\Models\Project;
+use App\Models\SitePublication;
 use App\Support\Identity\PersonalTenantResolver;
 use App\Support\Identity\ProjectAuthorizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class ShowProjectController extends Controller
 {
@@ -32,6 +34,10 @@ class ShowProjectController extends Controller
             ->orderByDesc('created_at')
             ->first();
 
+        $publication = Schema::hasTable('site_publications')
+            ? SitePublication::query()->where('project_id', $project->project_id)->first()
+            : null;
+
         return response()->json([
             'project_id' => $project->project_id,
             'public_id' => $project->public_id,
@@ -40,6 +46,13 @@ class ShowProjectController extends Controller
             'latest_generation' => $latestGeneration === null
                 ? null
                 : $this->generationSummary($latestGeneration),
+            'publication' => $publication === null ? null : [
+                'published' => $publication->active_release_id !== null,
+                'slug' => $publication->slug,
+                'parent_host' => $publication->parent_host,
+                'active_release_id' => $publication->active_release_id,
+                'site_url' => $publication->publicBaseUrl().'/',
+            ],
         ]);
     }
 

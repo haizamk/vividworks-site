@@ -33,10 +33,11 @@ import { getAuthSession } from "../../lib/authSession.ts";
 import {
   isGenerationInProgress,
   listProjectReleases,
+  resolveProjectPublicationUrl,
   type ProjectListItem,
   type ProjectReleasesList,
 } from "../../lib/projectApi.ts";
-import { getActiveProjectId } from "../../lib/projectSession.ts";
+import { getActiveProjectId, getProjectPreferredSlug } from "../../lib/projectSession.ts";
 import {
   rememberStudioProject,
   studioEditorPath,
@@ -75,7 +76,12 @@ function resolveWebsiteStatus(
   project: ProjectListItem,
   releases: ProjectReleasesList | null,
 ): WebsiteStatusBadge {
-  if (releases?.active_release_id) {
+  if (
+    releases?.active_release_id ||
+    releases?.publication?.published ||
+    project.publication?.published ||
+    project.publication?.active_release_id
+  ) {
     return { label: "Diterbitkan", tone: "published" };
   }
   const gen = project.latest_generation;
@@ -140,7 +146,6 @@ export function DashboardPage() {
   const {
     state: tenantState,
     refresh: refreshTenant,
-    publishSlug,
   } = useTenantProfile(Boolean(session));
 
   const projects = useMemo(
@@ -234,14 +239,16 @@ export function DashboardPage() {
       ? tenantState.profile.publish_parent_host
       : "gosme.my";
 
-  const tenantSiteUrl =
-    tenantState.kind === "ready" && tenantState.profile.default_site_url
-      ? tenantState.profile.default_site_url
-      : publishSlug
-        ? `https://${publishSlug}.${publishParentHost}`
-        : null;
+  const resolvedPublication = resolveProjectPublicationUrl({
+    project: selectedProject,
+    releases: selectedReleases,
+    preferredSlug: selectedProject ? getProjectPreferredSlug(selectedProject.project_id) : null,
+    fallbackTenantSlug: null,
+    fallbackParentHost: publishParentHost,
+  });
 
-  const tenantHostLabel = publishSlug ? `${publishSlug}.${publishParentHost}` : null;
+  const tenantSiteUrl = resolvedPublication.siteUrl;
+  const tenantHostLabel = resolvedPublication.hostLabel;
 
   const websiteStatus = selectedProject
     ? resolveWebsiteStatus(selectedProject, selectedReleases)

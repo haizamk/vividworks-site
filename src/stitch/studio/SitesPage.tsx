@@ -36,21 +36,39 @@ function ProjectCard({ project }: { project: ProjectListItem }) {
 
   const generationId =
     project.latest_generation?.has_sitespec === true ? project.latest_generation.generation_id : null;
+  const publication = project.publication ?? null;
+  const publishedHost =
+    publication?.slug && publication.parent_host
+      ? `${publication.slug}.${publication.parent_host}`
+      : null;
+  const publishedUrl =
+    publication?.published && publication.site_url ? publication.site_url : null;
 
   return (
     <article className="border border-[#E8EAE8] bg-white p-6 transition-colors duration-150 hover:border-[#051303]/35">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-xl font-semibold tracking-tight text-[#051303]">{project.display_name}</h2>
-          <p className="mt-0.5 font-mono text-xs text-[#52525B]">{project.project_id}</p>
+          {publishedUrl && publishedHost ? (
+            <a
+              href={publishedUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-0.5 inline-block break-all font-mono text-xs font-semibold text-[#0F6B54] hover:underline"
+            >
+              {publishedHost}
+            </a>
+          ) : (
+            <p className="mt-0.5 font-mono text-xs text-[#52525B]">{project.project_id}</p>
+          )}
           {project.selected_template_id ? (
             <p className="mt-1 font-mono text-[11px] text-[#0F6B54] uppercase">
               Templat · {project.selected_template_id}
             </p>
           ) : null}
         </div>
-        <Badge tone={badge.tone} dot>
-          {badge.label}
+        <Badge tone={publishedUrl ? "success" : badge.tone} dot>
+          {publishedUrl ? "Diterbitkan" : badge.label}
         </Badge>
       </div>
       <div className="mt-4 overflow-hidden border border-[#E8EAE8] bg-[#F9F9F8]">
@@ -63,7 +81,22 @@ function ProjectCard({ project }: { project: ProjectListItem }) {
         </p>
       ) : null}
       <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
-        <Button href={studioEditorPath(project.project_id)} variant="gosme" shape="full" onClick={openEditor}>
+        {publishedUrl ? (
+          <a
+            href={publishedUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-10 items-center justify-center rounded-full bg-[#0F6B54] px-5 text-sm font-medium text-white transition-colors hover:bg-[#0B5643]"
+          >
+            Lihat Laman Web
+          </a>
+        ) : null}
+        <Button
+          href={studioEditorPath(project.project_id)}
+          variant={publishedUrl ? "gosmeSecondary" : "gosme"}
+          shape="full"
+          onClick={openEditor}
+        >
           Buka Editor
         </Button>
         {generationId ? (
