@@ -8,10 +8,10 @@ test("Worker SYSTEM_RESERVED_SUBDOMAINS matches shared/reserved-subdomains.json 
   const sharedPath = path.resolve(import.meta.dirname, "../../../shared/reserved-subdomains.json");
   const expected = JSON.parse(readFileSync(sharedPath, "utf8")) as string[];
 
-  assert.equal(expected.length, 29);
+  assert.equal(expected.length, 30);
   assert.deepEqual([...SYSTEM_RESERVED_SUBDOMAINS].sort(), [...expected].sort());
 
-  for (const slug of ["account", "support", "status", "www", "m", "app", "api", "gosme"]) {
+  for (const slug of ["account", "support", "status", "www", "m", "app", "api", "gosme", "dialysis"]) {
     assert.equal(isSystemReservedSubdomain(slug), true, `Expected ${slug} to be reserved`);
   }
 

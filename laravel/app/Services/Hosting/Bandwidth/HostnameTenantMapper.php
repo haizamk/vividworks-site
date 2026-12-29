@@ -14,7 +14,7 @@ final class HostnameTenantMapper
      */
     private const FALLBACK_RESERVED_SLUGS = [
         'account', 'admin', 'api', 'app', 'auth', 'billing', 'callback',
-        'cdn', 'coolify', 'dashboard', 'gosme', 'health', 'login', 'm',
+        'cdn', 'coolify', 'dashboard', 'dialysis', 'gosme', 'health', 'login', 'm',
         'mail', 'n8n', 'panel', 'preview', 'register', 'sites',
         'sites-staging', 'staging', 'static', 'status', 'studio',
         'support', 'webhook', 'webhooks', 'www',
