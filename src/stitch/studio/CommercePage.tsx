@@ -543,6 +543,19 @@ export function CommercePage() {
         ) : (
           /* Full Pro/Elite Merchant Commerce Console */
           <div className="space-y-6">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex rounded-full border border-[#E5E3DC] bg-white p-1">
+                <span className="rounded-full bg-[#0F6B54] px-4 py-1.5 text-xs font-bold text-white">
+                  E-Commerce &amp; F&amp;B
+                </span>
+                <Link
+                  to="/studio/stayloka"
+                  className="rounded-full px-4 py-1.5 text-xs font-semibold text-[#52525B] hover:text-[#075B46]"
+                >
+                  StayLoka v1.0 (Homestay &amp; Chalet)
+                </Link>
+              </div>
+            </div>
             {/* Semi-Custom Template Status & 1-Click Publish Bar */}
             <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#0F6B54]/30 bg-white p-4 shadow-xs">
               <div className="space-y-1">

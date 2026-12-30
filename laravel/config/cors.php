@@ -50,6 +50,10 @@ return [
         'api/commerce',
         'api/commerce/*',
         'api/public/stores/*',
+        // GOSME Suite — StayLoka Homestay & Chalet Booking
+        'api/stayloka',
+        'api/stayloka/*',
+        'api/public/stayloka/*',
     ],
 
     'allowed_methods' => ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],

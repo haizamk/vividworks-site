@@ -20,6 +20,9 @@ use App\Http\Controllers\Api\CheckSubdomainController;
 use App\Http\Controllers\Api\Commerce\CommerceMerchantController;
 use App\Http\Controllers\Api\Commerce\CommercePublicStorefrontController;
 use App\Http\Controllers\Api\Commerce\CommerceWebhookController;
+use App\Http\Controllers\Api\StayLoka\StayLokaMerchantController;
+use App\Http\Controllers\Api\StayLoka\StayLokaPublicController;
+use App\Http\Controllers\Api\StayLoka\StayLokaWebhookController;
 use App\Http\Controllers\Api\DatabaseHosting\TenantDatabaseController;
 use App\Http\Controllers\Api\CustomerMediaUploadController;
 use App\Http\Controllers\Api\MediaLibraryController;
@@ -247,8 +250,68 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
     Route::get('/commerce/{projectId}/customers/export', [CommerceMerchantController::class, 'exportCustomersCsv'])
         ->middleware(['verified', 'throttle:12,1'])
         ->where('projectId', '[A-Za-z0-9_]+');
+
+    // GOSME Suite — StayLoka v1.0 (Homestay & Chalet Booking)
+    Route::get('/stayloka/{projectId}/property', [StayLokaMerchantController::class, 'showProperty'])
+        ->middleware(['verified', 'throttle:60,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::put('/stayloka/{projectId}/property', [StayLokaMerchantController::class, 'updateProperty'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::post('/stayloka/{projectId}/publish', [StayLokaMerchantController::class, 'publishProperty'])
+        ->middleware(['verified', 'throttle:12,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::get('/stayloka/{projectId}/units', [StayLokaMerchantController::class, 'indexUnits'])
+        ->middleware(['verified', 'throttle:60,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::post('/stayloka/{projectId}/units', [StayLokaMerchantController::class, 'storeUnit'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::put('/stayloka/{projectId}/units/{unitId}', [StayLokaMerchantController::class, 'updateUnit'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where(['projectId' => '[A-Za-z0-9_]+', 'unitId' => '[0-9a-f-]{36}']);
+    Route::delete('/stayloka/{projectId}/units/{unitId}', [StayLokaMerchantController::class, 'destroyUnit'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where(['projectId' => '[A-Za-z0-9_]+', 'unitId' => '[0-9a-f-]{36}']);
+    Route::post('/stayloka/{projectId}/units/{unitId}/seasonal-rates', [StayLokaMerchantController::class, 'storeSeasonalRate'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where(['projectId' => '[A-Za-z0-9_]+', 'unitId' => '[0-9a-f-]{36}']);
+    Route::delete('/stayloka/{projectId}/seasonal-rates/{rateId}', [StayLokaMerchantController::class, 'destroySeasonalRate'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where(['projectId' => '[A-Za-z0-9_]+', 'rateId' => '[0-9a-f-]{36}']);
+    Route::post('/stayloka/{projectId}/units/{unitId}/block-dates', [StayLokaMerchantController::class, 'blockDates'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where(['projectId' => '[A-Za-z0-9_]+', 'unitId' => '[0-9a-f-]{36}']);
+    Route::delete('/stayloka/{projectId}/units/{unitId}/block-dates/{date}', [StayLokaMerchantController::class, 'unblockDate'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where(['projectId' => '[A-Za-z0-9_]+', 'unitId' => '[0-9a-f-]{36}', 'date' => '\d{4}-\d{2}-\d{2}']);
+    Route::get('/stayloka/{projectId}/bookings', [StayLokaMerchantController::class, 'indexBookings'])
+        ->middleware(['verified', 'throttle:60,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::put('/stayloka/{projectId}/bookings/{bookingId}', [StayLokaMerchantController::class, 'updateBooking'])
+        ->middleware(['verified', 'throttle:30,1'])
+        ->where(['projectId' => '[A-Za-z0-9_]+', 'bookingId' => '[0-9a-f-]{36}']);
     });
 });
+
+Route::prefix('public/stayloka/{slug}')->where(['slug' => '[a-z0-9-]{2,63}'])->group(function (): void {
+    Route::get('/', [StayLokaPublicController::class, 'showProperty'])->middleware('throttle:120,1');
+    Route::get('/units/{unitId}/availability', [StayLokaPublicController::class, 'unitAvailability'])
+        ->whereUuid('unitId')
+        ->middleware('throttle:120,1');
+    Route::post('/quote', [StayLokaPublicController::class, 'quote'])->middleware('throttle:60,1');
+    Route::post('/bookings', [StayLokaPublicController::class, 'createBooking'])->middleware('throttle:20,1');
+    Route::post('/lookup', [StayLokaPublicController::class, 'lookup'])->middleware('throttle:20,1');
+    Route::get('/bookings/{token}', [StayLokaPublicController::class, 'showBooking'])->middleware('throttle:60,1');
+    Route::post('/bookings/{token}/retry-payment', [StayLokaPublicController::class, 'retryPayment'])->middleware('throttle:20,1');
+});
+
+Route::post('/webhooks/stayloka/toyyibpay/{propertyId}', [StayLokaWebhookController::class, 'toyyibpay'])
+    ->whereUuid('propertyId')
+    ->middleware('throttle:120,1');
+Route::post('/webhooks/stayloka/billplz/{propertyId}', [StayLokaWebhookController::class, 'billplz'])
+    ->whereUuid('propertyId')
+    ->middleware('throttle:120,1');
 
 Route::prefix('public/stores/{slug}')->where(['slug' => '[a-z0-9-]{2,63}'])->group(function (): void {
     Route::get('/', [CommercePublicStorefrontController::class, 'showStore'])->middleware('throttle:120,1');

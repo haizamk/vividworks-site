@@ -32,6 +32,8 @@ const KedaiDemoPage = lazy(() => import("../pages/KedaiDemoPage.tsx"));
 const KedaiPublicPage = lazy(() => import("../pages/KedaiPublicPage.tsx"));
 const SajianDemoPage = lazy(() => import("../pages/SajianDemoPage.tsx"));
 const SajianPublicPage = lazy(() => import("../pages/SajianPublicPage.tsx"));
+const StayLokaDemoPage = lazy(() => import("../pages/StayLokaDemoPage.tsx"));
+const StayLokaPublicPage = lazy(() => import("../pages/StayLokaPublicPage.tsx"));
 const NotFoundPage = lazy(() => import("../pages/NotFoundPage.tsx"));
 
 const DashboardPage = lazy(() =>
@@ -57,6 +59,9 @@ const DatabasesPage = lazy(() =>
 );
 const CommercePage = lazy(() =>
   import("../stitch/studio/CommercePage.tsx").then((module) => ({ default: module.CommercePage })),
+);
+const StayLokaPage = lazy(() =>
+  import("../stitch/studio/StayLokaPage.tsx").then((module) => ({ default: module.StayLokaPage })),
 );
 const WhatsAppPage = lazy(() =>
   import("../stitch/studio/WhatsAppPage.tsx").then((module) => ({ default: module.WhatsAppPage })),
@@ -157,6 +162,8 @@ export function AppRoutes() {
           <Route path="/kedai/:slug" element={<KedaiPublicPage />} />
           <Route path="/sajian-demo" element={<SajianDemoPage />} />
           <Route path="/sajian/:slug" element={<SajianPublicPage />} />
+          <Route path="/stayloka-demo" element={<StayLokaDemoPage />} />
+          <Route path="/stayloka/:slug" element={<StayLokaPublicPage />} />
 
           <Route element={<RootLayout />}>
             <Route index element={<HomePage />} />
@@ -194,10 +201,13 @@ export function AppRoutes() {
           <Route path="/studio/pangkalan-data" element={withAuth(<DatabasesPage />)} />
           <Route path="/studio/modul" element={withAuth(<CommercePage />)} />
           <Route path="/studio/kedai" element={withAuth(<CommercePage />)} />
+          <Route path="/studio/stayloka" element={withAuth(<StayLokaPage />)} />
           <Route path="/kedai-demo" element={<KedaiDemoPage />} />
           <Route path="/kedai/:slug" element={<KedaiPublicPage />} />
           <Route path="/sajian-demo" element={<SajianDemoPage />} />
           <Route path="/sajian/:slug" element={<SajianPublicPage />} />
+          <Route path="/stayloka-demo" element={<StayLokaDemoPage />} />
+          <Route path="/stayloka/:slug" element={<StayLokaPublicPage />} />
           <Route path="/studio/whatsapp" element={withAuth(<WhatsAppPage />)} />
           <Route path="/studio/langganan" element={withAuth(<BillingPage />)} />
           <Route path="/studio/tiket" element={withAuth(<TicketsPage />)} />
@@ -237,6 +247,8 @@ export function AppRoutes() {
         <Route path="/kedai/:slug" element={<KedaiPublicPage />} />
         <Route path="/sajian-demo" element={<SajianDemoPage />} />
         <Route path="/sajian/:slug" element={<SajianPublicPage />} />
+        <Route path="/stayloka-demo" element={<StayLokaDemoPage />} />
+        <Route path="/stayloka/:slug" element={<StayLokaPublicPage />} />
         <Route path="/studio" element={withAuth(<DashboardPage />)} />
         <Route path="/studio/laman" element={withAuth(<SitesPage />)} />
         <Route path="/studio/editor" element={withAuth(<EditorPage />)} />
@@ -247,6 +259,7 @@ export function AppRoutes() {
         <Route path="/studio/pangkalan-data" element={withAuth(<DatabasesPage />)} />
         <Route path="/studio/modul" element={withAuth(<CommercePage />)} />
         <Route path="/studio/kedai" element={withAuth(<CommercePage />)} />
+        <Route path="/studio/stayloka" element={withAuth(<StayLokaPage />)} />
         <Route path="/studio/whatsapp" element={withAuth(<WhatsAppPage />)} />
         <Route path="/studio/langganan" element={withAuth(<BillingPage />)} />
         <Route path="/studio/tiket" element={withAuth(<TicketsPage />)} />

@@ -33,9 +33,9 @@ return [
         ],
         [
             'key' => 'booking',
-            'name' => 'Sistem Tempahan & Janji Temu',
-            'summary' => 'Kalendar tempahan slot masa untuk klinik, salon, bengkel, homestay & servis.',
-            'status' => 'coming_soon',
+            'name' => 'StayLoka — Tempahan Homestay & Chalet',
+            'summary' => 'Kalendar ketersediaan setiap unit, harga hari biasa/hujung minggu/musim, anti-double-booking, deposit FPX % & WhatsApp Google Maps.',
+            'status' => 'active',
         ],
         [
             'key' => 'digital_lms',

@@ -62,6 +62,26 @@ export const GOSME_SUITE_TEMPLATES: readonly GosmeSuiteTemplate[] = [
     demoUrl: "/sajian-demo",
   },
   {
+    id: "stayloka-homestay",
+    version: "1.0",
+    orderLabel: "Template Pelancongan #1",
+    moduleLabel: "Sistem Tempahan Homestay",
+    title: "StayLoka — Homestay & Chalet",
+    industry: "Homestay, Chalet, Villa & Penginapan",
+    badge: "Aktif · Demo Live",
+    status: "active",
+    image: "/templates/media/villa-serenity/hero.jpg",
+    summary:
+      "Sistem tempahan penginapan semi-custom mengikut unit dengan kalendar ketersediaan berwarna, harga hari biasa/hujung minggu/musim, anti-double-booking, deposit FPX (%) dan WhatsApp Google Maps.",
+    features: [
+      "Kalendar ketersediaan setiap unit & pencegahan tempahan bertindih",
+      "Harga automatik hari biasa, hujung minggu & musim khas",
+      "Deposit peratusan FPX (ToyyibPay/Billplz) dengan 0% caj GOSME",
+      "Pengesahan tempahan & pautan Google Maps melalui WhatsApp",
+    ],
+    demoUrl: "/stayloka-demo",
+  },
+  {
     id: "tempahan-servis",
     version: "1.0",
     orderLabel: "Template #2",

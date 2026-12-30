@@ -61,3 +61,8 @@ if ((bool) config('database-hosting.usage_poll_enabled', false)) {
         ->timezone($gdhTz)
         ->withoutOverlapping();
 }
+
+Schedule::command('stayloka:expire-holds')
+    ->everyMinute()
+    ->timezone('Asia/Kuala_Lumpur')
+    ->withoutOverlapping();
