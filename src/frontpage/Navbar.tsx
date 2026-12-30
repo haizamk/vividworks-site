@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, Sparkles, X } from "lucide-react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Logo } from "../components/brand/Logo.tsx";
 import { futureTarget } from "../lib/actions.ts";
@@ -41,7 +41,17 @@ export function Navbar() {
       <div className="gosme-navbar-inner">
         <Link to="/#utama" aria-label="GOSME halaman utama"><Logo tone="light" size="md" /></Link>
         <nav className="gosme-desktop-nav" aria-label="Navigasi utama">
-          <NavLink to="/templates">Template</NavLink><a href={demoEditorUrl}>Demo Editor</a><a href="/#ciri">Ciri-ciri</a><a href="/#harga">Harga</a><a href="/#faq">FAQ</a>
+          <NavLink to="/templates">Template</NavLink>
+          <a href={demoEditorUrl}>Demo Editor</a>
+          <NavLink to="/suite" className="gosme-nav-suite-pill">
+            <span className="gosme-suite-dot" aria-hidden="true" />
+            <Sparkles size={13} aria-hidden="true" />
+            <span>GOSME Suite</span>
+            <span className="gosme-suite-badge">Baharu</span>
+          </NavLink>
+          <a href="/#ciri">Ciri-ciri</a>
+          <a href="/#harga">Harga</a>
+          <a href="/#faq">FAQ</a>
         </nav>
         <div className="gosme-navbar-actions">
           {loginExternal ? <a href={loginHref} className="gosme-login-link">Log Masuk</a> : <Link to={loginHref} className="gosme-login-link">Log Masuk</Link>}
@@ -49,7 +59,7 @@ export function Navbar() {
         </div>
         <button className="gosme-mobile-toggle" type="button" aria-expanded={open} aria-label={open ? "Tutup menu" : "Buka menu"} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
       </div>
-      {open ? <nav className="gosme-mobile-nav" aria-label="Navigasi mudah alih">{frontNav.filter((item) => ["utama", "templates", "ciri", "harga", "faq", "hubungi"].includes(item.id)).map((item) => <a key={item.id} href={item.href} onClick={() => setOpen(false)}>{item.label}</a>)}<a href={demoEditorUrl} onClick={() => setOpen(false)}>Demo Editor</a>{loginExternal ? <a href={loginHref}>Log Masuk</a> : <Link to={loginHref}>Log Masuk</Link>}{startExternal ? <a className="gosme-nav-cta" href={startHref}>Daftar Percuma</a> : <Link className="gosme-nav-cta" to={startHref}>Daftar Percuma</Link>}</nav> : null}
+      {open ? <nav className="gosme-mobile-nav" aria-label="Navigasi mudah alih">{frontNav.filter((item) => ["utama", "templates", "ciri", "harga", "faq", "hubungi"].includes(item.id)).map((item) => <a key={item.id} href={item.href} onClick={() => setOpen(false)}>{item.label}</a>)}<a href={demoEditorUrl} onClick={() => setOpen(false)}>Demo Editor</a><NavLink to="/suite" className="gosme-nav-suite-pill" onClick={() => setOpen(false)}><span className="gosme-suite-dot" aria-hidden="true" /><Sparkles size={13} aria-hidden="true" /><span>GOSME Suite</span><span className="gosme-suite-badge">Baharu</span></NavLink>{loginExternal ? <a href={loginHref}>Log Masuk</a> : <Link to={loginHref}>Log Masuk</Link>}{startExternal ? <a className="gosme-nav-cta" href={startHref}>Daftar Percuma</a> : <Link className="gosme-nav-cta" to={startHref}>Daftar Percuma</Link>}</nav> : null}
     </header>
   );
 }

@@ -76,7 +76,7 @@ function buildStudioNav(
     {
       id: "commerce",
       to: "/studio/modul",
-      label: "Modul Perniagaan",
+      label: "GOSME Suite",
       icon: Store,
       end: false,
       matchPaths: ["/studio/modul", "/studio/kedai"],

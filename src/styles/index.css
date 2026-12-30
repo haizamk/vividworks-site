@@ -294,8 +294,15 @@ body {
 .fp-shell .gosme-navbar { position:sticky; top:0; z-index:60; color:#fff; background:rgba(4,15,36,.88); border-bottom:1px solid rgba(255,255,255,.09); backdrop-filter:blur(18px); transition:background .25s,box-shadow .25s; }
 .fp-shell .gosme-navbar.is-scrolled { background:rgba(4,15,36,.97); box-shadow:0 12px 35px rgba(0,0,0,.18); }
 .gosme-navbar-inner { max-width:1320px; height:76px; padding:0 28px; margin:auto; display:flex; align-items:center; justify-content:space-between; gap:24px; }
-.gosme-desktop-nav { display:flex; align-items:center; gap:34px; color:#e7efff; font-size:13px; font-weight:700; }
-.gosme-desktop-nav a { transition:color .2s; } .gosme-desktop-nav a:hover { color:#47f2c1; }
+.gosme-desktop-nav { display:flex; align-items:center; gap:24px; color:#e7efff; font-size:13px; font-weight:700; }
+.gosme-desktop-nav a { transition:color .2s; white-space:nowrap; } .gosme-desktop-nav a:hover { color:#47f2c1; }
+.gosme-nav-suite-pill { display:inline-flex; align-items:center; gap:7px; padding:6px 12px; border:1px solid rgba(82,240,202,.45); border-radius:999px; background:linear-gradient(120deg,rgba(15,107,84,.38),rgba(16,185,129,.16)); color:#a7f3d0 !important; font-size:12px; font-weight:800; line-height:1; box-shadow:0 0 14px rgba(71,242,193,.12); transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease; }
+.gosme-nav-suite-pill:hover,.gosme-nav-suite-pill[aria-current="page"] { transform:translateY(-1px); border-color:rgba(110,247,212,.85); background:linear-gradient(120deg,rgba(15,107,84,.55),rgba(16,185,129,.26)); color:#ffffff !important; box-shadow:0 0 22px rgba(71,242,193,.28); }
+.gosme-suite-dot { width:7px; height:7px; border-radius:999px; background:#47f2c1; flex:none; }
+.gosme-suite-badge { display:inline-flex; align-items:center; padding:3px 7px; border-radius:999px; background:#47f2c1; color:#03251d; font-size:9px; font-weight:900; letter-spacing:.04em; text-transform:uppercase; }
+@keyframes gosme-suite-pulse { 0%,100% { box-shadow:0 0 0 0 rgba(71,242,193,.65); opacity:1; } 50% { box-shadow:0 0 0 6px rgba(71,242,193,0); opacity:.78; } }
+@media (prefers-reduced-motion:no-preference) { .gosme-suite-dot { animation:gosme-suite-pulse 2s ease-in-out infinite; } }
+.gosme-mobile-nav .gosme-nav-suite-pill { width:fit-content; margin:6px 10px; padding:9px 14px; font-size:13px; }
 .gosme-navbar-actions { display:flex; align-items:center; gap:12px; }
 .gosme-login-link { border:1px solid rgba(255,255,255,.55); border-radius:999px; padding:10px 19px; font-size:12px; font-weight:700; color:#fff; }
 .gosme-nav-cta,.gosme-button-primary { display:inline-flex; align-items:center; justify-content:center; gap:9px; border-radius:999px; background:linear-gradient(110deg,#00c987,#13dcae); color:#03251d; font-weight:800; box-shadow:0 8px 28px rgba(0,220,160,.26); transition:transform .2s,box-shadow .2s; }
@@ -344,8 +351,8 @@ body {
 .gosme-marketing-shell { color:#10213d; background:#f3f7ff; }
 .gosme-marketing-shell .gosme-navbar { position:sticky; top:0; z-index:60; color:#fff; background:rgba(4,15,36,.94); border-bottom:1px solid rgba(255,255,255,.09); backdrop-filter:blur(18px); box-shadow:0 10px 30px rgba(3,14,33,.12); }
 .gosme-marketing-shell .gosme-navbar.is-scrolled { background:rgba(4,15,36,.98); }
-.gosme-marketing-shell .gosme-navbar .gosme-desktop-nav a { color:#dce9f8; }
-.gosme-marketing-shell .gosme-navbar .gosme-desktop-nav a:hover { color:#52f0ca; }
+.gosme-marketing-shell .gosme-navbar .gosme-desktop-nav a:not(.gosme-nav-suite-pill) { color:#dce9f8; }
+.gosme-marketing-shell .gosme-navbar .gosme-desktop-nav a:not(.gosme-nav-suite-pill):hover { color:#52f0ca; }
 .gosme-marketing-shell .gosme-login-link { display:inline-flex; min-height:40px; align-items:center; justify-content:center; padding:0 17px; border:1px solid rgba(255,255,255,.65); border-radius:999px; color:#fff; font-size:12px; font-weight:750; }
 .gosme-marketing-shell .gosme-nav-cta { display:inline-flex; min-height:40px; align-items:center; justify-content:center; padding:0 19px; border-radius:999px; color:#03251d; background:linear-gradient(100deg,#3df0b7,#00c987); font-size:12px; font-weight:900; box-shadow:0 8px 24px rgba(0,201,135,.2); }
 .gosme-marketing-shell .gosme-mobile-toggle { color:#fff; }

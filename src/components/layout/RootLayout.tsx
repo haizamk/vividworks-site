@@ -9,7 +9,7 @@ import { Header } from "./Header.tsx";
 import { RouteFallback } from "./RouteFallback.tsx";
 
 const MARKETING_PATHS = new Set([
-  "/", "/pricing", "/bandingkan-pelan", "/templates", "/how-it-works", "/faq", "/contact",
+  "/", "/pricing", "/bandingkan-pelan", "/suite", "/templates", "/how-it-works", "/faq", "/contact",
   "/privacy", "/terms", "/akan-datang",
   "/login", "/register", "/verify-email", "/forgot-password", "/reset-password",
 ]);

@@ -529,13 +529,13 @@ export function KedaiModenStorefront({
           <div className="km-preview-bar-inner">
             <span className="km-preview-chip">
               <ShoppingBag size={12} aria-hidden="true" />
-              Pratonton Template #1: Kedai Moden (Kedai Runcit) · Pelan Pro Semi-Custom
+              Pratonton Template #1: Kedai Moden (Kedai Runcit) · GOSME Suite
             </span>
             <div className="km-preview-links">
               <span style={{ opacity: 0.85 }}>
                 Kupon demo: <strong>JIMAT5</strong> · Semak Pesanan: <strong>GS-DEMO01</strong>
               </span>
-              <a href="/pricing">Lihat Pelan Pro →</a>
+              <a href="/suite">Lihat GOSME Suite →</a>
             </div>
           </div>
         </div>

@@ -390,12 +390,12 @@ export function CommercePage() {
   }
 
   return (
-    <StudioShell title="Modul Perniagaan (Pro)">
+    <StudioShell title="GOSME Suite">
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm text-[#52525B]">
-              Pelan Pro menggunakan konsep <strong>Semi-Custom</strong> — susun atur template ditetapkan kemas supaya sentiasa responsif &amp; pantas; anda hanya perlu kemas kini jenama, gambar hero, produk dan tetapan teknikal.
+              <strong>GOSME Suite</strong> menggunakan konsep <strong>Semi-Custom</strong> — susun atur template ditetapkan kemas supaya sentiasa responsif &amp; pantas; anda hanya perlu kemas kini jenama, gambar hero, produk dan tetapan teknikal.
             </p>
           </div>
           {projects.length > 0 && status?.allowed ? (
@@ -493,21 +493,21 @@ export function CommercePage() {
             <div className="bg-gradient-to-br from-[#051303] via-[#0B2E23] to-[#0F6B54] p-6 text-white sm:p-8">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
                 <Lock size={12} aria-hidden="true" />
-                Eksklusif Pelan Pro &amp; Elite
+                Eksklusif GOSME Suite
               </span>
               <h2 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
                 Template E-Commerce #1: Kedai Moden v1.0
               </h2>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-emerald-50/90">
                 Pelan <strong>Starter</strong> dan <strong>Grow</strong> kekal sebagai pelan laman web asas.
-                Naik taraf ke <strong>Pelan Pro</strong> untuk mengaktifkan sistem jualan semi-custom dengan susun atur profesional tetap — anda hanya ubah jenama, gambar hero, produk &amp; tetapan teknikal. <strong>0% caj transaksi daripada GOSME.</strong>
+                Naik taraf ke <strong>GOSME Suite</strong> untuk mengaktifkan sistem jualan semi-custom dengan susun atur profesional tetap — anda hanya ubah jenama, gambar hero, produk &amp; tetapan teknikal. <strong>0% caj transaksi daripada GOSME.</strong>
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <Link
                   to="/studio/langganan"
                   className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-[#051303] transition hover:bg-emerald-50"
                 >
-                  Naik Taraf ke Pelan Pro
+                  Naik Taraf ke GOSME Suite
                 </Link>
                 <a
                   href="/kedai-demo"
