@@ -12,6 +12,28 @@ return [
         'business' => 5000,
     ],
 
+    'included_suite_slots_by_plan' => [
+        'pro' => 1,
+        'professional' => 1,
+        'elite' => 5,
+        'business' => 5,
+    ],
+
+    'suite_slot_addon' => [
+        'monthly_myr' => 29.00,
+        'yearly_myr' => 240.00,
+        'currency' => 'MYR',
+        'max_quantity_per_order' => 10,
+    ],
+
+    'suite_template_prefixes' => [
+        'kedai-moden',
+        'sajian-moden',
+        'stayloka',
+        'servisloka',
+        'autopro',
+    ],
+
     'default_currency' => 'MYR',
 
     'toyyibpay' => [

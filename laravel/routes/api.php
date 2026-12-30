@@ -7,6 +7,8 @@ use App\Http\Controllers\Api\Billing\BillingPayPalCaptureOrderController;
 use App\Http\Controllers\Api\Billing\BillingProMonthlyCheckoutController;
 use App\Http\Controllers\Api\Billing\BillingProMonthlyConsentController;
 use App\Http\Controllers\Api\Billing\BillingSandboxCatalogController;
+use App\Http\Controllers\Api\Billing\BillingSuiteSlotCheckoutController;
+use App\Http\Controllers\Api\Billing\BillingSuiteSlotConsentController;
 use App\Http\Controllers\Api\Billing\PayPalLiveWebhookController;
 use App\Http\Controllers\Api\Billing\PayPalSandboxWebhookController;
 use App\Http\Controllers\Api\Auth\ForgotPasswordController;
@@ -23,6 +25,7 @@ use App\Http\Controllers\Api\CheckSubdomainController;
 use App\Http\Controllers\Api\Commerce\CommerceMerchantController;
 use App\Http\Controllers\Api\Commerce\CommercePublicStorefrontController;
 use App\Http\Controllers\Api\Commerce\CommerceWebhookController;
+use App\Http\Controllers\Api\Commerce\SuiteSlotController;
 use App\Http\Controllers\Api\StayLoka\StayLokaMerchantController;
 use App\Http\Controllers\Api\StayLoka\StayLokaPublicController;
 use App\Http\Controllers\Api\StayLoka\StayLokaWebhookController;
@@ -174,6 +177,12 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
         ->middleware(['verified', 'throttle:20,1']);
     Route::post('/billing/paypal/capture-order', BillingPayPalCaptureOrderController::class)
         ->middleware(['verified', 'throttle:20,1']);
+    Route::get('/billing/suite-slot/consent', BillingSuiteSlotConsentController::class)
+        ->middleware(['verified', 'throttle:30,1']);
+    Route::post('/billing/suite-slot/checkout', BillingSuiteSlotCheckoutController::class)
+        ->middleware(['verified', 'throttle:20,1']);
+    Route::get('/suite/slots', [SuiteSlotController::class, 'show'])
+        ->middleware(['verified', 'throttle:60,1']);
     Route::get('/media-library', [MediaLibraryController::class, 'index'])
         ->middleware(['verified', 'throttle:60,1']);
     Route::get('/media-library/quota', [MediaLibraryController::class, 'quota'])

@@ -8,12 +8,14 @@ use App\Models\BillingWebhookEvent;
 use App\Models\Tenant;
 use App\Contracts\Billing\PaymentProviderInterface;
 use App\Services\Billing\SubscriptionActivationService;
+use App\Services\Commerce\SuiteSlotService;
 use Illuminate\Support\Facades\Log;
 
 final class PayPalWebhookProcessor
 {
     public function __construct(
         private readonly SubscriptionActivationService $activation,
+        private readonly SuiteSlotService $suiteSlots,
     ) {}
 
     /**
@@ -144,8 +146,12 @@ final class PayPalWebhookProcessor
         }
 
         if ($eventType === 'BILLING.SUBSCRIPTION.CANCELLED') {
+            $resourceId = $this->resourceId($eventBody);
+            if ($resourceId !== null) {
+                $this->suiteSlots->cancelAddonByProviderRef($provider->providerKey(), $resourceId);
+            }
             Log::info('paypal_subscription_cancelled', [
-                'resource_id' => $this->resourceId($eventBody),
+                'resource_id' => $resourceId,
             ]);
 
             return;
@@ -189,6 +195,42 @@ final class PayPalWebhookProcessor
             $planId = $resource['plan_id'];
         }
 
+        if (strtolower(trim((string) $session->plan_code)) === 'suite_slot') {
+            $tenant = Tenant::query()->whereKey($session->tenant_id)->first();
+            if ($tenant !== null) {
+                $quantity = 1;
+                if (is_array($resource) && isset($resource['quantity']) && is_numeric($resource['quantity'])) {
+                    $quantity = max(1, (int) $resource['quantity']);
+                } elseif (is_array($resource) && is_string($resource['custom_id'] ?? null)) {
+                    $meta = json_decode($resource['custom_id'], true);
+                    if (is_array($meta) && isset($meta['quantity']) && is_numeric($meta['quantity'])) {
+                        $quantity = max(1, (int) $meta['quantity']);
+                    }
+                }
+                $unitMyr = (float) config('commerce.suite_slot_addon.monthly_myr', 29.00);
+                $this->suiteSlots->activateAddon(
+                    $tenant,
+                    $quantity,
+                    'monthly',
+                    $unitMyr * $quantity,
+                    $provider->providerKey(),
+                    $subscriptionId,
+                    null,
+                    $session->user_id ? (string) $session->user_id : null,
+                    'PayPal Recurring Subscription add-on Slot Sistem Aktif',
+                );
+            }
+
+            if ($session->status !== 'completed') {
+                $session->update([
+                    'status' => 'completed',
+                    'completed_at' => now(),
+                ]);
+            }
+
+            return;
+        }
+
         $this->activation->activateFromCheckoutSession($session, $planId);
     }
 
@@ -217,6 +259,39 @@ final class PayPalWebhookProcessor
         $tenantId = isset($meta['tenant_id']) && is_string($meta['tenant_id']) ? $meta['tenant_id'] : '';
         $planCode = isset($meta['plan_code']) && is_string($meta['plan_code']) ? $meta['plan_code'] : '';
         $months = isset($meta['months']) && is_numeric($meta['months']) ? (int) $meta['months'] : 12;
+
+        if (($meta['kind'] ?? null) === 'suite_slot_addon') {
+            if ($tenantId === '') {
+                return;
+            }
+            $tenant = Tenant::query()->whereKey($tenantId)->first();
+            if ($tenant === null) {
+                return;
+            }
+            $orderRef = is_string($resource['supplementary_data']['related_ids']['order_id'] ?? null)
+                ? $resource['supplementary_data']['related_ids']['order_id']
+                : ($this->resourceId($eventBody) ?? '');
+            if ($orderRef === '') {
+                return;
+            }
+            $quantity = isset($meta['quantity']) && is_numeric($meta['quantity']) ? max(1, (int) $meta['quantity']) : 1;
+            $cycle = isset($meta['billing_cycle']) && is_string($meta['billing_cycle']) ? $meta['billing_cycle'] : 'yearly';
+            $amount = isset($meta['amount']) && is_numeric($meta['amount']) ? (float) $meta['amount'] : (240.00 * $quantity);
+
+            $this->suiteSlots->activateAddon(
+                $tenant,
+                $quantity,
+                $cycle,
+                $amount,
+                $provider->providerKey(),
+                $orderRef,
+                max(1, $months),
+                null,
+                'PayPal Webhook PAYMENT.CAPTURE.COMPLETED add-on Slot Sistem Aktif',
+            );
+
+            return;
+        }
 
         if ($tenantId === '' || $planCode === '') {
             return;

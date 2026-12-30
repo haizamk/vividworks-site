@@ -54,7 +54,7 @@ export function PricingCard({ plan, cycle = "triennial" }: { plan: PricingPlan; 
       {isPro ? (
         <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-amber-400/50 bg-gradient-to-r from-emerald-500/15 to-amber-400/20 px-3.5 py-2 text-[11px] font-extrabold tracking-wide text-amber-200 uppercase">
           <Sparkles size={14} className="shrink-0 text-amber-300" aria-hidden="true" />
-          <span>Access Ke GOSME SUITE (0% Caj)</span>
+          <span>Access Ke GOSME SUITE · 1 Slot Sistem Aktif (0% Caj)</span>
         </div>
       ) : null}
       <ul className="mt-6 grid gap-3 text-sm leading-6">

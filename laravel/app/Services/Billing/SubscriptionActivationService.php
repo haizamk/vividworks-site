@@ -33,6 +33,9 @@ final class SubscriptionActivationService
             }
 
             $planCode = strtolower(trim((string) ($session->plan_code ?: 'grow')));
+            if ($planCode === 'suite_slot') {
+                return;
+            }
             $now = CarbonImmutable::now('UTC');
 
             // End ALL active rows FIRST to respect PostgreSQL partial unique index

@@ -27,6 +27,7 @@ import {
 import { parseMyrToSen } from "../../lib/commerceApi.ts";
 import { getActiveProjectId } from "../../lib/projectSession.ts";
 import { StudioShell } from "./Shell.tsx";
+import { SuiteSlotQuotaBar } from "./SuiteSlotQuotaBar.tsx";
 
 type TabId = "jobs" | "board" | "quotes" | "customers" | "catalog" | "settings";
 
@@ -44,6 +45,7 @@ export function AutoProPage() {
   const [slots, setSlots] = useState<AutoProSlot[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [slotRefreshKey, setSlotRefreshKey] = useState(0);
 
   // Quick drafts
   const [mechName, setMechName] = useState("");
@@ -129,6 +131,7 @@ export function AutoProPage() {
     try {
       const res = await publishAutoProWorkshop(projectId, pubSlug || undefined);
       setNotice(`AutoPro Garage v1.0 diterbitkan di ${res.site_url}`);
+      setSlotRefreshKey((k) => k + 1);
       void loadAll(projectId);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal menerbitkan laman.");
@@ -154,6 +157,12 @@ export function AutoProPage() {
   return (
     <StudioShell title="AutoPro Garage — Bengkel & Pembaikan" activeProjectId={projectId || null}>
       <div className="space-y-5">
+        <SuiteSlotQuotaBar
+          refreshKey={slotRefreshKey}
+          onSlotReleased={() => {
+            if (projectId) void loadAll(projectId);
+          }}
+        />
         {/* GOSME Suite Switcher */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5E3DC] bg-white p-3">
           <div className="flex flex-wrap gap-1.5">

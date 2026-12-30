@@ -12,6 +12,7 @@ use App\Models\ServisLoka\ServisLokaTimeSlot;
 use App\Models\SitePublication;
 use App\Models\SiteRelease;
 use App\Services\Commerce\CommerceEntitlementService;
+use App\Services\Commerce\SuiteSlotService;
 use App\Services\Hosting\TenantDiskUsageService;
 use App\Services\ServisLoka\ServisLokaBookingService;
 use App\Services\ServisLoka\ServisLokaStorefrontRenderer;
@@ -122,6 +123,7 @@ class ServisLokaMerchantController extends Controller
         PersonalTenantResolver $tenantResolver,
         ProjectAuthorizer $authorizer,
         CommerceEntitlementService $entitlements,
+        SuiteSlotService $suiteSlots,
         ServisLokaStorefrontRenderer $renderer,
         SitePublishDeliveryCoordinator $deliveryCoordinator,
         SitePublicationActivator $publicationActivator,
@@ -129,6 +131,7 @@ class ServisLokaMerchantController extends Controller
     ): JsonResponse {
         $business = $this->resolveAuthorizedBusiness($request, $projectId, $tenantResolver, $authorizer, $entitlements);
         $tenant = $tenantResolver->requireForUser($request->user());
+        $suiteSlots->assertCanActivateSuiteProject($tenant->id, $projectId);
 
         $existingPub = SitePublication::query()->where('project_id', $projectId)->first();
         $slugInput = trim((string) ($request->input('slug') ?? ($existingPub?->slug ?? '')));

@@ -26,9 +26,37 @@ export type GrowMonthlyCheckoutResult = {
 
 export type PayPalCaptureOrderResult = {
   ok: boolean;
+  kind?: string;
   plan_code: string;
+  quantity?: number;
   status: string;
   ends_at: string | null;
+  suite_slots?: import("./suiteSlotsApi.ts").SuiteSlotsSummary;
+};
+
+export type SuiteSlotConsent = {
+  plan_code: string;
+  billing_cycle: "monthly" | "yearly";
+  quantity: number;
+  interval_unit: string;
+  interval_count: number;
+  unit_amount: string;
+  amount: string;
+  currency: string;
+  sandbox_test_only: boolean;
+  consent_text_version: string;
+  consent_text: string;
+};
+
+export type SuiteSlotCheckoutResult = {
+  session_id: string;
+  status: string;
+  approve_url: string | null;
+  plan_code: string;
+  billing_cycle: "monthly" | "yearly";
+  quantity: number;
+  amount: string;
+  currency: string;
 };
 
 async function parseJsonBody(response: Response): Promise<unknown> {
@@ -143,4 +171,56 @@ export async function startGrowMonthlyCheckout(
   promoCode?: string,
 ): Promise<GrowMonthlyCheckoutResult> {
   return startPlanCheckout("grow", recurringConsent, billingCycle, promoCode);
+}
+
+export async function fetchSuiteSlotConsent(
+  billingCycle: "monthly" | "yearly",
+  quantity: number = 1,
+): Promise<SuiteSlotConsent> {
+  const qs = `billing_cycle=${encodeURIComponent(billingCycle)}&quantity=${encodeURIComponent(String(quantity))}`;
+  const response = await fetch(`${billingApiBase()}/api/billing/suite-slot/consent?${qs}`, {
+    headers: authRequestHeaders(),
+  });
+  const body = (await parseJsonBody(response)) as SuiteSlotConsent | { message?: string } | null;
+
+  if (response.ok && body && "consent_text" in body) {
+    return body;
+  }
+
+  throw new IdentityApiError(
+    (body && "message" in body && body.message) || "Gagal memuatkan maklumat persetujuan add-on.",
+    {},
+    response.status,
+  );
+}
+
+export async function startSuiteSlotCheckout(
+  billingCycle: "monthly" | "yearly",
+  quantity: number,
+  recurringConsent: boolean,
+): Promise<SuiteSlotCheckoutResult> {
+  const response = await fetch(`${billingApiBase()}/api/billing/suite-slot/checkout`, {
+    method: "POST",
+    headers: {
+      ...authRequestHeaders(),
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({
+      billing_cycle: billingCycle,
+      quantity,
+      recurring_consent: recurringConsent,
+    }),
+  });
+  const body = (await parseJsonBody(response)) as SuiteSlotCheckoutResult | { message?: string } | null;
+
+  if (response.ok && body && "session_id" in body) {
+    return body;
+  }
+
+  throw new IdentityApiError(
+    (body && "message" in body && body.message) || "Gagal memulakan checkout add-on Slot Sistem Aktif.",
+    {},
+    response.status,
+  );
 }

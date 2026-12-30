@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Billing;
 use App\Http\Controllers\Controller;
 use App\Services\Billing\PayPal\PayPalHttpClient;
 use App\Services\Billing\SubscriptionActivationService;
+use App\Services\Commerce\SuiteSlotService;
 use App\Support\Identity\PersonalTenantResolver;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,6 +16,7 @@ class BillingPayPalCaptureOrderController extends Controller
         Request $request,
         PersonalTenantResolver $resolver,
         SubscriptionActivationService $activation,
+        SuiteSlotService $suiteSlots,
     ): JsonResponse {
         $validated = $request->validate([
             'order_id' => ['required', 'string', 'max:64', 'regex:/^[A-Za-z0-9_-]+$/'],
@@ -73,6 +75,35 @@ class BillingPayPalCaptureOrderController extends Controller
             return response()->json([
                 'message' => 'Pesanan PayPal ini tidak tergolong dalam akaun anda.',
             ], 403);
+        }
+
+        if (($meta['kind'] ?? null) === 'suite_slot_addon') {
+            $quantity = isset($meta['quantity']) && is_numeric($meta['quantity']) ? max(1, (int) $meta['quantity']) : 1;
+            $months = isset($meta['months']) && is_numeric($meta['months']) ? max(1, (int) $meta['months']) : 12;
+            $cycle = isset($meta['billing_cycle']) && is_string($meta['billing_cycle']) ? $meta['billing_cycle'] : 'yearly';
+            $amount = isset($meta['amount']) && is_numeric($meta['amount']) ? (float) $meta['amount'] : (240.00 * $quantity);
+
+            $addon = $suiteSlots->activateAddon(
+                $tenant,
+                $quantity,
+                $cycle,
+                $amount,
+                $providerKey,
+                $orderId,
+                $months,
+                (string) $request->user()->getKey(),
+                'PayPal Order Capture add-on Slot Sistem Aktif',
+            );
+
+            return response()->json([
+                'ok' => true,
+                'kind' => 'suite_slot_addon',
+                'plan_code' => 'suite_slot',
+                'quantity' => (int) $addon->quantity,
+                'status' => $addon->status,
+                'ends_at' => $addon->expires_at?->toIso8601String(),
+                'suite_slots' => $suiteSlots->summaryForTenant((string) $tenant->getKey()),
+            ]);
         }
 
         $planCode = isset($meta['plan_code']) && is_string($meta['plan_code']) ? $meta['plan_code'] : 'grow';

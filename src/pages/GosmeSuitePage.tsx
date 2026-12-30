@@ -105,7 +105,9 @@ export default function GosmeSuitePage() {
               RM99.90/bulan
             </span>
             <span aria-hidden="true">·</span>
-            <span>5 Sistem Aktif</span>
+            <span>1 Slot Sistem Aktif · Bebas Pilih 5+ Template</span>
+            <span aria-hidden="true">·</span>
+            <span>Add-on RM29/bln @ RM240/thn</span>
             <span aria-hidden="true">·</span>
             <span>10 Database PostgreSQL 18</span>
             <span aria-hidden="true">·</span>
@@ -274,7 +276,64 @@ export default function GosmeSuitePage() {
             })}
           </div>
 
-          <div className="mt-10 overflow-hidden rounded-3xl border border-emerald-400/30 bg-[#06152b] p-7 text-center text-white shadow-[0_20px_48px_rgba(6,21,43,0.2)] sm:p-10">
+          <div className="mt-10 rounded-3xl border border-[#b9e2d2] bg-white p-6 shadow-[0_14px_34px_rgba(15,107,84,0.08)] sm:p-8">
+            <div className="grid items-center gap-6 lg:grid-cols-12">
+              <div className="lg:col-span-8">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e2faf2] px-3 py-1 text-[11px] font-extrabold tracking-wide text-[#0b7a5c] uppercase">
+                  <Layers size={12} aria-hidden="true" />
+                  Model Slot Sistem Aktif
+                </span>
+                <h3 className="mt-3 text-xl font-extrabold text-[#10213d] sm:text-2xl">
+                  Cara Slot Sistem Aktif Berfungsi
+                </h3>
+                <ul className="mt-3 space-y-2 text-sm leading-6 text-[#41556f]">
+                  <li className="flex items-start gap-2">
+                    <Check size={16} className="mt-1 shrink-0 text-[#0f6b54]" aria-hidden="true" />
+                    <span>
+                      Pelan <strong>GOSME Suite (Pro)</strong> termasuk{" "}
+                      <strong>1 Slot Sistem Aktif</strong> +{" "}
+                      <strong>10 laman web biasa (Builder)</strong> dalam satu akaun.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check size={16} className="mt-1 shrink-0 text-[#0f6b54]" aria-hidden="true" />
+                    <span>
+                      Anda bebas memilih dan menukar daripada mana-mana template industri{" "}
+                      (Kedai Moden, Sajian Moden, StayLoka, ServisLoka &amp; AutoPro Garage).
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check size={16} className="mt-1 shrink-0 text-[#0f6b54]" aria-hidden="true" />
+                    <span>
+                      Perlukan lebih daripada 1 sistem perniagaan berjalan serentak (cth. 2 cawangan
+                      atau 2 jenis bisnes)? Tambah <strong>Slot Sistem Aktif</strong> bila-bila masa
+                      dan kongsi kuota 100 gambar AI &amp; 10 GB storan merentas akaun.
+                    </span>
+                  </li>
+                </ul>
+              </div>
+              <div className="rounded-2xl border border-[#d5e2f1] bg-[#f8fafc] p-5 text-center lg:col-span-4">
+                <p className="text-[11px] font-bold tracking-wider text-[#52657e] uppercase">
+                  Add-on Slot Sistem Aktif
+                </p>
+                <p className="mt-2 text-3xl font-black text-[#0f6b54]">
+                  RM29<span className="text-sm font-semibold text-[#52657e]"> /bln</span>
+                </p>
+                <p className="mt-1 text-xs font-semibold text-[#10213d]">
+                  atau RM240/tahun <span className="text-[#0f6b54]">(hanya RM20/bln · Jimat 31%)</span>
+                </p>
+                <a
+                  href={`${site.studioBillingUrl}?addon=suite-slot`}
+                  className="mt-4 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-[#0f6b54] px-4 text-xs font-bold text-white transition hover:bg-[#095640]"
+                >
+                  Tambah Slot di Studio
+                  <ArrowRight size={14} aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-6 overflow-hidden rounded-3xl border border-emerald-400/30 bg-[#06152b] p-7 text-center text-white shadow-[0_20px_48px_rgba(6,21,43,0.2)] sm:p-10">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/40 bg-amber-400/15 px-3 py-1 text-[11px] font-extrabold tracking-[0.1em] text-amber-200 uppercase">
               <Sparkles size={12} aria-hidden="true" />
               Access Ke GOSME SUITE

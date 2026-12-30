@@ -11,6 +11,7 @@ use App\Models\StayLoka\StayLokaSeasonalRate;
 use App\Models\StayLoka\StayLokaUnit;
 use App\Models\StayLoka\StayLokaUnitNight;
 use App\Services\Commerce\CommerceEntitlementService;
+use App\Services\Commerce\SuiteSlotService;
 use App\Services\HostingUsage\TenantDiskUsageService;
 use App\Services\PersonalTenantResolver;
 use App\Services\ProjectAuthorizer;
@@ -122,6 +123,7 @@ class StayLokaMerchantController extends Controller
         PersonalTenantResolver $tenantResolver,
         ProjectAuthorizer $authorizer,
         CommerceEntitlementService $entitlements,
+        SuiteSlotService $suiteSlots,
         StayLokaStorefrontRenderer $renderer,
         SitePublishDeliveryCoordinator $deliveryCoordinator,
         SitePublicationActivator $publicationActivator,
@@ -129,6 +131,7 @@ class StayLokaMerchantController extends Controller
     ): JsonResponse {
         $property = $this->resolveAuthorizedProperty($request, $projectId, $tenantResolver, $authorizer, $entitlements);
         $tenant = $tenantResolver->requireForUser($request->user());
+        $suiteSlots->assertCanActivateSuiteProject($tenant->id, $projectId);
 
         $existingPub = SitePublication::query()->where('project_id', $projectId)->first();
         $slugInput = trim((string) ($request->input('slug') ?? ($existingPub?->slug ?? '')));

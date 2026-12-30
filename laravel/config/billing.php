@@ -90,6 +90,18 @@ TEXT,
         'pro_monthly_live_text' => <<<'TEXT'
 Anda bersetuju kepada langganan berulang bulanan GOSME Suite (Pro) melalui PayPal. Jumlah akan dicaj secara automatik setiap bulan mengikut harga yang dipaparkan sehingga anda membatalkan langganan dalam akaun PayPal anda. Anda menerima akses penuh kepada semua modul GOSME Suite selepas pengesahan pembayaran.
 TEXT,
+        'suite_slot_monthly_text_version' => env('BILLING_CONSENT_SUITE_SLOT_MONTHLY_VERSION', '2026-12-30-suite-slot-sandbox-v1'),
+        'suite_slot_monthly_text' => <<<'TEXT'
+Anda bersetuju kepada langganan add-on bulanan Slot Sistem Aktif GOSME Suite melalui PayPal. Jumlah akan dicaj secara automatik setiap bulan mengikut bilangan slot yang dipilih sehingga anda membatalkan add-on dalam akaun PayPal anda. Ini ialah harga ujian sandbox.
+TEXT,
+        'suite_slot_monthly_live_text_version' => env('BILLING_CONSENT_SUITE_SLOT_MONTHLY_LIVE_VERSION', '2026-12-30-suite-slot-live-v1'),
+        'suite_slot_monthly_live_text' => <<<'TEXT'
+Anda bersetuju kepada langganan add-on bulanan Slot Sistem Aktif GOSME Suite melalui PayPal. Jumlah akan dicaj secara automatik setiap bulan mengikut bilangan slot yang dipilih (RM29.00/slot/bulan) sehingga anda membatalkan add-on dalam akaun PayPal anda. Langganan utama GOSME Suite (Pro) anda tidak terjejas.
+TEXT,
+        'suite_slot_yearly_text_version' => env('BILLING_CONSENT_SUITE_SLOT_YEARLY_VERSION', '2026-12-30-suite-slot-yearly-v1'),
+        'suite_slot_yearly_text' => <<<'TEXT'
+Saya bersetuju dengan bayaran lumpsum tahunan untuk add-on Slot Sistem Aktif GOSME Suite (RM240.00/slot/tahun — bersamaan RM20.00/bulan) melalui PayPal selama 12 bulan. Langganan utama GOSME Suite (Pro) saya tidak terjejas.
+TEXT,
     ],
 
     'sandbox_test_catalog' => [
@@ -106,6 +118,13 @@ TEXT,
             'interval_count' => 1,
             'amount' => env('BILLING_SANDBOX_PRO_MONTHLY_AMOUNT', '99.90'),
             'currency' => env('BILLING_SANDBOX_PRO_MONTHLY_CURRENCY', 'MYR'),
+        ],
+        'suite_slot_monthly' => [
+            'plan_code' => 'suite_slot',
+            'interval_unit' => 'MONTH',
+            'interval_count' => 1,
+            'amount' => env('BILLING_SANDBOX_SUITE_SLOT_MONTHLY_AMOUNT', '29.00'),
+            'currency' => env('BILLING_SANDBOX_SUITE_SLOT_MONTHLY_CURRENCY', 'MYR'),
         ],
     ],
 
@@ -124,6 +143,13 @@ TEXT,
             'amount' => env('BILLING_LIVE_PRO_MONTHLY_AMOUNT', '99.90'),
             'currency' => env('BILLING_LIVE_PRO_MONTHLY_CURRENCY', 'MYR'),
         ],
+        'suite_slot_monthly' => [
+            'plan_code' => 'suite_slot',
+            'interval_unit' => 'MONTH',
+            'interval_count' => 1,
+            'amount' => env('BILLING_LIVE_SUITE_SLOT_MONTHLY_AMOUNT', '29.00'),
+            'currency' => env('BILLING_LIVE_SUITE_SLOT_MONTHLY_CURRENCY', 'MYR'),
+        ],
     ],
 
     'paypal_sandbox' => [
@@ -133,6 +159,7 @@ TEXT,
         'webhook_id' => env('PAYPAL_SANDBOX_WEBHOOK_ID', ''),
         'plan_grow_monthly_id' => env('PAYPAL_SANDBOX_PLAN_GROW_MONTHLY_ID', ''),
         'plan_pro_monthly_id' => env('PAYPAL_SANDBOX_PLAN_PRO_MONTHLY_ID', ''),
+        'plan_suite_slot_monthly_id' => env('PAYPAL_SANDBOX_PLAN_SUITE_SLOT_MONTHLY_ID', ''),
         'return_url' => env('BILLING_PAYPAL_RETURN_URL', ''),
         'cancel_url' => env('BILLING_PAYPAL_CANCEL_URL', ''),
     ],
@@ -144,6 +171,7 @@ TEXT,
         'webhook_id' => env('PAYPAL_LIVE_WEBHOOK_ID', ''),
         'plan_grow_monthly_id' => env('PAYPAL_LIVE_PLAN_GROW_MONTHLY_ID', ''),
         'plan_pro_monthly_id' => env('PAYPAL_LIVE_PLAN_PRO_MONTHLY_ID', ''),
+        'plan_suite_slot_monthly_id' => env('PAYPAL_LIVE_PLAN_SUITE_SLOT_MONTHLY_ID', ''),
         'return_url' => env('BILLING_PAYPAL_RETURN_URL', ''),
         'cancel_url' => env('BILLING_PAYPAL_CANCEL_URL', ''),
     ],

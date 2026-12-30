@@ -18,6 +18,7 @@ use App\Services\AutoPro\AutoProJobService;
 use App\Services\AutoPro\AutoProStorefrontRenderer;
 use App\Services\AutoPro\AutoProWhatsAppService;
 use App\Services\Commerce\CommerceEntitlementService;
+use App\Services\Commerce\SuiteSlotService;
 use App\Services\Hosting\TenantDiskUsageService;
 use App\Support\Identity\PersonalTenantResolver;
 use App\Support\Identity\ProjectAuthorizer;
@@ -104,6 +105,7 @@ class AutoProMerchantController extends Controller
         PersonalTenantResolver $tenantResolver,
         ProjectAuthorizer $authorizer,
         CommerceEntitlementService $entitlements,
+        SuiteSlotService $suiteSlots,
         AutoProStorefrontRenderer $renderer,
         SitePublishDeliveryCoordinator $deliveryCoordinator,
         SitePublicationActivator $publicationActivator,
@@ -111,6 +113,7 @@ class AutoProMerchantController extends Controller
     ): JsonResponse {
         $workshop = $this->resolveAuthorizedWorkshop($request, $projectId, $tenantResolver, $authorizer, $entitlements);
         $tenant = $tenantResolver->requireForUser($request->user());
+        $suiteSlots->assertCanActivateSuiteProject($tenant->id, $projectId);
 
         $existingPub = SitePublication::query()->where('project_id', $projectId)->first();
         $slugInput = trim((string) ($request->input('slug') ?? ($existingPub?->slug ?? '')));

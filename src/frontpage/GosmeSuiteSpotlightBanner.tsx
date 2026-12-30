@@ -49,7 +49,7 @@ export function GosmeSuiteSpotlightBanner() {
 
             <ul className="mt-5 grid gap-2 text-xs text-emerald-100/95 sm:grid-cols-2 sm:text-[13px]">
               {[
-                "5 Modul Industri Aktif",
+                "1 Slot Sistem Aktif (Bebas Pilih 5+ Template)",
                 "Backend Laravel + PostgreSQL 18",
                 "10 Database GDH Terurus",
                 "Bayaran Selamat via PayPal",
@@ -67,6 +67,9 @@ export function GosmeSuiteSpotlightBanner() {
               <span className="text-xs text-slate-300">/bulan</span>
               <span className="text-xs font-semibold text-emerald-300">
                 · atau serendah RM63.89/bln (3 tahun)
+              </span>
+              <span className="w-full text-[11px] font-medium text-amber-200/90">
+                Add-on slot tambahan RM29/bln atau RM240/thn (RM20/bln)
               </span>
             </div>
 

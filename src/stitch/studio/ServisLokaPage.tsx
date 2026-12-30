@@ -23,6 +23,7 @@ import {
   type ServisLokaSlot,
 } from "../../lib/servisLokaApi.ts";
 import { StudioShell } from "./Shell.tsx";
+import { SuiteSlotQuotaBar } from "./SuiteSlotQuotaBar.tsx";
 
 type TabId = "bookings" | "packages" | "settings";
 
@@ -39,6 +40,7 @@ export function ServisLokaPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [slotRefreshKey, setSlotRefreshKey] = useState(0);
 
   // Publish + Fonnte token input (never prefilled for security)
   const [pubSlug, setPubSlug] = useState("");
@@ -129,6 +131,7 @@ export function ServisLokaPage() {
     try {
       const res = await publishServisLokaBusiness(projectId, pubSlug || undefined);
       setNotice(`Laman ServisLoka v1.0 berjaya diterbitkan di ${res.site_url}`);
+      setSlotRefreshKey((k) => k + 1);
       void loadAll(projectId);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal menerbitkan laman.");
@@ -177,6 +180,12 @@ export function ServisLokaPage() {
   return (
     <StudioShell title="ServisLoka — Aircond & Pembaikan" activeProjectId={projectId || null}>
       <div className="space-y-5">
+        <SuiteSlotQuotaBar
+          refreshKey={slotRefreshKey}
+          onSlotReleased={() => {
+            if (projectId) void loadAll(projectId);
+          }}
+        />
         {/* 3-Tab GOSME Suite Switcher */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5E3DC] bg-white p-3">
           <div className="flex flex-wrap gap-2">

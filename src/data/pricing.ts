@@ -93,16 +93,48 @@ export const planComparisonGroups: ComparisonGroup[] = [
     rows: [
       {
         id: "suiteAccess",
-        label: "Access Ke GOSME SUITE (Semua Modul Industri)",
+        label: "Koleksi Template GOSME SUITE",
         values: {
           free: { text: "Tidak disertakan (Pelan Pro ke atas)", included: false },
           starter: { text: "Tidak disertakan (Laman web asas sahaja)", included: false },
           professional: {
-            text: "AKSES PENUH GOSME SUITE — Kedai Moden, Sajian Moden, StayLoka, ServisLoka & AutoPro Garage",
+            text: "Bebas pilih daripada semua template industri (Kedai Moden, Sajian Moden, StayLoka, ServisLoka & AutoPro Garage)",
             included: true,
           },
           business: {
-            text: "AKSES PENUH GOSME SUITE + Modul & Integrasi Kustom",
+            text: "Semua template GOSME Suite + modul & integrasi kustom",
+            included: true,
+          },
+        },
+      },
+      {
+        id: "suiteSlots",
+        label: "Slot Sistem Aktif (GOSME Suite)",
+        values: {
+          free: { text: "Tidak disertakan", included: false },
+          starter: { text: "Tidak disertakan", included: false },
+          professional: {
+            text: "1 Slot Sistem Aktif disertakan",
+            included: true,
+          },
+          business: {
+            text: "5+ Slot Sistem Aktif (mengikut skop projek)",
+            included: true,
+          },
+        },
+      },
+      {
+        id: "suiteSlotAddon",
+        label: "Add-on Slot Sistem Aktif Tambahan",
+        values: {
+          free: { text: "—", included: false },
+          starter: { text: "—", included: false },
+          professional: {
+            text: "RM29 / slot / bulan atau RM240 / slot / tahun (RM20/bln)",
+            included: true,
+          },
+          business: {
+            text: "Mengikut skop projek",
             included: true,
           },
         },
@@ -428,7 +460,8 @@ export const pricingPlans: PricingPlan[] = [
       note: "Tahunan: RM1,000 · 2 tahun: RM1,900 · 3 tahun: RM2,300 (nilai terbaik).",
     },
     quotas: [
-      "Access Ke GOSME SUITE — 5 Sistem Perniagaan Siap Guna (0% Caj Transaksi)",
+      "Access Ke GOSME SUITE — 1 Slot Sistem Aktif (bebas pilih semua 5+ template · 0% Caj Transaksi)",
+      "Add-on Slot Sistem Aktif: RM29/bln atau RM240/thn (RM20/bln)",
       "15 kali AI Website Generation / bulan",
       "Sehingga 10 laman web aktif · sehingga 15 halaman",
       "100 gambar AI HD / bulan (Produk, Logo & Hero)",
@@ -436,9 +469,9 @@ export const pricingPlans: PricingPlan[] = [
       "Custom Domain untuk setiap laman + analitik lanjutan",
       "10 GB storan hosting · Backup S3 & sokongan keutamaan",
     ],
-    summary: "Termasuk Access Ke GOSME SUITE — sistem perniagaan semi-custom siap guna dengan backend sebenar, 10 Database PostgreSQL 18 & kapasiti tinggi.",
+    summary: "Termasuk Access Ke GOSME SUITE (1 Slot Sistem Aktif, bebas pilih semua template industri) dengan backend sebenar, 10 laman web builder & 10 Database PostgreSQL 18.",
     features: [
-      { id: "gosmeSuite", value: "AKSES PENUH GOSME SUITE — E-Commerce, Restoran F&B, Homestay, Servis Aircond & Bengkel Kereta (0% Caj Transaksi)", confirmed: true },
+      { id: "gosmeSuite", value: "AKSES GOSME SUITE — 1 Slot Sistem Aktif disertakan (bebas pilih Kedai Moden, Sajian Moden, StayLoka, ServisLoka & AutoPro · Add-on RM29/bln @ RM240/thn · 0% Caj Transaksi)", confirmed: true },
       { id: "sites", value: "Sehingga 10 laman web aktif dalam satu akaun", confirmed: true },
       { id: "pages", value: "Sehingga 15 halaman bagi setiap laman web", confirmed: true },
       { id: "aiGenerate", value: "15 kali AI Website Generation setiap bulan", confirmed: true },
@@ -463,7 +496,7 @@ export const pricingPlans: PricingPlan[] = [
       note: "Harga mengikut skop projek. Hubungi pasukan VividWorks untuk sebut harga.", // pragma: allowlist secret
     },
     quotas: [
-      "Access Ke GOSME SUITE + Modul & Integrasi Kustom",
+      "5+ Slot Sistem Aktif GOSME SUITE + Modul & Integrasi Kustom",
       "Bilangan laman & halaman mengikut skop projek",
       "25 Database PostgreSQL 18 (25 GB storan · 30 sambungan/DB)",
       "Integrasi API, CRM, pembayaran & automasi khas",
@@ -471,7 +504,7 @@ export const pricingPlans: PricingPlan[] = [
     ],
     summary: "Pakej berperingkat untuk organisasi atau perniagaan yang perlukan integrasi sistem dan rekaan khas.",
     features: [
-      { id: "gosmeSuite", value: "AKSES PENUH GOSME SUITE + modul & integrasi khas", confirmed: true },
+      { id: "gosmeSuite", value: "5+ Slot Sistem Aktif GOSME SUITE + modul & integrasi khas", confirmed: true },
       { id: "sites", value: "Skop laman & sub-jenama tanpa had mengikut projek", confirmed: true },
       { id: "pages", value: "Struktur halaman & komponen khas", confirmed: true },
       { id: "aiGenerate", value: "Aliran janaan AI & templat eksklusif jenama", confirmed: true },

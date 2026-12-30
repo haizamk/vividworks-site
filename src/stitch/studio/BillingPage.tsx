@@ -32,12 +32,16 @@ import { site } from "../../data/site.ts";
 import {
   capturePayPalOrder,
   fetchPlanConsent,
+  fetchSuiteSlotConsent,
   startPlanCheckout,
+  startSuiteSlotCheckout,
   type BillingPlanKey,
   type GrowMonthlyConsent,
+  type SuiteSlotConsent,
 } from "../../lib/billingApi.ts";
 import { cx } from "../../lib/cx.ts";
 import { fetchTenantProfile, type TenantProfile } from "../../lib/identityApi.ts";
+import { fetchSuiteSlots, type SuiteSlotsSummary } from "../../lib/suiteSlotsApi.ts";
 import { StudioShell } from "./Shell.tsx";
 
 type BillingCycle = "monthly" | "yearly" | "biennial" | "triennial";
@@ -155,6 +159,7 @@ export function BillingPage() {
   const [searchParams] = useSearchParams();
   const paypalState = searchParams.get("paypal");
   const requestedPlan = (searchParams.get("plan") ?? "").trim().toLowerCase();
+  const requestedAddon = (searchParams.get("addon") ?? "").trim().toLowerCase();
   const returnToken = searchParams.get("token");
   const returnSubscriptionId = searchParams.get("subscription_id");
 
@@ -167,6 +172,16 @@ export function BillingPage() {
   const [refreshingStatus, setRefreshingStatus] = useState(false);
   const [capturingOrder, setCapturingOrder] = useState(false);
   const [capturedOrderId, setCapturedOrderId] = useState<string | null>(null);
+
+  // Suite Slot Add-on state
+  const [suiteSlots, setSuiteSlots] = useState<SuiteSlotsSummary | null>(null);
+  const [slotCycle, setSlotCycle] = useState<"monthly" | "yearly">("yearly");
+  const [slotQty, setSlotQty] = useState<number>(1);
+  const [slotModalOpen, setSlotModalOpen] = useState(false);
+  const [slotConsent, setSlotConsent] = useState<SuiteSlotConsent | null>(null);
+  const [slotConsentChecked, setSlotConsentChecked] = useState(false);
+  const [slotBusy, setSlotBusy] = useState(false);
+  const [slotError, setSlotError] = useState<string | null>(null);
 
   const [open, setOpen] = useState(false);
   const [promoCode, setPromoCode] = useState("");
@@ -196,9 +211,27 @@ export function BillingPage() {
     }
   }, []);
 
+  const loadSuiteSlots = useCallback(async () => {
+    try {
+      const data = await fetchSuiteSlots();
+      setSuiteSlots(data);
+    } catch {
+      /* keep non-blocking if not allowed or network error */
+    }
+  }, []);
+
   useEffect(() => {
     void loadTenant();
-  }, [loadTenant]);
+    void loadSuiteSlots();
+  }, [loadTenant, loadSuiteSlots]);
+
+  useEffect(() => {
+    if (requestedAddon === "suite-slot" && typeof document !== "undefined") {
+      window.setTimeout(() => {
+        document.getElementById("addon-slot-suite")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 250);
+    }
+  }, [requestedAddon]);
 
   useEffect(() => {
     const defaultPlan: BillingPlanKey = requestedPlan === "pro" ? "pro" : "grow";
@@ -225,9 +258,21 @@ export function BillingPage() {
     setError(null);
     void capturePayPalOrder(returnToken)
       .then((res) => {
+        if (res.kind === "suite_slot_addon") {
+          setStatusNotice(
+            `Pembayaran PayPal disahkan! +${res.quantity ?? 1} Slot Sistem Aktif GOSME Suite kini aktif.`,
+          );
+          if (res.suite_slots) {
+            setSuiteSlots(res.suite_slots);
+          } else {
+            void loadSuiteSlots();
+          }
+          return;
+        }
         const planLabel = res.plan_code === "pro" ? "GOSME Suite (Pro)" : "Grow";
         setStatusNotice(`Pembayaran PayPal disahkan! Pelan ${planLabel} anda kini aktif.`);
         void loadTenant();
+        void loadSuiteSlots();
       })
       .catch((e) => {
         setError(e instanceof Error ? e.message : "Gagal mengesahkan pembayaran PayPal.");
@@ -348,6 +393,36 @@ export function BillingPage() {
       setError(e instanceof Error ? e.message : "Checkout gagal.");
     } finally {
       setBusy(false);
+    }
+  };
+
+  const openSlotAddonCheckout = async () => {
+    setSlotError(null);
+    setSlotConsentChecked(false);
+    try {
+      const data = await fetchSuiteSlotConsent(slotCycle, slotQty);
+      setSlotConsent(data);
+      setSlotModalOpen(true);
+    } catch (e) {
+      setSlotError(e instanceof Error ? e.message : "Gagal memuatkan butiran add-on.");
+    }
+  };
+
+  const confirmSlotAddonCheckout = async () => {
+    if (!slotConsentChecked || slotBusy) return;
+    setSlotBusy(true);
+    setSlotError(null);
+    try {
+      const result = await startSuiteSlotCheckout(slotCycle, slotQty, true);
+      if (result.approve_url) {
+        window.location.assign(result.approve_url);
+        return;
+      }
+      setSlotError("PayPal tidak mengembalikan pautan kelulusan untuk add-on ini.");
+    } catch (e) {
+      setSlotError(e instanceof Error ? e.message : "Checkout add-on gagal.");
+    } finally {
+      setSlotBusy(false);
     }
   };
 
@@ -923,6 +998,158 @@ export function BillingPage() {
           </div>
         </section>
 
+        {/* Add-on Slot Sistem Aktif (GOSME Suite) */}
+        <section
+          id="addon-slot-suite"
+          aria-labelledby="addon-slot-suite-title"
+          className={cx(
+            "scroll-mt-20 rounded-2xl border bg-white p-5 shadow-xs sm:p-6",
+            requestedAddon === "suite-slot"
+              ? "border-[#0B7A5C] ring-2 ring-[#0B7A5C]/30"
+              : "border-[#D4ECDF]",
+          )}
+        >
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div className="min-w-0 flex-1 space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#EDF7F2] text-[#0B7A5C]">
+                  <Layers size={16} aria-hidden="true" />
+                </span>
+                <h2 id="addon-slot-suite-title" className="text-base font-bold text-[#111827]">
+                  Add-on Slot Sistem Aktif (GOSME Suite)
+                </h2>
+                <span className="rounded-full bg-[#EDF7F2] px-2.5 py-0.5 text-[10px] font-extrabold text-[#0B7A5C] uppercase">
+                  Jimat 31% Tahunan
+                </span>
+              </div>
+              <p className="max-w-2xl text-xs leading-5 text-[#6B7280]">
+                Pelan <strong>GOSME Suite (Pro)</strong> termasuk{" "}
+                <strong>1 Slot Sistem Aktif</strong> + <strong>10 laman web builder</strong>. Perlukan
+                lebih daripada satu sistem perniagaan (Kedai Moden, Sajian Moden, StayLoka,
+                ServisLoka atau AutoPro Garage) berjalan serentak? Tambah slot di sini tanpa mengubah
+                langganan utama anda. Kuota 100 gambar AI &amp; 10 GB storan dikongsi satu akaun.
+              </p>
+
+              {suiteSlots && suiteSlots.allowed ? (
+                <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
+                  <span className="rounded-lg border border-[#D4ECDF] bg-[#EDF7F2] px-3 py-1 font-bold text-[#0F3F30]">
+                    Digunakan: {suiteSlots.used_slots} / {suiteSlots.total_slots} Slot Sistem Aktif
+                  </span>
+                  <span className="text-[#4B5563]">
+                    ({suiteSlots.included_slots} termasuk pelan
+                    {suiteSlots.addon_slots > 0 ? ` + ${suiteSlots.addon_slots} add-on` : ""})
+                  </span>
+                </div>
+              ) : null}
+
+              {suiteSlots && suiteSlots.addons.length > 0 ? (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {suiteSlots.addons.map((addon) => (
+                    <span
+                      key={addon.id}
+                      className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1 text-[11px] font-medium text-[#374151]"
+                    >
+                      +{addon.quantity} slot · {addon.billing_cycle === "yearly" ? "Tahunan" : addon.billing_cycle === "monthly" ? "Bulanan" : "Manual"} · RM{Number(addon.amount_myr).toFixed(2)}
+                      {addon.expires_at ? ` · Tamat ${new Date(addon.expires_at).toLocaleDateString("ms-MY")}` : " · Berulang"}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+
+            <div className="w-full shrink-0 rounded-2xl border border-[#E5E3DC] bg-[#F9FAFB] p-4 lg:w-80">
+              <div className="grid grid-cols-2 gap-2" role="group" aria-label="Pilih kitaran add-on slot">
+                <button
+                  type="button"
+                  onClick={() => setSlotCycle("monthly")}
+                  className={cx(
+                    "cursor-pointer rounded-xl border px-3 py-2 text-left text-xs transition",
+                    slotCycle === "monthly"
+                      ? "border-[#0B7A5C] bg-[#EDF7F2] text-[#0F3F30]"
+                      : "border-[#E5E7EB] bg-white text-[#4B5563]",
+                  )}
+                >
+                  <span className="block font-bold">Bulanan</span>
+                  <span className="block text-[11px]">RM29 / slot / bln</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSlotCycle("yearly")}
+                  className={cx(
+                    "cursor-pointer rounded-xl border px-3 py-2 text-left text-xs transition",
+                    slotCycle === "yearly"
+                      ? "border-[#0B7A5C] bg-[#EDF7F2] text-[#0F3F30]"
+                      : "border-[#E5E7EB] bg-white text-[#4B5563]",
+                  )}
+                >
+                  <span className="block font-bold">Tahunan ★</span>
+                  <span className="block text-[11px]">RM240 / slot / thn</span>
+                </button>
+              </div>
+
+              <div className="mt-3 flex items-center justify-between gap-2 text-xs">
+                <label htmlFor="suite-slot-qty" className="font-semibold text-[#374151]">
+                  Bilangan slot
+                </label>
+                <select
+                  id="suite-slot-qty"
+                  value={slotQty}
+                  onChange={(e) => setSlotQty(Number(e.target.value))}
+                  className="h-9 rounded-lg border border-[#D1D5DB] bg-white px-2.5 font-semibold text-[#111827]"
+                >
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <option key={n} value={n}>
+                      +{n} Slot Sistem Aktif
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="mt-3 flex items-baseline justify-between border-t border-[#E5E7EB] pt-3">
+                <span className="text-xs text-[#6B7280]">Jumlah</span>
+                <strong className="text-lg font-extrabold text-[#111827]">
+                  RM{((slotCycle === "yearly" ? 240 : 29) * slotQty).toFixed(2)}
+                  <span className="text-[11px] font-medium text-[#6B7280]">
+                    {slotCycle === "yearly" ? " /tahun" : " /bulan"}
+                  </span>
+                </strong>
+              </div>
+
+              {slotError ? (
+                <p role="alert" className="mt-2 text-[11px] font-medium text-red-600">
+                  {slotError}
+                </p>
+              ) : null}
+
+              {isProOrHigher ? (
+                <button
+                  type="button"
+                  onClick={() => void openSlotAddonCheckout()}
+                  className="mt-3 inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#0F6B54] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#095640]"
+                >
+                  Tambah Slot via PayPal
+                  <ChevronRight size={14} aria-hidden="true" />
+                </button>
+              ) : (
+                <div className="mt-3 space-y-1.5">
+                  <button
+                    type="button"
+                    disabled={!tenant?.onboarded}
+                    onClick={() => void loadConsent("pro")}
+                    className="inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#06152b] px-4 py-2 text-xs font-bold text-white transition hover:opacity-90 disabled:opacity-50"
+                  >
+                    <Crown size={13} className="text-amber-300" aria-hidden="true" />
+                    Langgan GOSME Suite (Pro) Dahulu
+                  </button>
+                  <p className="text-center text-[10px] text-[#6B7280]">
+                    Add-on tersedia untuk pelanggan Pelan Pro &amp; Elite.
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
         {/* Sejarah Bil & Pembayaran */}
         <section
           id="sejarah-bil"
@@ -1105,6 +1332,58 @@ export function BillingPage() {
             Tutup
           </Button>
         )}
+      </Modal>
+
+      {/* Suite Slot Add-on PayPal Checkout Modal */}
+      <Modal
+        open={slotModalOpen}
+        size="md"
+        title={
+          slotConsent?.billing_cycle === "monthly"
+            ? "Add-on Slot Sistem Aktif — Bulanan (PayPal)"
+            : "Add-on Slot Sistem Aktif — Tahunan (PayPal)"
+        }
+        description={
+          slotConsent
+            ? `RM${slotConsent.amount} (${slotConsent.currency}) untuk +${slotConsent.quantity} Slot Sistem Aktif GOSME Suite.`
+            : "Memuatkan…"
+        }
+        onClose={() => !slotBusy && setSlotModalOpen(false)}
+      >
+        {slotConsent ? (
+          <div className="space-y-4 text-left text-sm leading-6 text-muted">
+            <p className="rounded-xl border border-line bg-surface p-4 whitespace-pre-wrap text-ink">
+              {slotConsent.consent_text}
+            </p>
+            <label className="flex cursor-pointer items-start gap-2.5 text-ink">
+              <input
+                type="checkbox"
+                className="mt-1 size-4 accent-gosme"
+                checked={slotConsentChecked}
+                onChange={(e) => setSlotConsentChecked(e.target.checked)}
+              />
+              <span>
+                {slotConsent.billing_cycle === "monthly"
+                  ? "Saya bersetuju dengan langganan add-on bulanan Slot Sistem Aktif melalui PayPal."
+                  : "Saya bersetuju dengan bayaran lumpsum tahunan add-on Slot Sistem Aktif melalui PayPal."}
+              </span>
+            </label>
+            {slotError ? <Alert tone="danger">{slotError}</Alert> : null}
+            <div className="flex flex-wrap gap-2 pt-2">
+              <Button
+                variant="gosme"
+                loading={slotBusy}
+                disabled={!slotConsentChecked || slotBusy}
+                onClick={() => void confirmSlotAddonCheckout()}
+              >
+                {slotBusy ? "Menghubungkan PayPal…" : "Teruskan ke PayPal"}
+              </Button>
+              <Button variant="gosmeGhost" disabled={slotBusy} onClick={() => setSlotModalOpen(false)}>
+                Batal
+              </Button>
+            </div>
+          </div>
+        ) : null}
       </Modal>
     </StudioShell>
   );

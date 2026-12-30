@@ -23,6 +23,7 @@ import {
 import { getActiveProjectId } from "../../lib/projectSession.ts";
 import { StudioShell } from "./Shell.tsx";
 import { SuiteAiImageButton } from "./SuiteAiImageModal.tsx";
+import { SuiteSlotQuotaBar } from "./SuiteSlotQuotaBar.tsx";
 
 type TabId = "bookings" | "units" | "settings";
 
@@ -39,6 +40,7 @@ export function StayLokaPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [aiQuota, setAiQuota] = useState<AiRoutingQuotaResponse | null>(null);
+  const [slotRefreshKey, setSlotRefreshKey] = useState(0);
 
   const refreshAiQuota = async () => {
     try {
@@ -148,6 +150,7 @@ export function StayLokaPage() {
     try {
       const res = await publishStayLokaProperty(projectId, pubSlug.trim() || undefined);
       setNotice(`StayLoka v1.0 berjaya diterbitkan ke ${res.site_url}`);
+      setSlotRefreshKey((k) => k + 1);
       void loadAll(projectId);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal menerbitkan laman StayLoka.");
@@ -214,6 +217,12 @@ export function StayLokaPage() {
   return (
     <StudioShell title="StayLoka v1.0 — Homestay & Chalet">
       <div className="space-y-5">
+        <SuiteSlotQuotaBar
+          refreshKey={slotRefreshKey}
+          onSlotReleased={() => {
+            if (projectId) void loadAll(projectId);
+          }}
+        />
         {/* Module Switcher */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex rounded-full border border-[#E2E8E5] bg-white p-1">

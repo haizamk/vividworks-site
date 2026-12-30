@@ -15,6 +15,7 @@ use App\Models\SiteRelease;
 use App\Services\Commerce\CommerceEntitlementService;
 use App\Services\Commerce\KedaiModenStorefrontRenderer;
 use App\Services\Commerce\SajianModenStorefrontRenderer;
+use App\Services\Commerce\SuiteSlotService;
 use App\Services\Hosting\TenantDiskUsageService;
 use App\Support\Identity\PersonalTenantResolver;
 use App\Support\Identity\ProjectAuthorizer;
@@ -38,6 +39,7 @@ class CommerceMerchantController extends Controller
         Request $request,
         PersonalTenantResolver $tenantResolver,
         CommerceEntitlementService $entitlements,
+        SuiteSlotService $suiteSlots,
     ): JsonResponse {
         $tenant = $tenantResolver->requireForUser($request->user());
         $entitlement = $entitlements->forTenant($tenant->id);
@@ -67,6 +69,7 @@ class CommerceMerchantController extends Controller
             'allowed' => $entitlement['allowed'] && $tablesReady,
             'plan_code' => $entitlement['plan_code'],
             'max_products' => $entitlement['max_products'],
+            'suite_slots' => $suiteSlots->summaryForTenant($tenant->id),
             'modules' => config('commerce.modules', []),
             'store' => $storeSummary,
         ]);
@@ -150,6 +153,7 @@ class CommerceMerchantController extends Controller
         PersonalTenantResolver $tenantResolver,
         ProjectAuthorizer $authorizer,
         CommerceEntitlementService $entitlements,
+        SuiteSlotService $suiteSlots,
         KedaiModenStorefrontRenderer $renderer,
         SajianModenStorefrontRenderer $sajianRenderer,
         SitePublishDeliveryCoordinator $deliveryCoordinator,
@@ -158,6 +162,7 @@ class CommerceMerchantController extends Controller
     ): JsonResponse {
         $store = $this->resolveAuthorizedStore($request, $projectId, $tenantResolver, $authorizer, $entitlements);
         $tenant = $tenantResolver->requireForUser($request->user());
+        $suiteSlots->assertCanActivateSuiteProject($tenant->id, $projectId);
 
         $existingPub = SitePublication::query()->where('project_id', $projectId)->first();
         $slugInput = trim((string) ($request->input('slug') ?? ($existingPub?->slug ?? '')));

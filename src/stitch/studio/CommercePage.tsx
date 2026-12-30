@@ -58,6 +58,7 @@ import { cx } from "../../lib/cx.ts";
 import { getActiveProjectId } from "../../lib/projectSession.ts";
 import { StudioShell } from "./Shell.tsx";
 import { SuiteAiImageButton, computeAiImageQuotaStats } from "./SuiteAiImageModal.tsx";
+import { SuiteSlotQuotaBar } from "./SuiteSlotQuotaBar.tsx";
 
 type TabId = "orders" | "products" | "coupons" | "customers" | "settings";
 
@@ -105,6 +106,7 @@ export function CommercePage() {
   const [publishing, setPublishing] = useState(false);
   const [uploadingField, setUploadingField] = useState<"logo" | "hero" | "product" | null>(null);
   const [aiQuota, setAiQuota] = useState<AiRoutingQuotaResponse | null>(null);
+  const [slotRefreshKey, setSlotRefreshKey] = useState(0);
 
   async function refreshAiQuota() {
     try {
@@ -287,6 +289,7 @@ export function CommercePage() {
       setNotice(
         `Template ${selectedTemplate === "sajian-moden" ? "Sajian Moden v1.0" : "Kedai Moden v1.0"} berjaya diterbitkan ke ${res.site_url}`,
       );
+      setSlotRefreshKey((k) => k + 1);
       await loadAll(selectedProjectId);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Gagal menerbitkan kedai.");
@@ -588,6 +591,12 @@ export function CommercePage() {
               </div>
             </div>
             {/* Semi-Custom Template Status & 1-Click Publish Bar */}
+            <SuiteSlotQuotaBar
+              refreshKey={slotRefreshKey}
+              onSlotReleased={() => {
+                if (selectedProjectId) void loadAll(selectedProjectId);
+              }}
+            />
             <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#0F6B54]/30 bg-white p-4 shadow-xs">
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
