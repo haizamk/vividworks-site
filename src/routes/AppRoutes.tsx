@@ -30,6 +30,8 @@ const WizardPage = lazy(() => import("../pages/WizardPage.tsx"));
 const DemoEditorPage = lazy(() => import("../pages/DemoEditorPage.tsx"));
 const KedaiDemoPage = lazy(() => import("../pages/KedaiDemoPage.tsx"));
 const KedaiPublicPage = lazy(() => import("../pages/KedaiPublicPage.tsx"));
+const SajianDemoPage = lazy(() => import("../pages/SajianDemoPage.tsx"));
+const SajianPublicPage = lazy(() => import("../pages/SajianPublicPage.tsx"));
 const NotFoundPage = lazy(() => import("../pages/NotFoundPage.tsx"));
 
 const DashboardPage = lazy(() =>
@@ -153,6 +155,8 @@ export function AppRoutes() {
           <Route path="/reset-password" element={<ExternalSurfaceRedirect targetBase={studioBase} />} />
           <Route path="/kedai-demo" element={<KedaiDemoPage />} />
           <Route path="/kedai/:slug" element={<KedaiPublicPage />} />
+          <Route path="/sajian-demo" element={<SajianDemoPage />} />
+          <Route path="/sajian/:slug" element={<SajianPublicPage />} />
 
           <Route element={<RootLayout />}>
             <Route index element={<HomePage />} />
@@ -192,6 +196,8 @@ export function AppRoutes() {
           <Route path="/studio/kedai" element={withAuth(<CommercePage />)} />
           <Route path="/kedai-demo" element={<KedaiDemoPage />} />
           <Route path="/kedai/:slug" element={<KedaiPublicPage />} />
+          <Route path="/sajian-demo" element={<SajianDemoPage />} />
+          <Route path="/sajian/:slug" element={<SajianPublicPage />} />
           <Route path="/studio/whatsapp" element={withAuth(<WhatsAppPage />)} />
           <Route path="/studio/langganan" element={withAuth(<BillingPage />)} />
           <Route path="/studio/tiket" element={withAuth(<TicketsPage />)} />
@@ -229,6 +235,8 @@ export function AppRoutes() {
         <Route path="/demo-editor" element={<DemoEditorPage />} />
         <Route path="/kedai-demo" element={<KedaiDemoPage />} />
         <Route path="/kedai/:slug" element={<KedaiPublicPage />} />
+        <Route path="/sajian-demo" element={<SajianDemoPage />} />
+        <Route path="/sajian/:slug" element={<SajianPublicPage />} />
         <Route path="/studio" element={withAuth(<DashboardPage />)} />
         <Route path="/studio/laman" element={withAuth(<SitesPage />)} />
         <Route path="/studio/editor" element={withAuth(<EditorPage />)} />

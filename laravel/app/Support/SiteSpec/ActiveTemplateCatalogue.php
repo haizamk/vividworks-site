@@ -204,6 +204,7 @@ final class ActiveTemplateCatalogue
     /**
      * @var array<string, array{
      *   id: string,
+     *   version: string,
      *   name: string,
      *   category: string,
      *   activity_category_id: string|null,
@@ -221,6 +222,7 @@ final class ActiveTemplateCatalogue
     private const PROFILES = [
         'sajian-signature' => [
             'id' => 'sajian-signature',
+            'version' => '1.0',
             'name' => 'Sajian Signature',
             'category' => 'Makanan & Minuman',
             'activity_category_id' => 'makanan-minuman',
@@ -236,6 +238,7 @@ final class ActiveTemplateCatalogue
         ],
         'minimal-clean' => [
             'id' => 'minimal-clean',
+            'version' => '1.0',
             'name' => 'Minimal Clean',
             'category' => 'Servis Profesional',
             'activity_category_id' => 'servis-profesional',
@@ -251,6 +254,7 @@ final class ActiveTemplateCatalogue
         ],
         'premium-luxury' => [
             'id' => 'premium-luxury',
+            'version' => '1.0',
             'name' => 'Premium Luxury',
             'category' => 'Fesyen & Butik',
             'activity_category_id' => 'fesyen-kecantikan',
@@ -266,6 +270,7 @@ final class ActiveTemplateCatalogue
         ],
         'modern-commerce' => [
             'id' => 'modern-commerce',
+            'version' => '1.0',
             'name' => 'Modern Commerce',
             'category' => 'Kedai & Runcit',
             'activity_category_id' => 'kedai-runcit',
@@ -281,6 +286,7 @@ final class ActiveTemplateCatalogue
         ],
         'corporate-pro' => [
             'id' => 'corporate-pro',
+            'version' => '1.0',
             'name' => 'Corporate Pro',
             'category' => 'Korporat',
             'activity_category_id' => 'servis-profesional',
@@ -296,6 +302,7 @@ final class ActiveTemplateCatalogue
         ],
         'food-restaurant' => [
             'id' => 'food-restaurant',
+            'version' => '1.0',
             'name' => 'Food & Restaurant',
             'category' => 'Makanan & F&B',
             'activity_category_id' => 'makanan-minuman',
@@ -311,6 +318,7 @@ final class ActiveTemplateCatalogue
         ],
         'creative-tech' => [
             'id' => 'creative-tech',
+            'version' => '1.0',
             'name' => 'Creative Tech',
             'category' => 'Teknologi & Agensi',
             'activity_category_id' => 'kreatif-digital',
@@ -326,6 +334,7 @@ final class ActiveTemplateCatalogue
         ],
         'klinik-kesihatan' => [
             'id' => 'klinik-kesihatan',
+            'version' => '1.0',
             'name' => 'Klinik & Kesihatan',
             'category' => 'Kesihatan',
             'activity_category_id' => 'kesihatan-kesejahteraan',
@@ -341,6 +350,7 @@ final class ActiveTemplateCatalogue
         ],
         'salon-kecantikan' => [
             'id' => 'salon-kecantikan',
+            'version' => '1.0',
             'name' => 'Salon & Kecantikan',
             'category' => 'Kecantikan & Spa',
             'activity_category_id' => 'fesyen-kecantikan',
@@ -356,6 +366,7 @@ final class ActiveTemplateCatalogue
         ],
         'bengkel-automotif' => [
             'id' => 'bengkel-automotif',
+            'version' => '1.0',
             'name' => 'Bengkel & Automotif',
             'category' => 'Automotif',
             'activity_category_id' => 'automotif',
@@ -371,6 +382,7 @@ final class ActiveTemplateCatalogue
         ],
         'hartanah-ejen' => [
             'id' => 'hartanah-ejen',
+            'version' => '1.0',
             'name' => 'Hartanah & Ejen',
             'category' => 'Hartanah',
             'activity_category_id' => 'rumah-pembinaan',
@@ -386,6 +398,7 @@ final class ActiveTemplateCatalogue
         ],
         'homestay-penginapan' => [
             'id' => 'homestay-penginapan',
+            'version' => '1.0',
             'name' => 'Homestay & Chalet',
             'category' => 'Pelancongan & Penginapan',
             'activity_category_id' => 'pelancongan-penginapan',
@@ -401,6 +414,7 @@ final class ActiveTemplateCatalogue
         ],
         'tuisyen-pendidikan' => [
             'id' => 'tuisyen-pendidikan',
+            'version' => '1.0',
             'name' => 'Tuisyen & Akademi',
             'category' => 'Pendidikan',
             'activity_category_id' => 'pendidikan-latihan',
@@ -416,6 +430,7 @@ final class ActiveTemplateCatalogue
         ],
         'katering-kenduri' => [
             'id' => 'katering-kenduri',
+            'version' => '1.0',
             'name' => 'Katering & Kenduri',
             'category' => 'Makanan & F&B',
             'activity_category_id' => 'makanan-minuman',
@@ -431,6 +446,7 @@ final class ActiveTemplateCatalogue
         ],
         'fesyen-muslimah' => [
             'id' => 'fesyen-muslimah',
+            'version' => '1.0',
             'name' => 'Fesyen & Muslimah',
             'category' => 'Fesyen & Butik',
             'activity_category_id' => 'fesyen-kecantikan',
@@ -446,6 +462,7 @@ final class ActiveTemplateCatalogue
         ],
         'gim-kecergasan' => [
             'id' => 'gim-kecergasan',
+            'version' => '1.0',
             'name' => 'Gim & Kecergasan',
             'category' => 'Kecergasan',
             'activity_category_id' => 'kesihatan-kesejahteraan',
@@ -461,6 +478,7 @@ final class ActiveTemplateCatalogue
         ],
         'servis-aircond' => [
             'id' => 'servis-aircond',
+            'version' => '1.0',
             'name' => 'Servis Rumah & Aircond',
             'category' => 'Servis Rumah',
             'activity_category_id' => 'rumah-pembinaan',
@@ -476,6 +494,7 @@ final class ActiveTemplateCatalogue
         ],
         'guaman-akaun' => [
             'id' => 'guaman-akaun',
+            'version' => '1.0',
             'name' => 'Guaman & Perakaunan',
             'category' => 'Servis Profesional',
             'activity_category_id' => 'servis-profesional',
@@ -491,6 +510,7 @@ final class ActiveTemplateCatalogue
         ],
         'pelancongan-umrah' => [
             'id' => 'pelancongan-umrah',
+            'version' => '1.0',
             'name' => 'Pelancongan & Umrah',
             'category' => 'Pelancongan & Penginapan',
             'activity_category_id' => 'pelancongan-penginapan',
@@ -506,6 +526,7 @@ final class ActiveTemplateCatalogue
         ],
         'kedai-bunga' => [
             'id' => 'kedai-bunga',
+            'version' => '1.0',
             'name' => 'Floris & Hadiah',
             'category' => 'Kedai & Runcit',
             'activity_category_id' => 'kedai-runcit',
@@ -521,6 +542,7 @@ final class ActiveTemplateCatalogue
         ],
         'fotografi-kreatif' => [
             'id' => 'fotografi-kreatif',
+            'version' => '1.0',
             'name' => 'Fotografi & Majlis',
             'category' => 'Kreatif & Media',
             'activity_category_id' => 'kreatif-digital',
@@ -536,6 +558,7 @@ final class ActiveTemplateCatalogue
         ],
         'urban-bistro' => [
             'id' => 'urban-bistro',
+            'version' => '1.0',
             'name' => 'Urban Bistro',
             'category' => 'Makanan & Minuman',
             'activity_category_id' => 'makanan-minuman',
@@ -551,6 +574,7 @@ final class ActiveTemplateCatalogue
         ],
         'rasa-artisan' => [
             'id' => 'rasa-artisan',
+            'version' => '1.0',
             'name' => 'Rasa Artisan',
             'category' => 'Makanan & Minuman',
             'activity_category_id' => 'makanan-minuman',
@@ -566,6 +590,7 @@ final class ActiveTemplateCatalogue
         ],
         'retail-avenue' => [
             'id' => 'retail-avenue',
+            'version' => '1.0',
             'name' => 'Retail Avenue',
             'category' => 'Kedai & Runcit',
             'activity_category_id' => 'kedai-runcit',
@@ -581,6 +606,7 @@ final class ActiveTemplateCatalogue
         ],
         'urban-mart' => [
             'id' => 'urban-mart',
+            'version' => '1.0',
             'name' => 'Urban Mart',
             'category' => 'Kedai & Runcit',
             'activity_category_id' => 'kedai-runcit',
@@ -596,6 +622,7 @@ final class ActiveTemplateCatalogue
         ],
         'daily-essentials' => [
             'id' => 'daily-essentials',
+            'version' => '1.0',
             'name' => 'Daily Essentials',
             'category' => 'Kedai & Runcit',
             'activity_category_id' => 'kedai-runcit',
@@ -611,6 +638,7 @@ final class ActiveTemplateCatalogue
         ],
         'maison-elegance' => [
             'id' => 'maison-elegance',
+            'version' => '1.0',
             'name' => 'Maison Élégance',
             'category' => 'Fesyen & Kecantikan',
             'activity_category_id' => 'fesyen-kecantikan',
@@ -626,6 +654,7 @@ final class ActiveTemplateCatalogue
         ],
         'modest-muse' => [
             'id' => 'modest-muse',
+            'version' => '1.0',
             'name' => 'Modest Muse',
             'category' => 'Fesyen & Kecantikan',
             'activity_category_id' => 'fesyen-kecantikan',
@@ -641,6 +670,7 @@ final class ActiveTemplateCatalogue
         ],
         'belle-studio' => [
             'id' => 'belle-studio',
+            'version' => '1.0',
             'name' => 'Belle Studio',
             'category' => 'Fesyen & Kecantikan',
             'activity_category_id' => 'fesyen-kecantikan',
@@ -656,6 +686,7 @@ final class ActiveTemplateCatalogue
         ],
         'prestige-advisory' => [
             'id' => 'prestige-advisory',
+            'version' => '1.0',
             'name' => 'Prestige Advisory',
             'category' => 'Servis Profesional',
             'activity_category_id' => 'servis-profesional',
@@ -671,6 +702,7 @@ final class ActiveTemplateCatalogue
         ],
         'apex-consulting' => [
             'id' => 'apex-consulting',
+            'version' => '1.0',
             'name' => 'Apex Consulting',
             'category' => 'Servis Profesional',
             'activity_category_id' => 'servis-profesional',
@@ -686,6 +718,7 @@ final class ActiveTemplateCatalogue
         ],
         'clarity-partners' => [
             'id' => 'clarity-partners',
+            'version' => '1.0',
             'name' => 'Clarity Partners',
             'category' => 'Servis Profesional',
             'activity_category_id' => 'servis-profesional',
@@ -701,6 +734,7 @@ final class ActiveTemplateCatalogue
         ],
         'vitalcare' => [
             'id' => 'vitalcare',
+            'version' => '1.0',
             'name' => 'VitalCare',
             'category' => 'Kesihatan & Kesejahteraan',
             'activity_category_id' => 'kesihatan-kesejahteraan',
@@ -716,6 +750,7 @@ final class ActiveTemplateCatalogue
         ],
         'pure-wellness' => [
             'id' => 'pure-wellness',
+            'version' => '1.0',
             'name' => 'Pure Wellness',
             'category' => 'Kesihatan & Kesejahteraan',
             'activity_category_id' => 'kesihatan-kesejahteraan',
@@ -731,6 +766,7 @@ final class ActiveTemplateCatalogue
         ],
         'klinik-harmoni' => [
             'id' => 'klinik-harmoni',
+            'version' => '1.0',
             'name' => 'Klinik Harmoni',
             'category' => 'Kesihatan & Kesejahteraan',
             'activity_category_id' => 'kesihatan-kesejahteraan',
@@ -746,6 +782,7 @@ final class ActiveTemplateCatalogue
         ],
         'edusphere' => [
             'id' => 'edusphere',
+            'version' => '1.0',
             'name' => 'EduSphere',
             'category' => 'Pendidikan & Latihan',
             'activity_category_id' => 'pendidikan-latihan',
@@ -761,6 +798,7 @@ final class ActiveTemplateCatalogue
         ],
         'akademi-pro' => [
             'id' => 'akademi-pro',
+            'version' => '1.0',
             'name' => 'Akademi Pro',
             'category' => 'Pendidikan & Latihan',
             'activity_category_id' => 'pendidikan-latihan',
@@ -776,6 +814,7 @@ final class ActiveTemplateCatalogue
         ],
         'brightpath' => [
             'id' => 'brightpath',
+            'version' => '1.0',
             'name' => 'BrightPath',
             'category' => 'Pendidikan & Latihan',
             'activity_category_id' => 'pendidikan-latihan',
@@ -791,6 +830,7 @@ final class ActiveTemplateCatalogue
         ],
         'wanderlust' => [
             'id' => 'wanderlust',
+            'version' => '1.0',
             'name' => 'Wanderlust',
             'category' => 'Pelancongan & Penginapan',
             'activity_category_id' => 'pelancongan-penginapan',
@@ -806,6 +846,7 @@ final class ActiveTemplateCatalogue
         ],
         'stayvista' => [
             'id' => 'stayvista',
+            'version' => '1.0',
             'name' => 'StayVista',
             'category' => 'Pelancongan & Penginapan',
             'activity_category_id' => 'pelancongan-penginapan',
@@ -821,6 +862,7 @@ final class ActiveTemplateCatalogue
         ],
         'villa-serenity' => [
             'id' => 'villa-serenity',
+            'version' => '1.0',
             'name' => 'Villa Serenity',
             'category' => 'Pelancongan & Penginapan',
             'activity_category_id' => 'pelancongan-penginapan',
@@ -836,6 +878,7 @@ final class ActiveTemplateCatalogue
         ],
         'archiform' => [
             'id' => 'archiform',
+            'version' => '1.0',
             'name' => 'ArchiForm',
             'category' => 'Rumah & Pembinaan',
             'activity_category_id' => 'rumah-pembinaan',
@@ -851,6 +894,7 @@ final class ActiveTemplateCatalogue
         ],
         'rumah-impian' => [
             'id' => 'rumah-impian',
+            'version' => '1.0',
             'name' => 'Rumah Impian',
             'category' => 'Rumah & Pembinaan',
             'activity_category_id' => 'rumah-pembinaan',
@@ -866,6 +910,7 @@ final class ActiveTemplateCatalogue
         ],
         'buildcraft' => [
             'id' => 'buildcraft',
+            'version' => '1.0',
             'name' => 'BuildCraft',
             'category' => 'Rumah & Pembinaan',
             'activity_category_id' => 'rumah-pembinaan',
@@ -881,6 +926,7 @@ final class ActiveTemplateCatalogue
         ],
         'autohaus' => [
             'id' => 'autohaus',
+            'version' => '1.0',
             'name' => 'Autohaus',
             'category' => 'Automotif',
             'activity_category_id' => 'automotif',
@@ -896,6 +942,7 @@ final class ActiveTemplateCatalogue
         ],
         'motorworks' => [
             'id' => 'motorworks',
+            'version' => '1.0',
             'name' => 'MotorWorks',
             'category' => 'Automotif',
             'activity_category_id' => 'automotif',
@@ -911,6 +958,7 @@ final class ActiveTemplateCatalogue
         ],
         'drivepro' => [
             'id' => 'drivepro',
+            'version' => '1.0',
             'name' => 'DrivePro',
             'category' => 'Automotif',
             'activity_category_id' => 'automotif',
@@ -926,6 +974,7 @@ final class ActiveTemplateCatalogue
         ],
         'pixelcraft' => [
             'id' => 'pixelcraft',
+            'version' => '1.0',
             'name' => 'PixelCraft',
             'category' => 'Kreatif & Digital',
             'activity_category_id' => 'kreatif-digital',
@@ -941,6 +990,7 @@ final class ActiveTemplateCatalogue
         ],
         'creative-district' => [
             'id' => 'creative-district',
+            'version' => '1.0',
             'name' => 'Creative District',
             'category' => 'Kreatif & Digital',
             'activity_category_id' => 'kreatif-digital',
@@ -956,6 +1006,7 @@ final class ActiveTemplateCatalogue
         ],
         'digital-atelier' => [
             'id' => 'digital-atelier',
+            'version' => '1.0',
             'name' => 'Digital Atelier',
             'category' => 'Kreatif & Digital',
             'activity_category_id' => 'kreatif-digital',
@@ -971,6 +1022,7 @@ final class ActiveTemplateCatalogue
         ],
         'freshharvest' => [
             'id' => 'freshharvest',
+            'version' => '1.0',
             'name' => 'FreshHarvest',
             'category' => 'Pertanian & Makanan Segar',
             'activity_category_id' => 'pertanian-makanan-segar',
@@ -986,6 +1038,7 @@ final class ActiveTemplateCatalogue
         ],
         'agrovista' => [
             'id' => 'agrovista',
+            'version' => '1.0',
             'name' => 'AgroVista',
             'category' => 'Pertanian & Makanan Segar',
             'activity_category_id' => 'pertanian-makanan-segar',
@@ -1001,6 +1054,7 @@ final class ActiveTemplateCatalogue
         ],
         'greenfields' => [
             'id' => 'greenfields',
+            'version' => '1.0',
             'name' => 'GreenFields',
             'category' => 'Pertanian & Makanan Segar',
             'activity_category_id' => 'pertanian-makanan-segar',
@@ -1016,6 +1070,7 @@ final class ActiveTemplateCatalogue
         ],
         'nova-business' => [
             'id' => 'nova-business',
+            'version' => '1.0',
             'name' => 'Nova Business',
             'category' => 'Lain-lain',
             'activity_category_id' => 'lain-lain',
@@ -1031,6 +1086,7 @@ final class ActiveTemplateCatalogue
         ],
         'elevate-studio' => [
             'id' => 'elevate-studio',
+            'version' => '1.0',
             'name' => 'Elevate Studio',
             'category' => 'Lain-lain',
             'activity_category_id' => 'lain-lain',
@@ -1046,6 +1102,7 @@ final class ActiveTemplateCatalogue
         ],
         'signature-works' => [
             'id' => 'signature-works',
+            'version' => '1.0',
             'name' => 'Signature Works',
             'category' => 'Lain-lain',
             'activity_category_id' => 'lain-lain',
@@ -1061,6 +1118,7 @@ final class ActiveTemplateCatalogue
         ],
         'petcare-hub' => [
             'id' => 'petcare-hub',
+            'version' => '1.0',
             'name' => 'PetCare Hub',
             'category' => 'Lain-lain',
             'activity_category_id' => 'lain-lain',
@@ -1076,6 +1134,7 @@ final class ActiveTemplateCatalogue
         ],
         'eventcraft' => [
             'id' => 'eventcraft',
+            'version' => '1.0',
             'name' => 'EventCraft',
             'category' => 'Lain-lain',
             'activity_category_id' => 'lain-lain',
@@ -1091,6 +1150,7 @@ final class ActiveTemplateCatalogue
         ],
         'swiftlogistics' => [
             'id' => 'swiftlogistics',
+            'version' => '1.0',
             'name' => 'Swift Logistics',
             'category' => 'Lain-lain',
             'activity_category_id' => 'lain-lain',
@@ -1106,6 +1166,7 @@ final class ActiveTemplateCatalogue
         ],
         'laundry-express' => [
             'id' => 'laundry-express',
+            'version' => '1.0',
             'name' => 'Laundry Express',
             'category' => 'Lain-lain',
             'activity_category_id' => 'lain-lain',
@@ -1121,6 +1182,7 @@ final class ActiveTemplateCatalogue
         ],
         'rentequip' => [
             'id' => 'rentequip',
+            'version' => '1.0',
             'name' => 'RentEquip',
             'category' => 'Lain-lain',
             'activity_category_id' => 'lain-lain',
@@ -1136,6 +1198,7 @@ final class ActiveTemplateCatalogue
         ],
         'professional-resume' => [
             'id' => 'professional-resume',
+            'version' => '1.0',
             'name' => 'Professional Resume',
             'category' => 'Website Peribadi',
             'activity_category_id' => 'website-peribadi',
@@ -1151,6 +1214,7 @@ final class ActiveTemplateCatalogue
         ],
         'personal-portfolio' => [
             'id' => 'personal-portfolio',
+            'version' => '1.0',
             'name' => 'Personal Portfolio',
             'category' => 'Website Peribadi',
             'activity_category_id' => 'website-peribadi',
@@ -1166,6 +1230,7 @@ final class ActiveTemplateCatalogue
         ],
         'personal-profile' => [
             'id' => 'personal-profile',
+            'version' => '1.0',
             'name' => 'Personal Profile',
             'category' => 'Website Peribadi',
             'activity_category_id' => 'website-peribadi',
@@ -1181,6 +1246,7 @@ final class ActiveTemplateCatalogue
         ],
         'freelancer-studio' => [
             'id' => 'freelancer-studio',
+            'version' => '1.0',
             'name' => 'Freelancer Studio',
             'category' => 'Website Peribadi',
             'activity_category_id' => 'website-peribadi',
@@ -1196,6 +1262,7 @@ final class ActiveTemplateCatalogue
         ],
         'personal-blog' => [
             'id' => 'personal-blog',
+            'version' => '1.0',
             'name' => 'Personal Blog',
             'category' => 'Website Peribadi',
             'activity_category_id' => 'website-peribadi',
@@ -1211,6 +1278,7 @@ final class ActiveTemplateCatalogue
         ],
         'photography-portfolio' => [
             'id' => 'photography-portfolio',
+            'version' => '1.0',
             'name' => 'Photography Portfolio',
             'category' => 'Website Peribadi',
             'activity_category_id' => 'website-peribadi',
@@ -1226,6 +1294,7 @@ final class ActiveTemplateCatalogue
         ],
         'creative-artist' => [
             'id' => 'creative-artist',
+            'version' => '1.0',
             'name' => 'Creative Artist',
             'category' => 'Website Peribadi',
             'activity_category_id' => 'website-peribadi',
@@ -1241,6 +1310,7 @@ final class ActiveTemplateCatalogue
         ],
         'personal-brand' => [
             'id' => 'personal-brand',
+            'version' => '1.0',
             'name' => 'Personal Brand',
             'category' => 'Website Peribadi',
             'activity_category_id' => 'website-peribadi',
@@ -1256,6 +1326,7 @@ final class ActiveTemplateCatalogue
         ],
         'wedding-life-story' => [
             'id' => 'wedding-life-story',
+            'version' => '1.0',
             'name' => 'Wedding & Life Story',
             'category' => 'Website Peribadi',
             'activity_category_id' => 'website-peribadi',
@@ -1328,9 +1399,15 @@ final class ActiveTemplateCatalogue
         return self::LEGACY_REPLACEMENTS[$id] ?? null;
     }
 
+    public static function version(string $id): ?string
+    {
+        return self::PROFILES[$id]['version'] ?? null;
+    }
+
     /**
      * @return array{
      *   id: string,
+     *   version: string,
      *   name: string,
      *   category: string,
      *   activity_category_id: string|null,
@@ -1353,6 +1430,7 @@ final class ActiveTemplateCatalogue
     /**
      * @return array<string, array{
      *   id: string,
+     *   version: string,
      *   name: string,
      *   category: string,
      *   activity_category_id: string|null,

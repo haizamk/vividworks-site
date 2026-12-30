@@ -147,4 +147,19 @@ describe("dual-registry template parity (Schema v2.0)", () => {
       assert.ok(fs.existsSync(mobilePng), `Missing mobile PNG preview: ${mobilePng}`);
     }
   });
+
+  it("declares a valid X.Y version (starting at 1.0) on every template across registry, UI, renderer, and PHP", () => {
+    const semverShort = /^\d+\.\d+$/;
+    for (const entry of allEntries) {
+      assert.match(String(entry.version ?? ""), semverShort, `Invalid version on registry entry ${entry.id}`);
+    }
+    for (const tpl of allRenderableTemplates) {
+      assert.match(String(tpl.version ?? ""), semverShort, `Invalid version on templates.ts entry ${tpl.id}`);
+      assert.equal(TEMPLATE_CONFIGS[tpl.id]?.version, tpl.version, `Version mismatch in TEMPLATE_CONFIGS for ${tpl.id}`);
+    }
+    for (const entry of renderableEntries) {
+      const re = new RegExp(`'${entry.id}'\\s*=>\\s*\\[[\\s\\S]*?'version'\\s*=>\\s*'${entry.version}'`);
+      assert.match(phpCatalogue, re, `Version mismatch in ActiveTemplateCatalogue.php for ${entry.id}`);
+    }
+  });
 });

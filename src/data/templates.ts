@@ -9,6 +9,7 @@ export type TemplateRegistryStatus = "active" | "staged" | "legacy_preserved" | 
 
 export type TemplateItem = {
   id: string;
+  version: string;
   name: string;
   category: string;
   activityCategoryId: string | null;
@@ -48,6 +49,7 @@ export const OFFICIAL_ACTIVITY_CATEGORIES = [
 export const templates: TemplateItem[] = [
   {
     id: "sajian-signature",
+    version: "1.0",
     name: "Sajian Signature",
     category: "Makanan & Minuman",
     activityCategoryId: "makanan-minuman",
@@ -69,6 +71,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "urban-bistro",
+    version: "1.0",
     name: "Urban Bistro",
     category: "Makanan & Minuman",
     activityCategoryId: "makanan-minuman",
@@ -90,6 +93,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "rasa-artisan",
+    version: "1.0",
     name: "Rasa Artisan",
     category: "Makanan & Minuman",
     activityCategoryId: "makanan-minuman",
@@ -111,6 +115,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "retail-avenue",
+    version: "1.0",
     name: "Retail Avenue",
     category: "Kedai & Runcit",
     activityCategoryId: "kedai-runcit",
@@ -132,6 +137,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "urban-mart",
+    version: "1.0",
     name: "Urban Mart",
     category: "Kedai & Runcit",
     activityCategoryId: "kedai-runcit",
@@ -153,6 +159,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "daily-essentials",
+    version: "1.0",
     name: "Daily Essentials",
     category: "Kedai & Runcit",
     activityCategoryId: "kedai-runcit",
@@ -174,6 +181,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "maison-elegance",
+    version: "1.0",
     name: "Maison Élégance",
     category: "Fesyen & Kecantikan",
     activityCategoryId: "fesyen-kecantikan",
@@ -195,6 +203,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "modest-muse",
+    version: "1.0",
     name: "Modest Muse",
     category: "Fesyen & Kecantikan",
     activityCategoryId: "fesyen-kecantikan",
@@ -216,6 +225,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "belle-studio",
+    version: "1.0",
     name: "Belle Studio",
     category: "Fesyen & Kecantikan",
     activityCategoryId: "fesyen-kecantikan",
@@ -237,6 +247,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "prestige-advisory",
+    version: "1.0",
     name: "Prestige Advisory",
     category: "Servis Profesional",
     activityCategoryId: "servis-profesional",
@@ -258,6 +269,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "apex-consulting",
+    version: "1.0",
     name: "Apex Consulting",
     category: "Servis Profesional",
     activityCategoryId: "servis-profesional",
@@ -279,6 +291,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "clarity-partners",
+    version: "1.0",
     name: "Clarity Partners",
     category: "Servis Profesional",
     activityCategoryId: "servis-profesional",
@@ -300,6 +313,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "vitalcare",
+    version: "1.0",
     name: "VitalCare",
     category: "Kesihatan & Kesejahteraan",
     activityCategoryId: "kesihatan-kesejahteraan",
@@ -321,6 +335,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "pure-wellness",
+    version: "1.0",
     name: "Pure Wellness",
     category: "Kesihatan & Kesejahteraan",
     activityCategoryId: "kesihatan-kesejahteraan",
@@ -342,6 +357,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "klinik-harmoni",
+    version: "1.0",
     name: "Klinik Harmoni",
     category: "Kesihatan & Kesejahteraan",
     activityCategoryId: "kesihatan-kesejahteraan",
@@ -363,6 +379,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "edusphere",
+    version: "1.0",
     name: "EduSphere",
     category: "Pendidikan & Latihan",
     activityCategoryId: "pendidikan-latihan",
@@ -384,6 +401,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "akademi-pro",
+    version: "1.0",
     name: "Akademi Pro",
     category: "Pendidikan & Latihan",
     activityCategoryId: "pendidikan-latihan",
@@ -405,6 +423,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "brightpath",
+    version: "1.0",
     name: "BrightPath",
     category: "Pendidikan & Latihan",
     activityCategoryId: "pendidikan-latihan",
@@ -426,6 +445,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "wanderlust",
+    version: "1.0",
     name: "Wanderlust",
     category: "Pelancongan & Penginapan",
     activityCategoryId: "pelancongan-penginapan",
@@ -447,6 +467,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "stayvista",
+    version: "1.0",
     name: "StayVista",
     category: "Pelancongan & Penginapan",
     activityCategoryId: "pelancongan-penginapan",
@@ -468,6 +489,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "villa-serenity",
+    version: "1.0",
     name: "Villa Serenity",
     category: "Pelancongan & Penginapan",
     activityCategoryId: "pelancongan-penginapan",
@@ -489,6 +511,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "archiform",
+    version: "1.0",
     name: "ArchiForm",
     category: "Rumah & Pembinaan",
     activityCategoryId: "rumah-pembinaan",
@@ -510,6 +533,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "rumah-impian",
+    version: "1.0",
     name: "Rumah Impian",
     category: "Rumah & Pembinaan",
     activityCategoryId: "rumah-pembinaan",
@@ -531,6 +555,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "buildcraft",
+    version: "1.0",
     name: "BuildCraft",
     category: "Rumah & Pembinaan",
     activityCategoryId: "rumah-pembinaan",
@@ -552,6 +577,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "autohaus",
+    version: "1.0",
     name: "Autohaus",
     category: "Automotif",
     activityCategoryId: "automotif",
@@ -573,6 +599,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "motorworks",
+    version: "1.0",
     name: "MotorWorks",
     category: "Automotif",
     activityCategoryId: "automotif",
@@ -594,6 +621,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "drivepro",
+    version: "1.0",
     name: "DrivePro",
     category: "Automotif",
     activityCategoryId: "automotif",
@@ -615,6 +643,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "pixelcraft",
+    version: "1.0",
     name: "PixelCraft",
     category: "Kreatif & Digital",
     activityCategoryId: "kreatif-digital",
@@ -636,6 +665,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "creative-district",
+    version: "1.0",
     name: "Creative District",
     category: "Kreatif & Digital",
     activityCategoryId: "kreatif-digital",
@@ -657,6 +687,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "digital-atelier",
+    version: "1.0",
     name: "Digital Atelier",
     category: "Kreatif & Digital",
     activityCategoryId: "kreatif-digital",
@@ -678,6 +709,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "freshharvest",
+    version: "1.0",
     name: "FreshHarvest",
     category: "Pertanian & Makanan Segar",
     activityCategoryId: "pertanian-makanan-segar",
@@ -699,6 +731,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "agrovista",
+    version: "1.0",
     name: "AgroVista",
     category: "Pertanian & Makanan Segar",
     activityCategoryId: "pertanian-makanan-segar",
@@ -720,6 +753,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "greenfields",
+    version: "1.0",
     name: "GreenFields",
     category: "Pertanian & Makanan Segar",
     activityCategoryId: "pertanian-makanan-segar",
@@ -741,6 +775,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "nova-business",
+    version: "1.0",
     name: "Nova Business",
     category: "Lain-lain",
     activityCategoryId: "lain-lain",
@@ -762,6 +797,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "elevate-studio",
+    version: "1.0",
     name: "Elevate Studio",
     category: "Lain-lain",
     activityCategoryId: "lain-lain",
@@ -783,6 +819,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "signature-works",
+    version: "1.0",
     name: "Signature Works",
     category: "Lain-lain",
     activityCategoryId: "lain-lain",
@@ -804,6 +841,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "petcare-hub",
+    version: "1.0",
     name: "PetCare Hub",
     category: "Lain-lain",
     activityCategoryId: "lain-lain",
@@ -825,6 +863,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "eventcraft",
+    version: "1.0",
     name: "EventCraft",
     category: "Lain-lain",
     activityCategoryId: "lain-lain",
@@ -846,6 +885,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "swiftlogistics",
+    version: "1.0",
     name: "Swift Logistics",
     category: "Lain-lain",
     activityCategoryId: "lain-lain",
@@ -867,6 +907,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "laundry-express",
+    version: "1.0",
     name: "Laundry Express",
     category: "Lain-lain",
     activityCategoryId: "lain-lain",
@@ -888,6 +929,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "rentequip",
+    version: "1.0",
     name: "RentEquip",
     category: "Lain-lain",
     activityCategoryId: "lain-lain",
@@ -909,6 +951,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "professional-resume",
+    version: "1.0",
     name: "Professional Resume",
     category: "Website Peribadi",
     activityCategoryId: "website-peribadi",
@@ -930,6 +973,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "personal-portfolio",
+    version: "1.0",
     name: "Personal Portfolio",
     category: "Website Peribadi",
     activityCategoryId: "website-peribadi",
@@ -951,6 +995,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "personal-profile",
+    version: "1.0",
     name: "Personal Profile",
     category: "Website Peribadi",
     activityCategoryId: "website-peribadi",
@@ -972,6 +1017,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "freelancer-studio",
+    version: "1.0",
     name: "Freelancer Studio",
     category: "Website Peribadi",
     activityCategoryId: "website-peribadi",
@@ -993,6 +1039,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "personal-blog",
+    version: "1.0",
     name: "Personal Blog",
     category: "Website Peribadi",
     activityCategoryId: "website-peribadi",
@@ -1014,6 +1061,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "photography-portfolio",
+    version: "1.0",
     name: "Photography Portfolio",
     category: "Website Peribadi",
     activityCategoryId: "website-peribadi",
@@ -1035,6 +1083,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "creative-artist",
+    version: "1.0",
     name: "Creative Artist",
     category: "Website Peribadi",
     activityCategoryId: "website-peribadi",
@@ -1056,6 +1105,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "personal-brand",
+    version: "1.0",
     name: "Personal Brand",
     category: "Website Peribadi",
     activityCategoryId: "website-peribadi",
@@ -1077,6 +1127,7 @@ export const templates: TemplateItem[] = [
   },
   {
     id: "wedding-life-story",
+    version: "1.0",
     name: "Wedding & Life Story",
     category: "Website Peribadi",
     activityCategoryId: "website-peribadi",
@@ -1101,6 +1152,7 @@ export const templates: TemplateItem[] = [
 export const legacyTemplates: TemplateItem[] = [
   {
     id: "minimal-clean",
+    version: "1.0",
     name: "Minimal Clean",
     category: "Servis Profesional",
     activityCategoryId: "servis-profesional",
@@ -1122,6 +1174,7 @@ export const legacyTemplates: TemplateItem[] = [
   },
   {
     id: "premium-luxury",
+    version: "1.0",
     name: "Premium Luxury",
     category: "Fesyen & Butik",
     activityCategoryId: "fesyen-kecantikan",
@@ -1143,6 +1196,7 @@ export const legacyTemplates: TemplateItem[] = [
   },
   {
     id: "modern-commerce",
+    version: "1.0",
     name: "Modern Commerce",
     category: "Kedai & Runcit",
     activityCategoryId: "kedai-runcit",
@@ -1164,6 +1218,7 @@ export const legacyTemplates: TemplateItem[] = [
   },
   {
     id: "corporate-pro",
+    version: "1.0",
     name: "Corporate Pro",
     category: "Korporat",
     activityCategoryId: "servis-profesional",
@@ -1185,6 +1240,7 @@ export const legacyTemplates: TemplateItem[] = [
   },
   {
     id: "food-restaurant",
+    version: "1.0",
     name: "Food & Restaurant",
     category: "Makanan & F&B",
     activityCategoryId: "makanan-minuman",
@@ -1206,6 +1262,7 @@ export const legacyTemplates: TemplateItem[] = [
   },
   {
     id: "creative-tech",
+    version: "1.0",
     name: "Creative Tech",
     category: "Teknologi & Agensi",
     activityCategoryId: "kreatif-digital",
@@ -1227,6 +1284,7 @@ export const legacyTemplates: TemplateItem[] = [
   },
   {
     id: "klinik-kesihatan",
+    version: "1.0",
     name: "Klinik & Kesihatan",
     category: "Kesihatan",
     activityCategoryId: "kesihatan-kesejahteraan",
@@ -1248,6 +1306,7 @@ export const legacyTemplates: TemplateItem[] = [
   },
   {
     id: "salon-kecantikan",
+    version: "1.0",
     name: "Salon & Kecantikan",
     category: "Kecantikan & Spa",
     activityCategoryId: "fesyen-kecantikan",
@@ -1269,6 +1328,7 @@ export const legacyTemplates: TemplateItem[] = [
   },
   {
     id: "bengkel-automotif",
+    version: "1.0",
     name: "Bengkel & Automotif",
     category: "Automotif",
     activityCategoryId: "automotif",
@@ -1290,6 +1350,7 @@ export const legacyTemplates: TemplateItem[] = [
   },
   {
     id: "hartanah-ejen",
+    version: "1.0",
     name: "Hartanah & Ejen",
     category: "Hartanah",
     activityCategoryId: "rumah-pembinaan",
@@ -1311,6 +1372,7 @@ export const legacyTemplates: TemplateItem[] = [
   },
   {
     id: "homestay-penginapan",
+    version: "1.0",
     name: "Homestay & Chalet",
     category: "Pelancongan & Penginapan",
     activityCategoryId: "pelancongan-penginapan",
@@ -1332,6 +1394,7 @@ export const legacyTemplates: TemplateItem[] = [
   },
   {
     id: "tuisyen-pendidikan",
+    version: "1.0",
     name: "Tuisyen & Akademi",
     category: "Pendidikan",
     activityCategoryId: "pendidikan-latihan",
@@ -1353,6 +1416,7 @@ export const legacyTemplates: TemplateItem[] = [
   },
   {
     id: "katering-kenduri",
+    version: "1.0",
     name: "Katering & Kenduri",
     category: "Makanan & F&B",
     activityCategoryId: "makanan-minuman",
@@ -1374,6 +1438,7 @@ export const legacyTemplates: TemplateItem[] = [
   },
   {
     id: "fesyen-muslimah",
+    version: "1.0",
     name: "Fesyen & Muslimah",
     category: "Fesyen & Butik",
     activityCategoryId: "fesyen-kecantikan",
@@ -1395,6 +1460,7 @@ export const legacyTemplates: TemplateItem[] = [
   },
   {
     id: "gim-kecergasan",
+    version: "1.0",
     name: "Gim & Kecergasan",
     category: "Kecergasan",
     activityCategoryId: "kesihatan-kesejahteraan",
@@ -1416,6 +1482,7 @@ export const legacyTemplates: TemplateItem[] = [
   },
   {
     id: "servis-aircond",
+    version: "1.0",
     name: "Servis Rumah & Aircond",
     category: "Servis Rumah",
     activityCategoryId: "rumah-pembinaan",
@@ -1437,6 +1504,7 @@ export const legacyTemplates: TemplateItem[] = [
   },
   {
     id: "guaman-akaun",
+    version: "1.0",
     name: "Guaman & Perakaunan",
     category: "Servis Profesional",
     activityCategoryId: "servis-profesional",
@@ -1458,6 +1526,7 @@ export const legacyTemplates: TemplateItem[] = [
   },
   {
     id: "pelancongan-umrah",
+    version: "1.0",
     name: "Pelancongan & Umrah",
     category: "Pelancongan & Penginapan",
     activityCategoryId: "pelancongan-penginapan",
@@ -1479,6 +1548,7 @@ export const legacyTemplates: TemplateItem[] = [
   },
   {
     id: "kedai-bunga",
+    version: "1.0",
     name: "Floris & Hadiah",
     category: "Kedai & Runcit",
     activityCategoryId: "kedai-runcit",
@@ -1500,6 +1570,7 @@ export const legacyTemplates: TemplateItem[] = [
   },
   {
     id: "fotografi-kreatif",
+    version: "1.0",
     name: "Fotografi & Majlis",
     category: "Kreatif & Media",
     activityCategoryId: "kreatif-digital",
@@ -1524,6 +1595,7 @@ export const legacyTemplates: TemplateItem[] = [
 export const allRenderableTemplates: TemplateItem[] = [
   {
     id: "sajian-signature",
+    version: "1.0",
     name: "Sajian Signature",
     category: "Makanan & Minuman",
     activityCategoryId: "makanan-minuman",
@@ -1545,6 +1617,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "minimal-clean",
+    version: "1.0",
     name: "Minimal Clean",
     category: "Servis Profesional",
     activityCategoryId: "servis-profesional",
@@ -1566,6 +1639,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "premium-luxury",
+    version: "1.0",
     name: "Premium Luxury",
     category: "Fesyen & Butik",
     activityCategoryId: "fesyen-kecantikan",
@@ -1587,6 +1661,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "modern-commerce",
+    version: "1.0",
     name: "Modern Commerce",
     category: "Kedai & Runcit",
     activityCategoryId: "kedai-runcit",
@@ -1608,6 +1683,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "corporate-pro",
+    version: "1.0",
     name: "Corporate Pro",
     category: "Korporat",
     activityCategoryId: "servis-profesional",
@@ -1629,6 +1705,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "food-restaurant",
+    version: "1.0",
     name: "Food & Restaurant",
     category: "Makanan & F&B",
     activityCategoryId: "makanan-minuman",
@@ -1650,6 +1727,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "creative-tech",
+    version: "1.0",
     name: "Creative Tech",
     category: "Teknologi & Agensi",
     activityCategoryId: "kreatif-digital",
@@ -1671,6 +1749,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "klinik-kesihatan",
+    version: "1.0",
     name: "Klinik & Kesihatan",
     category: "Kesihatan",
     activityCategoryId: "kesihatan-kesejahteraan",
@@ -1692,6 +1771,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "salon-kecantikan",
+    version: "1.0",
     name: "Salon & Kecantikan",
     category: "Kecantikan & Spa",
     activityCategoryId: "fesyen-kecantikan",
@@ -1713,6 +1793,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "bengkel-automotif",
+    version: "1.0",
     name: "Bengkel & Automotif",
     category: "Automotif",
     activityCategoryId: "automotif",
@@ -1734,6 +1815,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "hartanah-ejen",
+    version: "1.0",
     name: "Hartanah & Ejen",
     category: "Hartanah",
     activityCategoryId: "rumah-pembinaan",
@@ -1755,6 +1837,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "homestay-penginapan",
+    version: "1.0",
     name: "Homestay & Chalet",
     category: "Pelancongan & Penginapan",
     activityCategoryId: "pelancongan-penginapan",
@@ -1776,6 +1859,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "tuisyen-pendidikan",
+    version: "1.0",
     name: "Tuisyen & Akademi",
     category: "Pendidikan",
     activityCategoryId: "pendidikan-latihan",
@@ -1797,6 +1881,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "katering-kenduri",
+    version: "1.0",
     name: "Katering & Kenduri",
     category: "Makanan & F&B",
     activityCategoryId: "makanan-minuman",
@@ -1818,6 +1903,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "fesyen-muslimah",
+    version: "1.0",
     name: "Fesyen & Muslimah",
     category: "Fesyen & Butik",
     activityCategoryId: "fesyen-kecantikan",
@@ -1839,6 +1925,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "gim-kecergasan",
+    version: "1.0",
     name: "Gim & Kecergasan",
     category: "Kecergasan",
     activityCategoryId: "kesihatan-kesejahteraan",
@@ -1860,6 +1947,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "servis-aircond",
+    version: "1.0",
     name: "Servis Rumah & Aircond",
     category: "Servis Rumah",
     activityCategoryId: "rumah-pembinaan",
@@ -1881,6 +1969,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "guaman-akaun",
+    version: "1.0",
     name: "Guaman & Perakaunan",
     category: "Servis Profesional",
     activityCategoryId: "servis-profesional",
@@ -1902,6 +1991,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "pelancongan-umrah",
+    version: "1.0",
     name: "Pelancongan & Umrah",
     category: "Pelancongan & Penginapan",
     activityCategoryId: "pelancongan-penginapan",
@@ -1923,6 +2013,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "kedai-bunga",
+    version: "1.0",
     name: "Floris & Hadiah",
     category: "Kedai & Runcit",
     activityCategoryId: "kedai-runcit",
@@ -1944,6 +2035,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "fotografi-kreatif",
+    version: "1.0",
     name: "Fotografi & Majlis",
     category: "Kreatif & Media",
     activityCategoryId: "kreatif-digital",
@@ -1965,6 +2057,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "urban-bistro",
+    version: "1.0",
     name: "Urban Bistro",
     category: "Makanan & Minuman",
     activityCategoryId: "makanan-minuman",
@@ -1986,6 +2079,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "rasa-artisan",
+    version: "1.0",
     name: "Rasa Artisan",
     category: "Makanan & Minuman",
     activityCategoryId: "makanan-minuman",
@@ -2007,6 +2101,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "retail-avenue",
+    version: "1.0",
     name: "Retail Avenue",
     category: "Kedai & Runcit",
     activityCategoryId: "kedai-runcit",
@@ -2028,6 +2123,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "urban-mart",
+    version: "1.0",
     name: "Urban Mart",
     category: "Kedai & Runcit",
     activityCategoryId: "kedai-runcit",
@@ -2049,6 +2145,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "daily-essentials",
+    version: "1.0",
     name: "Daily Essentials",
     category: "Kedai & Runcit",
     activityCategoryId: "kedai-runcit",
@@ -2070,6 +2167,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "maison-elegance",
+    version: "1.0",
     name: "Maison Élégance",
     category: "Fesyen & Kecantikan",
     activityCategoryId: "fesyen-kecantikan",
@@ -2091,6 +2189,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "modest-muse",
+    version: "1.0",
     name: "Modest Muse",
     category: "Fesyen & Kecantikan",
     activityCategoryId: "fesyen-kecantikan",
@@ -2112,6 +2211,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "belle-studio",
+    version: "1.0",
     name: "Belle Studio",
     category: "Fesyen & Kecantikan",
     activityCategoryId: "fesyen-kecantikan",
@@ -2133,6 +2233,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "prestige-advisory",
+    version: "1.0",
     name: "Prestige Advisory",
     category: "Servis Profesional",
     activityCategoryId: "servis-profesional",
@@ -2154,6 +2255,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "apex-consulting",
+    version: "1.0",
     name: "Apex Consulting",
     category: "Servis Profesional",
     activityCategoryId: "servis-profesional",
@@ -2175,6 +2277,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "clarity-partners",
+    version: "1.0",
     name: "Clarity Partners",
     category: "Servis Profesional",
     activityCategoryId: "servis-profesional",
@@ -2196,6 +2299,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "vitalcare",
+    version: "1.0",
     name: "VitalCare",
     category: "Kesihatan & Kesejahteraan",
     activityCategoryId: "kesihatan-kesejahteraan",
@@ -2217,6 +2321,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "pure-wellness",
+    version: "1.0",
     name: "Pure Wellness",
     category: "Kesihatan & Kesejahteraan",
     activityCategoryId: "kesihatan-kesejahteraan",
@@ -2238,6 +2343,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "klinik-harmoni",
+    version: "1.0",
     name: "Klinik Harmoni",
     category: "Kesihatan & Kesejahteraan",
     activityCategoryId: "kesihatan-kesejahteraan",
@@ -2259,6 +2365,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "edusphere",
+    version: "1.0",
     name: "EduSphere",
     category: "Pendidikan & Latihan",
     activityCategoryId: "pendidikan-latihan",
@@ -2280,6 +2387,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "akademi-pro",
+    version: "1.0",
     name: "Akademi Pro",
     category: "Pendidikan & Latihan",
     activityCategoryId: "pendidikan-latihan",
@@ -2301,6 +2409,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "brightpath",
+    version: "1.0",
     name: "BrightPath",
     category: "Pendidikan & Latihan",
     activityCategoryId: "pendidikan-latihan",
@@ -2322,6 +2431,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "wanderlust",
+    version: "1.0",
     name: "Wanderlust",
     category: "Pelancongan & Penginapan",
     activityCategoryId: "pelancongan-penginapan",
@@ -2343,6 +2453,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "stayvista",
+    version: "1.0",
     name: "StayVista",
     category: "Pelancongan & Penginapan",
     activityCategoryId: "pelancongan-penginapan",
@@ -2364,6 +2475,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "villa-serenity",
+    version: "1.0",
     name: "Villa Serenity",
     category: "Pelancongan & Penginapan",
     activityCategoryId: "pelancongan-penginapan",
@@ -2385,6 +2497,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "archiform",
+    version: "1.0",
     name: "ArchiForm",
     category: "Rumah & Pembinaan",
     activityCategoryId: "rumah-pembinaan",
@@ -2406,6 +2519,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "rumah-impian",
+    version: "1.0",
     name: "Rumah Impian",
     category: "Rumah & Pembinaan",
     activityCategoryId: "rumah-pembinaan",
@@ -2427,6 +2541,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "buildcraft",
+    version: "1.0",
     name: "BuildCraft",
     category: "Rumah & Pembinaan",
     activityCategoryId: "rumah-pembinaan",
@@ -2448,6 +2563,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "autohaus",
+    version: "1.0",
     name: "Autohaus",
     category: "Automotif",
     activityCategoryId: "automotif",
@@ -2469,6 +2585,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "motorworks",
+    version: "1.0",
     name: "MotorWorks",
     category: "Automotif",
     activityCategoryId: "automotif",
@@ -2490,6 +2607,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "drivepro",
+    version: "1.0",
     name: "DrivePro",
     category: "Automotif",
     activityCategoryId: "automotif",
@@ -2511,6 +2629,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "pixelcraft",
+    version: "1.0",
     name: "PixelCraft",
     category: "Kreatif & Digital",
     activityCategoryId: "kreatif-digital",
@@ -2532,6 +2651,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "creative-district",
+    version: "1.0",
     name: "Creative District",
     category: "Kreatif & Digital",
     activityCategoryId: "kreatif-digital",
@@ -2553,6 +2673,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "digital-atelier",
+    version: "1.0",
     name: "Digital Atelier",
     category: "Kreatif & Digital",
     activityCategoryId: "kreatif-digital",
@@ -2574,6 +2695,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "freshharvest",
+    version: "1.0",
     name: "FreshHarvest",
     category: "Pertanian & Makanan Segar",
     activityCategoryId: "pertanian-makanan-segar",
@@ -2595,6 +2717,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "agrovista",
+    version: "1.0",
     name: "AgroVista",
     category: "Pertanian & Makanan Segar",
     activityCategoryId: "pertanian-makanan-segar",
@@ -2616,6 +2739,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "greenfields",
+    version: "1.0",
     name: "GreenFields",
     category: "Pertanian & Makanan Segar",
     activityCategoryId: "pertanian-makanan-segar",
@@ -2637,6 +2761,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "nova-business",
+    version: "1.0",
     name: "Nova Business",
     category: "Lain-lain",
     activityCategoryId: "lain-lain",
@@ -2658,6 +2783,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "elevate-studio",
+    version: "1.0",
     name: "Elevate Studio",
     category: "Lain-lain",
     activityCategoryId: "lain-lain",
@@ -2679,6 +2805,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "signature-works",
+    version: "1.0",
     name: "Signature Works",
     category: "Lain-lain",
     activityCategoryId: "lain-lain",
@@ -2700,6 +2827,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "petcare-hub",
+    version: "1.0",
     name: "PetCare Hub",
     category: "Lain-lain",
     activityCategoryId: "lain-lain",
@@ -2721,6 +2849,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "eventcraft",
+    version: "1.0",
     name: "EventCraft",
     category: "Lain-lain",
     activityCategoryId: "lain-lain",
@@ -2742,6 +2871,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "swiftlogistics",
+    version: "1.0",
     name: "Swift Logistics",
     category: "Lain-lain",
     activityCategoryId: "lain-lain",
@@ -2763,6 +2893,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "laundry-express",
+    version: "1.0",
     name: "Laundry Express",
     category: "Lain-lain",
     activityCategoryId: "lain-lain",
@@ -2784,6 +2915,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "rentequip",
+    version: "1.0",
     name: "RentEquip",
     category: "Lain-lain",
     activityCategoryId: "lain-lain",
@@ -2805,6 +2937,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "professional-resume",
+    version: "1.0",
     name: "Professional Resume",
     category: "Website Peribadi",
     activityCategoryId: "website-peribadi",
@@ -2826,6 +2959,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "personal-portfolio",
+    version: "1.0",
     name: "Personal Portfolio",
     category: "Website Peribadi",
     activityCategoryId: "website-peribadi",
@@ -2847,6 +2981,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "personal-profile",
+    version: "1.0",
     name: "Personal Profile",
     category: "Website Peribadi",
     activityCategoryId: "website-peribadi",
@@ -2868,6 +3003,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "freelancer-studio",
+    version: "1.0",
     name: "Freelancer Studio",
     category: "Website Peribadi",
     activityCategoryId: "website-peribadi",
@@ -2889,6 +3025,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "personal-blog",
+    version: "1.0",
     name: "Personal Blog",
     category: "Website Peribadi",
     activityCategoryId: "website-peribadi",
@@ -2910,6 +3047,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "photography-portfolio",
+    version: "1.0",
     name: "Photography Portfolio",
     category: "Website Peribadi",
     activityCategoryId: "website-peribadi",
@@ -2931,6 +3069,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "creative-artist",
+    version: "1.0",
     name: "Creative Artist",
     category: "Website Peribadi",
     activityCategoryId: "website-peribadi",
@@ -2952,6 +3091,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "personal-brand",
+    version: "1.0",
     name: "Personal Brand",
     category: "Website Peribadi",
     activityCategoryId: "website-peribadi",
@@ -2973,6 +3113,7 @@ export const allRenderableTemplates: TemplateItem[] = [
   },
   {
     id: "wedding-life-story",
+    version: "1.0",
     name: "Wedding & Life Story",
     category: "Website Peribadi",
     activityCategoryId: "website-peribadi",

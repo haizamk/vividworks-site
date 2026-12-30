@@ -323,7 +323,11 @@ export async function downloadCustomersCsv(projectId: string): Promise<void> {
   window.setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
-export function publishCommerceStore(projectId: string, slug?: string) {
+export function publishCommerceStore(
+  projectId: string,
+  slug?: string,
+  template: "kedai-moden" | "sajian-moden" = "kedai-moden",
+) {
   return apiRequest<{
     published: boolean;
     template: string;
@@ -332,7 +336,10 @@ export function publishCommerceStore(projectId: string, slug?: string) {
     site_url: string;
   }>(`/api/commerce/${encodeURIComponent(projectId)}/publish`, {
     method: "POST",
-    body: JSON.stringify(slug && slug.trim() ? { slug: slug.trim() } : {}),
+    body: JSON.stringify({
+      ...(slug && slug.trim() ? { slug: slug.trim() } : {}),
+      template,
+    }),
   });
 }
 

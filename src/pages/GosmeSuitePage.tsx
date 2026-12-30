@@ -155,11 +155,11 @@ export default function GosmeSuitePage() {
               <Sparkles size={13} aria-hidden="true" />
               KATALOG MODUL &amp; TEMPLATE
             </span>
-            <h2 className="gosme-section-title">4 Template Sistem Utama GOSME Suite</h2>
+            <h2 className="gosme-section-title">Koleksi Template Sistem GOSME Suite</h2>
             <p className="gosme-section-subtitle">
-              Dimulakan dengan <strong>Sistem E-Commerce — Kedai Moden (Kedai Runcit)</strong>{" "}
-              yang sudah aktif hari ini, diikuti 3 modul perniagaan utama yang akan dilancarkan
-              secara berperingkat.
+              Kini aktif dengan <strong>Kedai Moden (Kedai Runcit)</strong> dan{" "}
+              <strong>Sajian Moden (Kedai Makan &amp; Restoran)</strong> — diikuti modul perniagaan
+              lain secara berperingkat.
             </p>
           </div>
 
@@ -179,7 +179,7 @@ export default function GosmeSuitePage() {
                       className="size-full object-cover object-center"
                     />
                     <span className="absolute top-3.5 left-3.5 rounded-full bg-[#06152b]/85 px-3 py-1 text-[11px] font-bold tracking-wide text-white backdrop-blur-xs">
-                      {tpl.orderLabel}
+                      {tpl.orderLabel} · v{tpl.version}
                     </span>
                     <span
                       className={
@@ -222,7 +222,7 @@ export default function GosmeSuitePage() {
                             to={tpl.demoUrl}
                             className="inline-flex h-11 items-center gap-2 rounded-full bg-[#0f6b54] px-5 text-xs font-bold text-white shadow-sm transition hover:bg-[#095640]"
                           >
-                            Cuba Demo Live (Kedai Runcit)
+                            Cuba Demo Live
                             <ExternalLink size={14} aria-hidden="true" />
                           </Link>
                           <span className="text-xs font-semibold text-[#0f6b54]">

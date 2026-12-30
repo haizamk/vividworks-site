@@ -28,6 +28,7 @@ export interface TemplateFontPairing {
 
 export interface TemplateConfig {
   id: ActiveTemplateId;
+  version: string;
   label: string;
   layoutClass: string;
   status: TemplateRegistryStatus;
@@ -69,6 +70,7 @@ export interface TemplateConfig {
 export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   "sajian-signature": {
     id: "sajian-signature",
+    version: "1.0",
     label: "Sajian Signature",
     layoutClass: "tpl-sajian-signature",
     status: "active",
@@ -98,6 +100,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "minimal-clean": {
     id: "minimal-clean",
+    version: "1.0",
     label: "Minimal Clean",
     layoutClass: "tpl-minimal-clean",
     status: "legacy_preserved",
@@ -121,6 +124,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "premium-luxury": {
     id: "premium-luxury",
+    version: "1.0",
     label: "Premium Luxury",
     layoutClass: "tpl-premium-luxury",
     status: "legacy_preserved",
@@ -144,6 +148,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "modern-commerce": {
     id: "modern-commerce",
+    version: "1.0",
     label: "Modern Commerce",
     layoutClass: "tpl-modern-commerce",
     status: "legacy_preserved",
@@ -167,6 +172,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "corporate-pro": {
     id: "corporate-pro",
+    version: "1.0",
     label: "Corporate Pro",
     layoutClass: "tpl-corporate-pro",
     status: "legacy_preserved",
@@ -190,6 +196,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "food-restaurant": {
     id: "food-restaurant",
+    version: "1.0",
     label: "Food & Restaurant",
     layoutClass: "tpl-food-restaurant",
     status: "legacy_preserved",
@@ -213,6 +220,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "creative-tech": {
     id: "creative-tech",
+    version: "1.0",
     label: "Creative Tech",
     layoutClass: "tpl-creative-tech",
     status: "legacy_preserved",
@@ -236,6 +244,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "klinik-kesihatan": {
     id: "klinik-kesihatan",
+    version: "1.0",
     label: "Klinik & Kesihatan",
     layoutClass: "tpl-klinik-kesihatan",
     status: "legacy_preserved",
@@ -259,6 +268,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "salon-kecantikan": {
     id: "salon-kecantikan",
+    version: "1.0",
     label: "Salon & Kecantikan",
     layoutClass: "tpl-salon-kecantikan",
     status: "legacy_preserved",
@@ -282,6 +292,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "bengkel-automotif": {
     id: "bengkel-automotif",
+    version: "1.0",
     label: "Bengkel & Automotif",
     layoutClass: "tpl-bengkel-automotif",
     status: "legacy_preserved",
@@ -305,6 +316,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "hartanah-ejen": {
     id: "hartanah-ejen",
+    version: "1.0",
     label: "Hartanah & Ejen",
     layoutClass: "tpl-hartanah-ejen",
     status: "legacy_preserved",
@@ -328,6 +340,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "homestay-penginapan": {
     id: "homestay-penginapan",
+    version: "1.0",
     label: "Homestay & Chalet",
     layoutClass: "tpl-homestay-penginapan",
     status: "legacy_preserved",
@@ -351,6 +364,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "tuisyen-pendidikan": {
     id: "tuisyen-pendidikan",
+    version: "1.0",
     label: "Tuisyen & Akademi",
     layoutClass: "tpl-tuisyen-pendidikan",
     status: "legacy_preserved",
@@ -374,6 +388,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "katering-kenduri": {
     id: "katering-kenduri",
+    version: "1.0",
     label: "Katering & Kenduri",
     layoutClass: "tpl-katering-kenduri",
     status: "legacy_preserved",
@@ -397,6 +412,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "fesyen-muslimah": {
     id: "fesyen-muslimah",
+    version: "1.0",
     label: "Fesyen & Muslimah",
     layoutClass: "tpl-fesyen-muslimah",
     status: "legacy_preserved",
@@ -420,6 +436,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "gim-kecergasan": {
     id: "gim-kecergasan",
+    version: "1.0",
     label: "Gim & Kecergasan",
     layoutClass: "tpl-gim-kecergasan",
     status: "legacy_preserved",
@@ -443,6 +460,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "servis-aircond": {
     id: "servis-aircond",
+    version: "1.0",
     label: "Servis Rumah & Aircond",
     layoutClass: "tpl-servis-aircond",
     status: "legacy_preserved",
@@ -466,6 +484,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "guaman-akaun": {
     id: "guaman-akaun",
+    version: "1.0",
     label: "Guaman & Perakaunan",
     layoutClass: "tpl-guaman-akaun",
     status: "legacy_preserved",
@@ -489,6 +508,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "pelancongan-umrah": {
     id: "pelancongan-umrah",
+    version: "1.0",
     label: "Pelancongan & Umrah",
     layoutClass: "tpl-pelancongan-umrah",
     status: "legacy_preserved",
@@ -512,6 +532,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "kedai-bunga": {
     id: "kedai-bunga",
+    version: "1.0",
     label: "Floris & Hadiah",
     layoutClass: "tpl-kedai-bunga",
     status: "legacy_preserved",
@@ -535,6 +556,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "fotografi-kreatif": {
     id: "fotografi-kreatif",
+    version: "1.0",
     label: "Fotografi & Majlis",
     layoutClass: "tpl-fotografi-kreatif",
     status: "legacy_preserved",
@@ -558,6 +580,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "urban-bistro": {
     id: "urban-bistro",
+    version: "1.0",
     label: "Urban Bistro",
     layoutClass: "tpl-urban-bistro",
     status: "active",
@@ -586,6 +609,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "rasa-artisan": {
     id: "rasa-artisan",
+    version: "1.0",
     label: "Rasa Artisan",
     layoutClass: "tpl-rasa-artisan",
     status: "active",
@@ -614,6 +638,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "retail-avenue": {
     id: "retail-avenue",
+    version: "1.0",
     label: "Retail Avenue",
     layoutClass: "tpl-retail-avenue",
     status: "active",
@@ -637,6 +662,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "urban-mart": {
     id: "urban-mart",
+    version: "1.0",
     label: "Urban Mart",
     layoutClass: "tpl-urban-mart",
     status: "active",
@@ -665,6 +691,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "daily-essentials": {
     id: "daily-essentials",
+    version: "1.0",
     label: "Daily Essentials",
     layoutClass: "tpl-daily-essentials",
     status: "active",
@@ -693,6 +720,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "maison-elegance": {
     id: "maison-elegance",
+    version: "1.0",
     label: "Maison Élégance",
     layoutClass: "tpl-maison-elegance",
     status: "active",
@@ -716,6 +744,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "modest-muse": {
     id: "modest-muse",
+    version: "1.0",
     label: "Modest Muse",
     layoutClass: "tpl-modest-muse",
     status: "active",
@@ -739,6 +768,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "belle-studio": {
     id: "belle-studio",
+    version: "1.0",
     label: "Belle Studio",
     layoutClass: "tpl-belle-studio",
     status: "active",
@@ -762,6 +792,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "prestige-advisory": {
     id: "prestige-advisory",
+    version: "1.0",
     label: "Prestige Advisory",
     layoutClass: "tpl-prestige-advisory",
     status: "active",
@@ -785,6 +816,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "apex-consulting": {
     id: "apex-consulting",
+    version: "1.0",
     label: "Apex Consulting",
     layoutClass: "tpl-apex-consulting",
     status: "active",
@@ -808,6 +840,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "clarity-partners": {
     id: "clarity-partners",
+    version: "1.0",
     label: "Clarity Partners",
     layoutClass: "tpl-clarity-partners",
     status: "active",
@@ -831,6 +864,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "vitalcare": {
     id: "vitalcare",
+    version: "1.0",
     label: "VitalCare",
     layoutClass: "tpl-vitalcare",
     status: "active",
@@ -854,6 +888,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "pure-wellness": {
     id: "pure-wellness",
+    version: "1.0",
     label: "Pure Wellness",
     layoutClass: "tpl-pure-wellness",
     status: "active",
@@ -877,6 +912,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "klinik-harmoni": {
     id: "klinik-harmoni",
+    version: "1.0",
     label: "Klinik Harmoni",
     layoutClass: "tpl-klinik-harmoni",
     status: "active",
@@ -900,6 +936,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "edusphere": {
     id: "edusphere",
+    version: "1.0",
     label: "EduSphere",
     layoutClass: "tpl-edusphere",
     status: "active",
@@ -923,6 +960,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "akademi-pro": {
     id: "akademi-pro",
+    version: "1.0",
     label: "Akademi Pro",
     layoutClass: "tpl-akademi-pro",
     status: "active",
@@ -946,6 +984,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "brightpath": {
     id: "brightpath",
+    version: "1.0",
     label: "BrightPath",
     layoutClass: "tpl-brightpath",
     status: "active",
@@ -969,6 +1008,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "wanderlust": {
     id: "wanderlust",
+    version: "1.0",
     label: "Wanderlust",
     layoutClass: "tpl-wanderlust",
     status: "active",
@@ -992,6 +1032,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "stayvista": {
     id: "stayvista",
+    version: "1.0",
     label: "StayVista",
     layoutClass: "tpl-stayvista",
     status: "active",
@@ -1015,6 +1056,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "villa-serenity": {
     id: "villa-serenity",
+    version: "1.0",
     label: "Villa Serenity",
     layoutClass: "tpl-villa-serenity",
     status: "active",
@@ -1038,6 +1080,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "archiform": {
     id: "archiform",
+    version: "1.0",
     label: "ArchiForm",
     layoutClass: "tpl-archiform",
     status: "active",
@@ -1061,6 +1104,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "rumah-impian": {
     id: "rumah-impian",
+    version: "1.0",
     label: "Rumah Impian",
     layoutClass: "tpl-rumah-impian",
     status: "active",
@@ -1084,6 +1128,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "buildcraft": {
     id: "buildcraft",
+    version: "1.0",
     label: "BuildCraft",
     layoutClass: "tpl-buildcraft",
     status: "active",
@@ -1107,6 +1152,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "autohaus": {
     id: "autohaus",
+    version: "1.0",
     label: "Autohaus",
     layoutClass: "tpl-autohaus",
     status: "active",
@@ -1130,6 +1176,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "motorworks": {
     id: "motorworks",
+    version: "1.0",
     label: "MotorWorks",
     layoutClass: "tpl-motorworks",
     status: "active",
@@ -1153,6 +1200,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "drivepro": {
     id: "drivepro",
+    version: "1.0",
     label: "DrivePro",
     layoutClass: "tpl-drivepro",
     status: "active",
@@ -1176,6 +1224,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "pixelcraft": {
     id: "pixelcraft",
+    version: "1.0",
     label: "PixelCraft",
     layoutClass: "tpl-pixelcraft",
     status: "active",
@@ -1199,6 +1248,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "creative-district": {
     id: "creative-district",
+    version: "1.0",
     label: "Creative District",
     layoutClass: "tpl-creative-district",
     status: "active",
@@ -1222,6 +1272,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "digital-atelier": {
     id: "digital-atelier",
+    version: "1.0",
     label: "Digital Atelier",
     layoutClass: "tpl-digital-atelier",
     status: "active",
@@ -1245,6 +1296,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "freshharvest": {
     id: "freshharvest",
+    version: "1.0",
     label: "FreshHarvest",
     layoutClass: "tpl-freshharvest",
     status: "active",
@@ -1268,6 +1320,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "agrovista": {
     id: "agrovista",
+    version: "1.0",
     label: "AgroVista",
     layoutClass: "tpl-agrovista",
     status: "active",
@@ -1291,6 +1344,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "greenfields": {
     id: "greenfields",
+    version: "1.0",
     label: "GreenFields",
     layoutClass: "tpl-greenfields",
     status: "active",
@@ -1314,6 +1368,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "nova-business": {
     id: "nova-business",
+    version: "1.0",
     label: "Nova Business",
     layoutClass: "tpl-nova-business",
     status: "active",
@@ -1337,6 +1392,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "elevate-studio": {
     id: "elevate-studio",
+    version: "1.0",
     label: "Elevate Studio",
     layoutClass: "tpl-elevate-studio",
     status: "active",
@@ -1360,6 +1416,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "signature-works": {
     id: "signature-works",
+    version: "1.0",
     label: "Signature Works",
     layoutClass: "tpl-signature-works",
     status: "active",
@@ -1383,6 +1440,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "petcare-hub": {
     id: "petcare-hub",
+    version: "1.0",
     label: "PetCare Hub",
     layoutClass: "tpl-petcare-hub",
     status: "active",
@@ -1406,6 +1464,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "eventcraft": {
     id: "eventcraft",
+    version: "1.0",
     label: "EventCraft",
     layoutClass: "tpl-eventcraft",
     status: "active",
@@ -1429,6 +1488,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "swiftlogistics": {
     id: "swiftlogistics",
+    version: "1.0",
     label: "Swift Logistics",
     layoutClass: "tpl-swiftlogistics",
     status: "active",
@@ -1452,6 +1512,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "laundry-express": {
     id: "laundry-express",
+    version: "1.0",
     label: "Laundry Express",
     layoutClass: "tpl-laundry-express",
     status: "active",
@@ -1475,6 +1536,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "rentequip": {
     id: "rentequip",
+    version: "1.0",
     label: "RentEquip",
     layoutClass: "tpl-rentequip",
     status: "active",
@@ -1498,6 +1560,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "professional-resume": {
     id: "professional-resume",
+    version: "1.0",
     label: "Professional Resume",
     layoutClass: "tpl-professional-resume",
     status: "active",
@@ -1521,6 +1584,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "personal-portfolio": {
     id: "personal-portfolio",
+    version: "1.0",
     label: "Personal Portfolio",
     layoutClass: "tpl-personal-portfolio",
     status: "active",
@@ -1544,6 +1608,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "personal-profile": {
     id: "personal-profile",
+    version: "1.0",
     label: "Personal Profile",
     layoutClass: "tpl-personal-profile",
     status: "active",
@@ -1567,6 +1632,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "freelancer-studio": {
     id: "freelancer-studio",
+    version: "1.0",
     label: "Freelancer Studio",
     layoutClass: "tpl-freelancer-studio",
     status: "active",
@@ -1590,6 +1656,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "personal-blog": {
     id: "personal-blog",
+    version: "1.0",
     label: "Personal Blog",
     layoutClass: "tpl-personal-blog",
     status: "active",
@@ -1613,6 +1680,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "photography-portfolio": {
     id: "photography-portfolio",
+    version: "1.0",
     label: "Photography Portfolio",
     layoutClass: "tpl-photography-portfolio",
     status: "active",
@@ -1636,6 +1704,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "creative-artist": {
     id: "creative-artist",
+    version: "1.0",
     label: "Creative Artist",
     layoutClass: "tpl-creative-artist",
     status: "active",
@@ -1659,6 +1728,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "personal-brand": {
     id: "personal-brand",
+    version: "1.0",
     label: "Personal Brand",
     layoutClass: "tpl-personal-brand",
     status: "active",
@@ -1682,6 +1752,7 @@ export const TEMPLATE_CONFIGS: Record<ActiveTemplateId, TemplateConfig> = {
   },
   "wedding-life-story": {
     id: "wedding-life-story",
+    version: "1.0",
     label: "Wedding & Life Story",
     layoutClass: "tpl-wedding-life-story",
     status: "active",

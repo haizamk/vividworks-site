@@ -14,6 +14,7 @@ use App\Models\SitePublication;
 use App\Models\SiteRelease;
 use App\Services\Commerce\CommerceEntitlementService;
 use App\Services\Commerce\KedaiModenStorefrontRenderer;
+use App\Services\Commerce\SajianModenStorefrontRenderer;
 use App\Services\Hosting\TenantDiskUsageService;
 use App\Support\Identity\PersonalTenantResolver;
 use App\Support\Identity\ProjectAuthorizer;
@@ -150,6 +151,7 @@ class CommerceMerchantController extends Controller
         ProjectAuthorizer $authorizer,
         CommerceEntitlementService $entitlements,
         KedaiModenStorefrontRenderer $renderer,
+        SajianModenStorefrontRenderer $sajianRenderer,
         SitePublishDeliveryCoordinator $deliveryCoordinator,
         SitePublicationActivator $publicationActivator,
         TenantDiskUsageService $diskUsageService,
@@ -173,13 +175,21 @@ class CommerceMerchantController extends Controller
         }
         $slug = SitePublishSlug::withPublicationPrefix($normalized);
 
-        $html = $renderer->renderHtml($store, $slug, rtrim((string) config('app.url'), '/'));
+        $template = trim((string) $request->input('template', 'kedai-moden'));
+        if (! in_array($template, ['kedai-moden', 'sajian-moden'], true)) {
+            $template = 'kedai-moden';
+        }
+
+        $apiBase = rtrim((string) config('app.url'), '/');
+        $html = $template === 'sajian-moden'
+            ? $sajianRenderer->renderHtml($store, $slug, $apiBase)
+            : $renderer->renderHtml($store, $slug, $apiBase);
         $sha = hash('sha256', $html);
         $bytes = strlen($html);
 
         $manifest = [
             'schema_version' => '1.0',
-            'template' => 'kedai-moden-v1',
+            'template' => $template.'-v1',
             'output_sha256' => $sha,
             'files' => [
                 [
@@ -232,7 +242,7 @@ class CommerceMerchantController extends Controller
 
         return response()->json([
             'published' => true,
-            'template' => 'kedai-moden-v1',
+            'template' => $template.'-v1',
             'release_id' => $release->id,
             'slug' => $publication->slug,
             'site_url' => $publication->publicBaseUrl().'/',

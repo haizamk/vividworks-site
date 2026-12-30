@@ -46,7 +46,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "version": "1.0"
     },
     {
       "id": "minimal-clean",
@@ -85,7 +86,8 @@
       "replacedBy": "clarity-partners",
       "activityCategoryId": "servis-profesional",
       "flagship": false,
-      "previewFormat": "svg"
+      "previewFormat": "svg",
+      "version": "1.0"
     },
     {
       "id": "premium-luxury",
@@ -124,7 +126,8 @@
       "replacedBy": "maison-elegance",
       "activityCategoryId": "fesyen-kecantikan",
       "flagship": false,
-      "previewFormat": "svg"
+      "previewFormat": "svg",
+      "version": "1.0"
     },
     {
       "id": "modern-commerce",
@@ -163,7 +166,8 @@
       "replacedBy": "retail-avenue",
       "activityCategoryId": "kedai-runcit",
       "flagship": false,
-      "previewFormat": "svg"
+      "previewFormat": "svg",
+      "version": "1.0"
     },
     {
       "id": "corporate-pro",
@@ -202,7 +206,8 @@
       "replacedBy": "apex-consulting",
       "activityCategoryId": "servis-profesional",
       "flagship": false,
-      "previewFormat": "svg"
+      "previewFormat": "svg",
+      "version": "1.0"
     },
     {
       "id": "food-restaurant",
@@ -241,7 +246,8 @@
       "replacedBy": "sajian-signature",
       "activityCategoryId": "makanan-minuman",
       "flagship": false,
-      "previewFormat": "svg"
+      "previewFormat": "svg",
+      "version": "1.0"
     },
     {
       "id": "creative-tech",
@@ -280,7 +286,8 @@
       "replacedBy": "pixelcraft",
       "activityCategoryId": "kreatif-digital",
       "flagship": false,
-      "previewFormat": "svg"
+      "previewFormat": "svg",
+      "version": "1.0"
     },
     {
       "id": "klinik-kesihatan",
@@ -341,7 +348,8 @@
       "replacedBy": "klinik-harmoni",
       "activityCategoryId": "kesihatan-kesejahteraan",
       "flagship": false,
-      "previewFormat": "svg"
+      "previewFormat": "svg",
+      "version": "1.0"
     },
     {
       "id": "salon-kecantikan",
@@ -402,7 +410,8 @@
       "replacedBy": "belle-studio",
       "activityCategoryId": "fesyen-kecantikan",
       "flagship": false,
-      "previewFormat": "svg"
+      "previewFormat": "svg",
+      "version": "1.0"
     },
     {
       "id": "bengkel-automotif",
@@ -463,7 +472,8 @@
       "replacedBy": "motorworks",
       "activityCategoryId": "automotif",
       "flagship": false,
-      "previewFormat": "svg"
+      "previewFormat": "svg",
+      "version": "1.0"
     },
     {
       "id": "hartanah-ejen",
@@ -524,7 +534,8 @@
       "replacedBy": "rumah-impian",
       "activityCategoryId": "rumah-pembinaan",
       "flagship": false,
-      "previewFormat": "svg"
+      "previewFormat": "svg",
+      "version": "1.0"
     },
     {
       "id": "homestay-penginapan",
@@ -585,7 +596,8 @@
       "replacedBy": "villa-serenity",
       "activityCategoryId": "pelancongan-penginapan",
       "flagship": false,
-      "previewFormat": "svg"
+      "previewFormat": "svg",
+      "version": "1.0"
     },
     {
       "id": "tuisyen-pendidikan",
@@ -646,7 +658,8 @@
       "replacedBy": "akademi-pro",
       "activityCategoryId": "pendidikan-latihan",
       "flagship": false,
-      "previewFormat": "svg"
+      "previewFormat": "svg",
+      "version": "1.0"
     },
     {
       "id": "katering-kenduri",
@@ -707,7 +720,8 @@
       "replacedBy": "rasa-artisan",
       "activityCategoryId": "makanan-minuman",
       "flagship": false,
-      "previewFormat": "svg"
+      "previewFormat": "svg",
+      "version": "1.0"
     },
     {
       "id": "fesyen-muslimah",
@@ -768,7 +782,8 @@
       "replacedBy": "modest-muse",
       "activityCategoryId": "fesyen-kecantikan",
       "flagship": false,
-      "previewFormat": "svg"
+      "previewFormat": "svg",
+      "version": "1.0"
     },
     {
       "id": "gim-kecergasan",
@@ -829,7 +844,8 @@
       "replacedBy": "pure-wellness",
       "activityCategoryId": "kesihatan-kesejahteraan",
       "flagship": false,
-      "previewFormat": "svg"
+      "previewFormat": "svg",
+      "version": "1.0"
     },
     {
       "id": "servis-aircond",
@@ -890,7 +906,8 @@
       "replacedBy": "buildcraft",
       "activityCategoryId": "rumah-pembinaan",
       "flagship": false,
-      "previewFormat": "svg"
+      "previewFormat": "svg",
+      "version": "1.0"
     },
     {
       "id": "guaman-akaun",
@@ -951,7 +968,8 @@
       "replacedBy": "prestige-advisory",
       "activityCategoryId": "servis-profesional",
       "flagship": false,
-      "previewFormat": "svg"
+      "previewFormat": "svg",
+      "version": "1.0"
     },
     {
       "id": "pelancongan-umrah",
@@ -1012,7 +1030,8 @@
       "replacedBy": "wanderlust",
       "activityCategoryId": "pelancongan-penginapan",
       "flagship": false,
-      "previewFormat": "svg"
+      "previewFormat": "svg",
+      "version": "1.0"
     },
     {
       "id": "kedai-bunga",
@@ -1073,7 +1092,8 @@
       "replacedBy": "daily-essentials",
       "activityCategoryId": "kedai-runcit",
       "flagship": false,
-      "previewFormat": "svg"
+      "previewFormat": "svg",
+      "version": "1.0"
     },
     {
       "id": "fotografi-kreatif",
@@ -1134,7 +1154,8 @@
       "replacedBy": "photography-portfolio",
       "activityCategoryId": "kreatif-digital",
       "flagship": false,
-      "previewFormat": "svg"
+      "previewFormat": "svg",
+      "version": "1.0"
     },
     {
       "id": "urban-bistro",
@@ -1178,7 +1199,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "version": "1.0"
     },
     {
       "id": "rasa-artisan",
@@ -1222,7 +1244,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "version": "1.0"
     },
     {
       "id": "retail-avenue",
@@ -1261,7 +1284,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "version": "1.0"
     },
     {
       "id": "urban-mart",
@@ -1305,7 +1329,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "version": "1.0"
     },
     {
       "id": "daily-essentials",
@@ -1349,7 +1374,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "version": "1.0"
     },
     {
       "id": "maison-elegance",
@@ -1388,7 +1414,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "version": "1.0"
     },
     {
       "id": "modest-muse",
@@ -1428,7 +1455,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "modest-muse"
+      "rendererKey": "modest-muse",
+      "version": "1.0"
     },
     {
       "id": "belle-studio",
@@ -1468,7 +1496,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "belle-studio"
+      "rendererKey": "belle-studio",
+      "version": "1.0"
     },
     {
       "id": "prestige-advisory",
@@ -1507,7 +1536,8 @@
       },
       "preview": {
         "builtin": true
-      }
+      },
+      "version": "1.0"
     },
     {
       "id": "apex-consulting",
@@ -1547,7 +1577,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "apex-consulting"
+      "rendererKey": "apex-consulting",
+      "version": "1.0"
     },
     {
       "id": "clarity-partners",
@@ -1587,7 +1618,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "clarity-partners"
+      "rendererKey": "clarity-partners",
+      "version": "1.0"
     },
     {
       "id": "vitalcare",
@@ -1627,7 +1659,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "vitalcare"
+      "rendererKey": "vitalcare",
+      "version": "1.0"
     },
     {
       "id": "pure-wellness",
@@ -1667,7 +1700,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "pure-wellness"
+      "rendererKey": "pure-wellness",
+      "version": "1.0"
     },
     {
       "id": "klinik-harmoni",
@@ -1707,7 +1741,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "klinik-harmoni"
+      "rendererKey": "klinik-harmoni",
+      "version": "1.0"
     },
     {
       "id": "edusphere",
@@ -1747,7 +1782,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "edusphere"
+      "rendererKey": "edusphere",
+      "version": "1.0"
     },
     {
       "id": "akademi-pro",
@@ -1787,7 +1823,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "akademi-pro"
+      "rendererKey": "akademi-pro",
+      "version": "1.0"
     },
     {
       "id": "brightpath",
@@ -1827,7 +1864,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "brightpath"
+      "rendererKey": "brightpath",
+      "version": "1.0"
     },
     {
       "id": "wanderlust",
@@ -1867,7 +1905,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "wanderlust"
+      "rendererKey": "wanderlust",
+      "version": "1.0"
     },
     {
       "id": "stayvista",
@@ -1907,7 +1946,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "stayvista"
+      "rendererKey": "stayvista",
+      "version": "1.0"
     },
     {
       "id": "villa-serenity",
@@ -1947,7 +1987,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "villa-serenity"
+      "rendererKey": "villa-serenity",
+      "version": "1.0"
     },
     {
       "id": "archiform",
@@ -1987,7 +2028,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "archiform"
+      "rendererKey": "archiform",
+      "version": "1.0"
     },
     {
       "id": "rumah-impian",
@@ -2027,7 +2069,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "rumah-impian"
+      "rendererKey": "rumah-impian",
+      "version": "1.0"
     },
     {
       "id": "buildcraft",
@@ -2067,7 +2110,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "buildcraft"
+      "rendererKey": "buildcraft",
+      "version": "1.0"
     },
     {
       "id": "autohaus",
@@ -2107,7 +2151,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "autohaus"
+      "rendererKey": "autohaus",
+      "version": "1.0"
     },
     {
       "id": "motorworks",
@@ -2147,7 +2192,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "motorworks"
+      "rendererKey": "motorworks",
+      "version": "1.0"
     },
     {
       "id": "drivepro",
@@ -2187,7 +2233,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "drivepro"
+      "rendererKey": "drivepro",
+      "version": "1.0"
     },
     {
       "id": "pixelcraft",
@@ -2227,7 +2274,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "pixelcraft"
+      "rendererKey": "pixelcraft",
+      "version": "1.0"
     },
     {
       "id": "creative-district",
@@ -2267,7 +2315,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "creative-district"
+      "rendererKey": "creative-district",
+      "version": "1.0"
     },
     {
       "id": "digital-atelier",
@@ -2307,7 +2356,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "digital-atelier"
+      "rendererKey": "digital-atelier",
+      "version": "1.0"
     },
     {
       "id": "freshharvest",
@@ -2347,7 +2397,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "freshharvest"
+      "rendererKey": "freshharvest",
+      "version": "1.0"
     },
     {
       "id": "agrovista",
@@ -2387,7 +2438,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "agrovista"
+      "rendererKey": "agrovista",
+      "version": "1.0"
     },
     {
       "id": "greenfields",
@@ -2427,7 +2479,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "greenfields"
+      "rendererKey": "greenfields",
+      "version": "1.0"
     },
     {
       "id": "nova-business",
@@ -2467,7 +2520,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "nova-business"
+      "rendererKey": "nova-business",
+      "version": "1.0"
     },
     {
       "id": "elevate-studio",
@@ -2507,7 +2561,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "elevate-studio"
+      "rendererKey": "elevate-studio",
+      "version": "1.0"
     },
     {
       "id": "signature-works",
@@ -2547,7 +2602,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "signature-works"
+      "rendererKey": "signature-works",
+      "version": "1.0"
     },
     {
       "id": "petcare-hub",
@@ -2587,7 +2643,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "petcare-hub"
+      "rendererKey": "petcare-hub",
+      "version": "1.0"
     },
     {
       "id": "eventcraft",
@@ -2627,7 +2684,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "eventcraft"
+      "rendererKey": "eventcraft",
+      "version": "1.0"
     },
     {
       "id": "swiftlogistics",
@@ -2667,7 +2725,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "swiftlogistics"
+      "rendererKey": "swiftlogistics",
+      "version": "1.0"
     },
     {
       "id": "laundry-express",
@@ -2707,7 +2766,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "laundry-express"
+      "rendererKey": "laundry-express",
+      "version": "1.0"
     },
     {
       "id": "rentequip",
@@ -2747,7 +2807,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "rentequip"
+      "rendererKey": "rentequip",
+      "version": "1.0"
     },
     {
       "id": "professional-resume",
@@ -2787,7 +2848,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "professional-resume"
+      "rendererKey": "professional-resume",
+      "version": "1.0"
     },
     {
       "id": "personal-portfolio",
@@ -2827,7 +2889,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "personal-portfolio"
+      "rendererKey": "personal-portfolio",
+      "version": "1.0"
     },
     {
       "id": "personal-profile",
@@ -2867,7 +2930,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "personal-profile"
+      "rendererKey": "personal-profile",
+      "version": "1.0"
     },
     {
       "id": "freelancer-studio",
@@ -2907,7 +2971,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "freelancer-studio"
+      "rendererKey": "freelancer-studio",
+      "version": "1.0"
     },
     {
       "id": "personal-blog",
@@ -2947,7 +3012,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "personal-blog"
+      "rendererKey": "personal-blog",
+      "version": "1.0"
     },
     {
       "id": "photography-portfolio",
@@ -2987,7 +3053,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "photography-portfolio"
+      "rendererKey": "photography-portfolio",
+      "version": "1.0"
     },
     {
       "id": "creative-artist",
@@ -3027,7 +3094,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "creative-artist"
+      "rendererKey": "creative-artist",
+      "version": "1.0"
     },
     {
       "id": "personal-brand",
@@ -3067,7 +3135,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "personal-brand"
+      "rendererKey": "personal-brand",
+      "version": "1.0"
     },
     {
       "id": "wedding-life-story",
@@ -3107,7 +3176,8 @@
       "preview": {
         "builtin": true
       },
-      "rendererKey": "wedding-life-story"
+      "rendererKey": "wedding-life-story",
+      "version": "1.0"
     }
   ]
 }

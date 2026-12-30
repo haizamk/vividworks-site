@@ -2,6 +2,7 @@ export type GosmeSuiteTemplateStatus = "active" | "coming_soon";
 
 export type GosmeSuiteTemplate = {
   id: string;
+  version: string;
   orderLabel: string;
   moduleLabel: string;
   title: string;
@@ -22,6 +23,7 @@ export type GosmeSuiteTemplate = {
 export const GOSME_SUITE_TEMPLATES: readonly GosmeSuiteTemplate[] = [
   {
     id: "kedai-moden-runcit",
+    version: "1.0",
     orderLabel: "Template #1",
     moduleLabel: "Sistem E-Commerce",
     title: "Kedai Moden — Kedai Runcit",
@@ -40,7 +42,28 @@ export const GOSME_SUITE_TEMPLATES: readonly GosmeSuiteTemplate[] = [
     demoUrl: "/kedai-demo",
   },
   {
+    id: "sajian-moden-restoran",
+    version: "1.0",
+    orderLabel: "Template F&B #1",
+    moduleLabel: "Sistem F&B & Restoran",
+    title: "Sajian Moden — Kedai Makan & Restoran",
+    industry: "Restoran, Kafe, Warung & Masakan Panas",
+    badge: "Aktif · Demo Live",
+    status: "active",
+    image: "/templates/media/sajian-signature/hero-nasi-lemak.jpg",
+    summary:
+      "Sistem menu & pesanan F&B semi-custom dengan pilihan Ambil Sendiri, Hantar (Runner), Makan di Kedai (No. Meja), nota masakan, tempahan terus via WhatsApp & FPX serta progres dapur 5 langkah.",
+    features: [
+      "3 mod pesanan: Bungkus, Runner & Makan di Kedai (No. Meja)",
+      "Varian hidangan, nota masakan & status Habis Hari Ini",
+      "Tempahan terus ke WhatsApp + pilihan bayaran FPX",
+      "Progres dapur 5 langkah & Semak Pesanan tanpa login",
+    ],
+    demoUrl: "/sajian-demo",
+  },
+  {
     id: "tempahan-servis",
+    version: "1.0",
     orderLabel: "Template #2",
     moduleLabel: "Sistem Tempahan",
     title: "Tempahan & Janji Temu",
@@ -59,6 +82,7 @@ export const GOSME_SUITE_TEMPLATES: readonly GosmeSuiteTemplate[] = [
   },
   {
     id: "akademi-digital",
+    version: "1.0",
     orderLabel: "Template #3",
     moduleLabel: "Sistem Produk Digital",
     title: "Produk Digital & Akademi",
@@ -77,6 +101,7 @@ export const GOSME_SUITE_TEMPLATES: readonly GosmeSuiteTemplate[] = [
   },
   {
     id: "katering-sebutharga",
+    version: "1.0",
     orderLabel: "Template #4",
     moduleLabel: "Sistem Katering & Borong",
     title: "Menu, Katering & Sebut Harga",

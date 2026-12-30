@@ -96,6 +96,7 @@ export function CommercePage() {
   const [customers, setCustomers] = useState<CommerceCustomer[]>([]);
 
   // Publish state
+  const [selectedTemplate, setSelectedTemplate] = useState<"kedai-moden" | "sajian-moden">("kedai-moden");
   const [publishSlug, setPublishSlug] = useState("");
   const [showPublishSlugPrompt, setShowPublishSlugPrompt] = useState(false);
   const [publishing, setPublishing] = useState(false);
@@ -261,10 +262,12 @@ export function CommercePage() {
     setPublishing(true);
     setError(null);
     try {
-      const res = await publishCommerceStore(selectedProjectId, targetSlug);
+      const res = await publishCommerceStore(selectedProjectId, targetSlug, selectedTemplate);
       setShowPublishSlugPrompt(false);
       setPublishSlug(res.slug);
-      setNotice(`Kedai Moden v1.0 berjaya diterbitkan ke ${res.site_url}`);
+      setNotice(
+        `Template ${selectedTemplate === "sajian-moden" ? "Sajian Moden v1.0" : "Kedai Moden v1.0"} berjaya diterbitkan ke ${res.site_url}`,
+      );
       await loadAll(selectedProjectId);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Gagal menerbitkan kedai.");
@@ -572,8 +575,17 @@ export function CommercePage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={selectedTemplate}
+                  onChange={(e) => setSelectedTemplate(e.target.value as "kedai-moden" | "sajian-moden")}
+                  aria-label="Pilih template GOSME Suite"
+                  className="h-9 rounded-full border border-[#0F6B54]/40 bg-[#F4FBF8] px-3 text-xs font-semibold text-[#0F6B54]"
+                >
+                  <option value="kedai-moden">#1 Kedai Moden v1.0 (Runcit)</option>
+                  <option value="sajian-moden">F&amp;B #1 Sajian Moden v1.0 (Restoran)</option>
+                </select>
                 <a
-                  href="/kedai-demo"
+                  href={selectedTemplate === "sajian-moden" ? "/sajian-demo" : "/kedai-demo"}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#E5E3DC] bg-white px-4 text-xs font-semibold text-[#111827] hover:border-[#0F6B54]"

@@ -142,9 +142,14 @@ export function TemplateGallery({ showFilters = true }: { showFilters?: boolean 
                     <span className="font-mono text-xs font-medium tracking-widest text-[#065F46] uppercase">
                       01 · {spotlight.category}
                     </span>
-                    <span className="rounded-full border border-[#E4E4E0] px-2.5 py-0.5 font-mono text-[10px] tracking-widest text-[#52525B] uppercase">
-                      PILIHAN EDITORIAL
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="rounded-full border border-[#065F46]/25 bg-[#ECFDF5] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#065F46]">
+                        v{spotlight.version}
+                      </span>
+                      <span className="rounded-full border border-[#E4E4E0] px-2.5 py-0.5 font-mono text-[10px] tracking-widest text-[#52525B] uppercase">
+                        PILIHAN EDITORIAL
+                      </span>
+                    </div>
                   </div>
                   <h2 className="mt-4 text-2xl font-semibold tracking-tight text-[#18181B] sm:text-3xl">
                     {spotlight.name}
@@ -205,11 +210,16 @@ export function TemplateGallery({ showFilters = true }: { showFilters?: boolean 
                         <span className="font-mono text-[11px] font-medium tracking-widest text-[#065F46] uppercase">
                           {String(displayIndex).padStart(2, "0")} · {item.category}
                         </span>
-                        <span
-                          className="size-2.5 shrink-0 rounded-full border border-black/10"
-                          style={{ backgroundColor: item.defaultPrimaryColor }}
-                          aria-hidden="true"
-                        />
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <span className="rounded-full border border-[#E4E4E0] bg-[#F9F9F8] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#52525B]">
+                            v{item.version}
+                          </span>
+                          <span
+                            className="size-2.5 shrink-0 rounded-full border border-black/10"
+                            style={{ backgroundColor: item.defaultPrimaryColor }}
+                            aria-hidden="true"
+                          />
+                        </div>
                       </div>
 
                       <h3 className="mt-3 text-lg font-semibold tracking-tight text-[#18181B]">{item.name}</h3>
@@ -248,7 +258,7 @@ export function TemplateGallery({ showFilters = true }: { showFilters?: boolean 
       <Modal
         open={active !== null}
         title={active ? active.name : "Pratonton"}
-        description={active ? `${active.category} · Contoh jenama ${active.sampleName}` : undefined}
+        description={active ? `${active.category} · v${active.version} · Contoh jenama ${active.sampleName}` : undefined}
         onClose={() => setActive(null)}
       >
         {active && preview && selectTarget ? (

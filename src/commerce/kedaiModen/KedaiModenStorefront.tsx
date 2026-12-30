@@ -529,7 +529,7 @@ export function KedaiModenStorefront({
           <div className="km-preview-bar-inner">
             <span className="km-preview-chip">
               <ShoppingBag size={12} aria-hidden="true" />
-              Pratonton Template #1: Kedai Moden (Kedai Runcit) · GOSME Suite
+              Pratonton Template #1: Kedai Moden v1.0 (Kedai Runcit) · GOSME Suite
             </span>
             <div className="km-preview-links">
               <span style={{ opacity: 0.85 }}>

@@ -6,6 +6,9 @@ use App\Models\Commerce\CommerceStore;
 
 final class KedaiModenStorefrontRenderer
 {
+    public const TEMPLATE_ID = 'kedai-moden';
+    public const TEMPLATE_VERSION = '1.0';
+
     public function renderHtml(CommerceStore $store, string $slug, string $apiBaseUrl): string
     {
         $apiBase = rtrim($apiBaseUrl, '/');
@@ -41,6 +44,8 @@ final class KedaiModenStorefrontRenderer
             ->toArray();
 
         $bootstrap = [
+            'template_id' => self::TEMPLATE_ID,
+            'template_version' => self::TEMPLATE_VERSION,
             'apiBase' => $apiBase,
             'slug' => $slug,
             'store' => [
@@ -89,6 +94,8 @@ final class KedaiModenStorefrontRenderer
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{$escapedName} — Kedai Online</title>
   <meta name="description" content="{$escapedSubtitle}">
+  <meta name="gosme-template" content="kedai-moden">
+  <meta name="gosme-template-version" content="1.0">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">

@@ -239,6 +239,7 @@ const rendererConfigEntries = renderableEntries
     const status = t.status ?? "active";
     const isLegacy = Boolean(t.isLegacy) || status === "legacy_preserved";
     const archetype = r.archetype ?? (isLegacy ? "legacy" : "modern-saas-modular");
+    const version = String(t.version || "1.0");
     const fontPairingBlock = r.fontPairing
       ? `\n    fontPairing: {
       display: ${JSON.stringify(r.fontPairing.display)},
@@ -247,6 +248,7 @@ const rendererConfigEntries = renderableEntries
       : "";
     return `  ${JSON.stringify(t.id)}: {
     id: ${JSON.stringify(t.id)},
+    version: ${JSON.stringify(version)},
     label: ${JSON.stringify(t.name)},
     layoutClass: ${JSON.stringify(`tpl-${t.id}`)},
     status: ${JSON.stringify(status)},
@@ -301,6 +303,7 @@ export interface TemplateFontPairing {
 
 export interface TemplateConfig {
   id: ActiveTemplateId;
+  version: string;
   label: string;
   layoutClass: string;
   status: TemplateRegistryStatus;
@@ -373,8 +376,10 @@ const phpProfiles = renderableEntries
     const status = t.status ?? "active";
     const isLegacy = Boolean(t.isLegacy) || status === "legacy_preserved";
     const archetype = t.renderer.archetype ?? (isLegacy ? "legacy" : "modern-saas-modular");
+    const version = String(t.version || "1.0");
     return `        ${phpString(t.id)} => [
             'id' => ${phpString(t.id)},
+            'version' => ${phpString(version)},
             'name' => ${phpString(t.name)},
             'category' => ${phpString(t.category)},
             'activity_category_id' => ${t.activityCategoryId ? phpString(t.activityCategoryId) : "null"},
@@ -441,6 +446,7 @@ ${phpLegacyReplacements}
     /**
      * @var array<string, array{
      *   id: string,
+     *   version: string,
      *   name: string,
      *   category: string,
      *   activity_category_id: string|null,
@@ -516,9 +522,15 @@ ${phpProfiles}
         return self::LEGACY_REPLACEMENTS[$id] ?? null;
     }
 
+    public static function version(string $id): ?string
+    {
+        return self::PROFILES[$id]['version'] ?? null;
+    }
+
     /**
      * @return array{
      *   id: string,
+     *   version: string,
      *   name: string,
      *   category: string,
      *   activity_category_id: string|null,
@@ -541,6 +553,7 @@ ${phpProfiles}
     /**
      * @return array<string, array{
      *   id: string,
+     *   version: string,
      *   name: string,
      *   category: string,
      *   activity_category_id: string|null,
@@ -579,8 +592,10 @@ function formatFrontendEntry(t) {
   const alt = t.alt || `Pratonton reka bentuk ${t.name} untuk contoh ${t.sampleName} pada desktop.`;
   const mobileAlt =
     t.mobileAlt || `Pratonton reka bentuk ${t.name} untuk contoh ${t.sampleName} pada telefon.`;
+  const version = String(t.version || "1.0");
   return `  {
     id: ${JSON.stringify(t.id)},
+    version: ${JSON.stringify(version)},
     name: ${JSON.stringify(t.name)},
     category: ${JSON.stringify(t.category)},
     activityCategoryId: ${t.activityCategoryId ? JSON.stringify(t.activityCategoryId) : "null"},
@@ -623,6 +638,7 @@ export type TemplateRegistryStatus = "active" | "staged" | "legacy_preserved" | 
 
 export type TemplateItem = {
   id: string;
+  version: string;
   name: string;
   category: string;
   activityCategoryId: string | null;
