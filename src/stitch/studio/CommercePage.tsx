@@ -560,6 +560,12 @@ export function CommercePage() {
                 >
                   ServisLoka v1.0 (Aircond)
                 </Link>
+                <Link
+                  to="/studio/autopro"
+                  className="rounded-full px-4 py-1.5 text-xs font-semibold text-[#52525B] hover:text-[#F06418]"
+                >
+                  AutoPro Garage v1.0
+                </Link>
               </div>
             </div>
             {/* Semi-Custom Template Status & 1-Click Publish Bar */}

@@ -44,6 +44,12 @@ return [
             'status' => 'active',
         ],
         [
+            'key' => 'autopro',
+            'name' => 'AutoPro Garage — Bengkel & Pembaikan Kereta',
+            'summary' => 'Profil pelbagai kenderaan, pengurusan mekanik & work bay, sebut harga berversi (upah/alat ganti), carian plat PDPA-safe & WhatsApp hibrid + templat boleh ubah.',
+            'status' => 'active',
+        ],
+        [
             'key' => 'digital_lms',
             'name' => 'Produk Digital & Akademi',
             'summary' => 'Jual e-book, tiket webinar & kelas online dengan akses automatik.',

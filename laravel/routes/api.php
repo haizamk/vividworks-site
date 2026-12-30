@@ -26,6 +26,8 @@ use App\Http\Controllers\Api\StayLoka\StayLokaWebhookController;
 use App\Http\Controllers\Api\ServisLoka\ServisLokaMerchantController;
 use App\Http\Controllers\Api\ServisLoka\ServisLokaPublicController;
 use App\Http\Controllers\Api\ServisLoka\ServisLokaWebhookController;
+use App\Http\Controllers\Api\AutoPro\AutoProMerchantController;
+use App\Http\Controllers\Api\AutoPro\AutoProPublicController;
 use App\Http\Controllers\Api\DatabaseHosting\TenantDatabaseController;
 use App\Http\Controllers\Api\CustomerMediaUploadController;
 use App\Http\Controllers\Api\MediaLibraryController;
@@ -344,7 +346,70 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
     Route::get('/servisloka/{projectId}/whatsapp-logs', [ServisLokaMerchantController::class, 'indexWhatsAppLogs'])
         ->middleware(['verified', 'throttle:60,1'])
         ->where('projectId', '[A-Za-z0-9_]+');
+
+    // GOSME Suite — AutoPro Garage v1.0 (Car Service & Repair)
+    Route::get('/autopro/{projectId}/workshop', [AutoProMerchantController::class, 'showWorkshop'])
+        ->middleware(['verified', 'throttle:60,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::put('/autopro/{projectId}/workshop', [AutoProMerchantController::class, 'updateWorkshop'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::post('/autopro/{projectId}/publish', [AutoProMerchantController::class, 'publishWorkshop'])
+        ->middleware(['verified', 'throttle:12,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::get('/autopro/{projectId}/catalog', [AutoProMerchantController::class, 'indexCatalog'])
+        ->middleware(['verified', 'throttle:60,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::post('/autopro/{projectId}/packages', [AutoProMerchantController::class, 'storePackage'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::delete('/autopro/{projectId}/packages/{packageId}', [AutoProMerchantController::class, 'destroyPackage'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where(['projectId' => '[A-Za-z0-9_]+', 'packageId' => '[0-9a-f-]{36}']);
+    Route::put('/autopro/{projectId}/slots/{slotId}', [AutoProMerchantController::class, 'updateSlot'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where(['projectId' => '[A-Za-z0-9_]+', 'slotId' => '[0-9a-f-]{36}']);
+    Route::post('/autopro/{projectId}/blocked-dates', [AutoProMerchantController::class, 'blockDate'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::delete('/autopro/{projectId}/blocked-dates/{date}', [AutoProMerchantController::class, 'unblockDate'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where(['projectId' => '[A-Za-z0-9_]+', 'date' => '\d{4}-\d{2}-\d{2}']);
+    Route::get('/autopro/{projectId}/resources', [AutoProMerchantController::class, 'indexWorkshopResources'])
+        ->middleware(['verified', 'throttle:60,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::post('/autopro/{projectId}/mechanics', [AutoProMerchantController::class, 'storeMechanic'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::post('/autopro/{projectId}/bays', [AutoProMerchantController::class, 'storeBay'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::get('/autopro/{projectId}/customers', [AutoProMerchantController::class, 'indexCustomers'])
+        ->middleware(['verified', 'throttle:60,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::get('/autopro/{projectId}/jobs', [AutoProMerchantController::class, 'indexJobs'])
+        ->middleware(['verified', 'throttle:60,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::put('/autopro/{projectId}/jobs/{jobId}', [AutoProMerchantController::class, 'updateJob'])
+        ->middleware(['verified', 'throttle:30,1'])
+        ->where(['projectId' => '[A-Za-z0-9_]+', 'jobId' => '[0-9a-f-]{36}']);
+    Route::post('/autopro/{projectId}/jobs/{jobId}/quotations', [AutoProMerchantController::class, 'createQuotation'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where(['projectId' => '[A-Za-z0-9_]+', 'jobId' => '[0-9a-f-]{36}']);
+    Route::get('/autopro/{projectId}/notification-logs', [AutoProMerchantController::class, 'indexNotificationLogs'])
+        ->middleware(['verified', 'throttle:60,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
     });
+});
+
+Route::prefix('public/autopro/{slug}')->where(['slug' => '[a-z0-9-]{2,63}'])->group(function (): void {
+    Route::get('/', [AutoProPublicController::class, 'showWorkshop'])->middleware('throttle:120,1');
+    Route::get('/availability', [AutoProPublicController::class, 'availability'])->middleware('throttle:120,1');
+    Route::post('/damage-photos', [AutoProPublicController::class, 'uploadDamagePhoto'])->middleware('throttle:10,1');
+    Route::post('/bookings', [AutoProPublicController::class, 'createBooking'])->middleware('throttle:20,1');
+    Route::post('/lookup', [AutoProPublicController::class, 'lookup'])->middleware('throttle:20,1');
+    Route::get('/tracking/{token}', [AutoProPublicController::class, 'showTracking'])->middleware('throttle:60,1');
+    Route::post('/tracking/{token}/quote-decision', [AutoProPublicController::class, 'decideQuote'])->middleware('throttle:20,1');
 });
 
 Route::prefix('public/servisloka/{slug}')->where(['slug' => '[a-z0-9-]{2,63}'])->group(function (): void {

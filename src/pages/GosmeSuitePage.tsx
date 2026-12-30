@@ -158,8 +158,9 @@ export default function GosmeSuitePage() {
             <h2 className="gosme-section-title">Koleksi Template Sistem GOSME Suite</h2>
             <p className="gosme-section-subtitle">
               Kini aktif dengan <strong>Kedai Moden v1.0</strong>, <strong>Sajian Moden v1.0</strong>,{" "}
-              <strong>StayLoka v1.0</strong> dan <strong>ServisLoka v1.0 (Aircond &amp; Pembaikan)</strong> —
-              diikuti modul perniagaan lain secara berperingkat.
+              <strong>StayLoka v1.0</strong>, <strong>ServisLoka v1.0</strong> dan{" "}
+              <strong>AutoPro Garage v1.0 (Bengkel Kereta)</strong> — diikuti modul perniagaan lain
+              secara berperingkat.
             </p>
           </div>
 

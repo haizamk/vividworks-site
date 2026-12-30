@@ -102,6 +102,26 @@ export const GOSME_SUITE_TEMPLATES: readonly GosmeSuiteTemplate[] = [
     demoUrl: "/servisloka-demo",
   },
   {
+    id: "autopro-garage",
+    version: "1.0",
+    orderLabel: "Template Automotif #1",
+    moduleLabel: "Sistem Bengkel & Kenderaan",
+    title: "AutoPro Garage — Servis & Pembaikan Kereta",
+    industry: "Bengkel Kereta, Servis Berkala, Diagnostik & Brek",
+    badge: "Aktif · Demo Live",
+    status: "active",
+    image: "/images/autopro/hero-mechanic.jpg",
+    summary:
+      "Sistem bengkel kereta semi-custom dengan profil pelbagai kenderaan, pengurusan mekanik & work bay, sebut harga berversi (upah/alat ganti), carian plat PDPA-safe (4 digit telefon), bayaran di bengkel dan WhatsApp hibrid + templat boleh ubah.",
+    features: [
+      "Profil pelanggan + pelbagai kenderaan & sejarah servis mengikut plat",
+      "Tempahan hibrid (Automatik Servis Berkala / Manual Pembaikan)",
+      "Sebut harga berversi (v1 → v2) dengan tempoh sah & kelulusan pelanggan",
+      "Carian nombor plat PDPA-safe + buka penuh dengan 4 digit telefon",
+    ],
+    demoUrl: "/autopro-demo",
+  },
+  {
     id: "akademi-digital",
     version: "1.0",
     orderLabel: "Template #3",

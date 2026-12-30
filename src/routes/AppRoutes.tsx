@@ -36,6 +36,8 @@ const StayLokaDemoPage = lazy(() => import("../pages/StayLokaDemoPage.tsx"));
 const StayLokaPublicPage = lazy(() => import("../pages/StayLokaPublicPage.tsx"));
 const ServisLokaDemoPage = lazy(() => import("../pages/ServisLokaDemoPage.tsx"));
 const ServisLokaPublicPage = lazy(() => import("../pages/ServisLokaPublicPage.tsx"));
+const AutoProDemoPage = lazy(() => import("../pages/AutoProDemoPage.tsx"));
+const AutoProPublicPage = lazy(() => import("../pages/AutoProPublicPage.tsx"));
 const NotFoundPage = lazy(() => import("../pages/NotFoundPage.tsx"));
 
 const DashboardPage = lazy(() =>
@@ -67,6 +69,9 @@ const StayLokaPage = lazy(() =>
 );
 const ServisLokaPage = lazy(() =>
   import("../stitch/studio/ServisLokaPage.tsx").then((module) => ({ default: module.ServisLokaPage })),
+);
+const AutoProPage = lazy(() =>
+  import("../stitch/studio/AutoProPage.tsx").then((module) => ({ default: module.AutoProPage })),
 );
 const WhatsAppPage = lazy(() =>
   import("../stitch/studio/WhatsAppPage.tsx").then((module) => ({ default: module.WhatsAppPage })),
@@ -172,6 +177,9 @@ export function AppRoutes() {
           <Route path="/servisloka-demo" element={<ServisLokaDemoPage />} />
           <Route path="/servisloka/:slug" element={<ServisLokaPublicPage />} />
           <Route path="/servisloka/:slug/jejak/:token" element={<ServisLokaPublicPage />} />
+          <Route path="/autopro-demo" element={<AutoProDemoPage />} />
+          <Route path="/autopro/:slug" element={<AutoProPublicPage />} />
+          <Route path="/autopro/:slug/jejak/:token" element={<AutoProPublicPage />} />
 
           <Route element={<RootLayout />}>
             <Route index element={<HomePage />} />
@@ -211,6 +219,7 @@ export function AppRoutes() {
           <Route path="/studio/kedai" element={withAuth(<CommercePage />)} />
           <Route path="/studio/stayloka" element={withAuth(<StayLokaPage />)} />
           <Route path="/studio/servisloka" element={withAuth(<ServisLokaPage />)} />
+          <Route path="/studio/autopro" element={withAuth(<AutoProPage />)} />
           <Route path="/kedai-demo" element={<KedaiDemoPage />} />
           <Route path="/kedai/:slug" element={<KedaiPublicPage />} />
           <Route path="/sajian-demo" element={<SajianDemoPage />} />
@@ -220,6 +229,9 @@ export function AppRoutes() {
           <Route path="/servisloka-demo" element={<ServisLokaDemoPage />} />
           <Route path="/servisloka/:slug" element={<ServisLokaPublicPage />} />
           <Route path="/servisloka/:slug/jejak/:token" element={<ServisLokaPublicPage />} />
+          <Route path="/autopro-demo" element={<AutoProDemoPage />} />
+          <Route path="/autopro/:slug" element={<AutoProPublicPage />} />
+          <Route path="/autopro/:slug/jejak/:token" element={<AutoProPublicPage />} />
           <Route path="/studio/whatsapp" element={withAuth(<WhatsAppPage />)} />
           <Route path="/studio/langganan" element={withAuth(<BillingPage />)} />
           <Route path="/studio/tiket" element={withAuth(<TicketsPage />)} />
@@ -264,6 +276,9 @@ export function AppRoutes() {
         <Route path="/servisloka-demo" element={<ServisLokaDemoPage />} />
         <Route path="/servisloka/:slug" element={<ServisLokaPublicPage />} />
         <Route path="/servisloka/:slug/jejak/:token" element={<ServisLokaPublicPage />} />
+        <Route path="/autopro-demo" element={<AutoProDemoPage />} />
+        <Route path="/autopro/:slug" element={<AutoProPublicPage />} />
+        <Route path="/autopro/:slug/jejak/:token" element={<AutoProPublicPage />} />
         <Route path="/studio" element={withAuth(<DashboardPage />)} />
         <Route path="/studio/laman" element={withAuth(<SitesPage />)} />
         <Route path="/studio/editor" element={withAuth(<EditorPage />)} />
@@ -276,6 +291,7 @@ export function AppRoutes() {
         <Route path="/studio/kedai" element={withAuth(<CommercePage />)} />
         <Route path="/studio/stayloka" element={withAuth(<StayLokaPage />)} />
         <Route path="/studio/servisloka" element={withAuth(<ServisLokaPage />)} />
+        <Route path="/studio/autopro" element={withAuth(<AutoProPage />)} />
         <Route path="/studio/whatsapp" element={withAuth(<WhatsAppPage />)} />
         <Route path="/studio/langganan" element={withAuth(<BillingPage />)} />
         <Route path="/studio/tiket" element={withAuth(<TicketsPage />)} />

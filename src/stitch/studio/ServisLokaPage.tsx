@@ -195,6 +195,12 @@ export function ServisLokaPage() {
             <span className="rounded-xl bg-[#0E746D] px-3.5 py-2 text-xs font-bold text-white">
               ServisLoka (Aircond) · v1.0
             </span>
+            <Link
+              to="/studio/autopro"
+              className="rounded-xl px-3.5 py-2 text-xs font-semibold text-[#374151] hover:bg-[#FFF7ED]"
+            >
+              AutoPro Garage · v1.0
+            </Link>
           </div>
 
           <div className="flex items-center gap-2">

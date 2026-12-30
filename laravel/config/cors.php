@@ -58,6 +58,10 @@ return [
         'api/servisloka',
         'api/servisloka/*',
         'api/public/servisloka/*',
+        // GOSME Suite — AutoPro Garage Car Service & Repair
+        'api/autopro',
+        'api/autopro/*',
+        'api/public/autopro/*',
     ],
 
     'allowed_methods' => ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
