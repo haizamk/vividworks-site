@@ -86,19 +86,10 @@ export function PricingSection() {
                   <span>{tone === "starter" ? "/selamanya" : "/bulan"}</span>
                 </div>
                 <p className="gosme-plan-note">{price?.note ?? plan.price.note}</p>
-                {cycle !== "monthly" && tone !== "starter" && price ? (
-                  <p className="gosme-plan-total">
-                    Bayaran sekali:{" "}
-                    {`RM${price.total.toLocaleString("en-MY", {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}`}
-                  </p>
-                ) : null}
                 {tone === "pro" ? (
                   <div className="mt-4 flex items-center gap-2 rounded-xl border border-amber-300/45 bg-gradient-to-r from-emerald-500/20 to-amber-400/20 px-3.5 py-2 text-[11px] font-extrabold tracking-wide text-amber-200 uppercase">
                     <Sparkles size={14} className="shrink-0 text-amber-300" aria-hidden="true" />
-                    <span>Access Ke GOSME SUITE · 1 Slot Sistem Aktif</span>
+                    <span>Access Ke GOSME SUITE · 1 Slot</span>
                   </div>
                 ) : null}
                 <ul className="gosme-plan-features">

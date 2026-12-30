@@ -460,7 +460,6 @@ export const pricingPlans: PricingPlan[] = [
       note: "Tahunan: RM1,000 · 2 tahun: RM1,900 · 3 tahun: RM2,300 (nilai terbaik).",
     },
     quotas: [
-      "Access Ke GOSME SUITE — 1 Slot Sistem Aktif (bebas pilih semua 5+ template · 0% Caj Transaksi)",
       "Add-on Slot Sistem Aktif: RM29/bln atau RM240/thn (RM20/bln)",
       "15 kali AI Website Generation / bulan",
       "Sehingga 10 laman web aktif · sehingga 15 halaman",
