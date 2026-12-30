@@ -17,6 +17,9 @@ use App\Http\Controllers\Api\AiRouting\AiRoutingCallbackController;
 use App\Http\Controllers\Api\AiRouting\AiRoutingJobController;
 use App\Http\Controllers\Api\AiRouting\UserSubdomainController;
 use App\Http\Controllers\Api\CheckSubdomainController;
+use App\Http\Controllers\Api\Commerce\CommerceMerchantController;
+use App\Http\Controllers\Api\Commerce\CommercePublicStorefrontController;
+use App\Http\Controllers\Api\Commerce\CommerceWebhookController;
 use App\Http\Controllers\Api\DatabaseHosting\TenantDatabaseController;
 use App\Http\Controllers\Api\CustomerMediaUploadController;
 use App\Http\Controllers\Api\MediaLibraryController;
@@ -185,8 +188,80 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
     Route::delete('/databases/{instanceId}', [TenantDatabaseController::class, 'destroy'])
         ->middleware(['verified', 'throttle:12,1,gdh-write'])
         ->whereUuid('instanceId');
+    Route::get('/commerce/status', [CommerceMerchantController::class, 'status'])
+        ->middleware(['verified', 'throttle:60,1']);
+    Route::get('/commerce/{projectId}/store', [CommerceMerchantController::class, 'showStore'])
+        ->middleware(['verified', 'throttle:60,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::put('/commerce/{projectId}/store', [CommerceMerchantController::class, 'updateStore'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::get('/commerce/{projectId}/categories', [CommerceMerchantController::class, 'indexCategories'])
+        ->middleware(['verified', 'throttle:60,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::post('/commerce/{projectId}/categories', [CommerceMerchantController::class, 'storeCategory'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::put('/commerce/{projectId}/categories/{categoryId}', [CommerceMerchantController::class, 'updateCategory'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where(['projectId' => '[A-Za-z0-9_]+', 'categoryId' => '[0-9a-f-]{36}']);
+    Route::delete('/commerce/{projectId}/categories/{categoryId}', [CommerceMerchantController::class, 'destroyCategory'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where(['projectId' => '[A-Za-z0-9_]+', 'categoryId' => '[0-9a-f-]{36}']);
+    Route::get('/commerce/{projectId}/products', [CommerceMerchantController::class, 'indexProducts'])
+        ->middleware(['verified', 'throttle:60,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::post('/commerce/{projectId}/products', [CommerceMerchantController::class, 'storeProduct'])
+        ->middleware(['verified', 'throttle:30,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::put('/commerce/{projectId}/products/{productId}', [CommerceMerchantController::class, 'updateProduct'])
+        ->middleware(['verified', 'throttle:30,1'])
+        ->where(['projectId' => '[A-Za-z0-9_]+', 'productId' => '[0-9a-f-]{36}']);
+    Route::delete('/commerce/{projectId}/products/{productId}', [CommerceMerchantController::class, 'destroyProduct'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where(['projectId' => '[A-Za-z0-9_]+', 'productId' => '[0-9a-f-]{36}']);
+    Route::get('/commerce/{projectId}/coupons', [CommerceMerchantController::class, 'indexCoupons'])
+        ->middleware(['verified', 'throttle:60,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::post('/commerce/{projectId}/coupons', [CommerceMerchantController::class, 'storeCoupon'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::put('/commerce/{projectId}/coupons/{couponId}', [CommerceMerchantController::class, 'updateCoupon'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where(['projectId' => '[A-Za-z0-9_]+', 'couponId' => '[0-9a-f-]{36}']);
+    Route::delete('/commerce/{projectId}/coupons/{couponId}', [CommerceMerchantController::class, 'destroyCoupon'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where(['projectId' => '[A-Za-z0-9_]+', 'couponId' => '[0-9a-f-]{36}']);
+    Route::get('/commerce/{projectId}/orders', [CommerceMerchantController::class, 'indexOrders'])
+        ->middleware(['verified', 'throttle:60,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::put('/commerce/{projectId}/orders/{orderId}', [CommerceMerchantController::class, 'updateOrder'])
+        ->middleware(['verified', 'throttle:30,1'])
+        ->where(['projectId' => '[A-Za-z0-9_]+', 'orderId' => '[0-9a-f-]{36}']);
+    Route::get('/commerce/{projectId}/customers', [CommerceMerchantController::class, 'indexCustomers'])
+        ->middleware(['verified', 'throttle:60,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::get('/commerce/{projectId}/customers/export', [CommerceMerchantController::class, 'exportCustomersCsv'])
+        ->middleware(['verified', 'throttle:12,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
     });
 });
+
+Route::prefix('public/stores/{slug}')->where(['slug' => '[a-z0-9-]{2,63}'])->group(function (): void {
+    Route::get('/', [CommercePublicStorefrontController::class, 'showStore'])->middleware('throttle:120,1');
+    Route::post('/coupons/validate', [CommercePublicStorefrontController::class, 'validateCoupon'])->middleware('throttle:60,1');
+    Route::post('/orders', [CommercePublicStorefrontController::class, 'createOrder'])->middleware('throttle:30,1');
+    Route::post('/orders/lookup', [CommercePublicStorefrontController::class, 'lookupOrder'])->middleware('throttle:20,1');
+    Route::get('/orders/{trackingToken}', [CommercePublicStorefrontController::class, 'showOrder'])->middleware('throttle:60,1');
+    Route::post('/orders/{trackingToken}/retry-payment', [CommercePublicStorefrontController::class, 'retryPayment'])->middleware('throttle:20,1');
+});
+
+Route::post('/webhooks/commerce/toyyibpay/{storeId}', [CommerceWebhookController::class, 'toyyibpay'])
+    ->whereUuid('storeId')
+    ->middleware('throttle:120,1');
+Route::post('/webhooks/commerce/billplz/{storeId}', [CommerceWebhookController::class, 'billplz'])
+    ->whereUuid('storeId')
+    ->middleware('throttle:120,1');
 
 Route::post('/webhooks/support-email/inbound', SupportEmailInboundWebhookController::class)
     ->middleware('throttle:120,1');

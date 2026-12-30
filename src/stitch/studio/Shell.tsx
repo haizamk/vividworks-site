@@ -74,6 +74,14 @@ function buildStudioNav(
       end: false,
     },
     {
+      id: "commerce",
+      to: "/studio/modul",
+      label: "Modul Perniagaan",
+      icon: Store,
+      end: false,
+      matchPaths: ["/studio/modul", "/studio/kedai"],
+    },
+    {
       id: "analytics",
       to: "/studio/analitik",
       label: "Analitik & Saluran",

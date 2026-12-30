@@ -50,6 +50,9 @@ const HostingUsagePage = lazy(() =>
 const DatabasesPage = lazy(() =>
   import("../stitch/studio/DatabasesPage.tsx").then((module) => ({ default: module.DatabasesPage })),
 );
+const CommercePage = lazy(() =>
+  import("../stitch/studio/CommercePage.tsx").then((module) => ({ default: module.CommercePage })),
+);
 const WhatsAppPage = lazy(() =>
   import("../stitch/studio/WhatsAppPage.tsx").then((module) => ({ default: module.WhatsAppPage })),
 );
@@ -179,6 +182,8 @@ export function AppRoutes() {
           <Route path="/studio/analitik" element={withAuth(<AnalyticsPage />)} />
           <Route path="/studio/penggunaan" element={withAuth(<HostingUsagePage />)} />
           <Route path="/studio/pangkalan-data" element={withAuth(<DatabasesPage />)} />
+          <Route path="/studio/modul" element={withAuth(<CommercePage />)} />
+          <Route path="/studio/kedai" element={withAuth(<CommercePage />)} />
           <Route path="/studio/whatsapp" element={withAuth(<WhatsAppPage />)} />
           <Route path="/studio/langganan" element={withAuth(<BillingPage />)} />
           <Route path="/studio/tiket" element={withAuth(<TicketsPage />)} />
@@ -221,6 +226,8 @@ export function AppRoutes() {
         <Route path="/studio/analitik" element={withAuth(<AnalyticsPage />)} />
         <Route path="/studio/penggunaan" element={withAuth(<HostingUsagePage />)} />
         <Route path="/studio/pangkalan-data" element={withAuth(<DatabasesPage />)} />
+        <Route path="/studio/modul" element={withAuth(<CommercePage />)} />
+        <Route path="/studio/kedai" element={withAuth(<CommercePage />)} />
         <Route path="/studio/whatsapp" element={withAuth(<WhatsAppPage />)} />
         <Route path="/studio/langganan" element={withAuth(<BillingPage />)} />
         <Route path="/studio/tiket" element={withAuth(<TicketsPage />)} />
