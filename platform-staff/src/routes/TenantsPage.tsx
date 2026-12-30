@@ -1,6 +1,7 @@
 // pragma: allowlist secret
 import {
   ArrowLeft,
+  ArrowUpDown,
   Ban,
   Building2,
   CheckCircle2,
@@ -43,6 +44,7 @@ import {
   CreateBusinessAccountDialog,
   type CreatedBusinessAccount,
 } from "./CreateBusinessAccountDialog";
+import { ChangePlanDialog, formatPlanBadgeLabel, planBadgeClassName } from "./ChangePlanDialog";
 
 type AccountStatus = "active" | "suspended" | "closed";
 
@@ -65,6 +67,16 @@ type DeletionEligibility = {
   };
 };
 
+type ActiveSubscriptionSummary = {
+  id: string;
+  plan_code: string;
+  status: string;
+  payment_provider: string | null;
+  provider_subscription_id?: string | null;
+  starts_at: string | null;
+  ends_at: string | null;
+};
+
 type BusinessAccountRow = {
   id: string;
   name: string;
@@ -73,6 +85,8 @@ type BusinessAccountRow = {
   created_at?: string | null;
   updated_at?: string | null;
   membership_count?: number;
+  active_plan_code?: string | null;
+  active_subscription?: ActiveSubscriptionSummary | null;
   owner?: {
     id: string;
     name: string | null;
@@ -128,6 +142,7 @@ const ACTIVITY_LABELS: Record<string, string> = {
   "tenant.updated": "Maklumat Akaun Perniagaan dikemas kini",
   "tenant.status_changed": "Status Akaun Perniagaan diubah",
   "tenant.deleted": "Akaun Perniagaan dipadam kekal",
+  "billing.subscription_adjusted": "Pelan langganan dilaraskan secara manual",
   "support.tenant.viewed": "Butiran dilihat oleh Sokongan",
 };
 
@@ -368,6 +383,19 @@ export function TenantsPage() {
           ) : (
             <span className="text-xs text-slate-500">Tiada pemilik</span>
           ),
+      },
+      {
+        key: "plan",
+        header: "Pelan",
+        headerClassName: "hidden md:table-cell",
+        cellClassName: "hidden md:table-cell",
+        render: (row) => (
+          <span
+            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${planBadgeClassName(row.active_plan_code)}`}
+          >
+            {formatPlanBadgeLabel(row.active_plan_code)}
+          </span>
+        ),
       },
       {
         key: "status",
@@ -821,6 +849,7 @@ export function TenantDetailPage() {
 
   const canView = hasPermission(me, "tenants.view");
   const canManage = hasPermission(me, "tenants.manage");
+  const canManageSubscriptions = hasPermission(me, "subscriptions.manage");
   const canDelete = isSuperAdmin(me);
 
   const [data, setData] = useState<BusinessAccountDetail | null>(null);
@@ -834,6 +863,7 @@ export function TenantDetailPage() {
   const [statusSubmitting, setStatusSubmitting] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteSubmitting, setDeleteSubmitting] = useState(false);
+  const [changePlanOpen, setChangePlanOpen] = useState(false);
 
   const loadDetail = useCallback(async () => {
     if (!tenantId || !canView) return;
@@ -1016,6 +1046,11 @@ export function TenantDetailPage() {
                   label={formatAccountStatusLabel(data.status)}
                   category="account"
                 />
+                <span
+                  className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${planBadgeClassName(data.active_plan_code)}`}
+                >
+                  Pelan {formatPlanBadgeLabel(data.active_plan_code)}
+                </span>
                 <span className="rounded-full border border-slate-400/20 bg-[#0B1324] px-2.5 py-0.5 text-xs text-slate-300">
                   {members.length} Ahli
                 </span>
@@ -1028,50 +1063,62 @@ export function TenantDetailPage() {
             </div>
           </div>
 
-          {canManage ? (
-            <div className="flex flex-wrap items-center gap-2.5">
-              {data.status !== "active" ? (
-                <button
-                  type="button"
-                  onClick={() => setNextStatus("active")}
-                  className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
-                >
-                  <PlayCircle size={15} aria-hidden="true" />
-                  <span>Aktifkan</span>
-                </button>
-              ) : null}
-              {data.status !== "suspended" ? (
-                <button
-                  type="button"
-                  onClick={() => setNextStatus("suspended")}
-                  className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-500/20"
-                >
-                  <PauseCircle size={15} aria-hidden="true" />
-                  <span>Gantung</span>
-                </button>
-              ) : null}
-              {data.status !== "closed" ? (
-                <button
-                  type="button"
-                  onClick={() => setNextStatus("closed")}
-                  className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-slate-400/25 bg-[#0B1324] px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800"
-                >
-                  <Ban size={15} aria-hidden="true" />
-                  <span>Tutup</span>
-                </button>
-              ) : null}
-              {canDelete ? (
-                <button
-                  type="button"
-                  onClick={() => setDeleteOpen(true)}
-                  className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-500/20"
-                >
-                  <Trash2 size={15} aria-hidden="true" />
-                  <span>Padam Kekal</span>
-                </button>
-              ) : null}
-            </div>
-          ) : null}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {canManageSubscriptions ? (
+              <button
+                type="button"
+                onClick={() => setChangePlanOpen(true)}
+                className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
+              >
+                <ArrowUpDown size={15} aria-hidden="true" />
+                <span>Naik / Turun Taraf Pelan</span>
+              </button>
+            ) : null}
+            {canManage ? (
+              <>
+                {data.status !== "active" ? (
+                  <button
+                    type="button"
+                    onClick={() => setNextStatus("active")}
+                    className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
+                  >
+                    <PlayCircle size={15} aria-hidden="true" />
+                    <span>Aktifkan</span>
+                  </button>
+                ) : null}
+                {data.status !== "suspended" ? (
+                  <button
+                    type="button"
+                    onClick={() => setNextStatus("suspended")}
+                    className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-500/20"
+                  >
+                    <PauseCircle size={15} aria-hidden="true" />
+                    <span>Gantung</span>
+                  </button>
+                ) : null}
+                {data.status !== "closed" ? (
+                  <button
+                    type="button"
+                    onClick={() => setNextStatus("closed")}
+                    className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-slate-400/25 bg-[#0B1324] px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800"
+                  >
+                    <Ban size={15} aria-hidden="true" />
+                    <span>Tutup</span>
+                  </button>
+                ) : null}
+                {canDelete ? (
+                  <button
+                    type="button"
+                    onClick={() => setDeleteOpen(true)}
+                    className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-500/20"
+                  >
+                    <Trash2 size={15} aria-hidden="true" />
+                    <span>Padam Kekal</span>
+                  </button>
+                ) : null}
+              </>
+            ) : null}
+          </div>
         </div>
       </section>
 
@@ -1088,6 +1135,28 @@ export function TenantDetailPage() {
             <div className="rounded-xl border border-slate-400/10 bg-[#0B1324] px-3.5 py-2.5">
               <dt className="text-slate-500">Tarikh Diwujudkan</dt>
               <dd className="vw-tabular-nums mt-1 text-slate-200">{formatDateTime(data.created_at ?? null)}</dd>
+            </div>
+            <div className="rounded-xl border border-slate-400/10 bg-[#0B1324] px-3.5 py-2.5">
+              <dt className="text-slate-500">Pelan &amp; Langganan Semasa</dt>
+              <dd className="mt-1.5 flex flex-wrap items-center gap-2 text-slate-200">
+                <span
+                  className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-semibold ${planBadgeClassName(data.active_plan_code)}`}
+                >
+                  {formatPlanBadgeLabel(data.active_plan_code)}
+                </span>
+                {data.active_subscription?.payment_provider ? (
+                  <span className="text-[11px] text-slate-400">
+                    ({data.active_subscription.payment_provider === "manual_admin"
+                      ? "Manual Admin"
+                      : data.active_subscription.payment_provider})
+                  </span>
+                ) : null}
+              </dd>
+              {data.active_subscription?.ends_at ? (
+                <dd className="vw-tabular-nums mt-1 text-[11px] text-slate-400">
+                  Tamat: {formatDateTime(data.active_subscription.ends_at)}
+                </dd>
+              ) : null}
             </div>
             <div className="rounded-xl border border-slate-400/10 bg-[#0B1324] px-3.5 py-2.5">
               <dt className="text-slate-500">Kemas Kini Terakhir</dt>
@@ -1435,6 +1504,20 @@ export function TenantDetailPage() {
         }}
         onCancel={() => {
           if (!deleteSubmitting) setDeleteOpen(false);
+        }}
+      />
+      <ChangePlanDialog
+        open={changePlanOpen}
+        tenantId={data.id}
+        businessName={data.name}
+        businessSlug={data.slug}
+        customerEmail={data.owner?.email}
+        currentPlanCode={data.active_plan_code}
+        currentProvider={data.active_subscription?.payment_provider}
+        onClose={() => setChangePlanOpen(false)}
+        onSuccess={() => {
+          setChangePlanOpen(false);
+          void loadDetail();
         }}
       />
     </div>

@@ -135,6 +135,7 @@ describe("BillingPage role gates & Fasa G redesign", () => {
       target: { value: "t-1" },
     });
     const endBtn = await screen.findByRole("button", { name: /end_active \(local only\)/i });
+    expect(screen.getByRole("button", { name: /Naik \/ Turun Taraf Pelan/i })).toBeTruthy();
     fireEvent.click(endBtn);
 
     const dialog = screen.getByRole("dialog");
@@ -155,5 +156,6 @@ describe("BillingPage role gates & Fasa G redesign", () => {
     expect(await screen.findByRole("heading", { name: /Katalog pelan & harga/i })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Simpan$/i })).toBeNull();
     expect(screen.queryByText(/end_active \(local only\)/i)).toBeNull();
+    expect(screen.queryByRole("button", { name: /Naik \/ Turun Taraf Pelan/i })).toBeNull();
   });
 });

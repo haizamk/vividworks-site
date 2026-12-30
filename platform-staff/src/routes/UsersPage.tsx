@@ -1,6 +1,7 @@
 // pragma: allowlist secret
 import {
   ArrowLeft,
+  ArrowUpDown,
   Building2,
   CheckCircle2,
   ExternalLink,
@@ -38,6 +39,7 @@ import { platformStaffApi } from "@/lib/platformStaffApi";
 import { hasPermission, isSuperAdmin } from "@/lib/platformStaffPermissions";
 import type { ApiError, PaginationMeta } from "@/lib/platformStaffTypes";
 import { CreateCustomerDialog, type CreatedCustomerRecord } from "./CreateCustomerDialog";
+import { ChangePlanDialog, formatPlanBadgeLabel, planBadgeClassName } from "./ChangePlanDialog";
 
 type DeletionEligibility = {
   can_delete: boolean;
@@ -68,11 +70,22 @@ type UserRow = {
   created_at?: string | null;
   tenant_count: number;
   business_accounts_count?: number;
+  primary_tenant_id?: string | null;
+  active_plan_code?: string | null;
   websites_count?: number | null;
   published_websites_count?: number | null;
   draft_websites_count?: number | null;
   last_activity_at?: string | null;
   is_protected_super_admin?: boolean;
+};
+
+type ActiveSubscriptionSummary = {
+  id: string;
+  plan_code: string;
+  status: string;
+  payment_provider: string | null;
+  starts_at: string | null;
+  ends_at: string | null;
 };
 
 type MembershipRow = {
@@ -83,6 +96,8 @@ type MembershipRow = {
   role: string;
   joined_at: string | null;
   websites_count?: number | null;
+  active_plan_code?: string | null;
+  active_subscription?: ActiveSubscriptionSummary | null;
 };
 
 type WebsiteRow = {
@@ -125,6 +140,7 @@ type UserDetail = {
   deletion_eligibility?: DeletionEligibility;
   permissions?: {
     can_manage: boolean;
+    can_manage_subscriptions?: boolean;
     can_view_tenants: boolean;
     can_view_projects: boolean;
   };
@@ -138,6 +154,7 @@ const ACTIVITY_LABELS: Record<string, string> = {
   "customer.user.suspended": "Akaun pelanggan dinyahaktifkan",
   "customer.user.unsuspended": "Akaun pelanggan diaktifkan semula",
   "customer.user.deleted": "Akaun pelanggan dipadam kekal",
+  "billing.subscription_adjusted": "Pelan langganan dilaraskan secara manual",
   "support.customer.viewed": "Butiran dilihat oleh Sokongan",
   "platform_staff.protected_super_admin_blocked": "Percubaan tindakan terlindung disekat",
 };
@@ -426,6 +443,19 @@ export function UsersPage() {
               <StatusBadge status="pending" size="sm" label="Belum Disahkan" />
             )}
           </div>
+        ),
+      },
+      {
+        key: "plan",
+        header: "Pelan",
+        headerClassName: "hidden md:table-cell",
+        cellClassName: "hidden md:table-cell",
+        render: (row) => (
+          <span
+            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${planBadgeClassName(row.active_plan_code)}`}
+          >
+            {formatPlanBadgeLabel(row.active_plan_code)}
+          </span>
         ),
       },
       {
@@ -952,6 +982,7 @@ export function UserDetailPage() {
 
   const canView = hasPermission(me, "users.view");
   const canManage = hasPermission(me, "users.manage");
+  const canManageSubscriptions = hasPermission(me, "subscriptions.manage");
   const canDelete = isSuperAdmin(me);
   const currentUserId = me?.user.id ?? "";
 
@@ -965,6 +996,7 @@ export function UserDetailPage() {
   const [statusSubmitting, setStatusSubmitting] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteSubmitting, setDeleteSubmitting] = useState(false);
+  const [planTarget, setPlanTarget] = useState<MembershipRow | null>(null);
 
   const loadDetail = useCallback(async () => {
     if (!userId || !canView) return;
@@ -1016,6 +1048,7 @@ export function UserDetailPage() {
   if (!data) return null;
 
   const memberships = data.tenant_memberships ?? [];
+  const primaryMembership = memberships.find((m) => m.role.toLowerCase() === "owner") ?? memberships[0] ?? null;
   const websites = data.websites;
   const recentActivity = data.recent_activity ?? [];
   const eligibility = data.deletion_eligibility;
@@ -1169,6 +1202,13 @@ export function UserDetailPage() {
                 ) : (
                   <StatusBadge status="pending" label="E-mel Belum Disahkan" />
                 )}
+                {primaryMembership ? (
+                  <span
+                    className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${planBadgeClassName(primaryMembership.active_plan_code)}`}
+                  >
+                    Pelan {formatPlanBadgeLabel(primaryMembership.active_plan_code)}
+                  </span>
+                ) : null}
                 <span className="rounded-full border border-slate-400/20 bg-[#0B1324] px-2.5 py-0.5 text-xs text-slate-300">
                   {memberships.length} Akaun Perniagaan
                 </span>
@@ -1181,40 +1221,53 @@ export function UserDetailPage() {
             </div>
           </div>
 
-          {canMutateAccount ? (
-            <div className="flex flex-wrap items-center gap-2.5">
-              {data.account_status === "active" ? (
-                <button
-                  type="button"
-                  onClick={() => setStatusDialog("suspend")}
-                  className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-2 text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-500/20"
-                >
-                  <PauseCircle size={15} aria-hidden="true" />
-                  <span>Nyahaktifkan Akaun</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setStatusDialog("unsuspend")}
-                  className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/25"
-                >
-                  <PlayCircle size={15} aria-hidden="true" />
-                  <span>Aktifkan Akaun</span>
-                </button>
-              )}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {canManageSubscriptions && primaryMembership ? (
+              <button
+                type="button"
+                onClick={() => setPlanTarget(primaryMembership)}
+                className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 transition-colors hover:bg-emerald-400"
+              >
+                <ArrowUpDown size={15} aria-hidden="true" />
+                <span>Naik / Turun Taraf Pelan</span>
+              </button>
+            ) : null}
 
-              {canDeleteAccount ? (
-                <button
-                  type="button"
-                  onClick={() => setDeleteDialogOpen(true)}
-                  className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-200 transition-colors hover:bg-rose-500/20"
-                >
-                  <Trash2 size={15} aria-hidden="true" />
-                  <span>Padam Kekal</span>
-                </button>
-              ) : null}
-            </div>
-          ) : null}
+            {canMutateAccount ? (
+              <>
+                {data.account_status === "active" ? (
+                  <button
+                    type="button"
+                    onClick={() => setStatusDialog("suspend")}
+                    className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-2 text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-500/20"
+                  >
+                    <PauseCircle size={15} aria-hidden="true" />
+                    <span>Nyahaktifkan Akaun</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setStatusDialog("unsuspend")}
+                    className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/25"
+                  >
+                    <PlayCircle size={15} aria-hidden="true" />
+                    <span>Aktifkan Akaun</span>
+                  </button>
+                )}
+
+                {canDeleteAccount ? (
+                  <button
+                    type="button"
+                    onClick={() => setDeleteDialogOpen(true)}
+                    className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-200 transition-colors hover:bg-rose-500/20"
+                  >
+                    <Trash2 size={15} aria-hidden="true" />
+                    <span>Padam Kekal</span>
+                  </button>
+                ) : null}
+              </>
+            ) : null}
+          </div>
         </div>
       </section>
 
@@ -1310,6 +1363,11 @@ export function UserDetailPage() {
                       {m.tenant_status ? (
                         <StatusBadge status={m.tenant_status} category="account" size="sm" />
                       ) : null}
+                      <span
+                        className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${planBadgeClassName(m.active_plan_code)}`}
+                      >
+                        {formatPlanBadgeLabel(m.active_plan_code)}
+                      </span>
                     </div>
                     <p className="mt-1 text-xs text-slate-400">
                       Peranan: <span className="text-slate-200">{formatRoleLabel(m.role)}</span>
@@ -1327,12 +1385,24 @@ export function UserDetailPage() {
                     </p>
                   </div>
 
-                  <Link
-                    to={`/tenants/${m.tenant_id}`}
-                    className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-xl border border-slate-400/20 bg-[#101B2E] px-3 py-1.5 text-xs font-semibold text-emerald-300 transition-colors hover:border-emerald-400/40 hover:bg-emerald-500/10"
-                  >
-                    Lihat Akaun Perniagaan →
-                  </Link>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {canManageSubscriptions ? (
+                      <button
+                        type="button"
+                        onClick={() => setPlanTarget(m)}
+                        className="inline-flex min-h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/20"
+                      >
+                        <ArrowUpDown size={13} aria-hidden="true" />
+                        <span>Tukar Pelan</span>
+                      </button>
+                    ) : null}
+                    <Link
+                      to={`/tenants/${m.tenant_id}`}
+                      className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-xl border border-slate-400/20 bg-[#101B2E] px-3 py-1.5 text-xs font-semibold text-emerald-300 transition-colors hover:border-emerald-400/40 hover:bg-emerald-500/10"
+                    >
+                      Lihat Akaun Perniagaan →
+                    </Link>
+                  </div>
                 </div>
               ))}
             </div>
@@ -1582,6 +1652,20 @@ export function UserDetailPage() {
         }}
         onCancel={() => {
           if (!deleteSubmitting) setDeleteDialogOpen(false);
+        }}
+      />
+
+      <ChangePlanDialog
+        open={Boolean(planTarget)}
+        tenantId={planTarget?.tenant_id ?? ""}
+        businessName={planTarget?.tenant_name ?? planTarget?.tenant_id ?? ""}
+        customerEmail={data.email}
+        currentPlanCode={planTarget?.active_plan_code}
+        currentProvider={planTarget?.active_subscription?.payment_provider}
+        onClose={() => setPlanTarget(null)}
+        onSuccess={() => {
+          setPlanTarget(null);
+          void loadDetail();
         }}
       />
     </div>

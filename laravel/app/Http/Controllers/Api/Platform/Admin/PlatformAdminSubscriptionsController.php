@@ -57,25 +57,42 @@ class PlatformAdminSubscriptionsController extends Controller // pragma: allowli
         $authorizer->authorize($request->user(), PlatformPermission::SubscriptionsManage);
         $tenant = Tenant::query()->whereKey($tenantId)->firstOrFail();
         $validated = $request->validate([
-            'operation' => ['required', 'string'],
-            'reason' => ['sometimes', 'string', 'max:500'],
+            'operation' => ['required', 'string', 'in:end_active,change_plan'],
+            'plan_code' => ['required_if:operation,change_plan', 'nullable', 'string', 'in:free,starter,grow,pro,elite'],
+            'ends_at' => ['nullable', 'date', 'after:now'],
+            'reason' => ['required_if:operation,change_plan', 'nullable', 'string', 'min:3', 'max:500'],
         ]);
 
-        $subscription = DB::transaction(function () use ($adminService, $request, $tenant, $validated, $audit): Subscription { // pragma: allowlist secret
-            $subscription = $adminService->adjust($request->user(), $tenant, $validated); // pragma: allowlist secret
+        $result = DB::transaction(function () use ($adminService, $request, $tenant, $validated, $audit): array { // pragma: allowlist secret
+            $context = $adminService->adjustWithContext($request->user(), $tenant, $validated); // pragma: allowlist secret
+            $subscription = $context['subscription'];
+
             $audit->recordBillingSubscriptionAdjusted($request->user(), $tenant->id, [
                 'operation' => $validated['operation'],
+                'direction' => $context['direction'],
+                'previous_plan_code' => $context['previous_plan_code'],
                 'subscription_id' => $subscription->id,
                 'plan_code' => $subscription->plan_code,
+                'payment_provider' => $subscription->payment_provider,
+                'ends_at' => $subscription->ends_at?->toIso8601String(),
                 'reason' => $validated['reason'] ?? null,
             ]);
 
-            return $subscription;
+            return $context;
         });
+
+        /** @var Subscription $subscription */
+        $subscription = $result['subscription'];
 
         return response()->json(['data' => [
             'id' => $subscription->id,
+            'tenant_id' => $subscription->tenant_id,
+            'plan_code' => $subscription->plan_code,
+            'previous_plan_code' => $result['previous_plan_code'],
+            'direction' => $result['direction'],
             'status' => $subscription->status,
+            'payment_provider' => $subscription->payment_provider,
+            'starts_at' => $subscription->starts_at?->toIso8601String(),
             'ends_at' => $subscription->ends_at?->toIso8601String(),
         ]]);
     }

@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PlatformAuditEvent;
 use App\Models\Project;
 use App\Models\SitePublication;
+use App\Models\Subscription;
 use App\Models\Tenant;
 use App\Models\TenantMembership;
 use App\Models\User;
@@ -144,18 +145,44 @@ class PlatformAdminTenantsController extends Controller // pragma: allowlist sec
             }
         }
 
+        $activeSubByTenant = [];
+        if ($tenantIds !== [] && Schema::hasTable('subscriptions')) {
+            $subs = Subscription::query()
+                ->whereIn('tenant_id', $tenantIds)
+                ->where('status', 'active')
+                ->orderByDesc('starts_at')
+                ->get(['id', 'tenant_id', 'plan_code', 'status', 'payment_provider', 'starts_at', 'ends_at']);
+            foreach ($subs as $sub) {
+                $tId = (string) $sub->tenant_id;
+                if (! array_key_exists($tId, $activeSubByTenant)) {
+                    $activeSubByTenant[$tId] = [
+                        'id' => $sub->id,
+                        'plan_code' => $sub->plan_code,
+                        'status' => $sub->status,
+                        'payment_provider' => $sub->payment_provider,
+                        'starts_at' => $sub->starts_at?->toIso8601String(),
+                        'ends_at' => $sub->ends_at?->toIso8601String(),
+                    ];
+                }
+            }
+        }
+
         $data = $items->map(function (Tenant $t) use (
             $canViewProjects,
             $ownerByTenant,
+            $activeSubByTenant,
             $websitesCountByTenant,
             $publishedCountByTenant,
             $lastActivityByTenant,
         ): array {
             $tId = (string) $t->getKey();
+            $activeSub = $activeSubByTenant[$tId] ?? null;
 
             return array_merge($this->tenantPayload($t), [
                 'updated_at' => $t->updated_at?->toIso8601String(),
                 'owner' => $ownerByTenant[$tId] ?? null,
+                'active_plan_code' => $activeSub['plan_code'] ?? null,
+                'active_subscription' => $activeSub,
                 'websites_count' => $canViewProjects ? ($websitesCountByTenant[$tId] ?? 0) : null,
                 'published_websites_count' => $canViewProjects ? ($publishedCountByTenant[$tId] ?? 0) : null,
                 'last_activity_at' => $lastActivityByTenant[$tId] ?? null,
@@ -195,8 +222,29 @@ class PlatformAdminTenantsController extends Controller // pragma: allowlist sec
         $this->maybeRecordSupportTenantView($request, $audit, $authorizer, (string) $tenant->getKey());
 
         $canManage = $authorizer->hasPermission($request->user(), PlatformPermission::TenantsManage);
+        $canManageSubscriptions = $authorizer->hasPermission($request->user(), PlatformPermission::SubscriptionsManage);
         $canViewUsers = $authorizer->hasPermission($request->user(), PlatformPermission::UsersView);
         $canViewProjects = $authorizer->hasPermission($request->user(), PlatformPermission::ProjectsView);
+
+        $activeSubscription = null;
+        if (Schema::hasTable('subscriptions')) {
+            $sub = Subscription::query()
+                ->where('tenant_id', $tenantId)
+                ->where('status', 'active')
+                ->orderByDesc('starts_at')
+                ->first();
+            if ($sub !== null) {
+                $activeSubscription = [
+                    'id' => $sub->id,
+                    'plan_code' => $sub->plan_code,
+                    'status' => $sub->status,
+                    'payment_provider' => $sub->payment_provider,
+                    'provider_subscription_id' => $sub->provider_subscription_id,
+                    'starts_at' => $sub->starts_at?->toIso8601String(),
+                    'ends_at' => $sub->ends_at?->toIso8601String(),
+                ];
+            }
+        }
 
         $members = [];
         $owner = null;
@@ -295,12 +343,15 @@ class PlatformAdminTenantsController extends Controller // pragma: allowlist sec
             'data' => array_merge($this->tenantPayload($tenant), [
                 'updated_at' => $tenant->updated_at?->toIso8601String(),
                 'owner' => $owner,
+                'active_plan_code' => $activeSubscription['plan_code'] ?? null,
+                'active_subscription' => $activeSubscription,
                 'members' => $members,
                 'websites' => $websites,
                 'recent_activity' => $recentActivity,
                 'deletion_eligibility' => $service->deletionEligibility($tenant),
                 'permissions' => [
                     'can_manage' => $canManage,
+                    'can_manage_subscriptions' => $canManageSubscriptions,
                     'can_delete' => $authorizer->isSuperAdmin($request->user()),
                     'can_view_users' => $canViewUsers,
                     'can_view_projects' => $canViewProjects,

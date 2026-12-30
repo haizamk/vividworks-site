@@ -10,6 +10,7 @@ use App\Models\PlatformAuditEvent;
 use App\Models\PlatformStaff;
 use App\Models\Project;
 use App\Models\SitePublication;
+use App\Models\Subscription;
 use App\Models\TenantMembership;
 use App\Models\User;
 use App\Services\Platform\PlatformAuditRecorder;
@@ -89,9 +90,26 @@ class PlatformAdminUsersController extends Controller // pragma: allowlist secre
         if ($userIds !== [] && Schema::hasTable('tenant_memberships')) {
             $memberships = TenantMembership::query()
                 ->whereIn('user_id', $userIds)
-                ->get(['user_id', 'tenant_id']);
+                ->orderByRaw("CASE WHEN LOWER(role) = 'owner' THEN 0 ELSE 1 END")
+                ->orderBy('joined_at')
+                ->get(['user_id', 'tenant_id', 'role']);
             $membershipsByUser = $memberships->groupBy('user_id');
             $tenantIds = $memberships->pluck('tenant_id')->unique()->values()->all();
+        }
+
+        $activeSubByTenant = [];
+        if ($tenantIds !== [] && Schema::hasTable('subscriptions')) {
+            $subs = Subscription::query()
+                ->whereIn('tenant_id', $tenantIds)
+                ->where('status', 'active')
+                ->orderByDesc('starts_at')
+                ->get(['id', 'tenant_id', 'plan_code', 'status', 'payment_provider', 'starts_at', 'ends_at']);
+            foreach ($subs as $sub) {
+                $tId = (string) $sub->tenant_id;
+                if (! array_key_exists($tId, $activeSubByTenant)) {
+                    $activeSubByTenant[$tId] = $sub;
+                }
+            }
         }
 
         $projectsByTenant = collect();
@@ -142,6 +160,7 @@ class PlatformAdminUsersController extends Controller // pragma: allowlist secre
         $data = $items->map(function (User $user) use (
             $canViewProjects,
             $membershipsByUser,
+            $activeSubByTenant,
             $projectsByTenant,
             $publishedMap,
             $superAdminUserIds,
@@ -154,8 +173,22 @@ class PlatformAdminUsersController extends Controller // pragma: allowlist secre
             $publishedCount = null;
             $draftCount = null;
 
+            $userMemberships = $membershipsByUser->get($userId, collect());
+            $primaryTenantId = null;
+            $activePlanCode = null;
+            foreach ($userMemberships as $m) {
+                $tId = (string) $m->tenant_id;
+                if ($primaryTenantId === null) {
+                    $primaryTenantId = $tId;
+                }
+                if ($activePlanCode === null && isset($activeSubByTenant[$tId])) {
+                    $activePlanCode = (string) $activeSubByTenant[$tId]->plan_code;
+                    $primaryTenantId = $tId;
+                }
+            }
+
             if ($canViewProjects) {
-                $userTenantIds = $membershipsByUser->get($userId, collect())->pluck('tenant_id')->unique();
+                $userTenantIds = $userMemberships->pluck('tenant_id')->unique();
                 $seenProjects = [];
                 $pub = 0;
                 foreach ($userTenantIds as $tId) {
@@ -179,6 +212,8 @@ class PlatformAdminUsersController extends Controller // pragma: allowlist secre
 
             return array_merge($this->userPayload($user, $businessAccountsCount), [
                 'business_accounts_count' => $businessAccountsCount,
+                'primary_tenant_id' => $primaryTenantId,
+                'active_plan_code' => $activePlanCode,
                 'websites_count' => $websitesCount,
                 'published_websites_count' => $publishedCount,
                 'draft_websites_count' => $draftCount,
@@ -235,6 +270,7 @@ class PlatformAdminUsersController extends Controller // pragma: allowlist secre
         $this->maybeRecordSupportCustomerView($request, $audit, $authorizer, $user);
 
         $canManage = $authorizer->hasPermission($request->user(), PlatformPermission::UsersManage);
+        $canManageSubscriptions = $authorizer->hasPermission($request->user(), PlatformPermission::SubscriptionsManage);
         $canViewTenants = $authorizer->hasPermission($request->user(), PlatformPermission::TenantsView);
         $canViewProjects = $authorizer->hasPermission($request->user(), PlatformPermission::ProjectsView);
 
@@ -245,6 +281,27 @@ class PlatformAdminUsersController extends Controller // pragma: allowlist secre
             ->get();
 
         $tenantIds = $rawMemberships->pluck('tenant_id')->unique()->values()->all();
+        $activeSubByTenant = [];
+        if ($tenantIds !== [] && Schema::hasTable('subscriptions')) {
+            $subs = Subscription::query()
+                ->whereIn('tenant_id', $tenantIds)
+                ->where('status', 'active')
+                ->orderByDesc('starts_at')
+                ->get(['id', 'tenant_id', 'plan_code', 'status', 'payment_provider', 'starts_at', 'ends_at']);
+            foreach ($subs as $sub) {
+                $tId = (string) $sub->tenant_id;
+                if (! array_key_exists($tId, $activeSubByTenant)) {
+                    $activeSubByTenant[$tId] = [
+                        'id' => $sub->id,
+                        'plan_code' => $sub->plan_code,
+                        'status' => $sub->status,
+                        'payment_provider' => $sub->payment_provider,
+                        'starts_at' => $sub->starts_at?->toIso8601String(),
+                        'ends_at' => $sub->ends_at?->toIso8601String(),
+                    ];
+                }
+            }
+        }
         $tenantNameMap = [];
         foreach ($rawMemberships as $membership) {
             $tenantNameMap[$membership->tenant_id] = $membership->tenant?->name;
@@ -314,14 +371,27 @@ class PlatformAdminUsersController extends Controller // pragma: allowlist secre
             'role' => $m->role,
             'joined_at' => $m->joined_at?->toIso8601String(),
             'websites_count' => $canViewProjects ? ($websitesByTenantCount[$m->tenant_id] ?? 0) : null,
+            'active_plan_code' => $activeSubByTenant[$m->tenant_id]['plan_code'] ?? null,
+            'active_subscription' => $activeSubByTenant[$m->tenant_id] ?? null,
         ]);
 
         $recentActivity = [];
         if (Schema::hasTable('platform_audit_events')) {
             $recentActivity = PlatformAuditEvent::query()
                 ->with('actor:id,name,email')
-                ->where('target_type', 'user')
-                ->where('target_id', $user->id)
+                ->where(function ($sub) use ($user, $tenantIds): void {
+                    $sub->where(function ($uQuery) use ($user): void {
+                        $uQuery->where('target_type', 'user')
+                            ->where('target_id', $user->id);
+                    });
+                    if ($tenantIds !== []) {
+                        $sub->orWhere(function ($tQuery) use ($tenantIds): void {
+                            $tQuery->where('target_type', 'tenant')
+                                ->whereIn('target_id', $tenantIds)
+                                ->where('action', 'billing.subscription_adjusted');
+                        });
+                    }
+                })
                 ->orderByDesc('created_at')
                 ->limit(15)
                 ->get()
@@ -359,6 +429,7 @@ class PlatformAdminUsersController extends Controller // pragma: allowlist secre
                 'deletion_eligibility' => $service->deletionEligibility($user, $request->user()),
                 'permissions' => [
                     'can_manage' => $canManage,
+                    'can_manage_subscriptions' => $canManageSubscriptions,
                     'can_delete' => $authorizer->isSuperAdmin($request->user()),
                     'can_view_tenants' => $canViewTenants,
                     'can_view_projects' => $canViewProjects,

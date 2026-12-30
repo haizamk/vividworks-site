@@ -1,6 +1,7 @@
 // pragma: allowlist secret
 import {
   AlertTriangle,
+  ArrowUpDown,
   Building2,
   CreditCard,
   Eye,
@@ -30,6 +31,7 @@ import { formatDateTime } from "@/lib/format";
 import { hasPermission } from "@/lib/platformStaffPermissions";
 import { platformStaffApi } from "@/lib/platformStaffApi";
 import type { ApiError, PaginationMeta } from "@/lib/platformStaffTypes";
+import { ChangePlanDialog, formatPlanBadgeLabel, planBadgeClassName } from "./ChangePlanDialog";
 
 type SubscriptionRow = {
   id: string;
@@ -106,6 +108,7 @@ function formatProvider(provider: string | null | undefined): string {
   if (!provider) return "—";
   if (provider === "paypal_live") return "PayPal Live";
   if (provider === "paypal_sandbox") return "PayPal Sandbox";
+  if (provider === "manual_admin") return "Manual Admin";
   return provider;
 }
 
@@ -442,6 +445,7 @@ function SubscriptionsSection({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmEndOpen, setConfirmEndOpen] = useState(false);
+  const [changePlanOpen, setChangePlanOpen] = useState(false);
   const [ending, setEnding] = useState(false);
 
   useEffect(() => {
@@ -505,14 +509,25 @@ function SubscriptionsSection({
     }
   };
 
+  const activeSubscription = useMemo(
+    () => rows.find((s) => s.status === "active") ?? null,
+    [rows],
+  );
+  const selectedBusiness = useMemo(
+    () => businesses.find((b) => b.id === businessId.trim()) ?? null,
+    [businessId, businesses],
+  );
+
   const columns: DataTableColumn<SubscriptionRow>[] = useMemo(
     () => [
       {
         key: "plan",
         header: "Pelan",
         render: (s) => (
-          <span className="font-mono text-xs font-semibold text-cyan-300 uppercase">
-            {s.plan_code}
+          <span
+            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${planBadgeClassName(s.plan_code)}`}
+          >
+            {formatPlanBadgeLabel(s.plan_code)}
           </span>
         ),
       },
@@ -564,13 +579,23 @@ function SubscriptionsSection({
           </div>
         </div>
         {canAdjust && businessId.trim() ? (
-          <button
-            type="button"
-            onClick={() => setConfirmEndOpen(true)}
-            className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 text-xs font-semibold text-rose-200 transition-colors hover:bg-rose-500/20"
-          >
-            <span>Tamatkan Langganan (end_active (local only))</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setChangePlanOpen(true)}
+              className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-500 px-3 text-xs font-semibold text-slate-950 transition-colors hover:bg-emerald-400"
+            >
+              <ArrowUpDown size={14} aria-hidden="true" />
+              <span>Naik / Turun Taraf Pelan</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmEndOpen(true)}
+              className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 text-xs font-semibold text-rose-200 transition-colors hover:bg-rose-500/20"
+            >
+              <span>Tamatkan Langganan (end_active (local only))</span>
+            </button>
+          </div>
         ) : null}
       </div>
 
@@ -659,6 +684,20 @@ function SubscriptionsSection({
           if (!ending) setConfirmEndOpen(false);
         }}
         onConfirm={() => void handleEndActive()}
+      />
+
+      <ChangePlanDialog
+        open={changePlanOpen && Boolean(businessId.trim())}
+        tenantId={businessId.trim()}
+        businessName={selectedBusiness?.name ?? businessId.trim()}
+        businessSlug={selectedBusiness?.slug}
+        currentPlanCode={activeSubscription?.plan_code}
+        currentProvider={activeSubscription?.payment_provider}
+        onClose={() => setChangePlanOpen(false)}
+        onSuccess={() => {
+          setChangePlanOpen(false);
+          void load();
+        }}
       />
     </section>
   );

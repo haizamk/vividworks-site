@@ -294,6 +294,18 @@ final class AiQuotaLedgerService
             ],
         );
 
+        // Keep quota_limit aligned with the user's current plan limit after manual upgrades/downgrades
+        // without violating the PostgreSQL CHECK (used_count + reserved_count <= quota_limit).
+        $effectiveLimit = max($quotaLimit, (int) $ledger->used_count + (int) $ledger->reserved_count);
+        if ((int) $ledger->quota_limit !== $effectiveLimit) {
+            DB::table('user_quota_ledgers')
+                ->where('id', $ledger->id)
+                ->update([
+                    'quota_limit' => $effectiveLimit,
+                    'updated_at' => CarbonImmutable::now('UTC'),
+                ]);
+        }
+
         $affected = DB::table('user_quota_ledgers')
             ->where('id', $ledger->id)
             ->whereRaw('(used_count + reserved_count) < quota_limit')
