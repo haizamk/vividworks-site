@@ -1,10 +1,14 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import {
   CheckCircle2,
   CreditCard,
   Download,
+  ExternalLink,
+  Globe,
+  ImagePlus,
   Lock,
   Package,
+  Palette,
   Plus,
   Settings2,
   ShoppingBag,
@@ -34,6 +38,7 @@ import {
   fetchCommerceStore,
   formatMyrFromSen,
   parseMyrToSen,
+  publishCommerceStore,
   toggleCommerceCoupon,
   updateCommerceOrder,
   updateCommerceProduct,
@@ -46,6 +51,7 @@ import {
   type CommerceStatusResponse,
   type CommerceStore,
 } from "../../lib/commerceApi.ts";
+import { uploadCustomerMedia } from "../../lib/customerMediaApi.ts";
 import { cx } from "../../lib/cx.ts";
 import { getActiveProjectId } from "../../lib/projectSession.ts";
 import { StudioShell } from "./Shell.tsx";
@@ -61,6 +67,16 @@ const ORDER_STATUS_LABEL: Record<CommerceOrder["status"], string> = {
   cancelled: "Dibatalkan",
 };
 
+const BRAND_SWATCHES = [
+  { color: "#0F6B54", label: "Hijau Moden" },
+  { color: "#1D4ED8", label: "Biru Korporat" },
+  { color: "#B91C1C", label: "Merah F&B" },
+  { color: "#7C2D12", label: "Coklat Kafe" },
+  { color: "#111827", label: "Hitam Elegan" },
+] as const;
+
+type VariantDraft = { label: string; price_rm: string };
+
 export function CommercePage() {
   const { state: projectsState } = useBackendProjectList();
   const projects = projectsState.kind === "ready" ? projectsState.result.data : [];
@@ -70,7 +86,7 @@ export function CommercePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [tab, setTab] = useState<TabId>("orders");
+  const [tab, setTab] = useState<TabId>("settings");
 
   const [store, setStore] = useState<CommerceStore | null>(null);
   const [categories, setCategories] = useState<CommerceCategory[]>([]);
@@ -79,7 +95,13 @@ export function CommercePage() {
   const [orders, setOrders] = useState<CommerceOrder[]>([]);
   const [customers, setCustomers] = useState<CommerceCustomer[]>([]);
 
-  // Form states
+  // Publish state
+  const [publishSlug, setPublishSlug] = useState("");
+  const [showPublishSlugPrompt, setShowPublishSlugPrompt] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [uploadingField, setUploadingField] = useState<"logo" | "hero" | "product" | null>(null);
+
+  // Category & Product form states
   const [newCategoryName, setNewCategoryName] = useState("");
   const [productName, setProductName] = useState("");
   const [productPrice, setProductPrice] = useState("");
@@ -90,6 +112,8 @@ export function CommercePage() {
   const [productDesc, setProductDesc] = useState("");
   const [productTrackStock, setProductTrackStock] = useState(false);
   const [productStockQty, setProductStockQty] = useState("10");
+  const [productIsFeatured, setProductIsFeatured] = useState(false);
+  const [productVariants, setProductVariants] = useState<VariantDraft[]>([]);
 
   const [couponCode, setCouponCode] = useState("");
   const [couponType, setCouponType] = useState<"percent" | "fixed_sen">("percent");
@@ -98,6 +122,12 @@ export function CommercePage() {
 
   const [storeForm, setStoreForm] = useState({
     store_name: "",
+    store_logo_url: "",
+    primary_color: "#0F6B54",
+    hero_title: "Pilihan Harian, Mudah Dibeli",
+    hero_subtitle: "Produk pilihan berkualiti untuk keperluan anda.",
+    hero_image_url: "",
+    operating_hours: "Isnin – Sabtu, 9.00 pagi – 6.00 petang",
     whatsapp_number: "",
     whatsapp_order_enabled: true,
     online_payment_enabled: false,
@@ -112,6 +142,7 @@ export function CommercePage() {
     shipping_east_rm: "15.00",
     free_shipping_min_rm: "",
     cod_enabled: false,
+    cod_fee_rm: "0.00",
     pickup_enabled: true,
     pickup_address: "",
     meta_pixel_id: "",
@@ -147,8 +178,15 @@ export function CommercePage() {
       setCoupons(coupRes.data);
       setOrders(ordRes.data);
       setCustomers(custRes.data);
+      setPublishSlug(storeRes.publication?.slug ?? "");
       setStoreForm({
         store_name: storeRes.store_name,
+        store_logo_url: storeRes.store_logo_url ?? "",
+        primary_color: storeRes.primary_color || "#0F6B54",
+        hero_title: storeRes.hero_title ?? "Pilihan Harian, Mudah Dibeli",
+        hero_subtitle: storeRes.hero_subtitle ?? "Produk pilihan berkualiti untuk keperluan anda.",
+        hero_image_url: storeRes.hero_image_url ?? "",
+        operating_hours: storeRes.operating_hours ?? "Isnin – Sabtu, 9.00 pagi – 6.00 petang",
         whatsapp_number: storeRes.whatsapp_number ?? "",
         whatsapp_order_enabled: storeRes.whatsapp_order_enabled,
         online_payment_enabled: storeRes.online_payment_enabled,
@@ -166,6 +204,7 @@ export function CommercePage() {
             ? (storeRes.free_shipping_min_sen / 100).toFixed(2)
             : "",
         cod_enabled: storeRes.cod_enabled,
+        cod_fee_rm: ((storeRes.cod_fee_sen ?? 0) / 100).toFixed(2),
         pickup_enabled: storeRes.pickup_enabled,
         pickup_address: storeRes.pickup_address ?? "",
         meta_pixel_id: storeRes.meta_pixel_id ?? "",
@@ -182,6 +221,56 @@ export function CommercePage() {
   useEffect(() => {
     void loadAll(selectedProjectId);
   }, [selectedProjectId]);
+
+  async function handleImageUpload(
+    e: ChangeEvent<HTMLInputElement>,
+    target: "logo" | "hero" | "product",
+  ) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !selectedProjectId) return;
+    setUploadingField(target);
+    setError(null);
+    try {
+      const uploaded = await uploadCustomerMedia(file, selectedProjectId, `${target}-${storeForm.store_name}`);
+      if (target === "logo") {
+        setStoreForm((s) => ({ ...s, store_logo_url: uploaded.public_url }));
+        setNotice("Logo kedai berjaya dimuat naik ke R2. Klik 'Simpan Tetapan Kedai' untuk simpan.");
+      } else if (target === "hero") {
+        setStoreForm((s) => ({ ...s, hero_image_url: uploaded.public_url }));
+        setNotice("Gambar hero berjaya dimuat naik ke R2. Klik 'Simpan Tetapan Kedai' untuk simpan.");
+      } else {
+        setProductImageUrl(uploaded.public_url);
+        setNotice("Gambar produk berjaya dimuat naik ke R2.");
+      }
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Gagal memuat naik gambar.");
+    } finally {
+      setUploadingField(null);
+    }
+  }
+
+  async function handlePublishStore() {
+    if (!selectedProjectId) return;
+    const targetSlug = (publishSlug || store?.publication?.slug || "").trim();
+    if (!targetSlug) {
+      setShowPublishSlugPrompt(true);
+      return;
+    }
+    setPublishing(true);
+    setError(null);
+    try {
+      const res = await publishCommerceStore(selectedProjectId, targetSlug);
+      setShowPublishSlugPrompt(false);
+      setPublishSlug(res.slug);
+      setNotice(`Kedai Moden v1.0 berjaya diterbitkan ke ${res.site_url}`);
+      await loadAll(selectedProjectId);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Gagal menerbitkan kedai.");
+    } finally {
+      setPublishing(false);
+    }
+  }
 
   async function handleAddCategory(e: FormEvent) {
     e.preventDefault();
@@ -200,6 +289,13 @@ export function CommercePage() {
     e.preventDefault();
     if (!productName.trim() || !selectedProjectId) return;
     try {
+      const cleanedVariants = productVariants
+        .map((v) => ({
+          label: v.label.trim(),
+          price_sen: v.price_rm.trim() ? parseMyrToSen(v.price_rm) : null,
+        }))
+        .filter((v) => v.label !== "");
+
       await createCommerceProduct(selectedProjectId, {
         name: productName.trim(),
         price_sen: parseMyrToSen(productPrice),
@@ -210,6 +306,8 @@ export function CommercePage() {
         description: productDesc.trim() || null,
         track_stock: productTrackStock,
         stock_qty: productTrackStock ? Math.max(0, Number(productStockQty) || 0) : null,
+        is_featured: productIsFeatured,
+        variants: cleanedVariants.length > 0 ? cleanedVariants : null,
       });
       setProductName("");
       setProductPrice("");
@@ -217,6 +315,8 @@ export function CommercePage() {
       setProductSku("");
       setProductDesc("");
       setProductImageUrl("");
+      setProductIsFeatured(false);
+      setProductVariants([]);
       setNotice("Produk berjaya ditambah ke katalog.");
       await loadAll(selectedProjectId);
     } catch (caught) {
@@ -256,6 +356,12 @@ export function CommercePage() {
 
       await updateCommerceStore(selectedProjectId, {
         store_name: storeForm.store_name.trim(),
+        store_logo_url: storeForm.store_logo_url.trim() || null,
+        primary_color: storeForm.primary_color,
+        hero_title: storeForm.hero_title.trim() || null,
+        hero_subtitle: storeForm.hero_subtitle.trim() || null,
+        hero_image_url: storeForm.hero_image_url.trim() || null,
+        operating_hours: storeForm.operating_hours.trim() || null,
         whatsapp_number: storeForm.whatsapp_number.trim() || null,
         whatsapp_order_enabled: storeForm.whatsapp_order_enabled,
         online_payment_enabled: storeForm.online_payment_enabled,
@@ -268,13 +374,14 @@ export function CommercePage() {
           ? parseMyrToSen(storeForm.free_shipping_min_rm)
           : null,
         cod_enabled: storeForm.cod_enabled,
+        cod_fee_sen: parseMyrToSen(storeForm.cod_fee_rm),
         pickup_enabled: storeForm.pickup_enabled,
         pickup_address: storeForm.pickup_address.trim() || null,
         meta_pixel_id: storeForm.meta_pixel_id.trim() || null,
         tiktok_pixel_id: storeForm.tiktok_pixel_id.trim() || null,
         ga4_measurement_id: storeForm.ga4_measurement_id.trim() || null,
       });
-      setNotice("Tetapan kedai berjaya disimpan.");
+      setNotice("Tetapan jenama & kedai berjaya disimpan. Klik 'Terbitkan Kedai' untuk kemas kini subdomain live.");
       await loadAll(selectedProjectId);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Gagal menyimpan tetapan kedai.");
@@ -287,7 +394,7 @@ export function CommercePage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm text-[#52525B]">
-              Pilih modul perniagaan Pelan Pro anda. E-Commerce kini aktif — modul tambahan lain akan ditambah secara berperingkat.
+              Pelan Pro menggunakan konsep <strong>Semi-Custom</strong> — susun atur template ditetapkan kemas supaya sentiasa responsif &amp; pantas; anda hanya perlu kemas kini jenama, gambar hero, produk dan tetapan teknikal.
             </p>
           </div>
           {projects.length > 0 && status?.allowed ? (
@@ -315,7 +422,7 @@ export function CommercePage() {
                   {
                     key: "ecommerce",
                     name: "E-Commerce & Kedai Online",
-                    summary: "Katalog, troli, FPX (ToyyibPay/Billplz) & WhatsApp, shipping, kupon & CRM.",
+                    summary: "Template #1: Kedai Moden v1.0 — katalog, troli, FPX & WhatsApp, shipping & CRM.",
                     status: "active" as const,
                   },
                   {
@@ -360,9 +467,7 @@ export function CommercePage() {
                   <span
                     className={cx(
                       "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold",
-                      isActive
-                        ? "bg-[#0F6B54] text-white"
-                        : "bg-[#F3F4F2] text-[#6B7280]",
+                      isActive ? "bg-[#0F6B54] text-white" : "bg-[#F3F4F2] text-[#6B7280]",
                     )}
                   >
                     {badgeText}
@@ -390,28 +495,37 @@ export function CommercePage() {
                 Eksklusif Pelan Pro &amp; Elite
               </span>
               <h2 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
-                Modul Perniagaan GOSME (Fasa 1)
+                Template E-Commerce #1: Kedai Moden v1.0
               </h2>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-emerald-50/90">
                 Pelan <strong>Starter</strong> dan <strong>Grow</strong> kekal sebagai pelan laman web asas.
-                Naik taraf ke <strong>Pelan Pro</strong> untuk mengaktifkan sistem jualan &amp; operasi perniagaan lengkap terus di dalam laman web anda — dengan <strong>0% caj transaksi daripada GOSME</strong>.
+                Naik taraf ke <strong>Pelan Pro</strong> untuk mengaktifkan sistem jualan semi-custom dengan susun atur profesional tetap — anda hanya ubah jenama, gambar hero, produk &amp; tetapan teknikal. <strong>0% caj transaksi daripada GOSME.</strong>
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <Link
                   to="/studio/langganan"
                   className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-[#051303] transition hover:bg-emerald-50"
                 >
-                  Lihat Pelan Pro
+                  Naik Taraf ke Pelan Pro
                 </Link>
+                <a
+                  href="/kedai-demo"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex h-11 items-center gap-2 rounded-full border border-white/40 bg-white/10 px-6 text-sm font-semibold text-white transition hover:bg-white/20"
+                >
+                  <ExternalLink size={15} aria-hidden="true" />
+                  Lihat Demo Kedai Moden →
+                </a>
               </div>
             </div>
             <div className="grid gap-4 p-6 sm:grid-cols-2 lg:grid-cols-3 sm:p-8">
               {[
-                { icon: Package, title: "Katalog Produk & Varian", desc: "Sehingga 300 produk, kategori, harga promo, SKU & kawalan stok automatik." },
+                { icon: Palette, title: "Semi-Custom (Susun Atur Tetap)", desc: "Pilih template, tukar warna jenama, logo, gambar hero & waktu operasi tanpa merosakkan reka bentuk." },
+                { icon: Package, title: "Katalog Produk & Varian", desc: "Sehingga 300 produk, kategori, harga promo, varian, SKU & kawalan stok automatik." },
                 { icon: CreditCard, title: "Pembayaran FPX + WhatsApp", desc: "Integrasi ToyyibPay & Billplz guna akaun merchant sendiri + Guest Checkout pantas." },
                 { icon: Truck, title: "Penghantaran Malaysia", desc: "Zon Semenanjung, Sabah/Sarawak, Free Shipping, COD, Self-Pickup & nombor tracking." },
-                { icon: ShoppingBag, title: "Pengurusan Pesanan & Resit", desc: "Aliran status pesanan, halaman Track Order & sokongan Cuba Bayar Semula (FPX)." },
-                { icon: Tag, title: "Kupon & Diskaun", desc: "Cipta kod promo % atau RM dengan belian minimum, had guna & tarikh luput." },
+                { icon: ShoppingBag, title: "Semak Pesanan & Resit", desc: "Progres 5 langkah, salin nombor tracking & sokongan Cuba Bayar Semula (FPX)." },
                 { icon: Users, title: "CRM Pelanggan & Pixel", desc: "Auto-rekod setiap pembeli, eksport CSV, serta Meta Pixel, TikTok Pixel & GA4." },
               ].map((feat) => (
                 <div key={feat.title} className="rounded-2xl border border-[#E5E3DC] bg-[#F9F9F8] p-4">
@@ -425,6 +539,94 @@ export function CommercePage() {
         ) : (
           /* Full Pro/Elite Merchant Commerce Console */
           <div className="space-y-6">
+            {/* Semi-Custom Template Status & 1-Click Publish Bar */}
+            <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#0F6B54]/30 bg-white p-4 shadow-xs">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F3EF] px-2.5 py-0.5 text-[11px] font-bold text-[#0F6B54]">
+                    <Store size={12} aria-hidden="true" />
+                    Template Aktif: #1 Kedai Moden v1.0
+                  </span>
+                  <span className="rounded-full bg-[#F3F4F2] px-2.5 py-0.5 text-[11px] font-medium text-[#52525B]">
+                    Semi-Custom · Susun Atur Tetap
+                  </span>
+                </div>
+                {store?.publication ? (
+                  <p className="text-xs text-[#52525B]">
+                    Subdomain live:{" "}
+                    <a
+                      href={store.publication.site_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-semibold text-[#0F6B54] underline"
+                    >
+                      {store.publication.site_url}
+                    </a>
+                  </p>
+                ) : (
+                  <p className="text-xs text-[#6B7280]">
+                    Belum diterbitkan ke subdomain lagi. Lengkapkan tetapan dan klik Terbitkan Kedai.
+                  </p>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href="/kedai-demo"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#E5E3DC] bg-white px-4 text-xs font-semibold text-[#111827] hover:border-[#0F6B54]"
+                >
+                  <ExternalLink size={13} aria-hidden="true" />
+                  Lihat Demo
+                </a>
+                {store?.publication ? (
+                  <a
+                    href={`/kedai/${store.publication.slug}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#0F6B54] bg-white px-4 text-xs font-semibold text-[#0F6B54] hover:bg-[#E8F3EF]"
+                  >
+                    Pratonton Live
+                  </a>
+                ) : null}
+                <button
+                  type="button"
+                  disabled={publishing}
+                  onClick={() => void handlePublishStore()}
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#0F6B54] px-4 text-xs font-semibold text-white hover:bg-[#095640] disabled:opacity-60"
+                >
+                  <Globe size={13} aria-hidden="true" />
+                  {publishing ? "Menerbitkan…" : "Terbitkan Kedai ke Subdomain"}
+                </button>
+              </div>
+            </section>
+
+            {showPublishSlugPrompt ? (
+              <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#0F6B54]/30 bg-[#E8F3EF]/60 p-4">
+                <span className="text-xs font-semibold text-[#111827]">
+                  Masukkan subdomain kedai anda:
+                </span>
+                <div className="flex items-center overflow-hidden rounded-lg border border-[#D4D4CE] bg-white">
+                  <input
+                    value={publishSlug}
+                    onChange={(e) => setPublishSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))}
+                    placeholder="cth. kedaisegar"
+                    className="h-9 px-3 text-xs font-medium outline-none"
+                  />
+                  <span className="bg-[#F3F4F2] px-2.5 py-2 text-xs text-[#6B7280]">.gosme.my</span>
+                </div>
+                <button
+                  type="button"
+                  disabled={publishing || !publishSlug.trim()}
+                  onClick={() => void handlePublishStore()}
+                  className="h-9 cursor-pointer rounded-full bg-[#0F6B54] px-4 text-xs font-semibold text-white disabled:opacity-50"
+                >
+                  Terbitkan Sekarang
+                </button>
+              </div>
+            ) : null}
+
             {store ? (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="rounded-2xl border border-[#E5E3DC] bg-white p-4">
@@ -438,7 +640,8 @@ export function CommercePage() {
                 <div className="rounded-2xl border border-[#E5E3DC] bg-white p-4">
                   <p className="text-xs text-[#6B7280]">Produk Aktif</p>
                   <p className="mt-1 text-2xl font-bold text-[#111827]">
-                    {store.stats.products_count} <span className="text-xs font-normal text-[#6B7280]">/ {status.max_products}</span>
+                    {store.stats.products_count}{" "}
+                    <span className="text-xs font-normal text-[#6B7280]">/ {status.max_products}</span>
                   </p>
                 </div>
                 <div className="rounded-2xl border border-[#E5E3DC] bg-white p-4">
@@ -451,11 +654,11 @@ export function CommercePage() {
             <div className="flex flex-wrap gap-2 border-b border-[#E5E3DC] pb-3">
               {(
                 [
-                  ["orders", ShoppingBag, "Pesanan"],
+                  ["settings", Settings2, "Jenama & Tetapan"],
                   ["products", Package, "Katalog Produk"],
+                  ["orders", ShoppingBag, "Pesanan"],
                   ["coupons", Tag, "Kupon"],
                   ["customers", Users, "Pelanggan (CRM)"],
-                  ["settings", Settings2, "Tetapan Kedai"],
                 ] as const
               ).map(([id, Icon, label]) => (
                 <button
@@ -499,7 +702,8 @@ export function CommercePage() {
                         <div className="text-right">
                           <p className="text-sm font-bold text-[#0F6B54]">{formatMyrFromSen(order.total_sen)}</p>
                           <p className="text-[11px] text-[#6B7280]">
-                            {order.payment_method.toUpperCase()} · {order.payment_status === "paid" ? "Dibayar" : "Belum Bayar"}
+                            {order.payment_method.toUpperCase()} ·{" "}
+                            {order.payment_status === "paid" ? "Dibayar" : "Belum Bayar"}
                           </p>
                         </div>
                       </div>
@@ -513,7 +717,9 @@ export function CommercePage() {
                           className="h-9 rounded-lg border border-[#E5E3DC] px-2.5 text-xs font-medium"
                         >
                           {Object.entries(ORDER_STATUS_LABEL).map(([val, lbl]) => (
-                            <option key={val} value={val}>{lbl}</option>
+                            <option key={val} value={val}>
+                              {lbl}
+                            </option>
                           ))}
                         </select>
                         <input
@@ -522,7 +728,9 @@ export function CommercePage() {
                           placeholder="Kurier (cth. J&T)"
                           onBlur={async (e) => {
                             if (e.target.value !== (order.shipping_courier ?? "")) {
-                              await updateCommerceOrder(selectedProjectId, order.id, { shipping_courier: e.target.value || null });
+                              await updateCommerceOrder(selectedProjectId, order.id, {
+                                shipping_courier: e.target.value || null,
+                              });
                             }
                           }}
                           className="h-9 rounded-lg border border-[#E5E3DC] px-2.5 text-xs"
@@ -533,7 +741,9 @@ export function CommercePage() {
                           placeholder="No. Tracking"
                           onBlur={async (e) => {
                             if (e.target.value !== (order.shipping_tracking_number ?? "")) {
-                              await updateCommerceOrder(selectedProjectId, order.id, { shipping_tracking_number: e.target.value || null });
+                              await updateCommerceOrder(selectedProjectId, order.id, {
+                                shipping_tracking_number: e.target.value || null,
+                              });
                             }
                           }}
                           className="h-9 rounded-lg border border-[#E5E3DC] px-2.5 text-xs font-mono"
@@ -548,22 +758,31 @@ export function CommercePage() {
             {tab === "products" ? (
               <div className="grid gap-6 lg:grid-cols-12">
                 <div className="space-y-4 lg:col-span-5">
-                  <form onSubmit={(e) => void handleAddCategory(e)} className="rounded-2xl border border-[#E5E3DC] bg-white p-4 space-y-3">
+                  <form
+                    onSubmit={(e) => void handleAddCategory(e)}
+                    className="rounded-2xl border border-[#E5E3DC] bg-white p-4 space-y-3"
+                  >
                     <h3 className="text-sm font-bold text-[#111827]">Kategori Produk</h3>
                     <div className="flex gap-2">
                       <input
                         value={newCategoryName}
                         onChange={(e) => setNewCategoryName(e.target.value)}
-                        placeholder="cth. Makanan, Pakaian"
+                        placeholder="cth. Makanan, Minuman, Fesyen"
                         className="h-9 flex-1 rounded-lg border border-[#E5E3DC] px-3 text-xs"
                       />
-                      <button type="submit" className="h-9 cursor-pointer rounded-lg bg-[#051303] px-3 text-xs font-semibold text-white">
+                      <button
+                        type="submit"
+                        className="h-9 cursor-pointer rounded-lg bg-[#051303] px-3 text-xs font-semibold text-white"
+                      >
                         Tambah
                       </button>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {categories.map((cat) => (
-                        <span key={cat.id} className="inline-flex items-center gap-1 rounded-full bg-[#F3F4F2] px-2.5 py-1 text-xs">
+                        <span
+                          key={cat.id}
+                          className="inline-flex items-center gap-1 rounded-full bg-[#F3F4F2] px-2.5 py-1 text-xs"
+                        >
                           {cat.name}
                           <button
                             type="button"
@@ -581,33 +800,182 @@ export function CommercePage() {
                     </div>
                   </form>
 
-                  <form onSubmit={(e) => void handleAddProduct(e)} className="rounded-2xl border border-[#E5E3DC] bg-white p-4 space-y-3">
+                  <form
+                    onSubmit={(e) => void handleAddProduct(e)}
+                    className="rounded-2xl border border-[#E5E3DC] bg-white p-4 space-y-3"
+                  >
                     <h3 className="flex items-center gap-1.5 text-sm font-bold text-[#111827]">
                       <Plus size={15} className="text-[#0F6B54]" aria-hidden="true" />
                       Tambah Produk Baharu
                     </h3>
-                    <input required value={productName} onChange={(e) => setProductName(e.target.value)} placeholder="Nama produk" className="h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs" />
+                    <input
+                      required
+                      value={productName}
+                      onChange={(e) => setProductName(e.target.value)}
+                      placeholder="Nama produk"
+                      className="h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs"
+                    />
                     <div className="grid grid-cols-2 gap-2">
-                      <input required value={productPrice} onChange={(e) => setProductPrice(e.target.value)} placeholder="Harga RM (cth. 39.90)" className="h-9 rounded-lg border border-[#E5E3DC] px-3 text-xs" />
-                      <input value={productComparePrice} onChange={(e) => setProductComparePrice(e.target.value)} placeholder="Harga Asal RM (pilihan)" className="h-9 rounded-lg border border-[#E5E3DC] px-3 text-xs" />
+                      <input
+                        required
+                        value={productPrice}
+                        onChange={(e) => setProductPrice(e.target.value)}
+                        placeholder="Harga RM (cth. 39.90)"
+                        className="h-9 rounded-lg border border-[#E5E3DC] px-3 text-xs"
+                      />
+                      <input
+                        value={productComparePrice}
+                        onChange={(e) => setProductComparePrice(e.target.value)}
+                        placeholder="Harga Asal RM (pilihan)"
+                        className="h-9 rounded-lg border border-[#E5E3DC] px-3 text-xs"
+                      />
                     </div>
                     <div className="grid grid-cols-2 gap-2">
-                      <select value={productCategoryId} onChange={(e) => setProductCategoryId(e.target.value)} className="h-9 rounded-lg border border-[#E5E3DC] px-2.5 text-xs">
+                      <select
+                        value={productCategoryId}
+                        onChange={(e) => setProductCategoryId(e.target.value)}
+                        className="h-9 rounded-lg border border-[#E5E3DC] px-2.5 text-xs"
+                      >
                         <option value="">Tanpa kategori</option>
-                        {categories.map((cat) => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
+                        {categories.map((cat) => (
+                          <option key={cat.id} value={cat.id}>
+                            {cat.name}
+                          </option>
+                        ))}
                       </select>
-                      <input value={productSku} onChange={(e) => setProductSku(e.target.value)} placeholder="SKU (pilihan)" className="h-9 rounded-lg border border-[#E5E3DC] px-3 text-xs" />
+                      <input
+                        value={productSku}
+                        onChange={(e) => setProductSku(e.target.value)}
+                        placeholder="SKU (pilihan)"
+                        className="h-9 rounded-lg border border-[#E5E3DC] px-3 text-xs"
+                      />
                     </div>
-                    <input value={productImageUrl} onChange={(e) => setProductImageUrl(e.target.value)} placeholder="URL gambar produk (https://...)" className="h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs" />
-                    <textarea rows={2} value={productDesc} onChange={(e) => setProductDesc(e.target.value)} placeholder="Penerangan ringkas produk" className="w-full rounded-lg border border-[#E5E3DC] px-3 py-2 text-xs" />
-                    <label className="flex items-center gap-2 text-xs text-[#374151]">
-                      <input type="checkbox" checked={productTrackStock} onChange={(e) => setProductTrackStock(e.target.checked)} className="accent-[#0F6B54]" />
-                      Kawal kuantiti stok
-                      {productTrackStock ? (
-                        <input type="number" min={0} value={productStockQty} onChange={(e) => setProductStockQty(e.target.value)} className="ml-auto h-8 w-20 rounded-lg border border-[#E5E3DC] px-2 text-xs" />
+
+                    {/* R2 Product Image Upload */}
+                    <div className="space-y-2 rounded-xl border border-[#E5E3DC] bg-[#F9F9F8] p-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold text-[#374151]">Gambar Produk</span>
+                        <label className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-[#0F6B54] bg-white px-2.5 text-[11px] font-semibold text-[#0F6B54] hover:bg-[#E8F3EF]">
+                          <ImagePlus size={12} aria-hidden="true" />
+                          {uploadingField === "product" ? "Memuat naik…" : "Muat Naik (R2)"}
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            className="hidden"
+                            onChange={(e) => void handleImageUpload(e, "product")}
+                          />
+                        </label>
+                      </div>
+                      <input
+                        value={productImageUrl}
+                        onChange={(e) => setProductImageUrl(e.target.value)}
+                        placeholder="atau tampal URL gambar (https://...)"
+                        className="h-8 w-full rounded-lg border border-[#E5E3DC] bg-white px-2.5 text-xs"
+                      />
+                      {productImageUrl ? (
+                        <img
+                          src={productImageUrl}
+                          alt="Pratonton produk"
+                          className="h-24 w-32 rounded-lg border border-[#E5E3DC] object-cover"
+                        />
                       ) : null}
-                    </label>
-                    <button type="submit" className="h-10 w-full cursor-pointer rounded-full bg-[#0F6B54] text-xs font-semibold text-white hover:bg-[#0B5643]">
+                    </div>
+
+                    <textarea
+                      rows={2}
+                      value={productDesc}
+                      onChange={(e) => setProductDesc(e.target.value)}
+                      placeholder="Penerangan ringkas produk"
+                      className="w-full rounded-lg border border-[#E5E3DC] px-3 py-2 text-xs"
+                    />
+
+                    {/* Product Variants */}
+                    <div className="space-y-2 rounded-xl border border-[#E5E3DC] bg-[#F9F9F8] p-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-semibold text-[#374151]">
+                          Varian Produk (pilihan)
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setProductVariants((prev) => [...prev, { label: "", price_rm: "" }])
+                          }
+                          className="cursor-pointer text-[11px] font-semibold text-[#0F6B54]"
+                        >
+                          + Tambah Varian
+                        </button>
+                      </div>
+                      {productVariants.map((v, idx) => (
+                        <div key={idx} className="flex items-center gap-2">
+                          <input
+                            value={v.label}
+                            onChange={(e) =>
+                              setProductVariants((prev) =>
+                                prev.map((it, i) => (i === idx ? { ...it, label: e.target.value } : it)),
+                              )
+                            }
+                            placeholder="cth. Asli / Saiz M"
+                            className="h-8 flex-1 rounded-lg border border-[#E5E3DC] bg-white px-2 text-xs"
+                          />
+                          <input
+                            value={v.price_rm}
+                            onChange={(e) =>
+                              setProductVariants((prev) =>
+                                prev.map((it, i) =>
+                                  i === idx ? { ...it, price_rm: e.target.value } : it,
+                                ),
+                              )
+                            }
+                            placeholder="RM (pilihan)"
+                            className="h-8 w-24 rounded-lg border border-[#E5E3DC] bg-white px-2 text-xs"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setProductVariants((prev) => prev.filter((_, i) => i !== idx))
+                            }
+                            className="cursor-pointer text-sm text-[#71717A] hover:text-red-600"
+                            aria-label="Buang varian"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#374151]">
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={productTrackStock}
+                          onChange={(e) => setProductTrackStock(e.target.checked)}
+                          className="accent-[#0F6B54]"
+                        />
+                        Kawal stok
+                        {productTrackStock ? (
+                          <input
+                            type="number"
+                            min={0}
+                            value={productStockQty}
+                            onChange={(e) => setProductStockQty(e.target.value)}
+                            className="h-8 w-16 rounded-lg border border-[#E5E3DC] px-2 text-xs"
+                          />
+                        ) : null}
+                      </label>
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={productIsFeatured}
+                          onChange={(e) => setProductIsFeatured(e.target.checked)}
+                          className="accent-[#0F6B54]"
+                        />
+                        Produk Pilihan
+                      </label>
+                    </div>
+                    <button
+                      type="submit"
+                      className="h-10 w-full cursor-pointer rounded-full bg-[#0F6B54] text-xs font-semibold text-white hover:bg-[#0B5643]"
+                    >
                       Simpan Produk
                     </button>
                   </form>
@@ -620,31 +988,46 @@ export function CommercePage() {
                     </div>
                   ) : (
                     products.map((p) => (
-                      <div key={p.id} className="flex items-center gap-3 rounded-2xl border border-[#E5E3DC] bg-white p-3">
+                      <div
+                        key={p.id}
+                        className="flex items-center gap-3 rounded-2xl border border-[#E5E3DC] bg-white p-3"
+                      >
                         <div className="size-16 shrink-0 overflow-hidden rounded-xl bg-[#F3F4F2]">
-                          {p.image_url ? <img src={p.image_url} alt={p.name} className="size-full object-cover" /> : null}
+                          {p.image_url ? (
+                            <img src={p.image_url} alt={p.name} className="size-full object-cover" />
+                          ) : null}
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-bold text-[#111827]">{p.name}</p>
                           <p className="text-xs font-semibold text-[#0F6B54]">
                             {formatMyrFromSen(p.price_sen)}
                             {p.compare_at_price_sen ? (
-                              <span className="ml-2 text-[#9CA3AF] line-through">{formatMyrFromSen(p.compare_at_price_sen)}</span>
+                              <span className="ml-2 text-[#9CA3AF] line-through">
+                                {formatMyrFromSen(p.compare_at_price_sen)}
+                              </span>
                             ) : null}
                           </p>
                           <p className="text-[11px] text-[#6B7280]">
-                            {p.category?.name ?? "Umum"} · {p.track_stock ? `Stok: ${p.stock_qty ?? 0}` : "Stok bebas"}
+                            {p.category?.name ?? "Umum"} ·{" "}
+                            {p.track_stock ? `Stok: ${p.stock_qty ?? 0}` : "Stok bebas"}
+                            {Array.isArray(p.variants) && p.variants.length > 0
+                              ? ` · ${p.variants.length} varian`
+                              : ""}
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={async () => {
-                            await updateCommerceProduct(selectedProjectId, p.id, { is_active: !p.is_active });
+                            await updateCommerceProduct(selectedProjectId, p.id, {
+                              is_active: !p.is_active,
+                            });
                             await loadAll(selectedProjectId);
                           }}
                           className={cx(
                             "cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold",
-                            p.is_active ? "bg-emerald-100 text-emerald-800" : "bg-zinc-100 text-zinc-600",
+                            p.is_active
+                              ? "bg-emerald-100 text-emerald-800"
+                              : "bg-zinc-100 text-zinc-600",
                           )}
                         >
                           {p.is_active ? "Aktif" : "Draf"}
@@ -669,28 +1052,62 @@ export function CommercePage() {
 
             {tab === "coupons" ? (
               <div className="grid gap-6 lg:grid-cols-12">
-                <form onSubmit={(e) => void handleAddCoupon(e)} className="rounded-2xl border border-[#E5E3DC] bg-white p-4 space-y-3 lg:col-span-5">
+                <form
+                  onSubmit={(e) => void handleAddCoupon(e)}
+                  className="rounded-2xl border border-[#E5E3DC] bg-white p-4 space-y-3 lg:col-span-5"
+                >
                   <h3 className="text-sm font-bold text-[#111827]">Cipta Kupon Diskaun</h3>
-                  <input required value={couponCode} onChange={(e) => setCouponCode(e.target.value)} placeholder="Kod (cth. RAYA10)" className="h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs uppercase" />
+                  <input
+                    required
+                    value={couponCode}
+                    onChange={(e) => setCouponCode(e.target.value)}
+                    placeholder="Kod (cth. RAYA10)"
+                    className="h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs uppercase"
+                  />
                   <div className="grid grid-cols-2 gap-2">
-                    <select value={couponType} onChange={(e) => setCouponType(e.target.value as "percent" | "fixed_sen")} className="h-9 rounded-lg border border-[#E5E3DC] px-2.5 text-xs">
+                    <select
+                      value={couponType}
+                      onChange={(e) => setCouponType(e.target.value as "percent" | "fixed_sen")}
+                      className="h-9 rounded-lg border border-[#E5E3DC] px-2.5 text-xs"
+                    >
                       <option value="percent">Peratus (%)</option>
                       <option value="fixed_sen">Tetap (RM)</option>
                     </select>
-                    <input required value={couponValue} onChange={(e) => setCouponValue(e.target.value)} placeholder={couponType === "percent" ? "10" : "15.00"} className="h-9 rounded-lg border border-[#E5E3DC] px-3 text-xs" />
+                    <input
+                      required
+                      value={couponValue}
+                      onChange={(e) => setCouponValue(e.target.value)}
+                      placeholder={couponType === "percent" ? "10" : "15.00"}
+                      className="h-9 rounded-lg border border-[#E5E3DC] px-3 text-xs"
+                    />
                   </div>
-                  <input value={couponMinRm} onChange={(e) => setCouponMinRm(e.target.value)} placeholder="Belian minimum RM (cth. 50.00)" className="h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs" />
-                  <button type="submit" className="h-10 w-full cursor-pointer rounded-full bg-[#0F6B54] text-xs font-semibold text-white">
+                  <input
+                    value={couponMinRm}
+                    onChange={(e) => setCouponMinRm(e.target.value)}
+                    placeholder="Belian minimum RM (cth. 50.00)"
+                    className="h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs"
+                  />
+                  <button
+                    type="submit"
+                    className="h-10 w-full cursor-pointer rounded-full bg-[#0F6B54] text-xs font-semibold text-white"
+                  >
                     Cipta Kupon
                   </button>
                 </form>
                 <div className="space-y-3 lg:col-span-7">
                   {coupons.map((c) => (
-                    <div key={c.id} className="flex items-center justify-between gap-3 rounded-2xl border border-[#E5E3DC] bg-white p-4">
+                    <div
+                      key={c.id}
+                      className="flex items-center justify-between gap-3 rounded-2xl border border-[#E5E3DC] bg-white p-4"
+                    >
                       <div>
                         <p className="font-mono text-sm font-bold text-[#111827]">{c.code}</p>
                         <p className="text-xs text-[#52525B]">
-                          Diskaun {c.discount_type === "percent" ? `${c.discount_value}%` : formatMyrFromSen(c.discount_value)} · Min {formatMyrFromSen(c.min_order_sen)} · Diguna: {c.used_count}
+                          Diskaun{" "}
+                          {c.discount_type === "percent"
+                            ? `${c.discount_value}%`
+                            : formatMyrFromSen(c.discount_value)}{" "}
+                          · Min {formatMyrFromSen(c.min_order_sen)} · Diguna: {c.used_count}
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
@@ -702,7 +1119,9 @@ export function CommercePage() {
                           }}
                           className={cx(
                             "cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold",
-                            c.is_active ? "bg-emerald-100 text-emerald-800" : "bg-zinc-100 text-zinc-600",
+                            c.is_active
+                              ? "bg-emerald-100 text-emerald-800"
+                              : "bg-zinc-100 text-zinc-600",
                           )}
                         >
                           {c.is_active ? "Aktif" : "Tutup"}
@@ -759,9 +1178,13 @@ export function CommercePage() {
                           <tr key={c.id}>
                             <td className="px-4 py-3 font-medium text-[#111827]">{c.name}</td>
                             <td className="px-4 py-3 font-mono">{c.phone}</td>
-                            <td className="px-4 py-3">{c.region === "east_my" ? "Sabah/Sarawak" : "Semenanjung"}</td>
+                            <td className="px-4 py-3">
+                              {c.region === "east_my" ? "Sabah/Sarawak" : "Semenanjung"}
+                            </td>
                             <td className="px-4 py-3">{c.orders_count}</td>
-                            <td className="px-4 py-3 font-semibold text-[#0F6B54]">{formatMyrFromSen(c.total_spent_sen)}</td>
+                            <td className="px-4 py-3 font-semibold text-[#0F6B54]">
+                              {formatMyrFromSen(c.total_spent_sen)}
+                            </td>
                           </tr>
                         ))
                       )}
@@ -772,86 +1195,404 @@ export function CommercePage() {
             ) : null}
 
             {tab === "settings" ? (
-              <form onSubmit={(e) => void handleSaveSettings(e)} className="grid gap-6 rounded-2xl border border-[#E5E3DC] bg-white p-5 sm:p-6 lg:grid-cols-2">
-                <div className="space-y-3">
-                  <h3 className="text-sm font-bold text-[#111827]">Maklumat Kedai &amp; WhatsApp Order</h3>
-                  <input value={storeForm.store_name} onChange={(e) => setStoreForm((s) => ({ ...s, store_name: e.target.value }))} placeholder="Nama kedai" className="h-10 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs" />
-                  <input value={storeForm.whatsapp_number} onChange={(e) => setStoreForm((s) => ({ ...s, whatsapp_number: e.target.value }))} placeholder="No. WhatsApp (+60123456789)" className="h-10 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs" />
-                  <label className="flex items-center gap-2 text-xs">
-                    <input type="checkbox" checked={storeForm.whatsapp_order_enabled} onChange={(e) => setStoreForm((s) => ({ ...s, whatsapp_order_enabled: e.target.checked }))} className="accent-[#0F6B54]" />
-                    Aktifkan Order via WhatsApp
-                  </label>
-
-                  <h3 className="pt-3 text-sm font-bold text-[#111827]">Penghantaran Malaysia (Shipping)</h3>
-                  <div className="grid grid-cols-2 gap-2">
+              <form
+                onSubmit={(e) => void handleSaveSettings(e)}
+                className="grid gap-6 rounded-2xl border border-[#E5E3DC] bg-white p-5 sm:p-6 lg:grid-cols-2"
+              >
+                {/* LEFT COLUMN: Semi-Custom Branding, Hero & Shipping */}
+                <div className="space-y-4">
+                  <div className="space-y-3 rounded-2xl border border-[#0F6B54]/20 bg-[#F9FBF9] p-4">
+                    <h3 className="flex items-center gap-1.5 text-sm font-bold text-[#111827]">
+                      <Palette size={15} className="text-[#0F6B54]" aria-hidden="true" />
+                      Penyesuaian Jenama &amp; Hero (Semi-Custom)
+                    </h3>
                     <div>
-                      <label className="text-[11px] text-[#52525B]">Semenanjung (RM)</label>
-                      <input value={storeForm.shipping_west_rm} onChange={(e) => setStoreForm((s) => ({ ...s, shipping_west_rm: e.target.value }))} className="mt-1 h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs" />
+                      <label className="text-[11px] font-medium text-[#52525B]">Nama Kedai</label>
+                      <input
+                        value={storeForm.store_name}
+                        onChange={(e) => setStoreForm((s) => ({ ...s, store_name: e.target.value }))}
+                        placeholder="cth. Kedai Segar"
+                        className="mt-1 h-10 w-full rounded-lg border border-[#E5E3DC] bg-white px-3 text-xs"
+                      />
+                    </div>
+
+                    {/* Store Logo Upload */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <label className="text-[11px] font-medium text-[#52525B]">Logo Kedai</label>
+                        <label className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-[#0F6B54] bg-white px-2.5 text-[11px] font-semibold text-[#0F6B54]">
+                          <ImagePlus size={12} aria-hidden="true" />
+                          {uploadingField === "logo" ? "Memuat naik…" : "Muat Naik Logo (R2)"}
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            className="hidden"
+                            onChange={(e) => void handleImageUpload(e, "logo")}
+                          />
+                        </label>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {storeForm.store_logo_url ? (
+                          <img
+                            src={storeForm.store_logo_url}
+                            alt="Logo kedai"
+                            className="size-10 shrink-0 rounded-lg border border-[#E5E3DC] object-cover"
+                          />
+                        ) : null}
+                        <input
+                          value={storeForm.store_logo_url}
+                          onChange={(e) =>
+                            setStoreForm((s) => ({ ...s, store_logo_url: e.target.value }))
+                          }
+                          placeholder="URL logo kedai (pilihan)"
+                          className="h-9 flex-1 rounded-lg border border-[#E5E3DC] bg-white px-3 text-xs"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Primary Brand Color */}
+                    <div className="space-y-2">
+                      <label className="text-[11px] font-medium text-[#52525B]">Warna Utama Jenama</label>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <input
+                          type="color"
+                          value={storeForm.primary_color}
+                          onChange={(e) =>
+                            setStoreForm((s) => ({ ...s, primary_color: e.target.value.toUpperCase() }))
+                          }
+                          aria-label="Pilih warna utama"
+                          className="h-9 w-12 cursor-pointer rounded-lg border border-[#E5E3DC] bg-white p-0.5"
+                        />
+                        <input
+                          value={storeForm.primary_color}
+                          onChange={(e) =>
+                            setStoreForm((s) => ({ ...s, primary_color: e.target.value }))
+                          }
+                          className="h-9 w-24 rounded-lg border border-[#E5E3DC] bg-white px-2.5 font-mono text-xs uppercase"
+                        />
+                        <div className="flex items-center gap-1.5">
+                          {BRAND_SWATCHES.map((sw) => (
+                            <button
+                              key={sw.color}
+                              type="button"
+                              title={sw.label}
+                              onClick={() => setStoreForm((s) => ({ ...s, primary_color: sw.color }))}
+                              className={cx(
+                                "size-6 cursor-pointer rounded-full border-2",
+                                storeForm.primary_color.toUpperCase() === sw.color
+                                  ? "border-[#111827] scale-110"
+                                  : "border-white shadow-xs",
+                              )}
+                              style={{ backgroundColor: sw.color }}
+                              aria-label={`Guna warna ${sw.label}`}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="text-[11px] font-medium text-[#52525B]">Tajuk Hero</label>
+                      <input
+                        value={storeForm.hero_title}
+                        onChange={(e) => setStoreForm((s) => ({ ...s, hero_title: e.target.value }))}
+                        placeholder="Pilihan Harian, Mudah Dibeli"
+                        className="mt-1 h-9 w-full rounded-lg border border-[#E5E3DC] bg-white px-3 text-xs"
+                      />
                     </div>
                     <div>
-                      <label className="text-[11px] text-[#52525B]">Sabah / Sarawak (RM)</label>
-                      <input value={storeForm.shipping_east_rm} onChange={(e) => setStoreForm((s) => ({ ...s, shipping_east_rm: e.target.value }))} className="mt-1 h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs" />
+                      <label className="text-[11px] font-medium text-[#52525B]">Penerangan Pendek Hero</label>
+                      <input
+                        value={storeForm.hero_subtitle}
+                        onChange={(e) =>
+                          setStoreForm((s) => ({ ...s, hero_subtitle: e.target.value }))
+                        }
+                        placeholder="Produk pilihan berkualiti untuk keperluan anda."
+                        className="mt-1 h-9 w-full rounded-lg border border-[#E5E3DC] bg-white px-3 text-xs"
+                      />
+                    </div>
+
+                    {/* Hero Image Upload */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <label className="text-[11px] font-medium text-[#52525B]">Gambar Banner Hero</label>
+                        <label className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-[#0F6B54] bg-white px-2.5 text-[11px] font-semibold text-[#0F6B54]">
+                          <ImagePlus size={12} aria-hidden="true" />
+                          {uploadingField === "hero" ? "Memuat naik…" : "Muat Naik Hero (R2)"}
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            className="hidden"
+                            onChange={(e) => void handleImageUpload(e, "hero")}
+                          />
+                        </label>
+                      </div>
+                      <input
+                        value={storeForm.hero_image_url}
+                        onChange={(e) =>
+                          setStoreForm((s) => ({ ...s, hero_image_url: e.target.value }))
+                        }
+                        placeholder="URL gambar hero (https://...)"
+                        className="h-9 w-full rounded-lg border border-[#E5E3DC] bg-white px-3 text-xs"
+                      />
+                      {storeForm.hero_image_url ? (
+                        <img
+                          src={storeForm.hero_image_url}
+                          alt="Pratonton hero"
+                          className="h-28 w-full rounded-xl border border-[#E5E3DC] object-cover"
+                        />
+                      ) : null}
+                    </div>
+
+                    <div>
+                      <label className="text-[11px] font-medium text-[#52525B]">Waktu Operasi</label>
+                      <input
+                        value={storeForm.operating_hours}
+                        onChange={(e) =>
+                          setStoreForm((s) => ({ ...s, operating_hours: e.target.value }))
+                        }
+                        placeholder="Isnin – Sabtu, 9.00 pagi – 6.00 petang"
+                        className="mt-1 h-9 w-full rounded-lg border border-[#E5E3DC] bg-white px-3 text-xs"
+                      />
                     </div>
                   </div>
-                  <input value={storeForm.free_shipping_min_rm} onChange={(e) => setStoreForm((s) => ({ ...s, free_shipping_min_rm: e.target.value }))} placeholder="Penghantaran percuma atas RM (pilihan)" className="h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs" />
-                  <div className="flex flex-wrap gap-4 text-xs">
-                    <label className="flex items-center gap-2">
-                      <input type="checkbox" checked={storeForm.cod_enabled} onChange={(e) => setStoreForm((s) => ({ ...s, cod_enabled: e.target.checked }))} className="accent-[#0F6B54]" />
-                      COD
-                    </label>
-                    <label className="flex items-center gap-2">
-                      <input type="checkbox" checked={storeForm.pickup_enabled} onChange={(e) => setStoreForm((s) => ({ ...s, pickup_enabled: e.target.checked }))} className="accent-[#0F6B54]" />
-                      Ambil Sendiri (Self-Pickup)
-                    </label>
-                  </div>
-                  {storeForm.pickup_enabled ? (
-                    <textarea rows={2} value={storeForm.pickup_address} onChange={(e) => setStoreForm((s) => ({ ...s, pickup_address: e.target.value }))} placeholder="Alamat pengambilan sendiri" className="w-full rounded-lg border border-[#E5E3DC] px-3 py-2 text-xs" />
-                  ) : null}
-                </div>
 
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-bold text-[#111827]">Payment Gateway (BYO Key)</h3>
-                    {store?.payment_credentials_configured ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
-                        <CheckCircle2 size={12} aria-hidden="true" />
-                        Kunci Tersimpan
-                      </span>
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-bold text-[#111827]">Penghantaran Malaysia (Shipping)</h3>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="text-[11px] text-[#52525B]">Semenanjung (RM)</label>
+                        <input
+                          value={storeForm.shipping_west_rm}
+                          onChange={(e) =>
+                            setStoreForm((s) => ({ ...s, shipping_west_rm: e.target.value }))
+                          }
+                          className="mt-1 h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] text-[#52525B]">Sabah / Sarawak (RM)</label>
+                        <input
+                          value={storeForm.shipping_east_rm}
+                          onChange={(e) =>
+                            setStoreForm((s) => ({ ...s, shipping_east_rm: e.target.value }))
+                          }
+                          className="mt-1 h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs"
+                        />
+                      </div>
+                    </div>
+                    <input
+                      value={storeForm.free_shipping_min_rm}
+                      onChange={(e) =>
+                        setStoreForm((s) => ({ ...s, free_shipping_min_rm: e.target.value }))
+                      }
+                      placeholder="Penghantaran percuma atas RM (pilihan, cth. 100.00)"
+                      className="h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs"
+                    />
+                    <div className="flex flex-wrap gap-4 text-xs">
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={storeForm.cod_enabled}
+                          onChange={(e) =>
+                            setStoreForm((s) => ({ ...s, cod_enabled: e.target.checked }))
+                          }
+                          className="accent-[#0F6B54]"
+                        />
+                        COD (Bayar semasa terima)
+                      </label>
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={storeForm.pickup_enabled}
+                          onChange={(e) =>
+                            setStoreForm((s) => ({ ...s, pickup_enabled: e.target.checked }))
+                          }
+                          className="accent-[#0F6B54]"
+                        />
+                        Ambil Sendiri (Self-Pickup)
+                      </label>
+                    </div>
+                    {storeForm.cod_enabled ? (
+                      <div>
+                        <label className="text-[11px] text-[#52525B]">Caj Tambahan COD (RM)</label>
+                        <input
+                          value={storeForm.cod_fee_rm}
+                          onChange={(e) =>
+                            setStoreForm((s) => ({ ...s, cod_fee_rm: e.target.value }))
+                          }
+                          className="mt-1 h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs"
+                        />
+                      </div>
+                    ) : null}
+                    {storeForm.pickup_enabled ? (
+                      <textarea
+                        rows={2}
+                        value={storeForm.pickup_address}
+                        onChange={(e) =>
+                          setStoreForm((s) => ({ ...s, pickup_address: e.target.value }))
+                        }
+                        placeholder="Alamat pengambilan sendiri di kedai"
+                        className="w-full rounded-lg border border-[#E5E3DC] px-3 py-2 text-xs"
+                      />
                     ) : null}
                   </div>
-                  <label className="flex items-center gap-2 text-xs">
-                    <input type="checkbox" checked={storeForm.online_payment_enabled} onChange={(e) => setStoreForm((s) => ({ ...s, online_payment_enabled: e.target.checked }))} className="accent-[#0F6B54]" />
-                    Aktifkan Pembayaran Online FPX / Kad
-                  </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <select value={storeForm.payment_provider} onChange={(e) => setStoreForm((s) => ({ ...s, payment_provider: e.target.value as "toyyibpay" | "billplz" }))} className="h-9 rounded-lg border border-[#E5E3DC] px-2.5 text-xs">
-                      <option value="toyyibpay">ToyyibPay</option>
-                      <option value="billplz">Billplz</option>
-                    </select>
-                    <label className="flex items-center gap-2 rounded-lg border border-[#E5E3DC] px-3 text-xs">
-                      <input type="checkbox" checked={storeForm.payment_sandbox} onChange={(e) => setStoreForm((s) => ({ ...s, payment_sandbox: e.target.checked }))} className="accent-[#0F6B54]" />
-                      Mod Sandbox
+                </div>
+
+                {/* RIGHT COLUMN: WhatsApp, Payment Gateway BYO, Pixels */}
+                <div className="space-y-4">
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-bold text-[#111827]">WhatsApp Order &amp; Sokongan</h3>
+                    <input
+                      value={storeForm.whatsapp_number}
+                      onChange={(e) =>
+                        setStoreForm((s) => ({ ...s, whatsapp_number: e.target.value }))
+                      }
+                      placeholder="No. WhatsApp (+60123456789)"
+                      className="h-10 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs"
+                    />
+                    <label className="flex items-center gap-2 text-xs">
+                      <input
+                        type="checkbox"
+                        checked={storeForm.whatsapp_order_enabled}
+                        onChange={(e) =>
+                          setStoreForm((s) => ({ ...s, whatsapp_order_enabled: e.target.checked }))
+                        }
+                        className="accent-[#0F6B54]"
+                      />
+                      Aktifkan Tempah via WhatsApp &amp; Sokongan WhatsApp
                     </label>
                   </div>
-                  {storeForm.payment_provider === "toyyibpay" ? (
-                    <>
-                      <input type="password" value={storeForm.user_secret_key} onChange={(e) => setStoreForm((s) => ({ ...s, user_secret_key: e.target.value }))} placeholder="ToyyibPay User Secret Key (biar kosong untuk kekal)" className="h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs" />
-                      <input value={storeForm.category_code} onChange={(e) => setStoreForm((s) => ({ ...s, category_code: e.target.value }))} placeholder="ToyyibPay Category Code" className="h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs" />
-                    </>
-                  ) : (
-                    <>
-                      <input type="password" value={storeForm.api_key} onChange={(e) => setStoreForm((s) => ({ ...s, api_key: e.target.value }))} placeholder="Billplz API Secret Key (biar kosong untuk kekal)" className="h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs" />
-                      <input value={storeForm.collection_id} onChange={(e) => setStoreForm((s) => ({ ...s, collection_id: e.target.value }))} placeholder="Billplz Collection ID" className="h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs" />
-                      <input type="password" value={storeForm.x_signature_key} onChange={(e) => setStoreForm((s) => ({ ...s, x_signature_key: e.target.value }))} placeholder="Billplz X-Signature Key" className="h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs" />
-                    </>
-                  )}
 
-                  <h3 className="pt-3 text-sm font-bold text-[#111827]">Tracking Pixel &amp; Analitik</h3>
-                  <input value={storeForm.meta_pixel_id} onChange={(e) => setStoreForm((s) => ({ ...s, meta_pixel_id: e.target.value }))} placeholder="Meta Pixel ID (FB/IG)" className="h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs" />
-                  <input value={storeForm.tiktok_pixel_id} onChange={(e) => setStoreForm((s) => ({ ...s, tiktok_pixel_id: e.target.value }))} placeholder="TikTok Pixel ID" className="h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs" />
-                  <input value={storeForm.ga4_measurement_id} onChange={(e) => setStoreForm((s) => ({ ...s, ga4_measurement_id: e.target.value }))} placeholder="GA4 Measurement ID (G-...)" className="h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs" />
+                  <div className="space-y-3 pt-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-sm font-bold text-[#111827]">Payment Gateway (BYO Key)</h3>
+                      {store?.payment_credentials_configured ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                          <CheckCircle2 size={12} aria-hidden="true" />
+                          Kunci Tersimpan
+                        </span>
+                      ) : null}
+                    </div>
+                    <label className="flex items-center gap-2 text-xs">
+                      <input
+                        type="checkbox"
+                        checked={storeForm.online_payment_enabled}
+                        onChange={(e) =>
+                          setStoreForm((s) => ({ ...s, online_payment_enabled: e.target.checked }))
+                        }
+                        className="accent-[#0F6B54]"
+                      />
+                      Aktifkan Pembayaran Online FPX / Kad
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <select
+                        value={storeForm.payment_provider}
+                        onChange={(e) =>
+                          setStoreForm((s) => ({
+                            ...s,
+                            payment_provider: e.target.value as "toyyibpay" | "billplz",
+                          }))
+                        }
+                        className="h-9 rounded-lg border border-[#E5E3DC] px-2.5 text-xs"
+                      >
+                        <option value="toyyibpay">ToyyibPay</option>
+                        <option value="billplz">Billplz</option>
+                      </select>
+                      <label className="flex items-center gap-2 rounded-lg border border-[#E5E3DC] px-3 text-xs">
+                        <input
+                          type="checkbox"
+                          checked={storeForm.payment_sandbox}
+                          onChange={(e) =>
+                            setStoreForm((s) => ({ ...s, payment_sandbox: e.target.checked }))
+                          }
+                          className="accent-[#0F6B54]"
+                        />
+                        Mod Sandbox
+                      </label>
+                    </div>
+                    {storeForm.payment_provider === "toyyibpay" ? (
+                      <>
+                        <input
+                          type="password"
+                          value={storeForm.user_secret_key}
+                          onChange={(e) =>
+                            setStoreForm((s) => ({ ...s, user_secret_key: e.target.value }))
+                          }
+                          placeholder="ToyyibPay User Secret Key (biar kosong untuk kekal)"
+                          className="h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs"
+                        />
+                        <input
+                          value={storeForm.category_code}
+                          onChange={(e) =>
+                            setStoreForm((s) => ({ ...s, category_code: e.target.value }))
+                          }
+                          placeholder="ToyyibPay Category Code"
+                          className="h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs"
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <input
+                          type="password"
+                          value={storeForm.api_key}
+                          onChange={(e) => setStoreForm((s) => ({ ...s, api_key: e.target.value }))}
+                          placeholder="Billplz API Secret Key (biar kosong untuk kekal)"
+                          className="h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs"
+                        />
+                        <input
+                          value={storeForm.collection_id}
+                          onChange={(e) =>
+                            setStoreForm((s) => ({ ...s, collection_id: e.target.value }))
+                          }
+                          placeholder="Billplz Collection ID"
+                          className="h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs"
+                        />
+                        <input
+                          type="password"
+                          value={storeForm.x_signature_key}
+                          onChange={(e) =>
+                            setStoreForm((s) => ({ ...s, x_signature_key: e.target.value }))
+                          }
+                          placeholder="Billplz X-Signature Key"
+                          className="h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs"
+                        />
+                      </>
+                    )}
+                  </div>
 
-                  <button type="submit" className="mt-2 h-10 w-full cursor-pointer rounded-full bg-[#0F6B54] text-xs font-semibold text-white hover:bg-[#0B5643]">
+                  <div className="space-y-3 pt-2">
+                    <h3 className="text-sm font-bold text-[#111827]">Tracking Pixel &amp; Analitik</h3>
+                    <input
+                      value={storeForm.meta_pixel_id}
+                      onChange={(e) =>
+                        setStoreForm((s) => ({ ...s, meta_pixel_id: e.target.value }))
+                      }
+                      placeholder="Meta Pixel ID (FB/IG)"
+                      className="h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs"
+                    />
+                    <input
+                      value={storeForm.tiktok_pixel_id}
+                      onChange={(e) =>
+                        setStoreForm((s) => ({ ...s, tiktok_pixel_id: e.target.value }))
+                      }
+                      placeholder="TikTok Pixel ID"
+                      className="h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs"
+                    />
+                    <input
+                      value={storeForm.ga4_measurement_id}
+                      onChange={(e) =>
+                        setStoreForm((s) => ({ ...s, ga4_measurement_id: e.target.value }))
+                      }
+                      placeholder="GA4 Measurement ID (G-...)"
+                      className="h-9 w-full rounded-lg border border-[#E5E3DC] px-3 text-xs"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="mt-2 h-11 w-full cursor-pointer rounded-full bg-[#0F6B54] text-xs font-bold text-white hover:bg-[#0B5643]"
+                  >
                     Simpan Tetapan Kedai
                   </button>
                 </div>

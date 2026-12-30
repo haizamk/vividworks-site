@@ -196,6 +196,9 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
     Route::put('/commerce/{projectId}/store', [CommerceMerchantController::class, 'updateStore'])
         ->middleware(['verified', 'throttle:20,1'])
         ->where('projectId', '[A-Za-z0-9_]+');
+    Route::post('/commerce/{projectId}/publish', [CommerceMerchantController::class, 'publishStore'])
+        ->middleware(['verified', 'throttle:12,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
     Route::get('/commerce/{projectId}/categories', [CommerceMerchantController::class, 'indexCategories'])
         ->middleware(['verified', 'throttle:60,1'])
         ->where('projectId', '[A-Za-z0-9_]+');

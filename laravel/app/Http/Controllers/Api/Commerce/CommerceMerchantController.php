@@ -10,15 +10,26 @@ use App\Models\Commerce\CommerceOrder;
 use App\Models\Commerce\CommerceProduct;
 use App\Models\Commerce\CommerceStore;
 use App\Models\Project;
+use App\Models\SitePublication;
+use App\Models\SiteRelease;
 use App\Services\Commerce\CommerceEntitlementService;
+use App\Services\Commerce\KedaiModenStorefrontRenderer;
+use App\Services\Hosting\TenantDiskUsageService;
 use App\Support\Identity\PersonalTenantResolver;
 use App\Support\Identity\ProjectAuthorizer;
+use App\Support\SitePublish\Cloudflare\SitePublishDeliveryCoordinator;
+use App\Support\SitePublish\SitePublicationActivator;
+use App\Support\SitePublish\SitePublishSlug;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class CommerceMerchantController extends Controller
 {
@@ -130,6 +141,102 @@ class CommerceMerchantController extends Controller
         $store->save();
 
         return response()->json($this->serializeStore($store->fresh()));
+    }
+
+    public function publishStore(
+        Request $request,
+        string $projectId,
+        PersonalTenantResolver $tenantResolver,
+        ProjectAuthorizer $authorizer,
+        CommerceEntitlementService $entitlements,
+        KedaiModenStorefrontRenderer $renderer,
+        SitePublishDeliveryCoordinator $deliveryCoordinator,
+        SitePublicationActivator $publicationActivator,
+        TenantDiskUsageService $diskUsageService,
+    ): JsonResponse {
+        $store = $this->resolveAuthorizedStore($request, $projectId, $tenantResolver, $authorizer, $entitlements);
+        $tenant = $tenantResolver->requireForUser($request->user());
+
+        $existingPub = SitePublication::query()->where('project_id', $projectId)->first();
+        $slugInput = trim((string) ($request->input('slug') ?? ($existingPub?->slug ?? '')));
+        if ($slugInput === '') {
+            return response()->json([
+                'message' => 'Sila masukkan subdomain kedai (contoh: kedai-anda) untuk diterbitkan.',
+            ], 422);
+        }
+
+        $normalized = SitePublishSlug::normalize($slugInput);
+        if ($normalized === null) {
+            return response()->json([
+                'message' => 'Subdomain tidak sah atau telah dikhaskan. Gunakan huruf kecil, nombor, dan sempang.',
+            ], 422);
+        }
+        $slug = SitePublishSlug::withPublicationPrefix($normalized);
+
+        $html = $renderer->renderHtml($store, $slug, rtrim((string) config('app.url'), '/'));
+        $sha = hash('sha256', $html);
+        $bytes = strlen($html);
+
+        $manifest = [
+            'schema_version' => '1.0',
+            'template' => 'kedai-moden-v1',
+            'output_sha256' => $sha,
+            'files' => [
+                [
+                    'path' => 'pages/index.html',
+                    'sha256' => $sha,
+                    'bytes' => $bytes,
+                ],
+            ],
+        ];
+        $manifestJson = (string) json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+
+        $releaseId = (string) Str::uuid();
+        $prefix = trim((string) config('sitespec-renderer.release_prefix', 'releases'), '/').'/'.$releaseId;
+        $disk = Storage::disk((string) config('sitespec-renderer.output_disk', 'local'));
+        $destination = $disk->path($prefix);
+
+        File::ensureDirectoryExists($destination.'/pages');
+        File::put($destination.'/pages/index.html', $html);
+        File::put($destination.'/manifest.json', $manifestJson);
+
+        $totalBytes = $bytes + strlen($manifestJson);
+        $releaseAttributes = [
+            'id' => $releaseId,
+            'tenant_id' => $tenant->id,
+            'project_id' => $projectId,
+            'generation_id' => $store->id,
+            'output_sha256' => $sha,
+            'manifest' => $manifest,
+            'storage_prefix' => $prefix,
+            'created_by_user_id' => $request->user()->id,
+        ];
+        if (Schema::hasColumn('site_releases', 'total_bytes')) {
+            $releaseAttributes['total_bytes'] = $totalBytes;
+        }
+
+        $release = SiteRelease::query()->create($releaseAttributes);
+
+        try {
+            $diskUsageService->applyDiskDelta($tenant->id, $totalBytes);
+        } catch (Throwable $exception) {
+            Log::warning('commerce.publish_disk_delta_failed', [
+                'tenant_id' => $tenant->id,
+                'release_id' => $release->id,
+                'message' => $exception->getMessage(),
+            ]);
+        }
+
+        $deliveryCoordinator->afterReleaseCreated($release);
+        $publication = $publicationActivator->activate($request->user(), $projectId, $slug, $release);
+
+        return response()->json([
+            'published' => true,
+            'template' => 'kedai-moden-v1',
+            'release_id' => $release->id,
+            'slug' => $publication->slug,
+            'site_url' => $publication->publicBaseUrl().'/',
+        ], 201);
     }
 
     public function indexCategories(
@@ -546,6 +653,7 @@ class CommerceMerchantController extends Controller
             'tiktok_pixel_id' => $store->tiktok_pixel_id,
             'ga4_measurement_id' => $store->ga4_measurement_id,
             'status' => $store->status,
+            'publication' => $this->serializePublication($store->project_id),
             'stats' => [
                 'products_count' => $store->products()->count(),
                 'orders_count' => $store->orders()->count(),
@@ -613,5 +721,25 @@ class CommerceMerchantController extends Controller
         }
 
         return $value;
+    }
+
+    /**
+     * @return array{slug: string, site_url: string}|null
+     */
+    private function serializePublication(string $projectId): ?array
+    {
+        $pub = SitePublication::query()
+            ->where('project_id', $projectId)
+            ->whereNotNull('active_release_id')
+            ->first();
+
+        if ($pub === null) {
+            return null;
+        }
+
+        return [
+            'slug' => $pub->slug,
+            'site_url' => $pub->publicBaseUrl().'/',
+        ];
     }
 }

@@ -41,6 +41,12 @@ export type CommerceStore = {
   id: string;
   project_id: string;
   store_name: string;
+  store_logo_url: string | null;
+  primary_color: string;
+  hero_title: string | null;
+  hero_subtitle: string | null;
+  hero_image_url: string | null;
+  operating_hours: string | null;
   currency: string;
   whatsapp_number: string | null;
   whatsapp_order_enabled: boolean;
@@ -52,12 +58,17 @@ export type CommerceStore = {
   shipping_east_my_sen: number;
   free_shipping_min_sen: number | null;
   cod_enabled: boolean;
+  cod_fee_sen: number;
   pickup_enabled: boolean;
   pickup_address: string | null;
   meta_pixel_id: string | null;
   tiktok_pixel_id: string | null;
   ga4_measurement_id: string | null;
   status: "active" | "paused";
+  publication?: {
+    slug: string;
+    site_url: string;
+  } | null;
   stats: {
     products_count: number;
     orders_count: number;
@@ -89,6 +100,8 @@ export type CommerceProduct = {
   stock_qty: number | null;
   track_stock: boolean;
   image_url: string | null;
+  gallery_urls?: string[] | null;
+  variants?: Array<{ label: string; price_sen?: number | null }> | null;
   is_featured: boolean;
   is_active: boolean;
 };
@@ -308,4 +321,40 @@ export async function downloadCustomersCsv(projectId: string): Promise<void> {
   a.download = `pelanggan-${projectId}.csv`;
   a.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+export function publishCommerceStore(projectId: string, slug?: string) {
+  return apiRequest<{
+    published: boolean;
+    template: string;
+    release_id: string;
+    slug: string;
+    site_url: string;
+  }>(`/api/commerce/${encodeURIComponent(projectId)}/publish`, {
+    method: "POST",
+    body: JSON.stringify(slug && slug.trim() ? { slug: slug.trim() } : {}),
+  });
+}
+
+export async function fetchPublicStorefront(slug: string) {
+  const base = laravelIdentityApiBase();
+  if (!base) {
+    throw new IdentityApiError("API tidak dikonfigurasi.", {}, 0);
+  }
+  const response = await fetch(`${base}/api/public/stores/${encodeURIComponent(slug)}`, {
+    headers: { Accept: "application/json" },
+  });
+  const parsed = (await response.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!response.ok || !parsed) {
+    const msg =
+      parsed && typeof parsed.message === "string"
+        ? parsed.message
+        : "Kedai tidak ditemui atau belum diterbitkan.";
+    throw new IdentityApiError(msg, {}, response.status);
+  }
+  return parsed as {
+    store: import("../commerce/kedaiModen/demoStoreData.ts").StorefrontStoreConfig;
+    categories: import("../commerce/kedaiModen/demoStoreData.ts").StorefrontCategory[];
+    products: import("../commerce/kedaiModen/demoStoreData.ts").StorefrontProduct[];
+  };
 }

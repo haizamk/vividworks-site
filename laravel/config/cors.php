@@ -46,6 +46,10 @@ return [
         // GOSME Database Hosting (GDH)
         'api/databases',
         'api/databases/*',
+        // GOSME Pro Business Modules / E-Commerce (Kedai Moden)
+        'api/commerce',
+        'api/commerce/*',
+        'api/public/stores/*',
     ],
 
     'allowed_methods' => ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
@@ -61,7 +65,10 @@ return [
         env('APP_ENV') === 'staging' ? 'https://app-staging.vividworks.my' : null,
     ]))),
 
-    'allowed_origins_patterns' => [],
+    'allowed_origins_patterns' => array_values(array_filter([
+        env('APP_ENV') === 'production' ? '#^https://[a-z0-9-]+\.gosme\.my$#' : null,
+        env('APP_ENV') === 'staging' ? '#^https://[a-z0-9-]+\.vividworks\.my$#' : null,
+    ])),
 
     'allowed_headers' => ['Content-Type', 'Accept', 'Authorization'],
 

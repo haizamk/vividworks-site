@@ -27,6 +27,8 @@ const RegisterPage = lazy(() => import("../pages/RegisterPage.tsx"));
 const VerifyEmailPage = lazy(() => import("../pages/VerifyEmailPage.tsx"));
 const WizardPage = lazy(() => import("../pages/WizardPage.tsx"));
 const DemoEditorPage = lazy(() => import("../pages/DemoEditorPage.tsx"));
+const KedaiDemoPage = lazy(() => import("../pages/KedaiDemoPage.tsx"));
+const KedaiPublicPage = lazy(() => import("../pages/KedaiPublicPage.tsx"));
 const NotFoundPage = lazy(() => import("../pages/NotFoundPage.tsx"));
 
 const DashboardPage = lazy(() =>
@@ -148,6 +150,8 @@ export function AppRoutes() {
           <Route path="/verify-email" element={<ExternalSurfaceRedirect targetBase={studioBase} />} />
           <Route path="/forgot-password" element={<ExternalSurfaceRedirect targetBase={studioBase} />} />
           <Route path="/reset-password" element={<ExternalSurfaceRedirect targetBase={studioBase} />} />
+          <Route path="/kedai-demo" element={<KedaiDemoPage />} />
+          <Route path="/kedai/:slug" element={<KedaiPublicPage />} />
 
           <Route element={<RootLayout />}>
             <Route index element={<HomePage />} />
@@ -184,6 +188,8 @@ export function AppRoutes() {
           <Route path="/studio/pangkalan-data" element={withAuth(<DatabasesPage />)} />
           <Route path="/studio/modul" element={withAuth(<CommercePage />)} />
           <Route path="/studio/kedai" element={withAuth(<CommercePage />)} />
+          <Route path="/kedai-demo" element={<KedaiDemoPage />} />
+          <Route path="/kedai/:slug" element={<KedaiPublicPage />} />
           <Route path="/studio/whatsapp" element={withAuth(<WhatsAppPage />)} />
           <Route path="/studio/langganan" element={withAuth(<BillingPage />)} />
           <Route path="/studio/tiket" element={withAuth(<TicketsPage />)} />
@@ -218,6 +224,8 @@ export function AppRoutes() {
       <Routes>
         <Route path="/wizard" element={withAuth(<WizardPage />)} />
         <Route path="/demo-editor" element={<DemoEditorPage />} />
+        <Route path="/kedai-demo" element={<KedaiDemoPage />} />
+        <Route path="/kedai/:slug" element={<KedaiPublicPage />} />
         <Route path="/studio" element={withAuth(<DashboardPage />)} />
         <Route path="/studio/laman" element={withAuth(<SitesPage />)} />
         <Route path="/studio/editor" element={withAuth(<EditorPage />)} />
