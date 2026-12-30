@@ -22,12 +22,14 @@ const saasBaseOverride =
   typeof saasEnv.VITE_SAAS_APP_BASE_URL === "string" && saasEnv.VITE_SAAS_APP_BASE_URL.trim() !== ""
     ? saasEnv
     : { ...saasEnv, VITE_SAAS_APP_BASE_URL: defaultSaasAppBase };
+const saasAppBase = (saasBaseOverride.VITE_SAAS_APP_BASE_URL?.trim() || defaultSaasAppBase).replace(/\/$/, "");
 const saasBridge = saasBridgeFromEnv(saasBaseOverride);
 
 export const site = {
   name: activeSurface === "gosme_studio" ? "GOSME Studio" : "gosme.my",
   url: siteUrl,
   marketingUrl,
+  studioBillingUrl: `${saasAppBase}/studio/langganan`,
   locale: "ms-MY",
   ogLocale: "ms_MY",
   year: 2026,

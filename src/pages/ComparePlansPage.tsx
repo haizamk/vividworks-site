@@ -5,6 +5,7 @@ import { Seo } from "../components/seo/Seo.tsx";
 import { useMarketingPricing } from "../context/MarketingPricingContext.tsx";
 import { BILLING_CYCLES, formatRinggit, planPrice, type BillingCycle } from "../data/billingCycles.ts";
 import { planComparisonGroups, pricingDisclaimer, type PricingPlan } from "../data/pricing.ts";
+import { site } from "../data/site.ts";
 import { FinalCtaSection } from "../frontpage/FinalCtaSection.tsx";
 import { futureTarget } from "../lib/actions.ts";
 import { breadcrumbNode, graph, organizationNodes } from "../lib/schema.ts";
@@ -17,21 +18,20 @@ const PLAN_IDS: readonly PricingPlan["id"][] = ["free", "starter", "professional
 function planBadge(id: PricingPlan["id"]): string | null {
   if (id === "free") return "Percuma selamanya";
   if (id === "starter") return "Paling popular";
-  if (id === "professional") return "Kapasiti tinggi";
+  if (id === "professional") return "Access Ke GOSME SUITE";
   return "Custom";
 }
 
 function planCta(plan: PricingPlan) {
   if (plan.id === "professional") {
     return (
-      <button
-        type="button"
-        disabled
-        aria-disabled="true"
-        className="gosme-compare-plan-btn gosme-compare-plan-btn-disabled"
+      <a
+        href={`${site.studioBillingUrl}?plan=pro`}
+        className="gosme-compare-plan-btn gosme-compare-plan-btn-primary"
       >
-        Pakej Pro Akan Datang
-      </button>
+        Langgan GOSME Suite
+        <ArrowRight size={14} aria-hidden="true" />
+      </a>
     );
   }
   if (plan.id === "business") {
@@ -239,11 +239,20 @@ function ComparisonGroupRows({
   group: (typeof planComparisonGroups)[number];
   plans: PricingPlan[];
 }) {
+  const isSuiteGroup = group.id === "gosme-suite";
   return (
     <>
       <tr className="gosme-comparison-group-row">
-        <th scope="colgroup" colSpan={plans.length + 1}>
-          {group.title}
+        <th
+          scope="colgroup"
+          colSpan={plans.length + 1}
+          className={
+            isSuiteGroup
+              ? "!bg-gradient-to-r !from-[#06152b] !via-[#0b3d33] !to-[#0f6b54] !text-amber-200"
+              : undefined
+          }
+        >
+          {isSuiteGroup ? `★ ${group.title}` : group.title}
         </th>
       </tr>
       {group.rows.map((row) => (

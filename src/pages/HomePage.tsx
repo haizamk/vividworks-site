@@ -3,6 +3,7 @@ import { faqNodes, graph, organizationNodes } from "../lib/schema.ts";
 import { Seo } from "../components/seo/Seo.tsx";
 import { FAQAccordion } from "../frontpage/FAQAccordion.tsx";
 import { FeaturesSection } from "../frontpage/FeaturesSection.tsx";
+import { GosmeSuiteSpotlightBanner } from "../frontpage/GosmeSuiteSpotlightBanner.tsx";
 import { HeroSection } from "../frontpage/HeroSection.tsx";
 import { PricingSection } from "../frontpage/PricingSection.tsx";
 import { TemplateShowcaseSection } from "../frontpage/TemplateShowcaseSection.tsx";
@@ -24,6 +25,7 @@ export function HomePage() {
       <FeaturesSection />
       <WorkflowSection />
       <TemplateShowcaseSection />
+      <GosmeSuiteSpotlightBanner />
       <PricingSection />
       <FAQAccordion />
       <FinalCtaSection />

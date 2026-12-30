@@ -95,6 +95,91 @@ final class BillingCatalogService
         ];
     }
 
+    /**
+     * @return array{
+     *   plan_code: string,
+     *   interval_unit: string,
+     *   interval_count: int,
+     *   amount: string,
+     *   currency: string,
+     *   catalog_row_id: string|null
+     * }
+     */
+    public function sandboxProMonthlyPrice(): array
+    {
+        $row = BillingCatalogPrice::query()
+            ->where('plan_code', 'pro')
+            ->where('interval_unit', 'MONTH')
+            ->where('interval_count', 1)
+            ->where('sandbox_test_only', true)
+            ->first();
+
+        if ($row !== null) {
+            return [
+                'plan_code' => 'pro',
+                'interval_unit' => 'MONTH',
+                'interval_count' => 1,
+                'amount' => (string) $row->amount,
+                'currency' => $row->currency,
+                'catalog_row_id' => $row->id,
+            ];
+        }
+
+        $cfg = config('billing.sandbox_test_catalog.pro_monthly');
+
+        return [
+            'plan_code' => (string) ($cfg['plan_code'] ?? 'pro'),
+            'interval_unit' => (string) ($cfg['interval_unit'] ?? 'MONTH'),
+            'interval_count' => (int) ($cfg['interval_count'] ?? 1),
+            'amount' => (string) ($cfg['amount'] ?? '99.90'),
+            'currency' => (string) ($cfg['currency'] ?? 'MYR'),
+            'catalog_row_id' => null,
+        ];
+    }
+
+    /**
+     * @return array{
+     *   plan_code: string,
+     *   interval_unit: string,
+     *   interval_count: int,
+     *   amount: string,
+     *   currency: string,
+     *   catalog_row_id: string|null
+     * }
+     */
+    public function liveProMonthlyPrice(): array
+    {
+        $row = BillingCatalogPrice::query()
+            ->where('plan_code', 'pro')
+            ->where('interval_unit', 'MONTH')
+            ->where('interval_count', 1)
+            ->where('sandbox_test_only', false)
+            ->first();
+
+        if ($row !== null) {
+            return [
+                'plan_code' => 'pro',
+                'interval_unit' => 'MONTH',
+                'interval_count' => 1,
+                'amount' => (string) $row->amount,
+                'currency' => $row->currency,
+                'catalog_row_id' => $row->id,
+            ];
+        }
+
+        $cfg = config('billing.live_catalog.pro_monthly');
+        $amount = (string) ($cfg['amount'] ?? '99.90');
+
+        return [
+            'plan_code' => (string) ($cfg['plan_code'] ?? 'pro'),
+            'interval_unit' => (string) ($cfg['interval_unit'] ?? 'MONTH'),
+            'interval_count' => (int) ($cfg['interval_count'] ?? 1),
+            'amount' => $amount,
+            'currency' => (string) ($cfg['currency'] ?? 'MYR'),
+            'catalog_row_id' => null,
+        ];
+    }
+
     public function upsertLiveGrowMonthly(string $amount, string $currency): BillingCatalogPrice
     {
         $existing = BillingCatalogPrice::query()

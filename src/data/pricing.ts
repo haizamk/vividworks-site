@@ -16,6 +16,7 @@ export type FeatureId =
   | "pages"
   | "aiGenerate"
   | "aiImages"
+  | "gosmeSuite"
   | "domain"
   | "editor"
   | "stack"
@@ -72,6 +73,7 @@ export type ComparisonGroup = {
 export const comparisonRows: { id: FeatureId | "nameStatus" | "price"; label: string }[] = [
   { id: "nameStatus", label: "Status pelan" },
   { id: "price", label: "Harga" },
+  { id: "gosmeSuite", label: "Access Ke GOSME SUITE" },
   { id: "sites", label: "Bilangan laman web aktif" },
   { id: "pages", label: "Halaman setiap laman" },
   { id: "aiGenerate", label: "AI Website Generation" },
@@ -85,6 +87,44 @@ export const comparisonRows: { id: FeatureId | "nameStatus" | "price"; label: st
 ];
 
 export const planComparisonGroups: ComparisonGroup[] = [
+  {
+    id: "gosme-suite",
+    title: "Access Ke GOSME SUITE — Sistem Perniagaan Semi-Custom (Eksklusif)",
+    rows: [
+      {
+        id: "suiteAccess",
+        label: "Access Ke GOSME SUITE (Semua Modul Industri)",
+        values: {
+          free: { text: "Tidak disertakan (Pelan Pro ke atas)", included: false },
+          starter: { text: "Tidak disertakan (Laman web asas sahaja)", included: false },
+          professional: {
+            text: "AKSES PENUH GOSME SUITE — Kedai Moden, Sajian Moden, StayLoka, ServisLoka & AutoPro Garage",
+            included: true,
+          },
+          business: {
+            text: "AKSES PENUH GOSME SUITE + Modul & Integrasi Kustom",
+            included: true,
+          },
+        },
+      },
+      {
+        id: "suiteBackend",
+        label: "Backend Sebenar & 0% Caj Transaksi GOSME",
+        values: {
+          free: { text: "Laman web statik sahaja", included: false },
+          starter: { text: "Laman web AI Builder sahaja", included: false },
+          professional: {
+            text: "Backend Laravel + PostgreSQL 18 siap guna · BYO ToyyibPay/Billplz (0% caj GOSME)",
+            included: true,
+          },
+          business: {
+            text: "Backend & automasi khusus mengikut skop projek",
+            included: true,
+          },
+        },
+      },
+    ],
+  },
   {
     id: "builder-ai",
     title: "Pembinaan Laman & AI",
@@ -319,6 +359,7 @@ export const pricingPlans: PricingPlan[] = [
       { id: "pages", value: "1–3 halaman statik bagi satu generasi", confirmed: true },
       { id: "aiGenerate", value: "1 kali AI Website Generation (sepanjang hayat)", confirmed: true },
       { id: "aiImages", value: "3 gambar AI + pustaka gambar industri percuma", confirmed: true },
+      { id: "gosmeSuite", value: "Tidak disertakan (Naik taraf ke Pro)", confirmed: false },
       { id: "database", value: "Tidak disertakan (Pelan Grow ke atas)", confirmed: false },
       { id: "hosting", value: "500 MB storan · 5 GB bandwidth / bulan", confirmed: true },
       { id: "domain", value: "Subdomain {slug}.gosme.my percuma & kekal", confirmed: true },
@@ -327,6 +368,7 @@ export const pricingPlans: PricingPlan[] = [
       { id: "support", value: "Akses penuh GOSME Studio & wizard", confirmed: true },
     ],
     excluded: [
+      "Tiada Access Ke GOSME SUITE (Pelan Pro ke atas)",
       "Tiada Database Hosting PostgreSQL (Pelan Grow ke atas)",
       "Tiada sambungan Custom Domain",
     ],
@@ -359,6 +401,7 @@ export const pricingPlans: PricingPlan[] = [
       { id: "pages", value: "Sehingga 5–8 halaman setiap laman", confirmed: true },
       { id: "aiGenerate", value: "5 kali AI Website Generation setiap bulan", confirmed: true },
       { id: "aiImages", value: "20 gambar AI HD / bulan + pustaka industri tanpa had", confirmed: true },
+      { id: "gosmeSuite", value: "Tidak disertakan (Naik taraf ke Pro)", confirmed: false },
       { id: "database", value: "5 Database PostgreSQL 18 · jumlah 2 GB storan · 10 sambungan/DB · TLS & akses luaran", confirmed: true },
       { id: "hosting", value: "2 GB storan · 50 GB bandwidth / bulan", confirmed: true },
       { id: "domain", value: "1 Custom Domain setiap laman + fallback {slug}.gosme.my", confirmed: true },
@@ -366,21 +409,26 @@ export const pricingPlans: PricingPlan[] = [
       { id: "stack", value: "Terbitan Edge Cloudflare + PayPal Live berulang", confirmed: true },
       { id: "support", value: "Polisi sifar pemadaman data & tempoh ihsan 7 hari", confirmed: true },
     ],
+    excluded: [
+      "Tiada Access Ke GOSME SUITE (Pelan Pro ke atas)",
+    ],
     cta: { label: "Mula Pelan Grow", intent: "start-free" },
   },
   {
     id: "professional",
     name: "Pro",
     nameStatus: "confirmed",
-    badge: "Kapasiti Tinggi",
+    badge: "Access Ke GOSME SUITE",
+    recommended: true,
     price: {
       display: "RM99.90/bulan",
       monthlyAmount: 99.9,
       yearlyAmount: 999,
       confirmed: true,
-      note: "Tahunan: RM999 (jimat 17%) · 2 tahun: RM1,800 · 3 tahun: RM2,500.",
+      note: "Tahunan: RM1,000 · 2 tahun: RM1,900 · 3 tahun: RM2,300 (nilai terbaik).",
     },
     quotas: [
+      "Access Ke GOSME SUITE — 5 Sistem Perniagaan Siap Guna (0% Caj Transaksi)",
       "15 kali AI Website Generation / bulan",
       "Sehingga 10 laman web aktif · sehingga 15 halaman",
       "60 gambar AI HD / bulan + pustaka peribadi",
@@ -388,8 +436,9 @@ export const pricingPlans: PricingPlan[] = [
       "Custom Domain untuk setiap laman + analitik lanjutan",
       "10 GB storan hosting · Backup S3 & sokongan keutamaan",
     ],
-    summary: "Untuk jenama aktif, pelbagai cawangan atau agensi kecil yang menguruskan banyak laman serentak.",
+    summary: "Termasuk Access Ke GOSME SUITE — sistem perniagaan semi-custom siap guna dengan backend sebenar, 10 Database PostgreSQL 18 & kapasiti tinggi.",
     features: [
+      { id: "gosmeSuite", value: "AKSES PENUH GOSME SUITE — E-Commerce, Restoran F&B, Homestay, Servis Aircond & Bengkel Kereta (0% Caj Transaksi)", confirmed: true },
       { id: "sites", value: "Sehingga 10 laman web aktif dalam satu akaun", confirmed: true },
       { id: "pages", value: "Sehingga 15 halaman bagi setiap laman web", confirmed: true },
       { id: "aiGenerate", value: "15 kali AI Website Generation setiap bulan", confirmed: true },
@@ -401,7 +450,7 @@ export const pricingPlans: PricingPlan[] = [
       { id: "stack", value: "Analitik pelawat lanjutan & integrasi WhatsApp bisnes", confirmed: true },
       { id: "support", value: "Sokongan keutamaan & semakan penerbitan pantas", confirmed: true },
     ],
-    cta: { label: "Mula Pelan Pro", intent: "contact" },
+    cta: { label: "Langgan GOSME Suite", intent: "start-free" },
   },
   {
     id: "business",
@@ -414,6 +463,7 @@ export const pricingPlans: PricingPlan[] = [
       note: "Harga mengikut skop projek. Hubungi pasukan VividWorks untuk sebut harga.", // pragma: allowlist secret
     },
     quotas: [
+      "Access Ke GOSME SUITE + Modul & Integrasi Kustom",
       "Bilangan laman & halaman mengikut skop projek",
       "25 Database PostgreSQL 18 (25 GB storan · 30 sambungan/DB)",
       "Integrasi API, CRM, pembayaran & automasi khas",
@@ -421,6 +471,7 @@ export const pricingPlans: PricingPlan[] = [
     ],
     summary: "Pakej berperingkat untuk organisasi atau perniagaan yang perlukan integrasi sistem dan rekaan khas.",
     features: [
+      { id: "gosmeSuite", value: "AKSES PENUH GOSME SUITE + modul & integrasi khas", confirmed: true },
       { id: "sites", value: "Skop laman & sub-jenama tanpa had mengikut projek", confirmed: true },
       { id: "pages", value: "Struktur halaman & komponen khas", confirmed: true },
       { id: "aiGenerate", value: "Aliran janaan AI & templat eksklusif jenama", confirmed: true },
@@ -437,7 +488,7 @@ export const pricingPlans: PricingPlan[] = [
 ];
 
 export const pricingDisclaimer =
-  "Harga Starter, Grow dan Pro diselaraskan dengan katalog operasi (API langsung). Pelan Grow aktif melalui langganan PayPal Live di GOSME Studio. Elite ialah pakej custom mengikut skop projek.";
+  "Harga Starter, Grow dan Pro (GOSME Suite) diselaraskan dengan katalog operasi (API langsung). Pelan Grow dan GOSME Suite (Pro) aktif melalui pembayaran PayPal Live di GOSME Studio. Elite ialah pakej custom mengikut skop projek.";
 
 export function planById(id: string | null | undefined): PricingPlan | undefined {
   return pricingPlans.find((plan) => plan.id === id);

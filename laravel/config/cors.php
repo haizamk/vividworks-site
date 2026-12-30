@@ -33,6 +33,9 @@ return [
         'api/tenant/*',
         'api/billing/grow-monthly/consent',
         'api/billing/grow-monthly/checkout',
+        'api/billing/pro-monthly/consent',
+        'api/billing/pro-monthly/checkout',
+        'api/billing/paypal/capture-order',
         // Promotions banner (gosme.my) & support tickets (app.gosme.my)
         'api/public/promotions/active',
         'api/support/tickets',

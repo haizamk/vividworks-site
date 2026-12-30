@@ -5,6 +5,7 @@ namespace App\Services\Billing\PayPal;
 
 use App\Models\BillingCheckoutSession;
 use App\Models\BillingWebhookEvent;
+use App\Models\Tenant;
 use App\Contracts\Billing\PaymentProviderInterface;
 use App\Services\Billing\SubscriptionActivationService;
 use Illuminate\Support\Facades\Log;
@@ -136,6 +137,12 @@ final class PayPalWebhookProcessor
             return;
         }
 
+        if ($eventType === 'PAYMENT.CAPTURE.COMPLETED') {
+            $this->handleOrderCaptureCompleted($provider, $eventBody);
+
+            return;
+        }
+
         if ($eventType === 'BILLING.SUBSCRIPTION.CANCELLED') {
             Log::info('paypal_subscription_cancelled', [
                 'resource_id' => $this->resourceId($eventBody),
@@ -182,7 +189,64 @@ final class PayPalWebhookProcessor
             $planId = $resource['plan_id'];
         }
 
-        $this->activation->activateGrowFromCheckoutSession($session, $planId);
+        $this->activation->activateFromCheckoutSession($session, $planId);
+    }
+
+    /**
+     * @param  array<string, mixed>  $eventBody
+     */
+    private function handleOrderCaptureCompleted(
+        PaymentProviderInterface $provider,
+        array $eventBody,
+    ): void {
+        $resource = $eventBody['resource'] ?? null;
+        if (! is_array($resource)) {
+            return;
+        }
+
+        $customIdRaw = $resource['custom_id'] ?? null;
+        if (! is_string($customIdRaw) || trim($customIdRaw) === '') {
+            return;
+        }
+
+        $meta = json_decode($customIdRaw, true);
+        if (! is_array($meta)) {
+            return;
+        }
+
+        $tenantId = isset($meta['tenant_id']) && is_string($meta['tenant_id']) ? $meta['tenant_id'] : '';
+        $planCode = isset($meta['plan_code']) && is_string($meta['plan_code']) ? $meta['plan_code'] : '';
+        $months = isset($meta['months']) && is_numeric($meta['months']) ? (int) $meta['months'] : 12;
+
+        if ($tenantId === '' || $planCode === '') {
+            return;
+        }
+
+        $tenant = Tenant::query()->whereKey($tenantId)->first();
+        if ($tenant === null) {
+            return;
+        }
+
+        $captureId = $this->resourceId($eventBody)
+            ?? (is_string($resource['supplementary_data']['related_ids']['order_id'] ?? null)
+                ? $resource['supplementary_data']['related_ids']['order_id']
+                : '');
+
+        if ($captureId === '') {
+            return;
+        }
+
+        $orderRef = is_string($resource['supplementary_data']['related_ids']['order_id'] ?? null)
+            ? $resource['supplementary_data']['related_ids']['order_id']
+            : $captureId;
+
+        $this->activation->activateFromOrderCapture(
+            $tenant,
+            $planCode,
+            $months,
+            $provider->providerKey(),
+            $orderRef,
+        );
     }
 
     /**

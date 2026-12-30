@@ -30,8 +30,10 @@ import { useMarketingPricing } from "../../context/MarketingPricingContext.tsx";
 import { pricingDisclaimer } from "../../data/pricing.ts";
 import { site } from "../../data/site.ts";
 import {
-  fetchGrowMonthlyConsent,
-  startGrowMonthlyCheckout,
+  capturePayPalOrder,
+  fetchPlanConsent,
+  startPlanCheckout,
+  type BillingPlanKey,
   type GrowMonthlyConsent,
 } from "../../lib/billingApi.ts";
 import { cx } from "../../lib/cx.ts";
@@ -93,7 +95,7 @@ function planDisplayMeta(key: PlanCodeKey): {
       };
     case "pro":
       return {
-        label: "Pro",
+        label: "GOSME Suite (Pro)",
         isPaid: true,
         badgeText: "Aktif",
         cycleLabel: "Mengikut rekod pelan",
@@ -152,13 +154,19 @@ export function BillingPage() {
   const [cycle, setCycle] = useState<BillingCycle>("triennial");
   const [searchParams] = useSearchParams();
   const paypalState = searchParams.get("paypal");
+  const requestedPlan = (searchParams.get("plan") ?? "").trim().toLowerCase();
+  const returnToken = searchParams.get("token");
+  const returnSubscriptionId = searchParams.get("subscription_id");
 
   const [tenant, setTenant] = useState<TenantProfile | null>(null);
   const [tenantLoading, setTenantLoading] = useState(true);
   const [tenantError, setTenantError] = useState<string | null>(null);
   const [consent, setConsent] = useState<GrowMonthlyConsent | null>(null);
+  const [checkoutPlan, setCheckoutPlan] = useState<BillingPlanKey>(requestedPlan === "pro" ? "pro" : "grow");
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const [refreshingStatus, setRefreshingStatus] = useState(false);
+  const [capturingOrder, setCapturingOrder] = useState(false);
+  const [capturedOrderId, setCapturedOrderId] = useState<string | null>(null);
 
   const [open, setOpen] = useState(false);
   const [promoCode, setPromoCode] = useState("");
@@ -193,12 +201,41 @@ export function BillingPage() {
   }, [loadTenant]);
 
   useEffect(() => {
-    void fetchGrowMonthlyConsent(cycle)
+    const defaultPlan: BillingPlanKey = requestedPlan === "pro" ? "pro" : "grow";
+    void fetchPlanConsent(defaultPlan, cycle)
       .then(setConsent)
       .catch(() => {
         /* Labels stay neutral until checkout; button click refetches. */
       });
-  }, [cycle]);
+  }, [cycle, requestedPlan]);
+
+  // PayPal Orders v2 return (lumpsum 1y/2y/3y): has `token` and NO `subscription_id`.
+  useEffect(() => {
+    if (
+      paypalState !== "return" ||
+      !returnToken ||
+      returnSubscriptionId ||
+      capturedOrderId === returnToken
+    ) {
+      return;
+    }
+
+    setCapturedOrderId(returnToken);
+    setCapturingOrder(true);
+    setError(null);
+    void capturePayPalOrder(returnToken)
+      .then((res) => {
+        const planLabel = res.plan_code === "pro" ? "GOSME Suite (Pro)" : "Grow";
+        setStatusNotice(`Pembayaran PayPal disahkan! Pelan ${planLabel} anda kini aktif.`);
+        void loadTenant();
+      })
+      .catch((e) => {
+        setError(e instanceof Error ? e.message : "Gagal mengesahkan pembayaran PayPal.");
+      })
+      .finally(() => {
+        setCapturingOrder(false);
+      });
+  }, [capturedOrderId, loadTenant, paypalState, returnSubscriptionId, returnToken]);
 
   const refreshBillingState = useCallback(
     async (opts?: { scrollToHistory?: boolean; announce?: boolean }) => {
@@ -207,7 +244,7 @@ export function BillingPage() {
       try {
         await Promise.all([
           loadTenant(),
-          fetchGrowMonthlyConsent(cycle)
+          fetchPlanConsent(checkoutPlan, cycle)
             .then(setConsent)
             .catch(() => null),
         ]);
@@ -223,34 +260,36 @@ export function BillingPage() {
         setRefreshingStatus(false);
       }
     },
-    [cycle, loadTenant],
+    [checkoutPlan, cycle, loadTenant],
   );
 
   const isLiveBilling = consent?.sandbox_test_only === false;
   const activePlanKey = normalizePlanKey(tenant?.plan_code);
   const activePlanMeta = planDisplayMeta(activePlanKey);
+  const isProOrHigher = activePlanKey === "pro" || activePlanKey === "elite";
+  const checkoutPlanLabel = checkoutPlan === "pro" ? "GOSME Suite (Pro)" : "Grow";
 
   const planSummary = useMemo(() => {
     if (activePlanKey === "grow") {
       return isLiveBilling
-        ? "Langganan Grow bulanan aktif melalui PayPal."
+        ? "Langganan Grow aktif melalui PayPal. Naik taraf ke GOSME Suite (Pro) tersedia bila-bila masa."
         : consent !== null
-          ? "Langganan Grow bulanan aktif (sandbox) melalui PayPal."
+          ? "Langganan Grow aktif (sandbox) melalui PayPal."
           : "Langganan Grow aktif mengikut rekod akaun anda.";
     }
     if (activePlanKey === "pro") {
-      return "Pelan Pro aktif mengikut rekod akaun anda untuk kapasiti dan ciri lanjutan.";
+      return "Akses penuh GOSME Suite (Pro) aktif! Semua modul perniagaan siap guna kini dibuka di Studio.";
     }
     if (activePlanKey === "elite") {
       return "Pelan Elite aktif mengikut skop projek yang dipersetujui bersama pasukan VividWorks.";
     }
     if (consent && isLiveBilling) {
-      return `Pelan Starter (Percuma) — naik taraf ke Grow (${consent.amount} ${consent.currency}) tersedia melalui PayPal Live.`;
+      return `Pelan Starter (Percuma) — naik taraf ke Grow atau GOSME Suite (Pro) tersedia melalui PayPal Live.`;
     }
     if (consent && !isLiveBilling) {
-      return `Pelan Starter (Percuma) — naik taraf ke Grow tersedia dengan harga ujian sandbox ${consent.amount} ${consent.currency}.`;
+      return `Pelan Starter (Percuma) — naik taraf ke Grow atau GOSME Suite (Pro) tersedia melalui PayPal Sandbox.`;
     }
-    return "Pelan Starter (Percuma) — naik taraf ke Grow tersedia melalui PayPal selepas onboarding siap.";
+    return "Pelan Starter (Percuma) — naik taraf ke Grow atau GOSME Suite tersedia melalui PayPal selepas onboarding siap.";
   }, [activePlanKey, consent, isLiveBilling]);
 
   const upgradeButtonLabel = useMemo(() => {
@@ -263,11 +302,11 @@ export function BillingPage() {
   const checkoutModalTitle =
     cycle === "monthly"
       ? isLiveBilling
-        ? "Langganan Grow bulanan (PayPal Live)"
-        : "Langganan Grow bulanan (PayPal Sandbox)"
+        ? `Langganan ${checkoutPlanLabel} bulanan (PayPal Live)`
+        : `Langganan ${checkoutPlanLabel} bulanan (PayPal Sandbox)`
       : isLiveBilling
-        ? "Bayaran Pelan Grow (PayPal Live)"
-        : "Bayaran Pelan Grow (PayPal Sandbox)";
+        ? `Bayaran ${checkoutPlanLabel} (PayPal Live)`
+        : `Bayaran ${checkoutPlanLabel} (PayPal Sandbox)`;
 
   const checkoutModalDescription =
     consent === null
@@ -280,11 +319,13 @@ export function BillingPage() {
           ? `${consent.amount} ${consent.currency} — bayaran lumpsum melalui PayPal.`
           : `${consent.amount} ${consent.currency} — harga ujian lumpsum.`;
 
-  const loadConsent = useCallback(async () => {
+  const loadConsent = useCallback(async (planCode: BillingPlanKey) => {
     setError(null);
+    setCheckoutPlan(planCode);
     try {
-      const data = await fetchGrowMonthlyConsent(cycle);
+      const data = await fetchPlanConsent(planCode, cycle);
       setConsent(data);
+      setPromoCode("");
       setConsentChecked(false);
       setOpen(true);
     } catch (e) {
@@ -297,7 +338,7 @@ export function BillingPage() {
     setBusy(true);
     setError(null);
     try {
-      const result = await startGrowMonthlyCheckout(true, cycle, promoCode);
+      const result = await startPlanCheckout(checkoutPlan, true, cycle, promoCode);
       if (result.approve_url) {
         window.location.assign(result.approve_url);
         return;
@@ -331,11 +372,17 @@ export function BillingPage() {
         </div>
 
         {/* PayPal Return / Cancel & Error Alerts */}
-        {paypalState === "return" ? (
+        {capturingOrder ? (
+          <Alert tone="info" title="Mengesahkan pembayaran PayPal…">
+            Sila tunggu sebentar sementara kami mengaktifkan pelan anda.
+          </Alert>
+        ) : null}
+
+        {paypalState === "return" && !capturingOrder && (!returnToken || returnSubscriptionId) ? (
           <Alert tone="warning" title="Kelulusan PayPal diterima">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm leading-6">
-                Pelan Grow diaktifkan selepas pengesahan server — muat semula halaman ini sebentar lagi.
+                Pelan anda akan diaktifkan selepas pengesahan server — muat semula halaman ini sebentar lagi.
               </p>
               <button
                 type="button"
@@ -348,6 +395,37 @@ export function BillingPage() {
               </button>
             </div>
           </Alert>
+        ) : null}
+
+        {/* Direct GOSME Suite Upgrade Spotlight when arriving with ?plan=pro */}
+        {requestedPlan === "pro" && !tenantLoading && !isProOrHigher ? (
+          <section
+            aria-label="Naik taraf GOSME Suite"
+            className="flex flex-col gap-4 rounded-2xl border border-emerald-400/40 bg-gradient-to-r from-[#06152b] via-[#0b3d33] to-[#0f6b54] p-5 text-white shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6"
+          >
+            <div className="min-w-0">
+              <p className="text-[11px] font-extrabold tracking-[0.12em] text-amber-200 uppercase">
+                ★ Access Ke GOSME SUITE
+              </p>
+              <h2 className="mt-1 text-lg font-extrabold tracking-tight sm:text-xl">
+                Aktifkan GOSME Suite (Pro) — 5 Modul Perniagaan Siap Guna
+              </h2>
+              <p className="mt-1 text-xs leading-5 text-emerald-100/90">
+                Kedai Moden, Sajian Moden, StayLoka, ServisLoka &amp; AutoPro Garage lengkap dengan
+                backend Laravel + PostgreSQL 18 dan 0% caj transaksi GOSME.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={!tenant?.onboarded}
+              onClick={() => void loadConsent("pro")}
+              className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-300 px-5 py-2.5 text-xs font-extrabold text-[#04231b] shadow-sm transition hover:from-emerald-300 hover:to-teal-200 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Crown size={15} aria-hidden="true" />
+              <span>Bayar GOSME Suite via PayPal</span>
+              <ChevronRight size={15} aria-hidden="true" />
+            </button>
+          </section>
         ) : null}
 
         {paypalState === "cancel" ? (
@@ -471,14 +549,24 @@ export function BillingPage() {
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={scrollToPlans}
-                      className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#D4ECDF] bg-[#EDF7F2]/60 px-3.5 py-1.5 text-xs font-semibold text-[#0F3F30] transition-colors hover:bg-[#EDF7F2]"
-                    >
-                      <Settings size={13} className="text-[#0B7A5C]" aria-hidden="true" />
-                      Urus langganan
-                    </button>
+                    {activePlanKey === "pro" ? (
+                      <Link
+                        to="/studio/commerce"
+                        className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl bg-[#0B7A5C] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#09644B]"
+                      >
+                        <Crown size={13} aria-hidden="true" />
+                        Buka Modul GOSME Suite
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={scrollToPlans}
+                        className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#D4ECDF] bg-[#EDF7F2]/60 px-3.5 py-1.5 text-xs font-semibold text-[#0F3F30] transition-colors hover:bg-[#EDF7F2]"
+                      >
+                        <Settings size={13} className="text-[#0B7A5C]" aria-hidden="true" />
+                        Urus langganan
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -667,11 +755,13 @@ export function BillingPage() {
                   key={plan.id}
                   className={cx(
                     "flex h-full flex-col rounded-2xl border bg-white p-5 shadow-xs transition-colors",
-                    isCurrentPlan
-                      ? "border-[#0B7A5C] ring-1 ring-[#0B7A5C]/25"
-                      : isGrowCard
-                        ? "border-[#CBE7D9]"
-                        : "border-[#E5E3DC] hover:border-[#0B7A5C]/40",
+                    isCurrentPlan || (isProCard && requestedPlan === "pro" && !isProOrHigher)
+                      ? "border-[#0B7A5C] ring-2 ring-[#0B7A5C]/30"
+                      : isProCard
+                        ? "border-amber-300/80"
+                        : isGrowCard
+                          ? "border-[#CBE7D9]"
+                          : "border-[#E5E3DC] hover:border-[#0B7A5C]/40",
                   )}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -679,11 +769,17 @@ export function BillingPage() {
                       <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#EDF7F2]">
                         {renderPlanIcon(cardKey)}
                       </span>
-                      <h3 className="text-base font-bold text-[#111827]">{plan.name}</h3>
+                      <h3 className="text-base font-bold text-[#111827]">
+                        {isProCard ? "GOSME Suite (Pro)" : plan.name}
+                      </h3>
                     </div>
                     {isCurrentPlan ? (
                       <span className="shrink-0 rounded-full bg-[#0B7A5C] px-2.5 py-0.5 text-[10px] font-semibold text-white">
                         Pelan semasa
+                      </span>
+                    ) : isProCard ? (
+                      <span className="shrink-0 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-800">
+                        GOSME Suite
                       </span>
                     ) : isGrowCard ? (
                       <span className="shrink-0 rounded-full bg-[#EDF7F2] px-2.5 py-0.5 text-[10px] font-semibold text-[#0B7A5C]">
@@ -691,6 +787,13 @@ export function BillingPage() {
                       </span>
                     ) : null}
                   </div>
+
+                  {isProCard ? (
+                    <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-[#D4ECDF] bg-[#EDF7F2] px-2.5 py-1 text-[10px] font-extrabold tracking-wide text-[#0B5542] uppercase">
+                      <Crown size={11} className="text-amber-600" aria-hidden="true" />
+                      Access Ke GOSME SUITE
+                    </p>
+                  ) : null}
 
                   <p className="mt-2 text-xs leading-5 text-[#6B7280]">{plan.summary}</p>
 
@@ -737,12 +840,16 @@ export function BillingPage() {
                         <div className="inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-[#D4ECDF] bg-[#EDF7F2] px-3.5 py-2 text-xs font-semibold text-[#0F3F30]">
                           Pelan semasa
                         </div>
+                      ) : isProOrHigher ? (
+                        <div className="inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-[#E5E3DC] bg-[#F9F8F5] px-3.5 py-2 text-xs font-semibold text-[#6B7280]">
+                          Termasuk dalam pelan anda
+                        </div>
                       ) : (
                         <div>
                           <button
                             type="button"
                             disabled={!tenant?.onboarded}
-                            onClick={() => void loadConsent()}
+                            onClick={() => void loadConsent("grow")}
                             className="inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#0B7A5C] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#09644B] disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             <span>{upgradeButtonLabel}</span>
@@ -760,15 +867,28 @@ export function BillingPage() {
                         <div className="inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-[#D4ECDF] bg-[#EDF7F2] px-3.5 py-2 text-xs font-semibold text-[#0F3F30]">
                           Pelan semasa
                         </div>
+                      ) : activePlanKey === "elite" ? (
+                        <div className="inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-[#E5E3DC] bg-[#F9F8F5] px-3.5 py-2 text-xs font-semibold text-[#6B7280]">
+                          Termasuk dalam Elite
+                        </div>
                       ) : (
-                        <button
-                          type="button"
-                          disabled
-                          aria-disabled="true"
-                          className="inline-flex min-h-10 w-full cursor-not-allowed items-center justify-center rounded-xl border border-[#E5E3DC] bg-[#F5F4F0] px-3.5 py-2 text-xs font-semibold text-[#6B7280]"
-                        >
-                          Akan Datang
-                        </button>
+                        <div>
+                          <button
+                            type="button"
+                            disabled={!tenant?.onboarded}
+                            onClick={() => void loadConsent("pro")}
+                            className="inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#06152b] to-[#0B7A5C] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            <Crown size={14} className="text-amber-300" aria-hidden="true" />
+                            <span>Langgan GOSME Suite (PayPal)</span>
+                            <ChevronRight size={14} aria-hidden="true" />
+                          </button>
+                          {!tenantLoading && !tenant?.onboarded ? (
+                            <p className="mt-1.5 text-center text-[11px] text-[#6B7280]">
+                              Lengkapkan onboarding untuk naik taraf.
+                            </p>
+                          ) : null}
+                        </div>
                       )
                     ) : isCurrentPlan ? (
                       <div className="inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-[#D4ECDF] bg-[#EDF7F2] px-3.5 py-2 text-xs font-semibold text-[#0F3F30]">

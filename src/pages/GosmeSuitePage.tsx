@@ -3,6 +3,7 @@ import {
   Check,
   Cloud,
   CreditCard,
+  Crown,
   Database,
   ExternalLink,
   Layers,
@@ -14,6 +15,7 @@ import {
 import { Link } from "react-router-dom";
 import { Seo } from "../components/seo/Seo.tsx";
 import { GOSME_SUITE_TEMPLATES } from "../data/gosmeSuiteTemplates.ts";
+import { site } from "../data/site.ts";
 import { FinalCtaSection } from "../frontpage/FinalCtaSection.tsx";
 import { breadcrumbNode, graph, organizationNodes } from "../lib/schema.ts";
 
@@ -97,11 +99,30 @@ export default function GosmeSuitePage() {
             template mengikut jenis perniagaan, masukkan maklumat &amp; produk di Studio, dan
             terbit terus ke subdomain dengan <strong>0% caj transaksi daripada GOSME</strong>.
           </p>
+          <div className="mx-auto mt-6 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 rounded-2xl border border-emerald-300/35 bg-white/10 px-5 py-2.5 text-xs font-semibold text-emerald-100 backdrop-blur-xs">
+            <span className="inline-flex items-center gap-1.5 font-extrabold text-amber-200">
+              <Crown size={14} aria-hidden="true" />
+              RM99.90/bulan
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>5 Sistem Aktif</span>
+            <span aria-hidden="true">·</span>
+            <span>10 Database PostgreSQL 18</span>
+            <span aria-hidden="true">·</span>
+            <span>0% Caj Transaksi GOSME</span>
+            <span aria-hidden="true">·</span>
+            <span>Bayar Selamat via PayPal</span>
+          </div>
+
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <Link to="/kedai-demo" className="gosme-button-primary">
-              Cuba Demo Kedai Runcit
+            <a href={`${site.studioBillingUrl}?plan=pro`} className="gosme-button-primary">
+              <Crown size={16} aria-hidden="true" />
+              Langgan GOSME Suite Sekarang
               <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+            </a>
+            <a href="#template-suite" className="gosme-button-ghost">
+              Lihat Demo Live
+            </a>
             <Link to="/bandingkan-pelan" className="gosme-button-ghost">
               Bandingkan Pelan
             </Link>
@@ -226,9 +247,12 @@ export default function GosmeSuitePage() {
                             Cuba Demo Live
                             <ExternalLink size={14} aria-hidden="true" />
                           </Link>
-                          <span className="text-xs font-semibold text-[#0f6b54]">
-                            Tersedia di Studio sekarang
-                          </span>
+                          <a
+                            href={`${site.studioBillingUrl}?plan=pro`}
+                            className="text-xs font-bold text-[#0f6b54] underline-offset-4 hover:underline"
+                          >
+                            Aktifkan di Studio →
+                          </a>
                         </>
                       ) : (
                         <>
@@ -250,12 +274,28 @@ export default function GosmeSuitePage() {
             })}
           </div>
 
-          <div className="mt-10 rounded-3xl border border-[#b8d8cc] bg-[#eefaf5] p-6 text-center sm:p-7">
-            <p className="text-sm font-semibold leading-6 text-[#0f3f30]">
-              Koleksi template khas <strong>GOSME Suite</strong> akan terus ditambah mengikut
-              keperluan industri SME Malaysia. Apabila koleksi berkembang, direktori katalog khas
-              GOSME Suite akan dibuka terus daripada halaman ini.
+          <div className="mt-10 overflow-hidden rounded-3xl border border-emerald-400/30 bg-[#06152b] p-7 text-center text-white shadow-[0_20px_48px_rgba(6,21,43,0.2)] sm:p-10">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/40 bg-amber-400/15 px-3 py-1 text-[11px] font-extrabold tracking-[0.1em] text-amber-200 uppercase">
+              <Sparkles size={12} aria-hidden="true" />
+              Access Ke GOSME SUITE
+            </span>
+            <h3 className="mt-4 text-2xl font-extrabold tracking-tight sm:text-3xl">
+              Sedia Aktifkan GOSME Suite Untuk Perniagaan Anda?
+            </h3>
+            <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-200/85">
+              Dapatkan akses penuh kepada semua modul industri aktif beserta 10 Database PostgreSQL 18
+              dan 0% caj transaksi daripada GOSME. Pembayaran selamat melalui PayPal di Studio.
             </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <a href={`${site.studioBillingUrl}?plan=pro`} className="gosme-button-primary">
+                <Crown size={16} aria-hidden="true" />
+                Terus ke Pembayaran PayPal (RM99.90/bln)
+                <ArrowRight size={16} aria-hidden="true" />
+              </a>
+              <Link to="/bandingkan-pelan" className="gosme-button-ghost">
+                Bandingkan Pelan
+              </Link>
+            </div>
           </div>
         </div>
       </section>

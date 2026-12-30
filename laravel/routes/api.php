@@ -3,6 +3,9 @@
 
 use App\Http\Controllers\Api\Billing\BillingGrowMonthlyCheckoutController;
 use App\Http\Controllers\Api\Billing\BillingGrowMonthlyConsentController;
+use App\Http\Controllers\Api\Billing\BillingPayPalCaptureOrderController;
+use App\Http\Controllers\Api\Billing\BillingProMonthlyCheckoutController;
+use App\Http\Controllers\Api\Billing\BillingProMonthlyConsentController;
 use App\Http\Controllers\Api\Billing\BillingSandboxCatalogController;
 use App\Http\Controllers\Api\Billing\PayPalLiveWebhookController;
 use App\Http\Controllers\Api\Billing\PayPalSandboxWebhookController;
@@ -164,6 +167,12 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
     Route::get('/billing/grow-monthly/consent', BillingGrowMonthlyConsentController::class)
         ->middleware(['verified', 'throttle:30,1']);
     Route::post('/billing/grow-monthly/checkout', BillingGrowMonthlyCheckoutController::class)
+        ->middleware(['verified', 'throttle:20,1']);
+    Route::get('/billing/pro-monthly/consent', BillingProMonthlyConsentController::class)
+        ->middleware(['verified', 'throttle:30,1']);
+    Route::post('/billing/pro-monthly/checkout', BillingProMonthlyCheckoutController::class)
+        ->middleware(['verified', 'throttle:20,1']);
+    Route::post('/billing/paypal/capture-order', BillingPayPalCaptureOrderController::class)
         ->middleware(['verified', 'throttle:20,1']);
     Route::get('/media-library', [MediaLibraryController::class, 'index'])
         ->middleware(['verified', 'throttle:60,1']);

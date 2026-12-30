@@ -82,6 +82,14 @@ TEXT,
         'grow_monthly_live_text' => <<<'TEXT'
 Anda bersetuju kepada langganan berulang bulanan Grow melalui PayPal. Jumlah akan dicaj secara automatik setiap bulan mengikut harga yang dipaparkan sehingga anda membatalkan langganan dalam akaun PayPal anda.
 TEXT,
+        'pro_monthly_text_version' => env('BILLING_CONSENT_PRO_MONTHLY_VERSION', '2026-12-30-pro-sandbox-v1'),
+        'pro_monthly_text' => <<<'TEXT'
+Anda bersetuju kepada langganan berulang bulanan GOSME Suite (Pro) melalui PayPal. Jumlah akan dicaj secara automatik setiap bulan sehingga anda membatalkan langganan dalam akaun PayPal anda. Ini ialah harga ujian sandbox, bukan harga komersial akhir.
+TEXT,
+        'pro_monthly_live_text_version' => env('BILLING_CONSENT_PRO_MONTHLY_LIVE_VERSION', '2026-12-30-pro-live-v1'),
+        'pro_monthly_live_text' => <<<'TEXT'
+Anda bersetuju kepada langganan berulang bulanan GOSME Suite (Pro) melalui PayPal. Jumlah akan dicaj secara automatik setiap bulan mengikut harga yang dipaparkan sehingga anda membatalkan langganan dalam akaun PayPal anda. Anda menerima akses penuh kepada semua modul GOSME Suite selepas pengesahan pembayaran.
+TEXT,
     ],
 
     'sandbox_test_catalog' => [
@@ -91,6 +99,13 @@ TEXT,
             'interval_count' => 1,
             'amount' => env('BILLING_SANDBOX_GROW_MONTHLY_AMOUNT', '1.00'),
             'currency' => env('BILLING_SANDBOX_GROW_MONTHLY_CURRENCY', 'USD'),
+        ],
+        'pro_monthly' => [
+            'plan_code' => 'pro',
+            'interval_unit' => 'MONTH',
+            'interval_count' => 1,
+            'amount' => env('BILLING_SANDBOX_PRO_MONTHLY_AMOUNT', '99.90'),
+            'currency' => env('BILLING_SANDBOX_PRO_MONTHLY_CURRENCY', 'MYR'),
         ],
     ],
 
@@ -102,6 +117,13 @@ TEXT,
             'amount' => env('BILLING_LIVE_GROW_MONTHLY_AMOUNT', '49.90'),
             'currency' => env('BILLING_LIVE_GROW_MONTHLY_CURRENCY', 'MYR'),
         ],
+        'pro_monthly' => [
+            'plan_code' => 'pro',
+            'interval_unit' => 'MONTH',
+            'interval_count' => 1,
+            'amount' => env('BILLING_LIVE_PRO_MONTHLY_AMOUNT', '99.90'),
+            'currency' => env('BILLING_LIVE_PRO_MONTHLY_CURRENCY', 'MYR'),
+        ],
     ],
 
     'paypal_sandbox' => [
@@ -110,6 +132,7 @@ TEXT,
         'client_secret' => env('PAYPAL_SANDBOX_CLIENT_SECRET', ''),
         'webhook_id' => env('PAYPAL_SANDBOX_WEBHOOK_ID', ''),
         'plan_grow_monthly_id' => env('PAYPAL_SANDBOX_PLAN_GROW_MONTHLY_ID', ''),
+        'plan_pro_monthly_id' => env('PAYPAL_SANDBOX_PLAN_PRO_MONTHLY_ID', ''),
         'return_url' => env('BILLING_PAYPAL_RETURN_URL', ''),
         'cancel_url' => env('BILLING_PAYPAL_CANCEL_URL', ''),
     ],
@@ -120,6 +143,7 @@ TEXT,
         'client_secret' => env('PAYPAL_LIVE_CLIENT_SECRET', ''),
         'webhook_id' => env('PAYPAL_LIVE_WEBHOOK_ID', ''),
         'plan_grow_monthly_id' => env('PAYPAL_LIVE_PLAN_GROW_MONTHLY_ID', ''),
+        'plan_pro_monthly_id' => env('PAYPAL_LIVE_PLAN_PRO_MONTHLY_ID', ''),
         'return_url' => env('BILLING_PAYPAL_RETURN_URL', ''),
         'cancel_url' => env('BILLING_PAYPAL_CANCEL_URL', ''),
     ],
