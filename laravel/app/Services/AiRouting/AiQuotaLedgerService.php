@@ -8,6 +8,7 @@ use App\Models\AiRouting\AiPlan;
 use App\Models\AiRouting\UserQuotaLedger;
 use App\Models\AiRouting\UserSubscription;
 use App\Models\Project;
+use App\Models\Subscription;
 use App\Models\TenantMembership;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -21,6 +22,14 @@ final class AiQuotaLedgerService
 {
     public const MYT_TIMEZONE = 'Asia/Kuala_Lumpur';
 
+    private const PLAN_RANKS = [
+        'free' => 0,
+        'starter' => 0,
+        'grow' => 1,
+        'pro' => 2,
+        'elite' => 3,
+    ];
+
     /**
      * @return array{plan: AiPlan, subscription: ?UserSubscription}
      */
@@ -33,9 +42,51 @@ final class AiQuotaLedgerService
             ->orderByDesc('billing_cycle_start')
             ->first();
 
-        if ($subscription !== null && $subscription->plan !== null) {
+        $bestPlan = $subscription?->plan;
+        $bestRank = $bestPlan !== null ? (self::PLAN_RANKS[strtolower($bestPlan->code)] ?? 0) : -1;
+
+        // Also respect tenant-level active `subscriptions` rows (e.g. tenants upgraded
+        // before user_subscriptions syncing was introduced).
+        if (Schema::hasTable('tenant_memberships') && Schema::hasTable('subscriptions')) {
+            $tenantIds = TenantMembership::query()
+                ->where('user_id', $user->getKey())
+                ->pluck('tenant_id')
+                ->all();
+
+            if ($tenantIds !== []) {
+                $tenantSubs = Subscription::query()
+                    ->whereIn('tenant_id', $tenantIds)
+                    ->where('status', 'active')
+                    ->orderByDesc('starts_at')
+                    ->get(['plan_code', 'starts_at', 'ends_at']);
+
+                foreach ($tenantSubs as $tSub) {
+                    $rawCode = strtolower(trim((string) $tSub->plan_code));
+                    $tRank = self::PLAN_RANKS[$rawCode] ?? 0;
+                    if ($tRank > $bestRank) {
+                        $aiCode = match ($rawCode) {
+                            'free', 'starter' => 'starter',
+                            'grow' => 'grow',
+                            'pro' => 'pro',
+                            'elite' => 'elite',
+                            default => 'starter',
+                        };
+                        $candidate = AiPlan::query()->where('code', $aiCode)->first();
+                        if ($candidate === null && $rawCode === 'elite') {
+                            $candidate = AiPlan::query()->where('code', 'pro')->first();
+                        }
+                        if ($candidate !== null) {
+                            $bestPlan = $candidate;
+                            $bestRank = $tRank;
+                        }
+                    }
+                }
+            }
+        }
+
+        if ($bestPlan !== null) {
             return [
-                'plan' => $subscription->plan,
+                'plan' => $bestPlan,
                 'subscription' => $subscription,
             ];
         }
@@ -151,17 +202,24 @@ final class AiQuotaLedgerService
                     );
                 }
             } elseif ($capability === 'image') {
-                if ($plan->image_quota_mode === 'billing_cycle' && $subscription !== null) {
-                    $cycleStart = $subscription->billing_cycle_start->utc();
-                    $periodKey = 'cycle:'.$cycleStart->format('Y-m-d');
-                    $resetsAt = $subscription->billing_cycle_end?->utc();
+                if ($plan->image_quota_mode === 'billing_cycle') {
+                    if ($subscription !== null) {
+                        $cycleStart = $subscription->billing_cycle_start->utc();
+                        $periodKey = 'cycle:'.$cycleStart->format('Y-m-d');
+                        $resetsAt = $subscription->billing_cycle_end?->utc();
+                    } else {
+                        // Safe monthly MYT cycle fallback for Pro/Grow tenants without a user_subscriptions row.
+                        $mytNow = $clock->setTimezone(self::MYT_TIMEZONE);
+                        $periodKey = 'month:'.$mytNow->format('Y-m');
+                        $resetsAt = $mytNow->startOfMonth()->addMonth()->utc();
+                    }
                     $reservedLedgers[] = $this->reserveBucket(
                         $userId,
                         'image_cycle',
                         $periodKey,
                         $plan->image_quota_limit,
                         $resetsAt,
-                        "Had kuota penjanaan imej kitaran bil ({$plan->image_quota_limit}) telah dicapai.",
+                        "Had kuota penjanaan imej bulanan ({$plan->image_quota_limit}/bulan) telah dicapai.",
                     );
                 } else {
                     $reservedLedgers[] = $this->reserveBucket(

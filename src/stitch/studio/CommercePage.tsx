@@ -12,6 +12,7 @@ import {
   Plus,
   Settings2,
   ShoppingBag,
+  Sparkles,
   Store,
   Tag,
   Trash2,
@@ -21,6 +22,7 @@ import {
 import { Link } from "react-router-dom";
 import { Alert } from "../../components/ui/Alert.tsx";
 import { useBackendProjectList } from "../../hooks/useBackendProjectList.ts";
+import { fetchAiRoutingQuota, type AiRoutingQuotaResponse } from "../../lib/aiRoutingApi.ts";
 import {
   createCommerceCategory,
   createCommerceCoupon,
@@ -55,6 +57,7 @@ import { uploadCustomerMedia } from "../../lib/customerMediaApi.ts";
 import { cx } from "../../lib/cx.ts";
 import { getActiveProjectId } from "../../lib/projectSession.ts";
 import { StudioShell } from "./Shell.tsx";
+import { SuiteAiImageButton, computeAiImageQuotaStats } from "./SuiteAiImageModal.tsx";
 
 type TabId = "orders" | "products" | "coupons" | "customers" | "settings";
 
@@ -101,6 +104,22 @@ export function CommercePage() {
   const [showPublishSlugPrompt, setShowPublishSlugPrompt] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [uploadingField, setUploadingField] = useState<"logo" | "hero" | "product" | null>(null);
+  const [aiQuota, setAiQuota] = useState<AiRoutingQuotaResponse | null>(null);
+
+  async function refreshAiQuota() {
+    try {
+      const q = await fetchAiRoutingQuota();
+      setAiQuota(q);
+    } catch {
+      /* ignore optional quota load failure */
+    }
+  }
+
+  useEffect(() => {
+    void refreshAiQuota();
+  }, []);
+
+  const aiImageStats = computeAiImageQuotaStats(aiQuota);
 
   // Category & Product form states
   const [newCategoryName, setNewCategoryName] = useState("");
@@ -579,6 +598,12 @@ export function CommercePage() {
                   <span className="rounded-full bg-[#F3F4F2] px-2.5 py-0.5 text-[11px] font-medium text-[#52525B]">
                     Semi-Custom · Susun Atur Tetap
                   </span>
+                  {aiImageStats ? (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#D4ECDF] bg-[#EDF7F2] px-2.5 py-0.5 text-[11px] font-bold text-[#0F6B54]">
+                      <Sparkles size={11} aria-hidden="true" />
+                      Imej AI: {aiImageStats.remaining}/{aiImageStats.limit} {aiImageStats.isMonthly ? "bln ini" : "baki"}
+                    </span>
+                  ) : null}
                 </div>
                 {store?.publication ? (
                   <p className="text-xs text-[#52525B]">
@@ -889,20 +914,37 @@ export function CommercePage() {
                       />
                     </div>
 
-                    {/* R2 Product Image Upload */}
+                    {/* R2 Product Image Upload + AI Generator */}
                     <div className="space-y-2 rounded-xl border border-[#E5E3DC] bg-[#F9F9F8] p-3">
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-[11px] font-semibold text-[#374151]">Gambar Produk</span>
-                        <label className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-[#0F6B54] bg-white px-2.5 text-[11px] font-semibold text-[#0F6B54] hover:bg-[#E8F3EF]">
-                          <ImagePlus size={12} aria-hidden="true" />
-                          {uploadingField === "product" ? "Memuat naik…" : "Muat Naik (R2)"}
-                          <input
-                            type="file"
-                            accept="image/jpeg,image/png,image/webp"
-                            className="hidden"
-                            onChange={(e) => void handleImageUpload(e, "product")}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <SuiteAiImageButton
+                            slot="product"
+                            projectId={selectedProjectId}
+                            defaultSubject={
+                              [productName.trim(), productDesc.trim()].filter(Boolean).join(" — ") ||
+                              `${storeForm.store_name || "Kedai Malaysia"} product photo`
+                            }
+                            brandColor={storeForm.primary_color}
+                            quota={aiQuota}
+                            onQuotaRefresh={refreshAiQuota}
+                            onSelectImage={(url) => {
+                              setProductImageUrl(url);
+                              setNotice("Gambar produk AI berjaya dipasang.");
+                            }}
                           />
-                        </label>
+                          <label className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-[#0F6B54] bg-white px-2.5 text-[11px] font-semibold text-[#0F6B54] hover:bg-[#E8F3EF]">
+                            <ImagePlus size={12} aria-hidden="true" />
+                            {uploadingField === "product" ? "Memuat naik…" : "Muat Naik (R2)"}
+                            <input
+                              type="file"
+                              accept="image/jpeg,image/png,image/webp"
+                              className="hidden"
+                              onChange={(e) => void handleImageUpload(e, "product")}
+                            />
+                          </label>
+                        </div>
                       </div>
                       <input
                         value={productImageUrl}
@@ -1254,20 +1296,38 @@ export function CommercePage() {
                       />
                     </div>
 
-                    {/* Store Logo Upload */}
+                    {/* Store Logo Upload + AI Generator */}
                     <div className="space-y-2">
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <label className="text-[11px] font-medium text-[#52525B]">Logo Kedai</label>
-                        <label className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-[#0F6B54] bg-white px-2.5 text-[11px] font-semibold text-[#0F6B54]">
-                          <ImagePlus size={12} aria-hidden="true" />
-                          {uploadingField === "logo" ? "Memuat naik…" : "Muat Naik Logo (R2)"}
-                          <input
-                            type="file"
-                            accept="image/jpeg,image/png,image/webp"
-                            className="hidden"
-                            onChange={(e) => void handleImageUpload(e, "logo")}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <SuiteAiImageButton
+                            slot="logo"
+                            projectId={selectedProjectId}
+                            defaultSubject={
+                              storeForm.store_name.trim()
+                                ? `${storeForm.store_name.trim()} — modern Malaysian retail store logo mark`
+                                : "modern Malaysian online store logo mark"
+                            }
+                            brandColor={storeForm.primary_color}
+                            quota={aiQuota}
+                            onQuotaRefresh={refreshAiQuota}
+                            onSelectImage={(url) => {
+                              setStoreForm((s) => ({ ...s, store_logo_url: url }));
+                              setNotice("Logo AI dipasang. Klik 'Simpan Tetapan Kedai' untuk menyimpan.");
+                            }}
                           />
-                        </label>
+                          <label className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-[#0F6B54] bg-white px-2.5 text-[11px] font-semibold text-[#0F6B54]">
+                            <ImagePlus size={12} aria-hidden="true" />
+                            {uploadingField === "logo" ? "Memuat naik…" : "Muat Naik Logo (R2)"}
+                            <input
+                              type="file"
+                              accept="image/jpeg,image/png,image/webp"
+                              className="hidden"
+                              onChange={(e) => void handleImageUpload(e, "logo")}
+                            />
+                          </label>
+                        </div>
                       </div>
                       <div className="flex items-center gap-2">
                         {storeForm.store_logo_url ? (
@@ -1350,20 +1410,38 @@ export function CommercePage() {
                       />
                     </div>
 
-                    {/* Hero Image Upload */}
+                    {/* Hero Image Upload + AI Generator */}
                     <div className="space-y-2">
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <label className="text-[11px] font-medium text-[#52525B]">Gambar Banner Hero</label>
-                        <label className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-[#0F6B54] bg-white px-2.5 text-[11px] font-semibold text-[#0F6B54]">
-                          <ImagePlus size={12} aria-hidden="true" />
-                          {uploadingField === "hero" ? "Memuat naik…" : "Muat Naik Hero (R2)"}
-                          <input
-                            type="file"
-                            accept="image/jpeg,image/png,image/webp"
-                            className="hidden"
-                            onChange={(e) => void handleImageUpload(e, "hero")}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <SuiteAiImageButton
+                            slot="hero"
+                            projectId={selectedProjectId}
+                            defaultSubject={
+                              [storeForm.store_name.trim(), storeForm.hero_title.trim(), storeForm.hero_subtitle.trim()]
+                                .filter(Boolean)
+                                .join(" — ") || "fresh modern Malaysian store hero banner"
+                            }
+                            brandColor={storeForm.primary_color}
+                            quota={aiQuota}
+                            onQuotaRefresh={refreshAiQuota}
+                            onSelectImage={(url) => {
+                              setStoreForm((s) => ({ ...s, hero_image_url: url }));
+                              setNotice("Gambar hero AI dipasang. Klik 'Simpan Tetapan Kedai' untuk menyimpan.");
+                            }}
                           />
-                        </label>
+                          <label className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-[#0F6B54] bg-white px-2.5 text-[11px] font-semibold text-[#0F6B54]">
+                            <ImagePlus size={12} aria-hidden="true" />
+                            {uploadingField === "hero" ? "Memuat naik…" : "Muat Naik Hero (R2)"}
+                            <input
+                              type="file"
+                              accept="image/jpeg,image/png,image/webp"
+                              className="hidden"
+                              onChange={(e) => void handleImageUpload(e, "hero")}
+                            />
+                          </label>
+                        </div>
                       </div>
                       <input
                         value={storeForm.hero_image_url}

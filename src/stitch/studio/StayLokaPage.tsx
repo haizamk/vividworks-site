@@ -3,6 +3,7 @@ import { CalendarDays, ExternalLink, Home, MessageCircle, Plus, Trash2 } from "l
 import { Link } from "react-router-dom";
 import { Alert } from "../../components/ui/Alert.tsx";
 import { useBackendProjectList } from "../../hooks/useBackendProjectList.ts";
+import { fetchAiRoutingQuota, type AiRoutingQuotaResponse } from "../../lib/aiRoutingApi.ts";
 import { formatMyrFromSen, parseMyrToSen } from "../../lib/commerceApi.ts";
 import {
   blockStayLokaDates,
@@ -21,6 +22,7 @@ import {
 } from "../../lib/stayLokaApi.ts";
 import { getActiveProjectId } from "../../lib/projectSession.ts";
 import { StudioShell } from "./Shell.tsx";
+import { SuiteAiImageButton } from "./SuiteAiImageModal.tsx";
 
 type TabId = "bookings" | "units" | "settings";
 
@@ -36,6 +38,20 @@ export function StayLokaPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [aiQuota, setAiQuota] = useState<AiRoutingQuotaResponse | null>(null);
+
+  const refreshAiQuota = async () => {
+    try {
+      const q = await fetchAiRoutingQuota();
+      setAiQuota(q);
+    } catch {
+      /* ignore optional quota load error */
+    }
+  };
+
+  useEffect(() => {
+    void refreshAiQuota();
+  }, []);
 
   // New Unit form
   const [unitName, setUnitName] = useState("");
@@ -348,6 +364,29 @@ export function StayLokaPage() {
               Alamat Penginapan
               <input value={property.address ?? ""} onChange={(e) => setProperty({ ...property, address: e.target.value })} className="mt-1 w-full rounded-lg border border-[#E2E8E5] px-3 py-2 text-sm font-normal" />
             </label>
+            <div className="space-y-1.5 md:col-span-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="text-xs font-bold">Gambar Banner Hero</label>
+                <SuiteAiImageButton
+                  slot="hero"
+                  projectId={projectId}
+                  defaultSubject={`${property.property_name} — ${property.hero_title || "homestay chalet tenang di Malaysia"}`}
+                  brandColor={property.primary_color}
+                  quota={aiQuota}
+                  onQuotaRefresh={refreshAiQuota}
+                  onSelectImage={(url) => {
+                    setProperty({ ...property, hero_image_url: url });
+                    setNotice("Gambar hero AI dipasang. Klik 'Simpan Tetapan' untuk menyimpan.");
+                  }}
+                />
+              </div>
+              <input
+                value={property.hero_image_url ?? ""}
+                onChange={(e) => setProperty({ ...property, hero_image_url: e.target.value })}
+                placeholder="https://... atau klik Jana AI"
+                className="w-full rounded-lg border border-[#E2E8E5] px-3 py-2 text-sm font-normal"
+              />
+            </div>
             <label className="text-xs font-bold md:col-span-2">
               Polisi Pembatalan
               <textarea rows={2} value={property.cancellation_policy ?? ""} onChange={(e) => setProperty({ ...property, cancellation_policy: e.target.value })} className="mt-1 w-full rounded-lg border border-[#E2E8E5] px-3 py-2 text-sm font-normal" />
@@ -374,7 +413,21 @@ export function StayLokaPage() {
               <input type="number" min={1} placeholder="Maks tetamu" value={unitMaxGuests} onChange={(e) => setUnitMaxGuests(e.target.value)} className="rounded-lg border border-[#E2E8E5] px-3 py-2 text-sm" />
               <input placeholder="Kadar Hari Biasa (RM)" value={unitWeekday} onChange={(e) => setUnitWeekday(e.target.value)} className="rounded-lg border border-[#E2E8E5] px-3 py-2 text-sm" />
               <input placeholder="Kadar Hujung Minggu (RM)" value={unitWeekend} onChange={(e) => setUnitWeekend(e.target.value)} className="rounded-lg border border-[#E2E8E5] px-3 py-2 text-sm" />
-              <input placeholder="URL Gambar Utama (R2)" value={unitImageUrl} onChange={(e) => setUnitImageUrl(e.target.value)} className="rounded-lg border border-[#E2E8E5] px-3 py-2 text-sm" />
+              <div className="flex items-center gap-1.5">
+                <input placeholder="URL Gambar Utama (R2)" value={unitImageUrl} onChange={(e) => setUnitImageUrl(e.target.value)} className="min-w-0 flex-1 rounded-lg border border-[#E2E8E5] px-3 py-2 text-sm" />
+                <SuiteAiImageButton
+                  slot="product"
+                  projectId={projectId}
+                  defaultSubject={`${unitName || "Chalet homestay"} — ${unitType} moden dan selesa di Malaysia`}
+                  brandColor={property?.primary_color}
+                  quota={aiQuota}
+                  onQuotaRefresh={refreshAiQuota}
+                  onSelectImage={(url) => {
+                    setUnitImageUrl(url);
+                    setNotice("Gambar unit AI dipasang.");
+                  }}
+                />
+              </div>
               <input placeholder="Pautan Google Maps Unit" value={unitMapsUrl} onChange={(e) => setUnitMapsUrl(e.target.value)} className="rounded-lg border border-[#E2E8E5] px-3 py-2 text-sm" />
               <button type="submit" className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#075B46] px-4 py-2 text-xs font-bold text-white md:col-span-4 md:w-fit">
                 <Plus size={14} aria-hidden="true" /> Tambah Unit

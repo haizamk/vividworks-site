@@ -52,7 +52,7 @@ export type DispatchImagePayload = {
   website_id: string;
   asset_id: string;
   prompt_en: string;
-  aspect_ratio: "16:9" | "1:1" | "3:2";
+  aspect_ratio: "16:9" | "1:1" | "4:3" | "3:2";
 };
 
 export type DispatchImageResponse = {
