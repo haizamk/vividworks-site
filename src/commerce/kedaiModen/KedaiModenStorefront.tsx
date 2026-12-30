@@ -529,7 +529,7 @@ export function KedaiModenStorefront({
           <div className="km-preview-bar-inner">
             <span className="km-preview-chip">
               <ShoppingBag size={12} aria-hidden="true" />
-              Pratonton Template #1: Kedai Moden v1.0 · Pelan Pro (Semi-Custom)
+              Pratonton Template #1: Kedai Moden (Kedai Runcit) · Pelan Pro Semi-Custom
             </span>
             <div className="km-preview-links">
               <span style={{ opacity: 0.85 }}>
@@ -660,8 +660,8 @@ export function KedaiModenStorefront({
         {/* HERO SECTION */}
         <section className="km-hero">
           <div className="km-hero-copy">
-            <h1>{store.hero_title || "Pilihan Harian, Mudah Dibeli"}</h1>
-            <p>{store.hero_subtitle || "Produk pilihan untuk keperluan anda."}</p>
+            <h1>{store.hero_title || "Barangan Runcit Segar, Terus ke Dapur Anda"}</h1>
+            <p>{store.hero_subtitle || "Keperluan dapur dan barangan harian berkualiti untuk seisi keluarga."}</p>
             <div>
               <a href="#km-katalog" className="km-btn-primary">
                 Lihat Produk →
@@ -858,7 +858,7 @@ export function KedaiModenStorefront({
         <div className="km-container km-footer-grid">
           <div>
             <h3>{store.store_name}</h3>
-            <p>{store.hero_subtitle || "Produk pilihan berkualiti untuk anda."}</p>
+            <p>{store.hero_subtitle || "Keperluan dapur dan barangan harian berkualiti untuk seisi keluarga."}</p>
           </div>
           <div>
             <h3>Waktu Operasi</h3>

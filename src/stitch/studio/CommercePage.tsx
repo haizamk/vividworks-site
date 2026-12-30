@@ -124,8 +124,8 @@ export function CommercePage() {
     store_name: "",
     store_logo_url: "",
     primary_color: "#0F6B54",
-    hero_title: "Pilihan Harian, Mudah Dibeli",
-    hero_subtitle: "Produk pilihan berkualiti untuk keperluan anda.",
+    hero_title: "Barangan Runcit Segar, Terus ke Dapur Anda",
+    hero_subtitle: "Keperluan dapur dan barangan harian berkualiti untuk seisi keluarga.",
     hero_image_url: "",
     operating_hours: "Isnin – Sabtu, 9.00 pagi – 6.00 petang",
     whatsapp_number: "",
@@ -183,8 +183,9 @@ export function CommercePage() {
         store_name: storeRes.store_name,
         store_logo_url: storeRes.store_logo_url ?? "",
         primary_color: storeRes.primary_color || "#0F6B54",
-        hero_title: storeRes.hero_title ?? "Pilihan Harian, Mudah Dibeli",
-        hero_subtitle: storeRes.hero_subtitle ?? "Produk pilihan berkualiti untuk keperluan anda.",
+        hero_title: storeRes.hero_title ?? "Barangan Runcit Segar, Terus ke Dapur Anda",
+        hero_subtitle:
+          storeRes.hero_subtitle ?? "Keperluan dapur dan barangan harian berkualiti untuk seisi keluarga.",
         hero_image_url: storeRes.hero_image_url ?? "",
         operating_hours: storeRes.operating_hours ?? "Isnin – Sabtu, 9.00 pagi – 6.00 petang",
         whatsapp_number: storeRes.whatsapp_number ?? "",
@@ -767,7 +768,7 @@ export function CommercePage() {
                       <input
                         value={newCategoryName}
                         onChange={(e) => setNewCategoryName(e.target.value)}
-                        placeholder="cth. Makanan, Minuman, Fesyen"
+                        placeholder="cth. Barangan Dapur, Hasil Segar, Minuman"
                         className="h-9 flex-1 rounded-lg border border-[#E5E3DC] px-3 text-xs"
                       />
                       <button
@@ -1211,7 +1212,7 @@ export function CommercePage() {
                       <input
                         value={storeForm.store_name}
                         onChange={(e) => setStoreForm((s) => ({ ...s, store_name: e.target.value }))}
-                        placeholder="cth. Kedai Segar"
+                        placeholder="cth. Kedai Runcit Segar"
                         className="mt-1 h-10 w-full rounded-lg border border-[#E5E3DC] bg-white px-3 text-xs"
                       />
                     </div>
@@ -1296,7 +1297,7 @@ export function CommercePage() {
                       <input
                         value={storeForm.hero_title}
                         onChange={(e) => setStoreForm((s) => ({ ...s, hero_title: e.target.value }))}
-                        placeholder="Pilihan Harian, Mudah Dibeli"
+                        placeholder="Barangan Runcit Segar, Terus ke Dapur Anda"
                         className="mt-1 h-9 w-full rounded-lg border border-[#E5E3DC] bg-white px-3 text-xs"
                       />
                     </div>
@@ -1307,7 +1308,7 @@ export function CommercePage() {
                         onChange={(e) =>
                           setStoreForm((s) => ({ ...s, hero_subtitle: e.target.value }))
                         }
-                        placeholder="Produk pilihan berkualiti untuk keperluan anda."
+                        placeholder="Keperluan dapur dan barangan harian berkualiti untuk seisi keluarga."
                         className="mt-1 h-9 w-full rounded-lg border border-[#E5E3DC] bg-white px-3 text-xs"
                       />
                     </div>

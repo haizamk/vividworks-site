@@ -13,8 +13,8 @@ final class KedaiModenStorefrontRenderer
         $primaryColor = preg_match('/^#[0-9A-Fa-f]{6}$/', (string) $store->primary_color)
             ? strtoupper((string) $store->primary_color)
             : '#0F6B54';
-        $heroTitle = trim((string) ($store->hero_title ?: 'Pilihan Harian, Mudah Dibeli'));
-        $heroSubtitle = trim((string) ($store->hero_subtitle ?: 'Produk pilihan untuk keperluan anda.'));
+        $heroTitle = trim((string) ($store->hero_title ?: 'Barangan Runcit Segar, Terus ke Dapur Anda'));
+        $heroSubtitle = trim((string) ($store->hero_subtitle ?: 'Keperluan dapur dan barangan harian berkualiti untuk seisi keluarga.'));
         $heroImage = trim((string) ($store->hero_image_url ?: ''));
         $logoUrl = trim((string) ($store->store_logo_url ?: ''));
         $operatingHours = trim((string) ($store->operating_hours ?: 'Isnin – Sabtu, 9.00 pagi – 6.00 petang'));
@@ -505,9 +505,9 @@ final class KedaiModenStorefrontRenderer
       document.documentElement.style.setProperty('--km-primary', c);
       document.getElementById('km-store-name').textContent = store.store_name || 'Kedai Online';
       document.getElementById('km-foot-name').textContent = store.store_name || 'Kedai Online';
-      document.getElementById('km-hero-title').textContent = store.hero_title || 'Pilihan Harian, Mudah Dibeli';
-      document.getElementById('km-hero-subtitle').textContent = store.hero_subtitle || 'Produk pilihan untuk keperluan anda.';
-      document.getElementById('km-foot-sub').textContent = store.hero_subtitle || 'Belanja mudah tanpa daftar akaun.';
+      document.getElementById('km-hero-title').textContent = store.hero_title || 'Barangan Runcit Segar, Terus ke Dapur Anda';
+      document.getElementById('km-hero-subtitle').textContent = store.hero_subtitle || 'Keperluan dapur dan barangan harian berkualiti untuk seisi keluarga.';
+      document.getElementById('km-foot-sub').textContent = store.hero_subtitle || 'Keperluan dapur dan barangan harian berkualiti untuk seisi keluarga.';
       document.getElementById('km-foot-hours').textContent = store.operating_hours || 'Isnin – Sabtu, 9.00 pagi – 6.00 petang';
 
       const logo = document.getElementById('km-logo');
