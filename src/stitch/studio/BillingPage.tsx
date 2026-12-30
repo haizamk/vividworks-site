@@ -551,7 +551,7 @@ export function BillingPage() {
 
                     {activePlanKey === "pro" ? (
                       <Link
-                        to="/studio/commerce"
+                        to="/studio/modul"
                         className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl bg-[#0B7A5C] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#09644B]"
                       >
                         <Crown size={13} aria-hidden="true" />

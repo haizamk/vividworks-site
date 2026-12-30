@@ -216,6 +216,7 @@ export function AppRoutes() {
           <Route path="/studio/penggunaan" element={withAuth(<HostingUsagePage />)} />
           <Route path="/studio/pangkalan-data" element={withAuth(<DatabasesPage />)} />
           <Route path="/studio/modul" element={withAuth(<CommercePage />)} />
+          <Route path="/studio/commerce" element={<Navigate to="/studio/modul" replace />} />
           <Route path="/studio/kedai" element={withAuth(<CommercePage />)} />
           <Route path="/studio/stayloka" element={withAuth(<StayLokaPage />)} />
           <Route path="/studio/servisloka" element={withAuth(<ServisLokaPage />)} />
@@ -288,6 +289,7 @@ export function AppRoutes() {
         <Route path="/studio/penggunaan" element={withAuth(<HostingUsagePage />)} />
         <Route path="/studio/pangkalan-data" element={withAuth(<DatabasesPage />)} />
         <Route path="/studio/modul" element={withAuth(<CommercePage />)} />
+        <Route path="/studio/commerce" element={<Navigate to="/studio/modul" replace />} />
         <Route path="/studio/kedai" element={withAuth(<CommercePage />)} />
         <Route path="/studio/stayloka" element={withAuth(<StayLokaPage />)} />
         <Route path="/studio/servisloka" element={withAuth(<ServisLokaPage />)} />
