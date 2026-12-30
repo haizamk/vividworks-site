@@ -79,7 +79,7 @@ function buildStudioNav(
       label: "GOSME Suite",
       icon: Store,
       end: false,
-      matchPaths: ["/studio/modul", "/studio/kedai", "/studio/stayloka"],
+      matchPaths: ["/studio/modul", "/studio/kedai", "/studio/stayloka", "/studio/servisloka"],
     },
     {
       id: "analytics",

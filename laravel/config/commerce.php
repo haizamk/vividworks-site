@@ -38,6 +38,12 @@ return [
             'status' => 'active',
         ],
         [
+            'key' => 'servisloka',
+            'name' => 'ServisLoka — Aircond & Pembaikan',
+            'summary' => 'Katalog servis aircond, slot masa dengan kawalan kapasiti, mod pengesahan hibrid, sebut harga pembaikan, pautan tracking & WhatsApp Pilihan 3 + BYO Fonnte.',
+            'status' => 'active',
+        ],
+        [
             'key' => 'digital_lms',
             'name' => 'Produk Digital & Akademi',
             'summary' => 'Jual e-book, tiket webinar & kelas online dengan akses automatik.',

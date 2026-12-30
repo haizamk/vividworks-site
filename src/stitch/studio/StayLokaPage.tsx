@@ -211,6 +211,12 @@ export function StayLokaPage() {
               <Home size={13} aria-hidden="true" />
               StayLoka v1.0 (Homestay)
             </span>
+            <Link
+              to="/studio/servisloka"
+              className="rounded-full px-4 py-1.5 text-xs font-semibold text-[#52525B] hover:text-[#0E746D]"
+            >
+              ServisLoka v1.0 (Aircond)
+            </Link>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">

@@ -54,6 +54,10 @@ return [
         'api/stayloka',
         'api/stayloka/*',
         'api/public/stayloka/*',
+        // GOSME Suite — ServisLoka Aircond & Pembaikan
+        'api/servisloka',
+        'api/servisloka/*',
+        'api/public/servisloka/*',
     ],
 
     'allowed_methods' => ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],

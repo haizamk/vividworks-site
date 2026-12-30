@@ -23,6 +23,9 @@ use App\Http\Controllers\Api\Commerce\CommerceWebhookController;
 use App\Http\Controllers\Api\StayLoka\StayLokaMerchantController;
 use App\Http\Controllers\Api\StayLoka\StayLokaPublicController;
 use App\Http\Controllers\Api\StayLoka\StayLokaWebhookController;
+use App\Http\Controllers\Api\ServisLoka\ServisLokaMerchantController;
+use App\Http\Controllers\Api\ServisLoka\ServisLokaPublicController;
+use App\Http\Controllers\Api\ServisLoka\ServisLokaWebhookController;
 use App\Http\Controllers\Api\DatabaseHosting\TenantDatabaseController;
 use App\Http\Controllers\Api\CustomerMediaUploadController;
 use App\Http\Controllers\Api\MediaLibraryController;
@@ -291,8 +294,75 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
     Route::put('/stayloka/{projectId}/bookings/{bookingId}', [StayLokaMerchantController::class, 'updateBooking'])
         ->middleware(['verified', 'throttle:30,1'])
         ->where(['projectId' => '[A-Za-z0-9_]+', 'bookingId' => '[0-9a-f-]{36}']);
+
+    // GOSME Suite — ServisLoka v1.0 (Aircond & Pembaikan)
+    Route::get('/servisloka/{projectId}/business', [ServisLokaMerchantController::class, 'showBusiness'])
+        ->middleware(['verified', 'throttle:60,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::put('/servisloka/{projectId}/business', [ServisLokaMerchantController::class, 'updateBusiness'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::post('/servisloka/{projectId}/publish', [ServisLokaMerchantController::class, 'publishBusiness'])
+        ->middleware(['verified', 'throttle:12,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::get('/servisloka/{projectId}/packages', [ServisLokaMerchantController::class, 'indexPackages'])
+        ->middleware(['verified', 'throttle:60,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::post('/servisloka/{projectId}/packages', [ServisLokaMerchantController::class, 'storePackage'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::put('/servisloka/{projectId}/packages/{packageId}', [ServisLokaMerchantController::class, 'updatePackage'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where(['projectId' => '[A-Za-z0-9_]+', 'packageId' => '[0-9a-f-]{36}']);
+    Route::delete('/servisloka/{projectId}/packages/{packageId}', [ServisLokaMerchantController::class, 'destroyPackage'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where(['projectId' => '[A-Za-z0-9_]+', 'packageId' => '[0-9a-f-]{36}']);
+    Route::get('/servisloka/{projectId}/slots', [ServisLokaMerchantController::class, 'indexSlots'])
+        ->middleware(['verified', 'throttle:60,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::post('/servisloka/{projectId}/slots', [ServisLokaMerchantController::class, 'storeSlot'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::put('/servisloka/{projectId}/slots/{slotId}', [ServisLokaMerchantController::class, 'updateSlot'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where(['projectId' => '[A-Za-z0-9_]+', 'slotId' => '[0-9a-f-]{36}']);
+    Route::post('/servisloka/{projectId}/blocked-dates', [ServisLokaMerchantController::class, 'blockDate'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::delete('/servisloka/{projectId}/blocked-dates/{date}', [ServisLokaMerchantController::class, 'unblockDate'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where(['projectId' => '[A-Za-z0-9_]+', 'date' => '\d{4}-\d{2}-\d{2}']);
+    Route::get('/servisloka/{projectId}/bookings', [ServisLokaMerchantController::class, 'indexBookings'])
+        ->middleware(['verified', 'throttle:60,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::put('/servisloka/{projectId}/bookings/{bookingId}/status', [ServisLokaMerchantController::class, 'updateBookingStatus'])
+        ->middleware(['verified', 'throttle:30,1'])
+        ->where(['projectId' => '[A-Za-z0-9_]+', 'bookingId' => '[0-9a-f-]{36}']);
+    Route::put('/servisloka/{projectId}/bookings/{bookingId}/quote', [ServisLokaMerchantController::class, 'upsertQuote'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where(['projectId' => '[A-Za-z0-9_]+', 'bookingId' => '[0-9a-f-]{36}']);
+    Route::get('/servisloka/{projectId}/whatsapp-logs', [ServisLokaMerchantController::class, 'indexWhatsAppLogs'])
+        ->middleware(['verified', 'throttle:60,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
     });
 });
+
+Route::prefix('public/servisloka/{slug}')->where(['slug' => '[a-z0-9-]{2,63}'])->group(function (): void {
+    Route::get('/', [ServisLokaPublicController::class, 'showBusiness'])->middleware('throttle:120,1');
+    Route::get('/availability', [ServisLokaPublicController::class, 'availability'])->middleware('throttle:120,1');
+    Route::post('/damage-photos', [ServisLokaPublicController::class, 'uploadDamagePhoto'])->middleware('throttle:10,1');
+    Route::post('/bookings', [ServisLokaPublicController::class, 'createBooking'])->middleware('throttle:20,1');
+    Route::post('/lookup', [ServisLokaPublicController::class, 'lookup'])->middleware('throttle:20,1');
+    Route::get('/tracking/{token}', [ServisLokaPublicController::class, 'showTracking'])->middleware('throttle:60,1');
+    Route::post('/tracking/{token}/quote-decision', [ServisLokaPublicController::class, 'decideQuote'])->middleware('throttle:20,1');
+});
+
+Route::post('/webhooks/servisloka/toyyibpay/{businessId}', [ServisLokaWebhookController::class, 'toyyibpay'])
+    ->whereUuid('businessId')
+    ->middleware('throttle:120,1');
+Route::post('/webhooks/servisloka/billplz/{businessId}', [ServisLokaWebhookController::class, 'billplz'])
+    ->whereUuid('businessId')
+    ->middleware('throttle:120,1');
 
 Route::prefix('public/stayloka/{slug}')->where(['slug' => '[a-z0-9-]{2,63}'])->group(function (): void {
     Route::get('/', [StayLokaPublicController::class, 'showProperty'])->middleware('throttle:120,1');
