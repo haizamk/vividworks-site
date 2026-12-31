@@ -33,6 +33,7 @@ export type GrapesEditorState = {
   canRedo: boolean;
   selectedLabel: string | null;
   selectedIsImageSlot: boolean;
+  selectedImageUrl?: string | null;
   selectedIsAnimatedText: boolean;
   selectedIsTextEditable: boolean;
   selectedTextPreview: string;
@@ -54,6 +55,7 @@ export type GrapesEditorExport = {
   toggleOutlines: () => void;
   togglePreview: () => void;
   insertImageUrl: (url: string, alt?: string) => void;
+  insertVideoHtml?: (html: string) => void;
   getSelectedTextSnapshot: () => SelectedTextSnapshot | null;
   updateSelectedText: (patch: {
     text?: string;
@@ -763,6 +765,11 @@ export function GrapesSpikeCanvas({
         textEditRef.current?.();
       },
     });
+    editor.Commands.add("gosme-open-media", {
+      run: () => {
+        mediaTabRef.current?.();
+      },
+    });
 
     // Lock Starter attribution badge inside GrapesJS so Starter users cannot delete or edit it
     editor.Components.addType("gosme-badge-starter", {
@@ -845,6 +852,10 @@ export function GrapesSpikeCanvas({
       const um = editor.UndoManager;
       const selected = editor.getSelected() as unknown as GjsComponentLike | undefined;
       const imageTarget = findImageOrFallbackTarget(selected);
+      const imageAttrs = imageTarget?.get("type") === "image" ? imageTarget.getAttributes?.() : undefined;
+      const selectedImageUrl = typeof imageAttrs?.src === "string" && imageAttrs.src.trim() !== ""
+        ? imageAttrs.src.trim()
+        : null;
       const isText = isTextEditableComponent(selected);
       const snapshot = isText ? readTextSnapshot(selected) : null;
       stateChangeRef.current?.({
@@ -854,6 +865,7 @@ export function GrapesSpikeCanvas({
           ? (selected.getName?.() ?? String(selected.get("tagName") || "Elemen"))
           : null,
         selectedIsImageSlot: Boolean(imageTarget),
+        selectedImageUrl,
         selectedIsAnimatedText: selected?.get("type") === "gosme-animated-text",
         selectedIsTextEditable: isText,
         selectedTextPreview: snapshot?.text.slice(0, 60) ?? "",
@@ -877,6 +889,25 @@ export function GrapesSpikeCanvas({
           label:
             '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>',
           command: "gosme-open-text-editor",
+        },
+        ...current,
+      ]);
+    };
+
+    const ensureMediaToolbarButton = (comp: GjsComponentLike | undefined) => {
+      if (!comp || !comp.set) return;
+      const imgTarget = findImageOrFallbackTarget(comp);
+      if (!imgTarget) return;
+      const current = comp.get("toolbar");
+      if (!Array.isArray(current)) return;
+      if (current.some((item: { id?: string }) => item?.id === "gosme-open-media")) return;
+      comp.set("toolbar", [
+        {
+          id: "gosme-open-media",
+          attributes: { title: "Koleksi Media & Video", class: "gjs-toolbar-item" },
+          label:
+            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>',
+          command: "gosme-open-media",
         },
         ...current,
       ]);
@@ -925,6 +956,7 @@ export function GrapesSpikeCanvas({
     editor.on("canvas:frame:load", bindCanvasDblClick);
     editor.on("component:selected", (comp: unknown) => {
       ensureTextToolbarButton(comp as GjsComponentLike);
+      ensureMediaToolbarButton(comp as GjsComponentLike);
       dedupeSelectorManagerPanels(selectorsContainer, stylesContainer);
     });
     editor.on("component:selected component:deselected change:changesCount update", emitState);
@@ -1063,6 +1095,27 @@ export function GrapesSpikeCanvas({
         }
         const wrapper = editor.getWrapper();
         wrapper?.append(`<img src="${url}" alt="${alt}" style="max-width:100%;height:auto;display:block;margin:16px auto;" />`);
+        emitState();
+      },
+      insertVideoHtml: (html: string) => {
+        const selected = editor.getSelected() as unknown as GjsComponentLike | undefined;
+        const target = findImageOrFallbackTarget(selected) ?? selected;
+        if (target && typeof target.replaceWith === "function") {
+          const isImg = target.get("type") === "image";
+          const isFallback = isFallbackPlaceholder(target);
+          const isVideoEmbed = (target.getClasses?.() ?? []).includes("gosme-video-embed");
+          if (isImg || isFallback || isVideoEmbed) {
+            const replaced = target.replaceWith(html);
+            const nextComp = Array.isArray(replaced) ? replaced[0] : replaced;
+            if (nextComp) {
+              editor.select(nextComp as unknown as Parameters<typeof editor.select>[0]);
+            }
+            emitState();
+            return;
+          }
+        }
+        const wrapper = editor.getWrapper();
+        wrapper?.append(html);
         emitState();
       },
       getSelectedTextSnapshot: () => {

@@ -1,5 +1,6 @@
-import { CheckCircle2, Image as ImageIcon, Loader2, Sparkles, Wand2, X } from "lucide-react";
+import { CheckCircle2, FolderOpen, Image as ImageIcon, Loader2, Sparkles, Wand2, X } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { KoleksiMediaModal } from "../../components/studio/KoleksiMediaModal.tsx";
 import {
   dispatchAiImageGeneration,
   fetchAiRoutingJob,
@@ -167,9 +168,10 @@ export function SuiteAiImageButton({
   disabled = false,
 }: SuiteAiImageButtonProps) {
   const [open, setOpen] = useState(false);
+  const [koleksiOpen, setKoleksiOpen] = useState(false);
 
   return (
-    <>
+    <span className="inline-flex flex-wrap items-center gap-1.5">
       <button
         type="button"
         disabled={disabled || !projectId}
@@ -178,6 +180,16 @@ export function SuiteAiImageButton({
       >
         <Sparkles size={11} aria-hidden="true" />
         <span>{label}</span>
+      </button>
+
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => setKoleksiOpen(true)}
+        className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-[#0F6B54]/40 bg-[#E8F3EF] px-2.5 text-[11px] font-bold text-[#0F6B54] transition hover:bg-[#0F6B54] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        <FolderOpen size={11} aria-hidden="true" />
+        <span>Koleksi Media</span>
       </button>
 
       {open ? (
@@ -196,7 +208,20 @@ export function SuiteAiImageButton({
           }}
         />
       ) : null}
-    </>
+
+      {koleksiOpen ? (
+        <KoleksiMediaModal
+          open={koleksiOpen}
+          onClose={() => setKoleksiOpen(false)}
+          projectId={projectId}
+          allowVideoReplace={false}
+          onSelectImage={(url) => {
+            onSelectImage(url);
+            setKoleksiOpen(false);
+          }}
+        />
+      ) : null}
+    </span>
   );
 }
 

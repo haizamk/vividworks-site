@@ -22,12 +22,31 @@ final class CloudflarePublishApiClient
             $encodedKey,
         );
 
-        $response = $this->client()
+        $response = $this->client(120)
             ->withHeaders(['Content-Type' => $contentType])
             ->withBody($body, $contentType)
             ->put($url);
 
         $this->assertSuccess($response, 'R2 put');
+    }
+
+    public function deleteR2Object(string $objectKey): void
+    {
+        $encodedKey = $this->encodeObjectKey($objectKey);
+        $url = sprintf(
+            '%s/accounts/%s/r2/buckets/%s/objects/%s',
+            self::API_BASE,
+            CloudflarePublishDeliveryConfig::accountId(),
+            rawurlencode(CloudflarePublishDeliveryConfig::bucket()),
+            $encodedKey,
+        );
+
+        $response = $this->client()->delete($url);
+        if ($response->status() === 404) {
+            return;
+        }
+
+        $this->assertSuccess($response, 'R2 delete');
     }
 
     /**
@@ -65,7 +84,7 @@ final class CloudflarePublishApiClient
         $this->assertSuccess($response, 'KV delete');
     }
 
-    private function client(): PendingRequest
+    private function client(int $timeout = 60): PendingRequest
     {
         $token = CloudflarePublishDeliveryConfig::apiToken();
         if ($token === null) {
@@ -73,7 +92,7 @@ final class CloudflarePublishApiClient
         }
 
         return Http::withToken($token)
-            ->timeout(60)
+            ->timeout($timeout)
             ->acceptJson();
     }
 

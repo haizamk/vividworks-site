@@ -226,6 +226,14 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
         ->middleware(['verified', 'throttle:60,1']);
     Route::post('/media/upload', [CustomerMediaUploadController::class, 'store'])
         ->middleware(['verified', 'throttle:30,1,media-upload']);
+    Route::post('/media/video-links', [CustomerMediaUploadController::class, 'storeVideoLink'])
+        ->middleware(['verified', 'throttle:30,1']);
+    Route::put('/media/{id}', [CustomerMediaUploadController::class, 'update'])
+        ->middleware(['verified', 'throttle:30,1'])
+        ->where('id', '[0-9a-fA-F-]+');
+    Route::delete('/media/{id}', [CustomerMediaUploadController::class, 'destroy'])
+        ->middleware(['verified', 'throttle:30,1'])
+        ->where('id', '[0-9a-fA-F-]+');
     Route::get('/support/tickets', [SupportTicketsController::class, 'index'])
         ->middleware(['verified', 'throttle:60,1']);
     Route::post('/support/tickets', [SupportTicketsController::class, 'store'])

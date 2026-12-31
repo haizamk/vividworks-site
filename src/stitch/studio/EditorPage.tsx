@@ -36,6 +36,7 @@ import {
 import { Logo } from "../../components/brand/Logo.tsx";
 import { Seo } from "../../components/seo/Seo.tsx";
 import { EditorPublishModal } from "../../components/studio/EditorPublishModal.tsx";
+import { KoleksiMediaModal } from "../../components/studio/KoleksiMediaModal.tsx";
 import { MobileTextEditModal } from "../../components/editor/MobileTextEditModal.tsx";
 import type {
   GrapesDeviceName,
@@ -166,6 +167,7 @@ export function EditorPage() {
   const [traitsEl, setTraitsEl] = useState<HTMLDivElement | null>(null);
 
   const [grapesExport, setGrapesExport] = useState<GrapesEditorExport | null>(null);
+  const [koleksiMediaOpen, setKoleksiMediaOpen] = useState(false);
   const [textEditModalOpen, setTextEditModalOpen] = useState(false);
   const [textEditSnapshot, setTextEditSnapshot] = useState<SelectedTextSnapshot | null>(null);
   const [grapesState, setGrapesState] = useState<GrapesEditorState>({
@@ -173,6 +175,7 @@ export function EditorPage() {
     canRedo: false,
     selectedLabel: null,
     selectedIsImageSlot: false,
+    selectedImageUrl: null,
     selectedIsAnimatedText: false,
     selectedIsTextEditable: false,
     selectedTextPreview: "",
@@ -866,6 +869,17 @@ export function EditorPage() {
                       : "Tip: Klik kotak gambar/kelabu di kanvas dahulu (atau double-click), kemudian pilih gambar di bawah."}
                   </div>
 
+                  {apiConfigured ? (
+                    <button
+                      type="button"
+                      onClick={() => setKoleksiMediaOpen(true)}
+                      className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#0F6B54] bg-[#E8F3EF] text-xs font-bold text-[#0F6B54] transition hover:bg-[#0F6B54] hover:text-white"
+                    >
+                      <ImageIcon size={14} aria-hidden="true" />
+                      Buka Koleksi Media &amp; Video
+                    </button>
+                  ) : null}
+
                   {mediaNotice ? (
                     <div
                       role="status"
@@ -1105,6 +1119,10 @@ export function EditorPage() {
                 onEditorReady={(editor) => setGrapesExport(editor)}
                 onStateChange={(nextState) => setGrapesState(nextState)}
                 onRequestMediaTab={() => {
+                  if (apiConfigured) {
+                    setKoleksiMediaOpen(true);
+                    return;
+                  }
                   setShowLeftPanel(true);
                   if (typeof window !== "undefined" && window.innerWidth < 768) {
                     setShowRightPanel(false);
@@ -1136,6 +1154,10 @@ export function EditorPage() {
                     <button
                       type="button"
                       onClick={() => {
+                        if (apiConfigured) {
+                          setKoleksiMediaOpen(true);
+                          return;
+                        }
                         setShowLeftPanel(true);
                         if (typeof window !== "undefined" && window.innerWidth < 768) {
                           setShowRightPanel(false);
@@ -1145,7 +1167,7 @@ export function EditorPage() {
                       className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[#0F6B54] px-2.5 text-[11px] font-semibold text-white hover:bg-[#138568]"
                     >
                       <ImageIcon size={12} aria-hidden="true" />
-                      Ganti Gambar
+                      Koleksi Media
                     </button>
                   ) : null}
                   <button
@@ -1235,6 +1257,17 @@ export function EditorPage() {
             </div>
           </aside>
         </div>
+
+        <KoleksiMediaModal
+          open={koleksiMediaOpen}
+          onClose={() => setKoleksiMediaOpen(false)}
+          projectId={projectId}
+          selectedImageUrl={grapesState.selectedImageUrl ?? null}
+          allowVideoReplace
+          onSelectImage={(url, alt) => grapesExport?.insertImageUrl(url, alt)}
+          onInsertVideoHtml={(html) => grapesExport?.insertVideoHtml?.(html)}
+          onCollectionChanged={() => void refreshEditorMediaLibrary()}
+        />
 
         <MobileTextEditModal
           open={textEditModalOpen}

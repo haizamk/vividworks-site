@@ -10,6 +10,7 @@ import {
   Globe,
   HardDrive,
   Headphones,
+  Image as ImageIcon,
   LayoutDashboard,
   Link2,
   LogOut,
@@ -97,6 +98,14 @@ function buildStudioNav(
       label: "Penjana AI",
       icon: Sparkles,
       end: false,
+    },
+    {
+      id: "media",
+      to: "/studio/media",
+      label: "Media Saya",
+      icon: ImageIcon,
+      end: false,
+      matchPaths: ["/studio/media"],
     },
     {
       id: "commerce",

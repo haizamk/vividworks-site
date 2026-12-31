@@ -52,6 +52,9 @@ const EditorPage = lazy(() =>
 const AiPage = lazy(() =>
   import("../stitch/studio/AiPage.tsx").then((module) => ({ default: module.AiPage })),
 );
+const MediaPage = lazy(() =>
+  import("../stitch/studio/MediaPage.tsx").then((module) => ({ default: module.MediaPage })),
+);
 const AnalyticsPage = lazy(() =>
   import("../stitch/studio/AnalyticsPage.tsx").then((module) => ({ default: module.AnalyticsPage })),
 );
@@ -218,6 +221,7 @@ export function AppRoutes() {
           <Route path="/studio/editor" element={withAuth(<EditorPage />)} />
           <Route path="/studio/preview" element={withAuth(<GenerationPreviewPage />)} />
           <Route path="/studio/ai" element={withAuth(<AiPage />)} />
+          <Route path="/studio/media" element={withAuth(<MediaPage />)} />
           <Route path="/studio/analitik" element={withAuth(<AnalyticsPage />)} />
           <Route path="/studio/penggunaan" element={withAuth(<HostingUsagePage />)} />
           <Route path="/studio/pangkalan-data" element={withAuth(<DatabasesPage />)} />
@@ -294,6 +298,7 @@ export function AppRoutes() {
         <Route path="/studio/editor" element={withAuth(<EditorPage />)} />
         <Route path="/studio/preview" element={withAuth(<GenerationPreviewPage />)} />
         <Route path="/studio/ai" element={withAuth(<AiPage />)} />
+        <Route path="/studio/media" element={withAuth(<MediaPage />)} />
         <Route path="/studio/analitik" element={withAuth(<AnalyticsPage />)} />
         <Route path="/studio/penggunaan" element={withAuth(<HostingUsagePage />)} />
         <Route path="/studio/pangkalan-data" element={withAuth(<DatabasesPage />)} />

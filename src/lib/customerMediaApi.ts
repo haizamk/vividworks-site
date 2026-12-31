@@ -1,8 +1,18 @@
 import { authRequestHeaders, clearAuthSession, getBearerToken } from "./authSession.ts";
 import { IdentityApiError, laravelIdentityApiBase } from "./identityApi.ts";
 
+export type MediaTypeKind = "image" | "video" | "video_link";
+export type MediaSourceKind = "upload" | "ai_generated" | "external_link";
+
 export type CustomerUploadedMedia = {
   id: string;
+  origin?: "upload" | "ai_generated";
+  media_type?: MediaTypeKind;
+  source?: MediaSourceKind;
+  folder?: string;
+  video_provider?: "r2" | "youtube" | "tiktok" | "facebook" | "vimeo" | null;
+  embed_url?: string | null;
+  project_id?: string | null;
   r2_key: string;
   public_url: string;
   mime_type: string;
@@ -11,8 +21,30 @@ export type CustomerUploadedMedia = {
   created_at: string | null;
 };
 
-const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
-const MAX_RAW_BYTES = 15 * 1024 * 1024;
+export type MediaCollectionSummary = {
+  total_count: number;
+  image_count: number;
+  video_count: number;
+  ai_count: number;
+  link_count: number;
+  used_bytes: number;
+  quota_bytes: number | null;
+  plan_code: string;
+  video_upload_allowed: boolean;
+  max_image_bytes: number;
+  max_video_bytes: number;
+};
+
+export type MediaCollectionResponse = {
+  data: CustomerUploadedMedia[];
+  folders: string[];
+  summary: MediaCollectionSummary;
+};
+
+const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const ALLOWED_VIDEO_TYPES = new Set(["video/mp4", "video/webm"]);
+const MAX_RAW_IMAGE_BYTES = 15 * 1024 * 1024;
+export const MAX_VIDEO_UPLOAD_BYTES = 25 * 1024 * 1024;
 const DIRECT_UPLOAD_THRESHOLD_BYTES = 750 * 1024;
 const TARGET_COMPRESSED_BYTES = 850 * 1024;
 const MAX_DIMENSION_PX = 1600;
@@ -80,10 +112,10 @@ function canvasToBlob(canvas: HTMLCanvasElement, mime: string, quality: number):
  * under proxy body limits (target <= 850 KB, max 1600px on the longest edge).
  */
 export async function compressImageForUpload(file: File): Promise<File> {
-  if (!ALLOWED_TYPES.has(file.type)) {
+  if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
     throw new Error("Hanya fail gambar JPG, PNG, atau WebP dibenarkan.");
   }
-  if (file.size > MAX_RAW_BYTES) {
+  if (file.size > MAX_RAW_IMAGE_BYTES) {
     throw new Error("Saiz fail gambar melebihi had 15 MB.");
   }
   if (typeof document === "undefined" || file.size <= DIRECT_UPLOAD_THRESHOLD_BYTES) {
@@ -136,33 +168,86 @@ export async function compressImageForUpload(file: File): Promise<File> {
   return file;
 }
 
-export async function fetchCustomerUploads(): Promise<CustomerUploadedMedia[]> {
+const DEFAULT_SUMMARY: MediaCollectionSummary = {
+  total_count: 0,
+  image_count: 0,
+  video_count: 0,
+  ai_count: 0,
+  link_count: 0,
+  used_bytes: 0,
+  quota_bytes: 500 * 1024 * 1024,
+  plan_code: "free",
+  video_upload_allowed: false,
+  max_image_bytes: 5 * 1024 * 1024,
+  max_video_bytes: MAX_VIDEO_UPLOAD_BYTES,
+};
+
+export async function fetchMediaCollection(params?: {
+  type?: "all" | "image" | "video" | "ai" | "link";
+  folder?: string;
+  search?: string;
+  limit?: number;
+}): Promise<MediaCollectionResponse> {
   const base = requireBase();
   requireToken();
-  const response = await fetch(`${base}/api/media/uploads`, {
+  const qs = new URLSearchParams();
+  if (params?.type && params.type !== "all") qs.set("type", params.type);
+  if (params?.folder && params.folder !== "Semua") qs.set("folder", params.folder);
+  if (params?.search?.trim()) qs.set("search", params.search.trim());
+  if (params?.limit) qs.set("limit", String(params.limit));
+
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  const response = await fetch(`${base}/api/media/uploads${suffix}`, {
     method: "GET",
     headers: authRequestHeaders({ Accept: "application/json" }),
   });
   const body = await parseJsonOrThrow(response);
-  return Array.isArray(body.data) ? (body.data as CustomerUploadedMedia[]) : [];
+
+  return {
+    data: Array.isArray(body.data) ? (body.data as CustomerUploadedMedia[]) : [],
+    folders: Array.isArray(body.folders)
+      ? (body.folders as string[])
+      : ["Umum", "Logo", "Hero", "Produk", "Video"],
+    summary: (body.summary as MediaCollectionSummary | undefined) ?? DEFAULT_SUMMARY,
+  };
+}
+
+export async function fetchCustomerUploads(): Promise<CustomerUploadedMedia[]> {
+  const collection = await fetchMediaCollection();
+  return collection.data;
 }
 
 export async function uploadCustomerMedia(
   file: File,
   projectId?: string | null,
   altText?: string,
+  folder?: string,
 ): Promise<CustomerUploadedMedia> {
   const base = requireBase();
   requireToken();
-  const optimized = await compressImageForUpload(file);
+
+  let payloadFile: File;
+  if (ALLOWED_VIDEO_TYPES.has(file.type)) {
+    if (file.size > MAX_VIDEO_UPLOAD_BYTES) {
+      throw new Error("Saiz video tidak boleh melebihi 25 MB.");
+    }
+    payloadFile = file;
+  } else if (ALLOWED_IMAGE_TYPES.has(file.type)) {
+    payloadFile = await compressImageForUpload(file);
+  } else {
+    throw new Error("Hanya gambar (JPG, PNG, WebP) atau video (MP4, WebM) dibenarkan.");
+  }
 
   const form = new FormData();
-  form.append("file", optimized);
+  form.append("file", payloadFile);
   if (projectId && projectId.trim()) {
     form.append("project_id", projectId.trim());
   }
   if (altText && altText.trim()) {
     form.append("alt_text", altText.trim());
+  }
+  if (folder && folder.trim()) {
+    form.append("folder", folder.trim());
   }
 
   const response = await fetch(`${base}/api/media/upload`, {
@@ -172,4 +257,56 @@ export async function uploadCustomerMedia(
   });
   const body = await parseJsonOrThrow(response);
   return body.data as CustomerUploadedMedia;
+}
+
+export async function saveMediaVideoLink(payload: {
+  url: string;
+  label?: string;
+  folder?: string;
+  project_id?: string | null;
+}): Promise<CustomerUploadedMedia> {
+  const base = requireBase();
+  requireToken();
+  const response = await fetch(`${base}/api/media/video-links`, {
+    method: "POST",
+    headers: authRequestHeaders({
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    }),
+    body: JSON.stringify(payload),
+  });
+  const body = await parseJsonOrThrow(response);
+  return body.data as CustomerUploadedMedia;
+}
+
+export async function updateMediaItem(
+  id: string,
+  patch: { label?: string; folder?: string },
+): Promise<CustomerUploadedMedia> {
+  const base = requireBase();
+  requireToken();
+  const response = await fetch(`${base}/api/media/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    headers: authRequestHeaders({
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    }),
+    body: JSON.stringify(patch),
+  });
+  const body = await parseJsonOrThrow(response);
+  return body.data as CustomerUploadedMedia;
+}
+
+export async function deleteMediaItem(
+  id: string,
+  origin: "upload" | "ai_generated" = "upload",
+): Promise<void> {
+  const base = requireBase();
+  requireToken();
+  const qs = origin === "ai_generated" ? "?origin=ai_generated" : "";
+  const response = await fetch(`${base}/api/media/${encodeURIComponent(id)}${qs}`, {
+    method: "DELETE",
+    headers: authRequestHeaders({ Accept: "application/json" }),
+  });
+  await parseJsonOrThrow(response);
 }
