@@ -36,6 +36,8 @@ return [
         'api/billing/pro-monthly/consent',
         'api/billing/pro-monthly/checkout',
         'api/billing/paypal/capture-order',
+        'api/billing/suite-slot/consent',
+        'api/billing/suite-slot/checkout',
         // Promotions banner (gosme.my) & support tickets (app.gosme.my)
         'api/public/promotions/active',
         'api/support/tickets',
@@ -65,6 +67,11 @@ return [
         'api/autopro',
         'api/autopro/*',
         'api/public/autopro/*',
+        // GOSME Suite Slot Sistem Aktif
+        'api/suite/*',
+        // GOSME Urus Domain (Sub Domain & Custom Domain)
+        'api/domains',
+        'api/domains/*',
     ],
 
     'allowed_methods' => ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
