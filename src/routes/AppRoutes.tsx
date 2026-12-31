@@ -61,6 +61,9 @@ const HostingUsagePage = lazy(() =>
 const DatabasesPage = lazy(() =>
   import("../stitch/studio/DatabasesPage.tsx").then((module) => ({ default: module.DatabasesPage })),
 );
+const DomainsPage = lazy(() =>
+  import("../stitch/studio/DomainsPage.tsx").then((module) => ({ default: module.DomainsPage })),
+);
 const CommercePage = lazy(() =>
   import("../stitch/studio/CommercePage.tsx").then((module) => ({ default: module.CommercePage })),
 );
@@ -209,6 +212,9 @@ export function AppRoutes() {
           <Route path="/wizard" element={withAuth(<WizardPage />)} />
           <Route path="/studio" element={withAuth(<DashboardPage />)} />
           <Route path="/studio/laman" element={withAuth(<SitesPage />)} />
+          <Route path="/studio/domain" element={<Navigate to="/studio/domain/subdomain" replace />} />
+          <Route path="/studio/domain/subdomain" element={withAuth(<DomainsPage />)} />
+          <Route path="/studio/domain/custom" element={withAuth(<DomainsPage />)} />
           <Route path="/studio/editor" element={withAuth(<EditorPage />)} />
           <Route path="/studio/preview" element={withAuth(<GenerationPreviewPage />)} />
           <Route path="/studio/ai" element={withAuth(<AiPage />)} />
@@ -282,6 +288,9 @@ export function AppRoutes() {
         <Route path="/autopro/:slug/jejak/:token" element={<AutoProPublicPage />} />
         <Route path="/studio" element={withAuth(<DashboardPage />)} />
         <Route path="/studio/laman" element={withAuth(<SitesPage />)} />
+        <Route path="/studio/domain" element={<Navigate to="/studio/domain/subdomain" replace />} />
+        <Route path="/studio/domain/subdomain" element={withAuth(<DomainsPage />)} />
+        <Route path="/studio/domain/custom" element={withAuth(<DomainsPage />)} />
         <Route path="/studio/editor" element={withAuth(<EditorPage />)} />
         <Route path="/studio/preview" element={withAuth(<GenerationPreviewPage />)} />
         <Route path="/studio/ai" element={withAuth(<AiPage />)} />

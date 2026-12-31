@@ -35,6 +35,8 @@ use App\Http\Controllers\Api\ServisLoka\ServisLokaWebhookController;
 use App\Http\Controllers\Api\AutoPro\AutoProMerchantController;
 use App\Http\Controllers\Api\AutoPro\AutoProPublicController;
 use App\Http\Controllers\Api\DatabaseHosting\TenantDatabaseController;
+use App\Http\Controllers\Api\Domains\CustomDomainDeliveryController;
+use App\Http\Controllers\Api\Domains\TenantDomainController;
 use App\Http\Controllers\Api\CustomerMediaUploadController;
 use App\Http\Controllers\Api\MediaLibraryController;
 use App\Http\Controllers\Api\ContactController;
@@ -75,6 +77,11 @@ Route::get('/public/marketing-pricing', PublicMarketingPricingController::class)
     ->middleware('throttle:120,1');
 Route::get('/public/promotions/active', [PublicPromotionsController::class, 'active'])
     ->middleware('throttle:120,1');
+Route::get('/public/custom-domains/caddy-ask', [CustomDomainDeliveryController::class, 'caddyAsk'])
+    ->middleware('throttle:240,1');
+Route::get('/public/custom-domains/serve/{path?}', [CustomDomainDeliveryController::class, 'serve'])
+    ->where('path', '.*')
+    ->middleware('throttle:300,1');
 
 Route::get('/site-releases/{releaseId}', [SiteReleasePublicController::class, 'meta'])
     ->where('releaseId', '[0-9a-f-]{36}')
@@ -183,6 +190,19 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
         ->middleware(['verified', 'throttle:20,1']);
     Route::get('/suite/slots', [SuiteSlotController::class, 'show'])
         ->middleware(['verified', 'throttle:60,1']);
+    Route::get('/domains/overview', [TenantDomainController::class, 'overview'])
+        ->middleware(['verified', 'throttle:60,1']);
+    Route::post('/domains/custom', [TenantDomainController::class, 'storeCustomDomain'])
+        ->middleware(['verified', 'throttle:20,1']);
+    Route::put('/domains/custom/{id}', [TenantDomainController::class, 'updateCustomDomain'])
+        ->middleware(['verified', 'throttle:30,1'])
+        ->whereUuid('id');
+    Route::post('/domains/custom/{id}/verify', [TenantDomainController::class, 'verifyCustomDomain'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->whereUuid('id');
+    Route::delete('/domains/custom/{id}', [TenantDomainController::class, 'destroyCustomDomain'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->whereUuid('id');
     Route::get('/media-library', [MediaLibraryController::class, 'index'])
         ->middleware(['verified', 'throttle:60,1']);
     Route::get('/media-library/quota', [MediaLibraryController::class, 'quota'])

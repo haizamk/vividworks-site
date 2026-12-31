@@ -11,6 +11,7 @@ import {
   HardDrive,
   Headphones,
   LayoutDashboard,
+  Link2,
   LogOut,
   Menu,
   PenLine,
@@ -35,6 +36,12 @@ import { studioEditorPath } from "../../lib/studioProjectRoutes.ts";
 import { DemoBanner } from "../DemoBanner.tsx";
 import { demoUser } from "../demo.ts";
 
+type StudioNavSubItem = {
+  id: string;
+  to: string;
+  label: string;
+};
+
 type StudioNavItem = {
   id: string;
   to: string;
@@ -42,6 +49,7 @@ type StudioNavItem = {
   icon: typeof LayoutDashboard;
   end: boolean;
   matchPaths?: readonly string[];
+  children?: readonly StudioNavSubItem[];
 };
 
 function buildStudioNav(
@@ -57,6 +65,18 @@ function buildStudioNav(
       icon: Globe,
       end: false,
       matchPaths: ["/studio/laman", "/studio/preview"],
+    },
+    {
+      id: "domains",
+      to: "/studio/domain/subdomain",
+      label: "Urus Domain",
+      icon: Link2,
+      end: false,
+      matchPaths: ["/studio/domain"],
+      children: [
+        { id: "domains-sub", to: "/studio/domain/subdomain", label: "Sub Domain" },
+        { id: "domains-custom", to: "/studio/domain/custom", label: "Custom Domain" },
+      ],
     },
     {
       id: "editor",
@@ -134,6 +154,9 @@ export function StudioShell({
   const [editorNotice, setEditorNotice] = useState<string | null>(null);
   const [notifOpen, setNotifOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [domainsOpen, setDomainsOpen] = useState<boolean>(() =>
+    pathname.startsWith("/studio/domain"),
+  );
   const [rememberedProjectId, setRememberedProjectId] = useState<string | null>(() =>
     getActiveProjectId(),
   );
@@ -158,6 +181,9 @@ export function StudioShell({
 
   useEffect(() => {
     setEditorNotice(null);
+    if (pathname.startsWith("/studio/domain")) {
+      setDomainsOpen(true);
+    }
   }, [editorBlockedReason, pathname]);
 
   useEffect(() => {
@@ -195,7 +221,20 @@ export function StudioShell({
   const matches = useMemo(() => {
     const needle = query.trim().toLowerCase();
     if (!needle) return [];
-    return studioNav.filter((item) => item.label.toLowerCase().includes(needle));
+    const results: Array<{ id: string; to: string; label: string }> = [];
+    for (const item of studioNav) {
+      if (item.label.toLowerCase().includes(needle)) {
+        results.push({ id: item.id, to: item.to, label: item.label });
+      }
+      if (item.children) {
+        for (const child of item.children) {
+          if (child.label.toLowerCase().includes(needle)) {
+            results.push({ id: child.id, to: child.to, label: `${item.label} → ${child.label}` });
+          }
+        }
+      }
+    }
+    return results;
   }, [query, studioNav]);
 
   useEffect(() => {
@@ -329,6 +368,60 @@ export function StudioShell({
                     <item.icon size={17} className="text-[#6B7280]" aria-hidden="true" />
                     <span className="truncate">{item.label}</span>
                   </button>
+                );
+              }
+              if (item.children && item.children.length > 0) {
+                const isExpanded = domainsOpen || active;
+                return (
+                  <div key={item.id} className="space-y-0.5">
+                    <button
+                      type="button"
+                      aria-expanded={isExpanded}
+                      onClick={() => setDomainsOpen((prev) => !prev)}
+                      className={cx(navClasses, "cursor-pointer justify-between")}
+                    >
+                      <span className="flex min-w-0 items-center gap-3">
+                        <item.icon
+                          size={17}
+                          className={active ? "text-[#0B7A5C]" : "text-[#6B7280]"}
+                          aria-hidden="true"
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      <ChevronDown
+                        size={15}
+                        className={cx(
+                          "shrink-0 text-[#6B7280] transition-transform duration-150",
+                          isExpanded ? "rotate-180 text-[#0B7A5C]" : "",
+                        )}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    {isExpanded ? (
+                      <div className="ml-6 flex flex-col gap-0.5 border-l border-[#E5E3DC] pl-3">
+                        {item.children.map((child) => {
+                          const childActive =
+                            pathname === child.to || pathname.startsWith(`${child.to}/`);
+                          return (
+                            <NavLink
+                              key={child.id}
+                              to={child.to}
+                              onClick={() => setOpen(false)}
+                              aria-current={childActive ? "page" : undefined}
+                              className={cx(
+                                "flex min-h-8 items-center rounded-lg px-2.5 py-1.5 text-[12.5px] transition-colors",
+                                childActive
+                                  ? "bg-[#EDF7F2] font-semibold text-[#0B7A5C]"
+                                  : "font-medium text-[#4B5563] hover:bg-[#F5F4F0] hover:text-[#111827]",
+                              )}
+                            >
+                              {child.label}
+                            </NavLink>
+                          );
+                        })}
+                      </div>
+                    ) : null}
+                  </div>
                 );
               }
               return (
