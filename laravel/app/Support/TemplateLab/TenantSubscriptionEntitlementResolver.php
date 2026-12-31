@@ -6,7 +6,7 @@ use App\Models\Subscription;
 
 /**
  * Option C hybrid entitlement (TMPL-ASSOC-1 v1.3): one active subscription row;
- * design-gen package must match plan_code; only free/grow map to Starter/Grow.
+ * design-gen package must match plan_code; free maps to Starter and grow/pro/elite map to Grow.
  */
 final class TenantSubscriptionEntitlementResolver
 {
@@ -88,12 +88,7 @@ final class TenantSubscriptionEntitlementResolver
     {
         return match ($planCode) {
             'free' => ['tier' => TemplateProductTier::Starter],
-            'grow' => ['tier' => TemplateProductTier::Grow],
-            'pro', 'elite' => [
-                'errors' => [
-                    'entitlement' => 'Pro and Elite template policy is not available.',
-                ],
-            ],
+            'grow', 'pro', 'elite' => ['tier' => TemplateProductTier::Grow],
             default => [
                 'errors' => [
                     'entitlement' => 'Subscription plan is not recognized for template association.',

@@ -754,8 +754,8 @@ export function clearWizardDraft(): void {
 export function mapPlanCodeToPackage(planCode?: string | null): "free" | "grow" | "pro" | "elite" {
   const normalized = (planCode ?? "starter").trim().toLowerCase();
   if (normalized === "grow") return "grow";
-  if (normalized === "pro") return "pro";
-  if (normalized === "elite") return "elite";
+  if (normalized === "pro" || normalized === "professional") return "pro";
+  if (normalized === "elite" || normalized === "business") return "elite";
   return "free";
 }
 

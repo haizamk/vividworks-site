@@ -25,6 +25,7 @@ class OnboardingController extends Controller
                 'message' => 'Onboarding sudah lengkap.',
                 'tenant_id' => $existing->id,
                 'slug' => $existing->slug,
+                'plan_code' => $this->activePlanCode($existing),
             ]);
         }
 
@@ -75,6 +76,7 @@ class OnboardingController extends Controller
                 'message' => 'Onboarding sudah lengkap.',
                 'tenant_id' => $tenant->id,
                 'slug' => $tenant->slug,
+                'plan_code' => $this->activePlanCode($tenant),
             ]);
         }
 
@@ -90,6 +92,17 @@ class OnboardingController extends Controller
      * Serialize subscription creation per tenant and avoid duplicate active free rows
      * when onboarding is retried or races are serialized via the user row lock.
      */
+    private function activePlanCode(Tenant $tenant): string
+    {
+        $code = Subscription::query()
+            ->where('tenant_id', $tenant->id)
+            ->where('status', 'active')
+            ->orderByDesc('starts_at')
+            ->value('plan_code');
+
+        return is_string($code) && trim($code) !== '' ? strtolower(trim($code)) : 'free';
+    }
+
     private function hasAnyActiveSubscription(Tenant $tenant): bool
     {
         return Subscription::query()

@@ -8,7 +8,12 @@ import {
   fetchAiRoutingJob,
   fetchAiRoutingQuota,
 } from "../lib/aiRoutingApi.ts";
-import { IdentityApiError, laravelIdentityApiBase, postOnboarding } from "../lib/identityApi.ts";
+import {
+  IdentityApiError,
+  fetchTenantProfile,
+  laravelIdentityApiBase,
+  postOnboarding,
+} from "../lib/identityApi.ts";
 import {
   checkSubdomainAvailability,
   fetchSelfContainedPreviewHtml,
@@ -108,7 +113,9 @@ export default function WizardPage() {
   const [draftNote, setDraftNote] = useState("");
   const [generating, setGenerating] = useState(false);
   const [starterLimitReached, setStarterLimitReached] = useState(false);
-  const [planCode, setPlanCode] = useState<string>("starter");
+  const [planCode, setPlanCode] = useState<string | null>(() =>
+    laravelIdentityApiBase().length > 0 ? null : "starter",
+  );
   const [flowError, setFlowError] = useState<string | null>(null);
   const [generationNote, setGenerationNote] = useState<string | null>(null);
   const [subdomainCheckState, setSubdomainCheckState] = useState<SubdomainCheckState>("idle");
@@ -143,18 +150,22 @@ export default function WizardPage() {
     let cancelled = false;
     void (async () => {
       try {
-        const [onboarding, projects] = await Promise.all([
-          postOnboarding().catch(() => null),
+        const [profile, projects] = await Promise.all([
+          fetchTenantProfile().catch(() => null),
           listProjects({ page: 1, perPage: 1 }).catch(() => null),
         ]);
         if (cancelled) return;
-        const resolvedPlan = (onboarding?.plan_code ?? "starter").toLowerCase();
+        let rawPlan = (profile?.plan_code ?? "").trim().toLowerCase();
+        if (!profile?.onboarded || !rawPlan) {
+          const onboarding = await postOnboarding().catch(() => null);
+          if (cancelled) return;
+          rawPlan = (profile?.plan_code ?? onboarding?.plan_code ?? "").trim().toLowerCase();
+        }
+        const resolvedPlan = rawPlan || "starter";
         setPlanCode(resolvedPlan);
         const isFreePlan = resolvedPlan === "starter" || resolvedPlan === "free";
         const projectCount = projects?.meta?.total ?? projects?.data?.length ?? 0;
-        if (isFreePlan && projectCount >= 1) {
-          setStarterLimitReached(true);
-        }
+        setStarterLimitReached(rawPlan !== "" && isFreePlan && projectCount >= 1);
       } catch {
         // fail open on transient errors
       }
@@ -205,11 +216,15 @@ export default function WizardPage() {
     [draft.templateId],
   );
   const planLabel =
-    planCode === "grow"
-      ? "Pelan Grow"
-      : planCode === "pro"
-        ? "Pelan Pro"
-        : "Pelan Starter (Percuma)";
+    planCode === null
+      ? "Memuatkan pelan..."
+      : planCode === "grow"
+        ? "Pelan Grow"
+        : planCode === "pro" || planCode === "professional"
+          ? "GOSME Suite (Pro)"
+          : planCode === "elite" || planCode === "business"
+            ? "Pelan Elite"
+            : "Pelan Starter (Percuma)";
 
   useEffect(() => {
     unmountedRef.current = false;
@@ -866,7 +881,7 @@ export default function WizardPage() {
                   to="/studio/laman"
                   className="inline-flex items-center justify-center rounded-xl border border-[#DDD9D0] bg-white px-5 py-2.5 text-sm font-semibold text-[#18181B] transition hover:bg-[#FAF9F6]"
                 >
-                  Lihat &amp; Sunting Laman Saya
+                  Urus Website
                 </Link>
               </div>
             </div>
@@ -978,7 +993,7 @@ export default function WizardPage() {
                 <StepReviewAndGenerate
                   draft={draft}
                   chosenTemplate={chosenTemplate}
-                  planCode={planCode}
+                  planCode={planCode ?? "starter"}
                   starterLimitReached={starterLimitReached}
                   apiConfigured={apiConfigured}
                   logoPreviewUrl={logoPreviewUrl}

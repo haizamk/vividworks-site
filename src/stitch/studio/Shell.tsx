@@ -28,7 +28,12 @@ import { Seo } from "../../components/seo/Seo.tsx";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock.ts";
 import { clearAuthSession, getAuthSession } from "../../lib/authSession.ts";
 import { cx } from "../../lib/cx.ts";
-import { laravelIdentityApiBase, postLogout, postOnboarding } from "../../lib/identityApi.ts";
+import {
+  fetchTenantProfile,
+  laravelIdentityApiBase,
+  postLogout,
+  postOnboarding,
+} from "../../lib/identityApi.ts";
 import { listProjects } from "../../lib/projectApi.ts";
 import { getActiveProjectId } from "../../lib/projectSession.ts";
 import { studioSeoDescriptionWhenAuthenticated } from "../../lib/saasStudioEnvironment.ts";
@@ -198,21 +203,27 @@ export function StudioShell({
   useEffect(() => {
     if (!authenticatedApiStudio) return;
     let cancelled = false;
-    void Promise.all([
-      postOnboarding().catch(() => null),
-      listProjects({ page: 1, perPage: 1 }).catch(() => null),
-    ]).then(([onboarding, projects]) => {
+    void (async () => {
+      const [profile, projects] = await Promise.all([
+        fetchTenantProfile().catch(() => null),
+        listProjects({ page: 1, perPage: 1 }).catch(() => null),
+      ]);
       if (cancelled) return;
-      const plan = (onboarding?.plan_code ?? "starter").toLowerCase();
-      const isFreePlan = plan === "starter" || plan === "free";
+      let rawPlan = (profile?.plan_code ?? "").trim().toLowerCase();
+      if (!profile?.onboarded || !rawPlan) {
+        const onboarding = await postOnboarding().catch(() => null);
+        if (cancelled) return;
+        rawPlan = (profile?.plan_code ?? onboarding?.plan_code ?? "").trim().toLowerCase();
+      }
+      const isFreePlan = rawPlan === "starter" || rawPlan === "free";
       const total = projects?.meta?.total ?? projects?.data?.length ?? 0;
-      setStarterLimitReached(isFreePlan && total >= 1);
+      setStarterLimitReached(rawPlan !== "" && isFreePlan && total >= 1);
       setInferredHasProjects(total > 0);
       const firstId = projects?.data?.[0]?.project_id;
       if (firstId && !getActiveProjectId()) {
         setRememberedProjectId(firstId);
       }
-    });
+    })();
     return () => {
       cancelled = true;
     };

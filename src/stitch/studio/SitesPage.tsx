@@ -28,7 +28,7 @@ import { Card } from "../../components/ui/Card.tsx";
 import { Modal } from "../../components/ui/Modal.tsx";
 import { useBackendProjectList } from "../../hooks/useBackendProjectList.ts";
 import { cx } from "../../lib/cx.ts";
-import { postOnboarding } from "../../lib/identityApi.ts";
+import { fetchTenantProfile, postOnboarding } from "../../lib/identityApi.ts";
 import {
   forceDeleteProject,
   renameProject,
@@ -154,15 +154,23 @@ export function SitesPage() {
   useEffect(() => {
     if (!apiConfigured || !authenticated) return;
     let cancelled = false;
-    void postOnboarding()
-      .then((res) => {
+    void (async () => {
+      try {
+        const profile = await fetchTenantProfile().catch(() => null);
         if (cancelled) return;
-        const plan = (res?.plan_code ?? "starter").toLowerCase();
-        setIsFreePlan(plan === "starter" || plan === "free");
-      })
-      .catch(() => {
+        let rawPlan = (profile?.plan_code ?? "").trim().toLowerCase();
+        if (!profile?.onboarded || !rawPlan) {
+          const onboarding = await postOnboarding().catch(() => null);
+          if (cancelled) return;
+          rawPlan = (profile?.plan_code ?? onboarding?.plan_code ?? "").trim().toLowerCase();
+        }
+        if (rawPlan) {
+          setIsFreePlan(rawPlan === "starter" || rawPlan === "free");
+        }
+      } catch {
         /* ignore transient errors */
-      });
+      }
+    })();
     return () => {
       cancelled = true;
     };

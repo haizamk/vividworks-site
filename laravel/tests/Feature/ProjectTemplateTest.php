@@ -336,7 +336,7 @@ class ProjectTemplateTest extends TestCase
             ->assertJsonPath('errors.entitlement', 'No active subscription exists for this tenant.');
     }
 
-    public function test_entitlement_pro_plan_with_matching_package_rejects_design_generation(): void
+    public function test_entitlement_pro_plan_with_matching_package_allows_design_generation(): void
     {
         $this->bindAcceptingStub();
         $this->authenticateForProject('proj-pro', 'minimal-clean', 'pro');
@@ -344,11 +344,10 @@ class ProjectTemplateTest extends TestCase
         $this->postJson('/api/ai/design-generations', $this->generationPayload('proj-pro', 'req-pro', [
             'package' => 'pro',
         ]))
-            ->assertStatus(422)
-            ->assertJsonPath('errors.entitlement', 'Pro and Elite template policy is not available.');
+            ->assertStatus(202);
     }
 
-    public function test_entitlement_elite_plan_with_matching_package_rejects_design_generation(): void
+    public function test_entitlement_elite_plan_with_matching_package_allows_design_generation(): void
     {
         $this->bindAcceptingStub();
         $this->authenticateForProject('proj-elite', 'minimal-clean', 'elite');
@@ -356,8 +355,7 @@ class ProjectTemplateTest extends TestCase
         $this->postJson('/api/ai/design-generations', $this->generationPayload('proj-elite', 'req-elite', [
             'package' => 'elite',
         ]))
-            ->assertStatus(422)
-            ->assertJsonPath('errors.entitlement', 'Pro and Elite template policy is not available.');
+            ->assertStatus(202);
     }
 
     public function test_outbound_webhook_retains_full_catalogue_surface2(): void
