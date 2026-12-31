@@ -61,7 +61,7 @@ function buildStudioNav(
     {
       id: "sites",
       to: "/studio/laman",
-      label: "Laman Web Saya",
+      label: "Urus Website",
       icon: Globe,
       end: false,
       matchPaths: ["/studio/laman", "/studio/preview"],

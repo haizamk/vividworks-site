@@ -939,7 +939,7 @@ export function DashboardPage() {
                             className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#E5E3DC] bg-white px-4 py-2 text-xs font-semibold text-[#374151] transition-colors hover:bg-[#F5F4F0]"
                           >
                             <Globe size={14} className="text-[#6B7280]" aria-hidden="true" />
-                            Lihat Laman Web Saya
+                            Urus Website
                           </Link>
                         </>
                       ) : websiteStatus?.tone === "failed" ? (

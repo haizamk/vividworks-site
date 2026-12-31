@@ -74,7 +74,7 @@ export function fetchSuiteSlots(): Promise<SuiteSlotsSummary> {
 
 export async function unpublishSuiteProject(projectId: string): Promise<void> {
   await suiteRequest<{ published: boolean }>(
-    `/api/projects/${encodeURIComponent(projectId)}/unpublish`,
+    `/api/projects/${encodeURIComponent(projectId)}/publication/unpublish`,
     { method: "POST" },
   );
 }

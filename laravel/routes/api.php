@@ -49,6 +49,7 @@ use App\Http\Controllers\Api\IndexProjectsController;
 use App\Http\Controllers\Api\InquiryController;
 use App\Http\Controllers\Api\OnboardingController;
 use App\Http\Controllers\Api\IndexProjectReleasesController;
+use App\Http\Controllers\Api\ProjectLifecycleController;
 use App\Http\Controllers\Api\ProjectPublicationController;
 use App\Http\Controllers\Api\RollbackProjectPublicationController;
 use App\Http\Controllers\Api\UnpublishProjectController;
@@ -135,6 +136,18 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
         ->middleware(['verified', 'throttle:12,1'])
         ->where('projectId', '[A-Za-z0-9_]+');
     Route::post('/projects/{projectId}/publication/unpublish', UnpublishProjectController::class)
+        ->middleware(['verified', 'throttle:12,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::put('/projects/{projectId}/rename', [ProjectLifecycleController::class, 'rename'])
+        ->middleware(['verified', 'throttle:30,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::delete('/projects/{projectId}', [ProjectLifecycleController::class, 'trash'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::post('/projects/{projectId}/restore', [ProjectLifecycleController::class, 'restore'])
+        ->middleware(['verified', 'throttle:20,1'])
+        ->where('projectId', '[A-Za-z0-9_]+');
+    Route::delete('/projects/{projectId}/force', [ProjectLifecycleController::class, 'forceDestroy'])
         ->middleware(['verified', 'throttle:12,1'])
         ->where('projectId', '[A-Za-z0-9_]+');
     Route::get('/generations/{generationId}', ShowGenerationController::class)

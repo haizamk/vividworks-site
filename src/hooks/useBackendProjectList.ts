@@ -6,6 +6,8 @@ import {
   isGenerationInProgress,
   listProjects,
   type ProjectListResult,
+  type ProjectListStatusFilter,
+  type ProjectListTypeFilter,
 } from "../lib/projectApi.ts";
 
 type ListState =
@@ -14,10 +16,20 @@ type ListState =
   | { kind: "ready"; result: ProjectListResult }
   | { kind: "error"; message: string };
 
-const DEFAULT_PER_PAGE = 10;
+const DEFAULT_PER_PAGE = 12;
 
-export function useBackendProjectList(options: { perPage?: number } = {}) {
+export function useBackendProjectList(
+  options: {
+    perPage?: number;
+    status?: ProjectListStatusFilter;
+    type?: ProjectListTypeFilter;
+    search?: string;
+  } = {},
+) {
   const perPage = options.perPage ?? DEFAULT_PER_PAGE;
+  const status = options.status ?? "all";
+  const type = options.type ?? "all";
+  const search = options.search ?? "";
   const [page, setPage] = useState(1);
   const [state, setState] = useState<ListState>({ kind: "idle" });
   const apiConfigured = laravelIdentityApiBase().length > 0;
@@ -33,7 +45,7 @@ export function useBackendProjectList(options: { perPage?: number } = {}) {
         setState({ kind: "loading" });
       }
       try {
-        const result = await listProjects({ page, perPage });
+        const result = await listProjects({ page, perPage, status, type, search });
         const data = await enrichProjectListItems(result.data);
         setState({ kind: "ready", result: { ...result, data } });
       } catch (error) {
@@ -42,7 +54,7 @@ export function useBackendProjectList(options: { perPage?: number } = {}) {
         setState({ kind: "error", message });
       }
     },
-    [apiConfigured, session?.token, page, perPage],
+    [apiConfigured, session?.token, page, perPage, status, type, search],
   );
 
   useEffect(() => {
@@ -50,7 +62,7 @@ export function useBackendProjectList(options: { perPage?: number } = {}) {
   }, [refresh]);
 
   useEffect(() => {
-    if (state.kind !== "ready") return;
+    if (state.kind !== "ready" || status === "trash") return;
     const polling = state.result.data.some((item) =>
       isGenerationInProgress(item.latest_generation?.status),
     );
@@ -59,10 +71,11 @@ export function useBackendProjectList(options: { perPage?: number } = {}) {
       void refresh({ silent: true });
     }, 12_000);
     return () => window.clearInterval(handle);
-  }, [refresh, state]);
+  }, [refresh, state, status]);
 
   const hasInProgress =
     state.kind === "ready" &&
+    status !== "trash" &&
     state.result.data.some((item) => isGenerationInProgress(item.latest_generation?.status));
 
   return {

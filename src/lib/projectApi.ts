@@ -68,8 +68,28 @@ export type ProjectRecord = {
   publication?: ProjectPublicationSummary | null;
 };
 
+export type ProjectSuiteModuleSummary = {
+  key: string;
+  label: string;
+  studio_path: string;
+};
+
+export type ProjectListStatusFilter = "all" | "live" | "unpublished" | "trash";
+export type ProjectListTypeFilter = "all" | "builder" | "suite";
+
+export type ProjectListCounts = {
+  all: number;
+  live: number;
+  unpublished: number;
+  trash: number;
+};
+
 export type ProjectListItem = ProjectRecord & {
   created_at: string | null;
+  updated_at?: string | null;
+  deleted_at?: string | null;
+  latest_release_id?: string | null;
+  suite_module?: ProjectSuiteModuleSummary | null;
 };
 
 export type ProjectListResult = {
@@ -79,6 +99,7 @@ export type ProjectListResult = {
     per_page: number;
     total: number;
     last_page: number;
+    counts?: ProjectListCounts;
   };
 };
 
@@ -224,7 +245,15 @@ export async function enrichProjectListItems(items: ProjectListItem[]): Promise<
   );
 }
 
-export async function listProjects(params: { page?: number; perPage?: number } = {}): Promise<ProjectListResult> {
+export async function listProjects(
+  params: {
+    page?: number;
+    perPage?: number;
+    status?: ProjectListStatusFilter;
+    type?: ProjectListTypeFilter;
+    search?: string;
+  } = {},
+): Promise<ProjectListResult> {
   const base = apiBase();
   if (!base) throw missingApiError();
   requireToken();
@@ -232,6 +261,9 @@ export async function listProjects(params: { page?: number; perPage?: number } =
   const query = new URLSearchParams();
   if (params.page) query.set("page", String(params.page));
   if (params.perPage) query.set("per_page", String(params.perPage));
+  if (params.status && params.status !== "all") query.set("status", params.status);
+  if (params.type && params.type !== "all") query.set("type", params.type);
+  if (params.search && params.search.trim() !== "") query.set("search", params.search.trim());
   const suffix = query.size > 0 ? `?${query}` : "";
 
   const response = await fetch(`${base}/api/projects${suffix}`, {
@@ -243,6 +275,126 @@ export async function listProjects(params: { page?: number; perPage?: number } =
     return body as unknown as ProjectListResult;
   }
   throwFromResponse(response, body, "Gagal memuatkan senarai projek.");
+}
+
+export async function renameProject(
+  projectId: string,
+  displayName: string,
+): Promise<{ updated: boolean; project_id: string; display_name: string }> {
+  const base = apiBase();
+  if (!base) throw missingApiError();
+  requireToken();
+
+  const response = await fetch(`${base}/api/projects/${encodeURIComponent(projectId)}/rename`, {
+    method: "PUT",
+    headers: authRequestHeaders({ "Content-Type": "application/json", Accept: "application/json" }),
+    body: JSON.stringify({ display_name: displayName }),
+  });
+  const body = await parseJsonBody(response);
+  if (response.ok && body) {
+    return body as { updated: boolean; project_id: string; display_name: string };
+  }
+  throwFromResponse(response, body, "Gagal menukar nama laman web.");
+}
+
+export async function unpublishProject(
+  projectId: string,
+): Promise<{ received: boolean; published: boolean }> {
+  const base = apiBase();
+  if (!base) throw missingApiError();
+  requireToken();
+
+  const response = await fetch(
+    `${base}/api/projects/${encodeURIComponent(projectId)}/publication/unpublish`,
+    {
+      method: "POST",
+      headers: authRequestHeaders({ Accept: "application/json" }),
+    },
+  );
+  const body = await parseJsonBody(response);
+  if (response.ok && body) {
+    return body as { received: boolean; published: boolean };
+  }
+  throwFromResponse(response, body, "Gagal menyahaktifkan laman web.");
+}
+
+export async function republishProject(
+  projectId: string,
+  slug: string,
+  releaseId: string,
+): Promise<{ published: boolean; slug: string; urls: { site_url: string } }> {
+  const base = apiBase();
+  if (!base) throw missingApiError();
+  requireToken();
+
+  const response = await fetch(
+    `${base}/api/projects/${encodeURIComponent(projectId)}/publication`,
+    {
+      method: "PUT",
+      headers: authRequestHeaders({ "Content-Type": "application/json", Accept: "application/json" }),
+      body: JSON.stringify({ slug, release_id: releaseId }),
+    },
+  );
+  const body = await parseJsonBody(response);
+  if (response.ok && body) {
+    return body as { published: boolean; slug: string; urls: { site_url: string } };
+  }
+  throwFromResponse(response, body, "Gagal menerbitkan semula laman web.");
+}
+
+export async function trashProject(
+  projectId: string,
+): Promise<{ trashed: boolean; project_id: string; message?: string }> {
+  const base = apiBase();
+  if (!base) throw missingApiError();
+  requireToken();
+
+  const response = await fetch(`${base}/api/projects/${encodeURIComponent(projectId)}`, {
+    method: "DELETE",
+    headers: authRequestHeaders({ Accept: "application/json" }),
+  });
+  const body = await parseJsonBody(response);
+  if (response.ok && body) {
+    return body as { trashed: boolean; project_id: string; message?: string };
+  }
+  throwFromResponse(response, body, "Gagal memindahkan laman ke Recycle Bin.");
+}
+
+export async function restoreProject(
+  projectId: string,
+): Promise<{ restored: boolean; project_id: string; message?: string }> {
+  const base = apiBase();
+  if (!base) throw missingApiError();
+  requireToken();
+
+  const response = await fetch(`${base}/api/projects/${encodeURIComponent(projectId)}/restore`, {
+    method: "POST",
+    headers: authRequestHeaders({ Accept: "application/json" }),
+  });
+  const body = await parseJsonBody(response);
+  if (response.ok && body) {
+    return body as { restored: boolean; project_id: string; message?: string };
+  }
+  throwFromResponse(response, body, "Gagal memulihkan laman dari Recycle Bin.");
+}
+
+export async function forceDeleteProject(
+  projectId: string,
+): Promise<{ deleted: boolean; project_id: string; message?: string }> {
+  const base = apiBase();
+  if (!base) throw missingApiError();
+  requireToken();
+
+  const response = await fetch(`${base}/api/projects/${encodeURIComponent(projectId)}/force`, {
+    method: "DELETE",
+    headers: authRequestHeaders({ "Content-Type": "application/json", Accept: "application/json" }),
+    body: JSON.stringify({ confirm: true }),
+  });
+  const body = await parseJsonBody(response);
+  if (response.ok && body) {
+    return body as { deleted: boolean; project_id: string; message?: string };
+  }
+  throwFromResponse(response, body, "Gagal memadam laman secara kekal.");
 }
 
 export async function getProject(projectId: string): Promise<ProjectRecord> {
