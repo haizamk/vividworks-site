@@ -3,6 +3,7 @@
 namespace App\Support\SiteRender;
 
 use App\Models\Generation;
+use App\Models\SitePublication;
 use App\Models\SiteRelease;
 use App\Models\User;
 use App\Services\Hosting\TenantDiskUsageService;
@@ -59,6 +60,17 @@ final class SiteReleasePublisher
         File::ensureDirectoryExists(dirname($destination));
         File::copyDirectory($render->outputDirectory, $destination);
         $this->badgeEnforcer->applyToDirectory($destination, $tenant->plan_code, $hasUserDraft);
+        $publication = SitePublication::query()
+            ->where('project_id', $generation->project_id)
+            ->first();
+        $publicBaseUrl = $publication !== null && $publication->slug && $publication->parent_host
+            ? 'https://'.$publication->slug.'.'.$publication->parent_host
+            : null;
+        SiteReleaseSeoFiles::writeToDirectory(
+            $destination,
+            is_array($generation->sitespec) ? $generation->sitespec : [],
+            $publicBaseUrl,
+        );
 
         $outputSha = is_array($render->manifest) ? (string) ($render->manifest['output_sha256'] ?? '') : '';
         if ($outputSha === '') {

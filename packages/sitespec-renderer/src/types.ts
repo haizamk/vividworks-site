@@ -20,10 +20,24 @@ export interface SiteSpecCta {
   href: string;
 }
 
+export interface SiteSpecSeo {
+  title?: string;
+  description?: string;
+  canonical_url?: string;
+  og_title?: string;
+  og_description?: string;
+  og_image?: string;
+  robots?: string;
+  keywords?: string[];
+}
+
 export interface SiteSpecItem {
   heading: string;
   description?: string;
   image_ref?: string;
+  alt?: string;
+  cta_label?: string;
+  cta_href?: string;
 }
 
 export interface SiteSpecSection {
@@ -33,7 +47,9 @@ export interface SiteSpecSection {
   description?: string;
   contact_ref?: ContactRef;
   image_ref?: string;
+  image_alt?: string;
   cta?: SiteSpecCta;
+  secondary_cta?: SiteSpecCta;
   items?: SiteSpecItem[];
 }
 
@@ -41,6 +57,7 @@ export interface SiteSpecPage {
   title: string;
   slug: string;
   sections: SiteSpecSection[];
+  seo?: SiteSpecSeo;
 }
 
 export interface SiteSpecDesign {
@@ -63,6 +80,7 @@ export interface SiteSpecV11 {
   };
   design: SiteSpecDesign;
   pages: SiteSpecPage[];
+  seo?: SiteSpecSeo;
 }
 
 export interface ProjectSocialLinks {
@@ -88,6 +106,10 @@ export interface ProjectContactProfile {
   primary_whatsapp?: string | null;
   primary_email?: string | null;
   primary_phone?: string | null;
+  public_url?: string | null;
+  price_range?: string | null;
+  geo_lat?: number | null;
+  geo_lng?: number | null;
   social_links?: ProjectSocialLinks | null;
 }
 

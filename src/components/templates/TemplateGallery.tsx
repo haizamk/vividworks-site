@@ -111,7 +111,7 @@ export function TemplateGallery({ showFilters = true }: { showFilters?: boolean 
             Tiada templat sepadan dengan carian anda
           </p>
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#52525B]">
-            Cuba pilih kategori industri lain atau set semula carian untuk melihat kesemua 20 templat GOSME.
+            Cuba pilih kategori industri lain atau set semula carian untuk melihat kesemua {templates.length} templat GOSME.
           </p>
           <button
             type="button"
@@ -211,6 +211,11 @@ export function TemplateGallery({ showFilters = true }: { showFilters?: boolean 
                           {String(displayIndex).padStart(2, "0")} · {item.category}
                         </span>
                         <div className="flex shrink-0 items-center gap-1.5">
+                          {item.flagship ? (
+                            <span className="rounded-full border border-[#EA580C]/30 bg-[#FFF7ED] px-2 py-0.5 font-mono text-[9.5px] font-bold tracking-wider text-[#C2410C] uppercase">
+                              PILIHAN UTAMA
+                            </span>
+                          ) : null}
                           <span className="rounded-full border border-[#E4E4E0] bg-[#F9F9F8] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#52525B]">
                             v{item.version}
                           </span>

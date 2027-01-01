@@ -39,7 +39,7 @@ final class SiteReleaseR2Mirror
      */
     private function releaseRelativePaths(SiteRelease $release): array
     {
-        $paths = ['manifest.json'];
+        $paths = ['manifest.json', 'robots.txt', 'sitemap.xml'];
         $manifest = $release->manifest;
         if (is_array($manifest) && isset($manifest['files']) && is_array($manifest['files'])) {
             foreach ($manifest['files'] as $file) {
@@ -68,6 +68,8 @@ final class SiteReleaseR2Mirror
             str_ends_with($relativePath, '.html') => 'text/html; charset=utf-8',
             str_ends_with($relativePath, '.css') => 'text/css; charset=utf-8',
             str_ends_with($relativePath, '.json') => 'application/json; charset=utf-8',
+            str_ends_with($relativePath, '.txt') => 'text/plain; charset=utf-8',
+            str_ends_with($relativePath, '.xml') => 'application/xml; charset=utf-8',
             default => 'application/octet-stream',
         };
     }

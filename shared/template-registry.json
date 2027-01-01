@@ -50,6 +50,52 @@
       "version": "1.0"
     },
     {
+      "id": "autoworks-pro",
+      "name": "AutoWorks Pro",
+      "category": "Automotif",
+      "activityCategoryId": "automotif",
+      "businessCategorySlug": "automotive_workshop",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": true,
+      "previewFormat": "png",
+      "sampleName": "AutoWorks Pro",
+      "description": "Templat bengkel kereta & servis automotif profesional dengan palet Safety Orange & Deep Slate — 4 kad servis, proses telus, 7 FAQ, SEO AutoRepair & CTA WhatsApp.",
+      "alt": "Pratonton reka bentuk AutoWorks Pro untuk bengkel kereta pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk AutoWorks Pro untuk bengkel kereta pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#EA580C",
+        "defaultFontToken": "sans-modern",
+        "styleHint": "High-contrast automotive car workshop & service center template matching Master Mockup v1.0: Safety Orange (#EA580C), Accessible CTA (#C2410C), Deep Slate (#1E293B), Outfit headings, Work Sans body, top utility bar, sticky header, split hero with mechanic photo, 3-col quick info strip, 4-card service grid, dark 3-step process band, about section with 3 inline pillars, 4-photo workshop gallery, 7 Malaysian FAQs, contact map + stacked CTAs, footer and mobile sticky bar."
+      },
+      "renderer": {
+        "archetype": "high-contrast-performance",
+        "heroStyle": "split",
+        "cardStyle": "shadow",
+        "navStyle": "minimal",
+        "bg": "#F8FAFC",
+        "surface": "#FFFFFF",
+        "headerBg": "#FFFFFF",
+        "headerInk": "#0F172A",
+        "ink": "#0F172A",
+        "muted": "#475569",
+        "border": "#E2E8F0",
+        "accent": "#EA580C",
+        "radius": "0.875rem",
+        "fontPairing": {
+          "display": "'Outfit', system-ui, -apple-system, sans-serif",
+          "body": "'Work Sans', system-ui, -apple-system, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap"
+        }
+      },
+      "preview": {
+        "builtin": true
+      },
+      "rendererKey": "autoworks-pro",
+      "version": "1.0"
+    },
+    {
       "id": "minimal-clean",
       "name": "Minimal Clean",
       "category": "Servis Profesional",

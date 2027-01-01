@@ -18,13 +18,13 @@ export const heroShowcaseProjects = [
     initials: "SS",
   },
   {
-    id: "klinik-harmoni",
-    title: "Klinik Harmoni",
-    domain: "klinikharmoni.gosme.my",
-    category: "Kesihatan & Kesejahteraan",
-    image: "/templates/klinik-harmoni-desktop.png",
-    accent: "#0F6B54",
-    initials: "KH",
+    id: "autoworks-pro",
+    title: "AutoWorks Pro",
+    domain: "autoworkspro.gosme.my",
+    category: "Automotif & Bengkel",
+    image: "/templates/autoworks-pro-desktop.png",
+    accent: "#EA580C",
+    initials: "AW",
   },
   {
     id: "retail-avenue",
@@ -54,7 +54,7 @@ export const socialProofBrands = [
 
 export const featurePillars = [
   { id: "ai", label: "Penjana AI", note: "Draf sedia dalam 3 minit" },
-  { id: "templates", label: "50 Templat PKS", note: "Direka untuk pasaran tempatan" },
+  { id: "templates", label: "51 Templat PKS", note: "Direka untuk pasaran tempatan" },
   { id: "editor", label: "Editor Visual", note: "Sunting terus tanpa kod" },
   { id: "domain", label: "Subdomain & Domain", note: "{slug}.gosme.my kekal" },
   { id: "more", label: "Apa jua jenis bisnes anda", note: "F&B, klinik, servis, butik & lagi" },
@@ -63,7 +63,7 @@ export const featurePillars = [
 export const platformStats = [
   {
     label: "Templat industri Malaysia",
-    value: "50",
+    value: "51",
     delta: "Katalog aktif di Studio",
   },
   {

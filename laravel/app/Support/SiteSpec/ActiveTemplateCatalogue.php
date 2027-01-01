@@ -18,6 +18,7 @@ final class ActiveTemplateCatalogue
      */
     public const IDS = [
         'sajian-signature',
+        'autoworks-pro',
         'minimal-clean',
         'premium-luxury',
         'modern-commerce',
@@ -96,6 +97,7 @@ final class ActiveTemplateCatalogue
      */
     public const SELECTABLE_IDS = [
         'sajian-signature',
+        'autoworks-pro',
         'urban-bistro',
         'rasa-artisan',
         'retail-avenue',
@@ -235,6 +237,22 @@ final class ActiveTemplateCatalogue
             'default_primary_color' => '#0F3828',
             'default_font_token' => 'serif-elegant',
             'style_hint' => 'Refined Malaysian signature restaurant & dining layout matching the approved Master Mockup: Deep Forest Green (#0F3828), Warm Cream (#FAF6EE), Elegant Gold (#A67C2E), Playfair Display serif headings, Plus Jakarta Sans body, top info bar, full-bleed blended hero, floating highlights strip, 3-column featured menu cards with price pills, chef story with botanical accent, 6-photo gallery, sage testimonials panel, 4-card contact/location map, and dark green footer.',
+        ],
+        'autoworks-pro' => [
+            'id' => 'autoworks-pro',
+            'version' => '1.0',
+            'name' => 'AutoWorks Pro',
+            'category' => 'Automotif',
+            'activity_category_id' => 'automotif',
+            'business_category' => 'automotive_workshop',
+            'status' => 'active',
+            'is_legacy' => false,
+            'replaced_by' => null,
+            'flagship' => true,
+            'archetype' => 'high-contrast-performance',
+            'default_primary_color' => '#EA580C',
+            'default_font_token' => 'sans-modern',
+            'style_hint' => 'High-contrast automotive car workshop & service center template matching Master Mockup v1.0: Safety Orange (#EA580C), Accessible CTA (#C2410C), Deep Slate (#1E293B), Outfit headings, Work Sans body, top utility bar, sticky header, split hero with mechanic photo, 3-col quick info strip, 4-card service grid, dark 3-step process band, about section with 3 inline pillars, 4-photo workshop gallery, 7 Malaysian FAQs, contact map + stacked CTAs, footer and mobile sticky bar.',
         ],
         'minimal-clean' => [
             'id' => 'minimal-clean',

@@ -28,16 +28,6 @@ final class GrapesDraftRenderOverlay
             return false;
         }
 
-        $css = isset($draft['css']) && is_string($draft['css']) ? $draft['css'] : '';
-        $document = GrapesDraftDocument::entryHtml($html, $css);
-
-        $planCode = null;
-        $project = Project::query()->where('project_id', $generation->project_id)->first();
-        if ($project !== null && $project->tenant_id !== null) {
-            $planCode = Tenant::query()->whereKey($project->tenant_id)->value('plan_code');
-        }
-        $document = $this->badgeEnforcer->applyToHtml($document, is_string($planCode) ? $planCode : null, true);
-
         $disk = Storage::disk((string) config('sitespec-renderer.output_disk', 'local'));
         $relative = $this->previewPaths->manifestRelative($generation->project_id, (string) $generation->id);
         $relative = dirname($relative).'/pages/index.html';
@@ -45,6 +35,16 @@ final class GrapesDraftRenderOverlay
         if (! $disk->exists(dirname($relative))) {
             return false;
         }
+
+        $existingHtml = $disk->exists($relative) ? (string) $disk->get($relative) : null;
+        $document = GrapesDraftDocument::entryHtml($html, $css, $existingHtml);
+
+        $planCode = null;
+        $project = Project::query()->where('project_id', $generation->project_id)->first();
+        if ($project !== null && $project->tenant_id !== null) {
+            $planCode = Tenant::query()->whereKey($project->tenant_id)->value('plan_code');
+        }
+        $document = $this->badgeEnforcer->applyToHtml($document, is_string($planCode) ? $planCode : null, true);
 
         $disk->put($relative, $document);
 

@@ -9,6 +9,7 @@
  */
 export const ACTIVE_TEMPLATE_IDS = [
   "sajian-signature",
+  "autoworks-pro",
   "minimal-clean",
   "premium-luxury",
   "modern-commerce",
@@ -84,6 +85,7 @@ export const RENDERABLE_TEMPLATE_IDS = ACTIVE_TEMPLATE_IDS;
 
 export const SELECTABLE_TEMPLATE_IDS = [
   "sajian-signature",
+  "autoworks-pro",
   "urban-bistro",
   "rasa-artisan",
   "retail-avenue",

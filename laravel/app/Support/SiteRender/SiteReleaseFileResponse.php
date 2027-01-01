@@ -21,6 +21,10 @@ final class SiteReleaseFileResponse
             return 'manifest.json';
         }
 
+        if ($publicPath === 'robots.txt' || $publicPath === 'sitemap.xml') {
+            return $publicPath;
+        }
+
         if (str_starts_with($publicPath, 'pages/') || str_starts_with($publicPath, 'assets/')) {
             return $publicPath;
         }
@@ -63,6 +67,8 @@ final class SiteReleaseFileResponse
             str_ends_with($relativePath, '.html') => 'text/html; charset=UTF-8',
             str_ends_with($relativePath, '.css') => 'text/css; charset=UTF-8',
             str_ends_with($relativePath, '.json') => 'application/json; charset=UTF-8',
+            str_ends_with($relativePath, '.txt') => 'text/plain; charset=UTF-8',
+            str_ends_with($relativePath, '.xml') => 'application/xml; charset=UTF-8',
             default => 'application/octet-stream',
         };
     }
