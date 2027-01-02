@@ -177,7 +177,7 @@ Arahan: `export PATH="/home/haizamk/.local/node/bin:$PATH" && npm test`
 
 ## 16. Known Issues & Recommendations
 
-1. **Mikro-polish mudah alih (`360–390px`):** Tanda dekoratif `.re-accent-marks` di sebelah kanan perkataan `WhatsApp` agak rapat dengan hujung huruf `n` pada `Pesan` di baris atas pada skrin kecil. Disyorkan untuk menyembunyikan `.re-accent-marks` pada `<480px` dalam fasa penambahbaikan berikutnya.
+1. **Mikro-polish mudah alih (`360–390px`) — DISELESAIKAN:** Tanda dekoratif `.re-accent-marks` disembunyikan pada `<768px` (`.re-accent-marks { display: none; }`) supaya tidak bersentuhan dengan baris atas tajuk hero pada skrin kecil. Disahkan semula melalui tangkapan skrin Chrome segar `mobile-390-hero.png` dan `mobile-360-hero.png`.
 2. **Heuristik Impeccable:** 3 amaran gaya (`Plus Jakarta Sans`, label `Tentang Kami`, latar `#FAF6F0`) dikekalkan mengikut Master Mockup rasmi v1.0.
 3. **Cadangan fasa seterusnya (selepas kelulusan Owner):** Daftarkan `rasa-express` dalam `shared/template-registry.json`, tambah pratonton thumbnail galeri, dan hubungkan medan pilihan konfigurasi (`pickup_enabled`, `delivery_enabled`, `minimum_order`, `delivery_charge`, `google_maps_url`) dalam borang tetapan GOSME Studio.
 

@@ -1475,6 +1475,7 @@ a { touch-action: manipulation; }
   .re-brand-bot { font-size: 0.86rem; }
   .re-hero-wrap { grid-template-columns: 1fr; min-height: 0; }
   .re-botanical-hero { display: none; }
+  .re-accent-marks { display: none; }
   .re-hero-copy { padding: 28px 16px 24px; }
   .re-hero-copy h1 { font-size: clamp(1.85rem, 8vw, 2.3rem); }
   .re-hero-lead { max-width: none; font-size: 0.96rem; margin: 12px 0 18px; }
