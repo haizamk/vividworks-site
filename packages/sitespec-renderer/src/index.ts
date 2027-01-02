@@ -9,6 +9,14 @@ export {
   buildAutoWorksProSitemapXml,
   renderAutoWorksProPageHtml,
 } from "./render/templates/autoworksPro.js";
+export {
+  RASA_EXPRESS_FONTS_URL,
+  RASA_EXPRESS_KEYWORD_MAP,
+  buildRasaExpressCss,
+  buildRasaExpressRobotsTxt,
+  buildRasaExpressSitemapXml,
+  renderRasaExpressPageHtml,
+} from "./render/templates/rasaExpress.js";
 export { assertSiteSpecV11 } from "./validate.js";
 export type {
   ProjectContactProfile,

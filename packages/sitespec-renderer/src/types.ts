@@ -38,6 +38,9 @@ export interface SiteSpecItem {
   alt?: string;
   cta_label?: string;
   cta_href?: string;
+  category?: string;
+  badge?: string;
+  price?: string;
 }
 
 export interface SiteSpecSection {
@@ -111,6 +114,11 @@ export interface ProjectContactProfile {
   geo_lat?: number | null;
   geo_lng?: number | null;
   social_links?: ProjectSocialLinks | null;
+  pickup_enabled?: boolean | null;
+  delivery_enabled?: boolean | null;
+  minimum_order?: number | null;
+  delivery_charge?: number | null;
+  google_maps_url?: string | null;
 }
 
 export interface MediaAssetMap {

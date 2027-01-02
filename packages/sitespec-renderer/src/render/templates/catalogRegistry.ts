@@ -23,6 +23,7 @@ import { buildRumahImpianCss, renderRumahImpianPageHtml } from "./rumahImpian.js
 import { buildBuildCraftCss, renderBuildCraftPageHtml } from "./buildCraft.js";
 import { buildAutohausCss, renderAutohausPageHtml } from "./autohaus.js";
 import { buildAutoWorksProCss, renderAutoWorksProPageHtml } from "./autoworksPro.js";
+import { buildRasaExpressCss, renderRasaExpressPageHtml } from "./rasaExpress.js";
 import { buildMotorWorksCss, renderMotorWorksPageHtml } from "./motorworks.js";
 import { buildDriveProCss, renderDriveProPageHtml } from "./drivepro.js";
 import { buildPixelCraftCss, renderPixelCraftPageHtml } from "./pixelcraft.js";
@@ -83,6 +84,7 @@ export const CATALOG_TEMPLATE_RENDERERS: Readonly<Record<string, DedicatedTempla
   // Batch 5 (6)
   "autohaus": { renderPage: renderAutohausPageHtml, buildCss: buildAutohausCss },
   "autoworks-pro": { renderPage: renderAutoWorksProPageHtml, buildCss: buildAutoWorksProCss },
+  "rasa-express": { renderPage: renderRasaExpressPageHtml, buildCss: buildRasaExpressCss },
   "motorworks": { renderPage: renderMotorWorksPageHtml, buildCss: buildMotorWorksCss },
   "drivepro": { renderPage: renderDriveProPageHtml, buildCss: buildDriveProCss },
   "pixelcraft": { renderPage: renderPixelCraftPageHtml, buildCss: buildPixelCraftCss },
