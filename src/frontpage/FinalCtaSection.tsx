@@ -15,7 +15,7 @@ export function FinalCtaSection() {
           <p>Website profesional, mudah dan sesuai untuk perniagaan anda.</p>
           {start.external ? <a href={start.href} className="gosme-button-primary">Bina Website Percuma <ArrowRight size={16} /></a> : <Link to={start.href} className="gosme-button-primary">Bina Website Percuma <ArrowRight size={16} /></Link>}
         </div>
-        <div className="gosme-cta-mini-preview" aria-hidden="true"><img src="/templates/sajian-signature-desktop.png" alt="" /></div>
+        <div className="gosme-cta-mini-preview" aria-hidden="true"><img src="/templates/rasa-express-desktop.png" alt="" /></div>
       </div>
     </section>
   );

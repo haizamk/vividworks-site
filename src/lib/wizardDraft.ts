@@ -95,7 +95,7 @@ export const WIZARD_BUSINESS_CATEGORIES: readonly WizardBusinessCategory[] = [
     name: "Makanan & Minuman",
     description: "Restoran, kafe, katering, bakeri, makanan ringan",
     icon: "utensils",
-    recommendedTemplateId: "sajian-signature",
+    recommendedTemplateId: "rasa-express",
     businessCategorySlug: "food_beverage",
     keywords: "restoran kafe katering bakeri makanan minuman warung f&b",
     sampleEyebrow: "RESTORAN & KATERING",
@@ -478,6 +478,7 @@ export type TemplateRecommendationCandidate = {
 };
 
 const VERSATILE_FALLBACK_IDS = new Set([
+  "rasa-express",
   "sajian-signature",
   "retail-avenue",
   "maison-elegance",
@@ -509,7 +510,7 @@ export function resolveSelectableTemplateId(
   if (fallbackId && validIds.has(fallbackId)) {
     return fallbackId;
   }
-  return selectableCatalogue[0]?.id ?? "sajian-signature";
+  return selectableCatalogue[0]?.id ?? "rasa-express";
 }
 
 /**

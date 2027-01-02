@@ -49,6 +49,7 @@ class ProjectTemplateTest extends TestCase
 
         // Approved flagships #1-#4 are selectable (Wave 1 & Stage B templates tested in separate methods for throttle:12,1)
         foreach ([
+            'rasa-express',
             'sajian-signature',
             'autoworks-pro',
             'retail-avenue',

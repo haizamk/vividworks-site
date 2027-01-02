@@ -2,12 +2,12 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { templates } from "../data/templates.ts";
 
-const featuredIds = ["sajian-signature", "autoworks-pro", "retail-avenue", "maison-elegance"];
+const featuredIds = ["rasa-express", "autoworks-pro", "sajian-signature", "retail-avenue"];
 const labels: Record<string, string> = {
-  "sajian-signature": "Makanan & Minuman",
+  "rasa-express": "Makanan & WhatsApp",
   "autoworks-pro": "Automotif & Bengkel",
+  "sajian-signature": "Restoran & Kafe",
   "retail-avenue": "Kedai & Runcit",
-  "maison-elegance": "Fesyen & Kecantikan",
 };
 
 export function TemplateShowcaseSection() {

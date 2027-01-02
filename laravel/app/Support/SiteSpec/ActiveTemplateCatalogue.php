@@ -17,8 +17,9 @@ final class ActiveTemplateCatalogue
      * @var list<string>
      */
     public const IDS = [
-        'sajian-signature',
+        'rasa-express',
         'autoworks-pro',
+        'sajian-signature',
         'minimal-clean',
         'premium-luxury',
         'modern-commerce',
@@ -96,8 +97,9 @@ final class ActiveTemplateCatalogue
      * @var list<string>
      */
     public const SELECTABLE_IDS = [
-        'sajian-signature',
+        'rasa-express',
         'autoworks-pro',
+        'sajian-signature',
         'urban-bistro',
         'rasa-artisan',
         'retail-avenue',
@@ -222,10 +224,10 @@ final class ActiveTemplateCatalogue
      * }>
      */
     private const PROFILES = [
-        'sajian-signature' => [
-            'id' => 'sajian-signature',
+        'rasa-express' => [
+            'id' => 'rasa-express',
             'version' => '1.0',
-            'name' => 'Sajian Signature',
+            'name' => 'Rasa Express',
             'category' => 'Makanan & Minuman',
             'activity_category_id' => 'makanan-minuman',
             'business_category' => 'food_beverage',
@@ -234,9 +236,9 @@ final class ActiveTemplateCatalogue
             'replaced_by' => null,
             'flagship' => true,
             'archetype' => 'editorial-hero-overlay',
-            'default_primary_color' => '#0F3828',
+            'default_primary_color' => '#9A3B1E',
             'default_font_token' => 'serif-elegant',
-            'style_hint' => 'Refined Malaysian signature restaurant & dining layout matching the approved Master Mockup: Deep Forest Green (#0F3828), Warm Cream (#FAF6EE), Elegant Gold (#A67C2E), Playfair Display serif headings, Plus Jakarta Sans body, top info bar, full-bleed blended hero, floating highlights strip, 3-column featured menu cards with price pills, chef story with botanical accent, 6-photo gallery, sage testimonials panel, 4-card contact/location map, and dark green footer.',
+            'style_hint' => 'Malaysian WhatsApp food ordering template matching Master Mockup v1.0: Deep Olive (#2B3E23), Terracotta (#9A3B1E), Warm Cream (#FAF6F0), Soft Sand (#F2ECE2), Playfair Display + Plus Jakarta Sans, 5-category digital menu with quantity selectors & client-side WhatsApp cart drawer, 3-step ordering bar, business story, dark olive promo banner, contact bar and floating WhatsApp button.',
         ],
         'autoworks-pro' => [
             'id' => 'autoworks-pro',
@@ -253,6 +255,22 @@ final class ActiveTemplateCatalogue
             'default_primary_color' => '#EA580C',
             'default_font_token' => 'sans-modern',
             'style_hint' => 'High-contrast automotive car workshop & service center template matching Master Mockup v1.0: Safety Orange (#EA580C), Accessible CTA (#C2410C), Deep Slate (#1E293B), Outfit headings, Work Sans body, top utility bar, sticky header, split hero with mechanic photo, 3-col quick info strip, 4-card service grid, dark 3-step process band, about section with 3 inline pillars, 4-photo workshop gallery, 7 Malaysian FAQs, contact map + stacked CTAs, footer and mobile sticky bar.',
+        ],
+        'sajian-signature' => [
+            'id' => 'sajian-signature',
+            'version' => '1.0',
+            'name' => 'Sajian Signature',
+            'category' => 'Makanan & Minuman',
+            'activity_category_id' => 'makanan-minuman',
+            'business_category' => 'food_beverage',
+            'status' => 'active',
+            'is_legacy' => false,
+            'replaced_by' => null,
+            'flagship' => true,
+            'archetype' => 'editorial-hero-overlay',
+            'default_primary_color' => '#0F3828',
+            'default_font_token' => 'serif-elegant',
+            'style_hint' => 'Refined Malaysian signature restaurant & dining layout matching the approved Master Mockup: Deep Forest Green (#0F3828), Warm Cream (#FAF6EE), Elegant Gold (#A67C2E), Playfair Display serif headings, Plus Jakarta Sans body, top info bar, full-bleed blended hero, floating highlights strip, 3-column featured menu cards with price pills, chef story with botanical accent, 6-photo gallery, sage testimonials panel, 4-card contact/location map, and dark green footer.',
         ],
         'minimal-clean' => [
             'id' => 'minimal-clean',

@@ -9,13 +9,13 @@ export const frontNav = [
 
 export const heroShowcaseProjects = [
   {
-    id: "sajian-signature",
-    title: "Sajian Signature",
-    domain: "sajiansignature.gosme.my",
-    category: "Makanan & Minuman",
-    image: "/templates/sajian-signature-desktop.png",
-    accent: "#163A2C",
-    initials: "SS",
+    id: "rasa-express",
+    title: "Rasa Express",
+    domain: "rasaexpress.gosme.my",
+    category: "Makanan & WhatsApp",
+    image: "/templates/rasa-express-desktop.png",
+    accent: "#9A3B1E",
+    initials: "RE",
   },
   {
     id: "autoworks-pro",
@@ -27,13 +27,13 @@ export const heroShowcaseProjects = [
     initials: "AW",
   },
   {
-    id: "retail-avenue",
-    title: "Retail Avenue",
-    domain: "retailavenue.gosme.my",
-    category: "Kedai & Runcit",
-    image: "/templates/retail-avenue-desktop.png",
-    accent: "#1B4FD8",
-    initials: "RA",
+    id: "sajian-signature",
+    title: "Sajian Signature",
+    domain: "sajiansignature.gosme.my",
+    category: "Makanan & Minuman",
+    image: "/templates/sajian-signature-desktop.png",
+    accent: "#163A2C",
+    initials: "SS",
   },
 ] as const;
 
@@ -54,7 +54,7 @@ export const socialProofBrands = [
 
 export const featurePillars = [
   { id: "ai", label: "Penjana AI", note: "Draf sedia dalam 3 minit" },
-  { id: "templates", label: "51 Templat PKS", note: "Direka untuk pasaran tempatan" },
+  { id: "templates", label: "52 Templat PKS", note: "Direka untuk pasaran tempatan" },
   { id: "editor", label: "Editor Visual", note: "Sunting terus tanpa kod" },
   { id: "domain", label: "Subdomain & Domain", note: "{slug}.gosme.my kekal" },
   { id: "more", label: "Apa jua jenis bisnes anda", note: "F&B, klinik, servis, butik & lagi" },
@@ -63,7 +63,7 @@ export const featurePillars = [
 export const platformStats = [
   {
     label: "Templat industri Malaysia",
-    value: "51",
+    value: "52",
     delta: "Katalog aktif di Studio",
   },
   {

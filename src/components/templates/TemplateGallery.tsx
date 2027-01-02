@@ -146,8 +146,8 @@ export function TemplateGallery({ showFilters = true }: { showFilters?: boolean 
                       <span className="rounded-full border border-[#065F46]/25 bg-[#ECFDF5] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#065F46]">
                         v{spotlight.version}
                       </span>
-                      <span className="rounded-full border border-[#E4E4E0] px-2.5 py-0.5 font-mono text-[10px] tracking-widest text-[#52525B] uppercase">
-                        PILIHAN EDITORIAL
+                      <span className="rounded-full border border-[#9A3B1E]/30 bg-[#FEF2EE] px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-widest text-[#9A3B1E] uppercase">
+                        FEATURED #1
                       </span>
                     </div>
                   </div>

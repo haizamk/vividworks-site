@@ -4,8 +4,8 @@
   "description": "Single canonical dual-registry for GOSME templates (20 legacy preserved temporarily active in Stage A + 8 active canonical templates [#1-#4 flagships + Wave 1 #02, #03, #05, #06] + 42 planned canonical templates across 13 official categories including website-peribadi). Run `npm run templates:sync` after changes.",
   "templates": [
     {
-      "id": "sajian-signature",
-      "name": "Sajian Signature",
+      "id": "rasa-express",
+      "name": "Rasa Express",
       "category": "Makanan & Minuman",
       "activityCategoryId": "makanan-minuman",
       "businessCategorySlug": "food_beverage",
@@ -14,39 +14,39 @@
       "replacedBy": null,
       "flagship": true,
       "previewFormat": "png",
-      "sampleName": "Sajian Signature",
-      "description": "Templat restoran Malaysia premium dengan identiti Deep Forest Green, Warm Cream & Gold — lengkap menu pilihan, galeri, testimoni, lokasi dan tempahan WhatsApp.",
-      "alt": "Pratonton reka bentuk Sajian Signature untuk restoran Malaysia pada desktop.",
-      "mobileAlt": "Pratonton reka bentuk Sajian Signature untuk restoran Malaysia pada telefon.",
+      "sampleName": "Rasa Express",
+      "description": "Templat menu digital & pesanan makanan terus ke WhatsApp untuk kedai makan, gerai, home-based food & cloud kitchen — lengkap troli pintar, pemilih kuantiti, penapis kategori dan SEO FoodEstablishment.",
+      "alt": "Pratonton reka bentuk Rasa Express untuk pesanan makanan WhatsApp pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Rasa Express untuk pesanan makanan WhatsApp pada telefon.",
       "ai": {
-        "defaultPrimaryColor": "#0F3828",
+        "defaultPrimaryColor": "#9A3B1E",
         "defaultFontToken": "serif-elegant",
-        "styleHint": "Refined Malaysian signature restaurant & dining layout matching the approved Master Mockup: Deep Forest Green (#0F3828), Warm Cream (#FAF6EE), Elegant Gold (#A67C2E), Playfair Display serif headings, Plus Jakarta Sans body, top info bar, full-bleed blended hero, floating highlights strip, 3-column featured menu cards with price pills, chef story with botanical accent, 6-photo gallery, sage testimonials panel, 4-card contact/location map, and dark green footer."
+        "styleHint": "Malaysian WhatsApp food ordering template matching Master Mockup v1.0: Deep Olive (#2B3E23), Terracotta (#9A3B1E), Warm Cream (#FAF6F0), Soft Sand (#F2ECE2), Playfair Display + Plus Jakarta Sans, 5-category digital menu with quantity selectors & client-side WhatsApp cart drawer, 3-step ordering bar, business story, dark olive promo banner, contact bar and floating WhatsApp button."
       },
       "renderer": {
         "archetype": "editorial-hero-overlay",
-        "heroStyle": "editorial",
+        "heroStyle": "split",
         "cardStyle": "shadow",
         "navStyle": "underline",
-        "bg": "#FAF6EE",
+        "bg": "#FAF6F0",
         "surface": "#FFFFFF",
-        "headerBg": "#FBF8F1",
-        "headerInk": "#0F3828",
-        "ink": "#162A22",
-        "muted": "#54615B",
-        "border": "#E5DFD2",
-        "accent": "#A67C2E",
+        "headerBg": "#FFFDF9",
+        "headerInk": "#22301D",
+        "ink": "#22301D",
+        "muted": "#556151",
+        "border": "#E5DDD0",
+        "accent": "#9A3B1E",
         "radius": "0.875rem",
-        "sectionRhythm": "culinary-master-mockup",
         "fontPairing": {
-          "display": "'Playfair Display', Georgia, 'Times New Roman', serif",
-          "body": "'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif",
-          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+          "display": "'Playfair Display', Georgia, serif",
+          "body": "'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         }
       },
       "preview": {
         "builtin": true
       },
+      "rendererKey": "rasa-express",
       "version": "1.0"
     },
     {
@@ -93,6 +93,52 @@
         "builtin": true
       },
       "rendererKey": "autoworks-pro",
+      "version": "1.0"
+    },
+    {
+      "id": "sajian-signature",
+      "name": "Sajian Signature",
+      "category": "Makanan & Minuman",
+      "activityCategoryId": "makanan-minuman",
+      "businessCategorySlug": "food_beverage",
+      "status": "active",
+      "isLegacy": false,
+      "replacedBy": null,
+      "flagship": true,
+      "previewFormat": "png",
+      "sampleName": "Sajian Signature",
+      "description": "Templat restoran Malaysia premium dengan identiti Deep Forest Green, Warm Cream & Gold — lengkap menu pilihan, galeri, testimoni, lokasi dan tempahan WhatsApp.",
+      "alt": "Pratonton reka bentuk Sajian Signature untuk restoran Malaysia pada desktop.",
+      "mobileAlt": "Pratonton reka bentuk Sajian Signature untuk restoran Malaysia pada telefon.",
+      "ai": {
+        "defaultPrimaryColor": "#0F3828",
+        "defaultFontToken": "serif-elegant",
+        "styleHint": "Refined Malaysian signature restaurant & dining layout matching the approved Master Mockup: Deep Forest Green (#0F3828), Warm Cream (#FAF6EE), Elegant Gold (#A67C2E), Playfair Display serif headings, Plus Jakarta Sans body, top info bar, full-bleed blended hero, floating highlights strip, 3-column featured menu cards with price pills, chef story with botanical accent, 6-photo gallery, sage testimonials panel, 4-card contact/location map, and dark green footer."
+      },
+      "renderer": {
+        "archetype": "editorial-hero-overlay",
+        "heroStyle": "editorial",
+        "cardStyle": "shadow",
+        "navStyle": "underline",
+        "bg": "#FAF6EE",
+        "surface": "#FFFFFF",
+        "headerBg": "#FBF8F1",
+        "headerInk": "#0F3828",
+        "ink": "#162A22",
+        "muted": "#54615B",
+        "border": "#E5DFD2",
+        "accent": "#A67C2E",
+        "radius": "0.875rem",
+        "sectionRhythm": "culinary-master-mockup",
+        "fontPairing": {
+          "display": "'Playfair Display', Georgia, 'Times New Roman', serif",
+          "body": "'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif",
+          "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        }
+      },
+      "preview": {
+        "builtin": true
+      },
       "version": "1.0"
     },
     {

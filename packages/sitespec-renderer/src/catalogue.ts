@@ -8,8 +8,9 @@
  * - LEGACY_TEMPLATE_IDS: preserved legacy IDs kept renderable for existing customer projects.
  */
 export const ACTIVE_TEMPLATE_IDS = [
-  "sajian-signature",
+  "rasa-express",
   "autoworks-pro",
+  "sajian-signature",
   "minimal-clean",
   "premium-luxury",
   "modern-commerce",
@@ -84,8 +85,9 @@ export const ACTIVE_TEMPLATE_IDS = [
 export const RENDERABLE_TEMPLATE_IDS = ACTIVE_TEMPLATE_IDS;
 
 export const SELECTABLE_TEMPLATE_IDS = [
-  "sajian-signature",
+  "rasa-express",
   "autoworks-pro",
+  "sajian-signature",
   "urban-bistro",
   "rasa-artisan",
   "retail-avenue",
